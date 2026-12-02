@@ -225,7 +225,8 @@ Progreso: **4 / 15 tareas** (1 verificada; 3 implementadas, por verificar; 2 sin
     `ui/consulta/ConsultationUiState.kt`,
     `test/.../ui/consulta/ConsultationViewModelTest.kt`
 
-- [ ] **T-011** — Motivo, diagnóstico y peso _(implementada, falta prueba instrumentada)_
+- [x] **T-011** — Motivo, diagnóstico y peso
+  - Cierre (02/12/2026): `ConsultationSectionsTest` (emulador, 5 pruebas verdes): tres campos que escriben al estado, plegar/desplegar, y un error de peso se muestra y abre la sección plegada. El rango del peso lo cubre `ValidateConsultationUseCaseTest` (JVM).
   - Depende de: T-010
   - Aceptación: captura motivo, diagnóstico y peso en kilogramos; valida que
     el peso sea un número positivo razonable; los textos salen de
@@ -234,7 +235,8 @@ Progreso: **4 / 15 tareas** (1 verificada; 3 implementadas, por verificar; 2 sin
   - Archivos: `ui/consulta/ClinicalSection.kt`,
     `androidTest/.../ui/consulta/ClinicalSectionTest.kt`
 
-- [ ] **T-012** — Receta con varios medicamentos _(implementada, falta prueba instrumentada)_
+- [x] **T-012** — Receta con varios medicamentos
+  - Cierre (02/12/2026): `ConsultationSectionsTest`: receta vacía válida, tres medicamentos agregados y editados, y al quitar el segundo quedan el primero y el tercero.
   - Depende de: T-011 · _Q-05 resuelta el 01/12/2026_
   - Aceptación: agrega, edita y elimina renglones de receta, cada uno con
     medicamento, dosis, frecuencia y duración; permite al menos tres sin
