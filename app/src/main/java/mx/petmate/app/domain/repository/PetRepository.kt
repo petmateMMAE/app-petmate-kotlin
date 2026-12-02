@@ -2,6 +2,7 @@ package mx.petmate.app.domain.repository
 
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
+import mx.petmate.app.core.result.AppError
 import mx.petmate.app.core.result.AppResult
 import mx.petmate.app.core.result.getOrNull
 import mx.petmate.app.domain.model.Allergy
@@ -51,6 +52,12 @@ interface PetRepository {
 
     suspend fun addAllergy(petId: String, draft: AllergyDraft): AppResult<Allergy>
     suspend fun updateAllergy(id: String, draft: AllergyDraft): AppResult<Allergy>
+
+    /**
+     * Borra una alergia o condicion. Solo con red: la politica de la spec 005 no permite encolar este borrado.
+     * El backend todavia no expone `DELETE allergies/delete/{id}`.
+     */
+    suspend fun deleteAllergy(id: String): AppResult<Unit> = AppResult.Failure(AppError.Server(405))
 
     // ---- Offline-first (specs 007/T-004 y 008/T-005; constitucion P4) ----
     // Los valores por defecto sirven a las implementaciones sin base local (datos de ejemplo y remota directa):

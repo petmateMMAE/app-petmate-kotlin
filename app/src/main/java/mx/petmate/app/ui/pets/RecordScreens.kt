@@ -592,6 +592,7 @@ fun AllergiesScreen(
     LaunchedEffect(Unit) { viewModel.refresh() }
     ShowMessages(state.message, viewModel::messageShown)
     var activeTab by rememberSaveable { mutableStateOf(true) }
+    var toDelete by rememberSaveable { mutableStateOf<String?>(null) }
     val all = state.carnet.allergies
     val petName = state.pet?.name.orEmpty()
 
@@ -629,14 +630,29 @@ fun AllergiesScreen(
                     allergy = a,
                     onToggle = { if (isGuest) onNeedAccount() else viewModel.toggleAllergy(a) },
                     onEdit = { if (isGuest) onNeedAccount() else onEditClick(a.id) },
+                    onDelete = { if (isGuest) onNeedAccount() else toDelete = a.id },
                 )
             }
         }
     }
+    toDelete?.let { id ->
+        PetConfirmDialog(
+            title = stringResource(R.string.allergy_delete_title),
+            text = stringResource(R.string.allergy_delete_text),
+            confirm = stringResource(R.string.record_delete),
+            danger = true,
+            icon = R.drawable.ic_pm_trash,
+            onConfirm = {
+                toDelete = null
+                viewModel.deleteAllergy(id)
+            },
+            onDismiss = { toDelete = null }
+        )
+    }
 }
 
 @Composable
-private fun AllergyCard(allergy: Allergy, onToggle: () -> Unit, onEdit: () -> Unit) {
+private fun AllergyCard(allergy: Allergy, onToggle: () -> Unit, onEdit: () -> Unit, onDelete: () -> Unit) {
     val extra = MaterialTheme.petMateColors
     val shape = RoundedCornerShape(18.dp)
     Row(
@@ -689,6 +705,13 @@ private fun AllergyCard(allergy: Allergy, onToggle: () -> Unit, onEdit: () -> Un
                         icon = R.drawable.ic_pm_edit,
                     )
                 }
+                PetMateButton(
+                    text = stringResource(R.string.record_delete),
+                    onClick = onDelete,
+                    style = PetMateButtonStyle.Ghost,
+                    icon = R.drawable.ic_pm_trash,
+                    modifier = Modifier.fillMaxWidth()
+                )
             }
         }
     }

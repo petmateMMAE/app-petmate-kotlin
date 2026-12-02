@@ -763,4 +763,8 @@
     <string name="share_step_pet">¿Qué mascota?</string>
     <string name="share_done_close">Listo</string>
     <string name="share_qr_unavailable">No pudimos cargar el QR. Ábrelo desde el carnet de tu mascota.</string>
+
+    <!-- Borrar alergia o condicion (spec 008, T-010) -->
+    <string name="allergy_delete_title">¿Borrar este registro?</string>
+    <string name="allergy_delete_text">Dejará de aparecer en el carnet. No se puede deshacer.</string>
 </resources>

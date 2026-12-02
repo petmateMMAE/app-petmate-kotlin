@@ -37,6 +37,9 @@ class EditHealthRecordUseCase(private val repository: PetRepository) {
     suspend fun deleteDeworming(deworming: Deworming): Outcome =
         guard(deworming.origin) { repository.deleteDeworming(deworming.id) }
 
+    suspend fun deleteAllergy(allergy: Allergy): Outcome =
+        guard(allergy.origin) { repository.deleteAllergy(allergy.id) }
+
     suspend fun updateAllergy(allergy: Allergy, draft: AllergyDraft): Outcome =
         guard(allergy.origin) { repository.updateAllergy(allergy.id, draft) }
 

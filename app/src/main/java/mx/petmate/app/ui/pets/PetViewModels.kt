@@ -320,6 +320,13 @@ class PetCarnetViewModel @Inject constructor(
         }
     }
 
+    fun deleteAllergy(id: String) = busy {
+        when (val result = repository.deleteAllergy(id)) {
+            is AppResult.Success -> refresh()
+            is AppResult.Failure -> _uiState.update { it.copy(message = result.error.toPetUiText()) }
+        }
+    }
+
     fun deleteDeworming(id: String) = busy {
         when (val result = repository.deleteDeworming(id)) {
             is AppResult.Success -> refresh()

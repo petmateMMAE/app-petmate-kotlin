@@ -130,6 +130,10 @@ class PetRepositoryImpl @Inject constructor(
         }
     }
 
+    override suspend fun deleteAllergy(id: String): AppResult<Unit> = io {
+        caller.call { api.deleteAllergy(it, id); Unit }
+    }
+
     override suspend fun deleteDeworming(id: String): AppResult<Unit> = io {
         caller.call { api.deleteDeworming(it, id); Unit }
     }
