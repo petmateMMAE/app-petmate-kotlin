@@ -93,6 +93,7 @@ fun PetsScreen(
     onNeedAccount: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: PetsViewModel = hiltViewModel(),
+    syncStatus: @Composable (petId: String) -> Unit = {}
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     LaunchedEffect(Unit) { viewModel.refresh() }
@@ -106,6 +107,7 @@ fun PetsScreen(
         onNeedAccount = onNeedAccount,
         onRetry = viewModel::refresh,
         modifier = modifier,
+        syncStatus = syncStatus
     )
 }
 
@@ -127,6 +129,7 @@ internal fun PetsContent(
     onNeedAccount: () -> Unit,
     onRetry: () -> Unit,
     modifier: Modifier = Modifier,
+    syncStatus: @Composable (petId: String) -> Unit = {}
 ) {
     val firstName = userName.trim().substringBefore(' ')
 
@@ -173,6 +176,7 @@ internal fun PetsContent(
                 first.next?.let { NextStrip(petName = first.pet.name, event = it, onClick = { onPetClick(first.pet.id) }) }
                 state.pets.forEach { summary ->
                     PetCard(summary = summary, onClick = { onPetClick(summary.pet.id) })
+                    syncStatus(summary.pet.id)
                 }
                 AddPetCard(onClick = if (isGuest) onNeedAccount else onAddPet)
                 VSpace(16.dp)

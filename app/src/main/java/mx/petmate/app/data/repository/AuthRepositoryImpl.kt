@@ -1,5 +1,6 @@
 package mx.petmate.app.data.repository
 
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -86,10 +87,13 @@ class AuthRepositoryImpl @Inject constructor(
         }
 
     override suspend fun logout(): AppResult<Unit> = withContext(dispatchers.io) {
-        // Lo local se borra SIEMPRE, aunque el servidor falle: el usuario pidio
-        // salir y debe salir (spec 002, C-11).
-        val remote = runCatching { revokeRemoteSession() }
+        // Lo local se borra primero: el usuario pidio salir y sale sin esperar al
+        // servidor (spec 002, T-010 y C-11). Sin red la sesion remota vence sola (Q-06).
+        val access = sessionStore.readAccessToken()
+        val refresh = sessionStore.readRefreshToken()
         endSession()
+        // NonCancellable: al cerrar sesion se desmonta la pantalla que llamo.
+        val remote = runCatching { withContext(NonCancellable) { revokeRemoteSession(access, refresh) } }
         remote.exceptionOrNull()?.let {
             logger.error(TAG, "No se pudo invalidar la sesion en el servidor", it)
         }
@@ -195,16 +199,14 @@ class AuthRepositoryImpl @Inject constructor(
      * Revoca la sesion en el servidor. Si el access token ya expiro, lo renueva con el refresh token
      * y reintenta una sola vez, como indica el contrato de logout.
      */
-    private suspend fun revokeRemoteSession() {
-        val access = sessionStore.readAccessToken()
-        val refresh = sessionStore.readRefreshToken()
+    private suspend fun revokeRemoteSession(access: String?, refresh: String?) {
         if (access.isNullOrBlank() || refresh.isNullOrBlank()) return
         try {
             api.logout(bearer(access), LogoutRequestDto(refresh))
         } catch (e: HttpException) {
             if (e.code() != 401) throw e
             val renewed = requireData(api.refresh(RefreshRequestDto(refresh)).data)
-            sessionStore.updateTokens(renewed.accessToken, renewed.refreshToken)
+            // Los tokens renovados solo sirven para revocar: no se guardan.
             api.logout(bearer(renewed.accessToken), LogoutRequestDto(renewed.refreshToken))
         }
     }

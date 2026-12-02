@@ -1,5 +1,6 @@
 package mx.petmate.app.ui.navigation
 
+import mx.petmate.app.ui.components.sync.PetSyncStatus
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.runtime.Composable
@@ -131,8 +132,10 @@ private fun AuthGraph(
                 onLoginClick = { navController.navigate(Route.LOGIN) },
                 onRegisterClick = { navController.navigate(Route.REGISTER) },
                 onDemoClick = onDemoClick,
+                onPrivacyClick = { navController.navigate(Route.LEGAL) }
             )
         }
+        composable(Route.LEGAL) { LegalScreen(onBackClick = { navController.popBackStack() }) }
         composable(Route.LOGIN) {
             LoginScreen(
                 // Al autenticarse cambia el estado de sesion y el grafo entero
@@ -284,6 +287,7 @@ private fun NavGraphBuilder.petsGraph(
             onPetClick = { navController.navigate(Route.carnet(it)) },
             onAddPet = { navController.navigate(Route.petForm()) },
             onNeedAccount = onNeedAccount,
+            syncStatus = { PetSyncStatus(it) }
         )
     }
     composable(
@@ -307,6 +311,7 @@ private fun NavGraphBuilder.petsGraph(
         val viewModel: PetCarnetViewModel = hiltViewModel(entry)
         val petId = viewModel.petId
         CarnetScreen(
+            syncStatus = { PetSyncStatus(it) },
             viewModel = viewModel,
             isGuest = isGuest,
             onBackClick = back,

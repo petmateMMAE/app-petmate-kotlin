@@ -74,5 +74,5 @@ fun ConversationSummaryDto.toDomain(participantIds: Set<String> = emptySet()): C
  * otro participante (pm-159 no expone identidades en el chat). Estas dos constantes son
  * lo unico que se puede afirmar; `Message.isFrom` se compara contra [AUTHOR_ME].
  */
-const val AUTHOR_ME = "me"
+const val AUTHOR_ME = Message.AUTHOR_ME
 const val AUTHOR_OTHER = "other"

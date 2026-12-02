@@ -97,6 +97,7 @@ fun CarnetScreen(
     onOpen: (CarnetSection) -> Unit,
     onNeedAccount: () -> Unit,
     modifier: Modifier = Modifier,
+    syncStatus: @Composable (petId: String) -> Unit = {}
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     LaunchedEffect(Unit) { viewModel.refresh() }
@@ -110,6 +111,7 @@ fun CarnetScreen(
         onNeedAccount = onNeedAccount,
         onRetry = viewModel::refresh,
         modifier = modifier,
+        syncStatus = syncStatus
     )
 }
 
@@ -130,6 +132,7 @@ internal fun CarnetContent(
     onNeedAccount: () -> Unit,
     onRetry: () -> Unit,
     modifier: Modifier = Modifier,
+    syncStatus: @Composable (petId: String) -> Unit = {}
 ) {
     val extra = MaterialTheme.petMateColors
     val pet = state.pet
@@ -184,6 +187,7 @@ internal fun CarnetContent(
                         sexLabel(pet.sex)?.let { HeroChip(it) }
                         pet.birthDate?.let { HeroChip(formatDate(it), R.drawable.ic_pm_calendar) }
                     }
+                    syncStatus(pet.id)
                 }
                 Column(modifier = Modifier.padding(horizontal = 18.dp)) {
                     // "Mostrar QR" montado sobre el borde del encabezado.

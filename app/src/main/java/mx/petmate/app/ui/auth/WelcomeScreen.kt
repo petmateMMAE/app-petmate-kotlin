@@ -76,11 +76,13 @@ fun WelcomeScreen(
     onRegisterClick: () -> Unit,
     modifier: Modifier = Modifier,
     onDemoClick: (() -> Unit)? = null,
+    onPrivacyClick: (() -> Unit)? = null
 ) {
     WelcomeContent(
         onLoginClick = onLoginClick,
         onRegisterClick = onRegisterClick,
         onDemoClick = onDemoClick,
+        onPrivacyClick = onPrivacyClick,
         modifier = modifier,
     )
 }
@@ -98,6 +100,7 @@ private fun WelcomeContent(
     onDemoClick: (() -> Unit)?,
     modifier: Modifier = Modifier,
     initialSlide: Int = 0,
+    onPrivacyClick: (() -> Unit)? = null
 ) {
     val slides = WelcomeSlide.entries
     val pagerState = rememberPagerState(initialPage = initialSlide) { slides.size }
@@ -159,25 +162,42 @@ private fun WelcomeContent(
         }
 
         Spacer(Modifier.height(6.dp))
-        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        WelcomeActions(onLoginClick, onRegisterClick, onDemoClick, onPrivacyClick)
+    }
+}
+
+@Composable
+private fun WelcomeActions(
+    onLoginClick: () -> Unit,
+    onRegisterClick: () -> Unit,
+    onDemoClick: (() -> Unit)?,
+    onPrivacyClick: (() -> Unit)?
+) {
+    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        PetMateButton(
+            text = stringResource(R.string.welcome_register),
+            onClick = onRegisterClick,
+            icon = R.drawable.ic_pm_user
+        )
+        PetMateButton(
+            text = stringResource(R.string.welcome_login),
+            onClick = onLoginClick,
+            style = PetMateButtonStyle.Outline
+        )
+        if (onDemoClick != null) {
             PetMateButton(
-                text = stringResource(R.string.welcome_register),
-                onClick = onRegisterClick,
-                icon = R.drawable.ic_pm_user,
+                text = stringResource(R.string.welcome_demo),
+                onClick = onDemoClick,
+                style = PetMateButtonStyle.Ghost,
+                icon = R.drawable.ic_pm_play
             )
+        }
+        if (onPrivacyClick != null) {
             PetMateButton(
-                text = stringResource(R.string.welcome_login),
-                onClick = onLoginClick,
-                style = PetMateButtonStyle.Outline,
+                text = stringResource(R.string.legal_title),
+                onClick = onPrivacyClick,
+                style = PetMateButtonStyle.Ghost
             )
-            if (onDemoClick != null) {
-                PetMateButton(
-                    text = stringResource(R.string.welcome_demo),
-                    onClick = onDemoClick,
-                    style = PetMateButtonStyle.Ghost,
-                    icon = R.drawable.ic_pm_play,
-                )
-            }
         }
     }
 }
