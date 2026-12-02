@@ -284,6 +284,9 @@ jobs:
       - name: Revisar que todas las clases de prueba esten en la matriz
         run: bash scripts/ci/check-test-matrix.sh
 
+      - name: Revisar que la puerta de calidad reprueba cuando debe
+        run: bash scripts/ci/check-quality-gate.sh
+
   # Una prueba por funcionalidad: cada valor de la matriz es un job independiente, todos al mismo nivel.
   # Al agregar una clase de prueba nueva hay que agregarla aqui (lo exige el job anterior).
   feature-tests:
@@ -323,6 +326,22 @@ jobs:
             tests: 'mx.petmate.app.domain.sync.SyncPolicyTest'
           - feature: cola-offline
             tests: 'mx.petmate.app.data.sync.SyncOutboxTest'
+          - feature: lapidas-borrado-offline
+            tests: 'mx.petmate.app.data.sync.TombstoneStoreTest'
+          - feature: moderacion-antes-de-sincronizar
+            tests: 'mx.petmate.app.data.sync.ModerationGateTest'
+          - feature: motor-sincronizacion-extremo-a-extremo
+            tests: 'mx.petmate.app.data.sync.SyncEngineEndToEndTest'
+          - feature: matriz-sincronizacion
+            tests: 'mx.petmate.app.data.sync.SyncMatrixTest'
+          - feature: preferencias-notificacion-servidor
+            tests: 'mx.petmate.app.data.push.PreferencesSyncTest'
+          - feature: registro-dispositivo-push
+            tests: 'mx.petmate.app.data.push.PushRegistrarTest'
+          - feature: enrutado-mensajes-push
+            tests: 'mx.petmate.app.data.push.PushMessageRouterTest'
+          - feature: alta-y-baja-de-dispositivo-en-sesion
+            tests: 'mx.petmate.app.domain.usecase.DeviceRegistrationWiringTest'
           - feature: grafo-sincronizacion
             tests: 'mx.petmate.app.data.sync.SyncGraphTest'
           - feature: planificador-sincronizacion
@@ -395,6 +414,13 @@ jobs:
             tests: 'mx.petmate.app.data.push.NotificationPresenterTest'
           - feature: conexion-backend-ajustes
             tests: 'mx.petmate.app.data.repository.SettingsRepositoryImplTest'
+          # Baja definitiva de la cuenta (017/T-002). El 403 es contrasena incorrecta y el 429 es
+          # el bloqueo por intentos: si alguien los confunde, la pantalla cierra la sesion sin razon.
+          - feature: baja-de-cuenta
+            tests: 'mx.petmate.app.data.repository.AccountRepositoryImplTest'
+          # El orden de la baja: nada local se borra antes de que el servidor confirme (017/T-010, RT-04).
+          - feature: orden-baja-de-cuenta
+            tests: 'mx.petmate.app.domain.usecase.DeleteAccountUseCaseTest'
           - feature: pantalla-ajustes
             tests: 'mx.petmate.app.ui.ajustes.SettingsViewModelTest'
           - feature: caducidad-compartir
@@ -463,6 +489,27 @@ jobs:
           # Se modera ANTES de guardar; un fallo del servicio nunca aprueba (004/T-004, C-02 y C-03).
           - feature: moderacion-texto-en-linea
             tests: 'mx.petmate.app.data.moderation.InlineTextModeratorTest'
+          # Lo escrito sin red se modera al sincronizar, nunca sale sin veredicto (004/T-005, C-04 y C-05).
+          - feature: moderacion-texto-diferida
+            tests: 'mx.petmate.app.data.moderation.DeferredTextModeratorTest'
+          # Fail-closed: ningun fallo del moderador puede traducirse a aprobado (004/T-008, C-10).
+          - feature: moderacion-fail-closed
+            tests: 'mx.petmate.app.data.moderation.ModerationRetryPolicyTest'
+          # Ningun permiso se pide al arrancar: regla de arquitectura leida del codigo (001/T-034, D-16).
+          - feature: permisos-no-al-arrancar
+            tests: 'mx.petmate.app.core.permissions.NoPermissionsAtStartupTest'
+          # Privacidad del escaneo por tipo de negocio, riesgo critico G-01 (013/T-006, C-03 y C-04).
+          - feature: escaner-privacidad-por-tipo
+            tests: 'mx.petmate.app.data.repository.ScanPrivacyTest'
+          # Regenerar el QR: tokens nuevos y el QR no se guarda en disco (009/T-007, C-05).
+          - feature: compartir-regenerar-qr
+            tests: 'mx.petmate.app.domain.sharing.RegenerateShareTest'
+          # Ninguna migracion de Room sin registrar y sin migracion destructiva (007/T-002).
+          - feature: room-migraciones-registradas
+            tests: 'mx.petmate.app.data.local.RoomMigrationsRegisteredTest'
+          # La costura de compartir: alergias no desmarcables, el QR lleva una llave y no el historial (009/T-010).
+          - feature: compartir-matriz
+            tests: 'mx.petmate.app.sharing.ShareMatrixTest'
           # Ninguna llave de nube viaja dentro del APK (004/T-010, C-12).
           - feature: seguridad-sin-llaves-de-nube
             tests: 'mx.petmate.app.security.NoCloudKeysTest'
@@ -493,6 +540,20 @@ jobs:
           # llega como entero o como cadena (016/T-003, Q-02).
           - feature: transporte-chat
             tests: 'mx.petmate.app.data.remote.MessageMapperTest'
+          # Chat offline-first: sin red el historial sigue ahi, el cursor es el id del ultimo
+          # confirmado y dos cuentas no se ven los mensajes (016/T-005, C-10 y C-14).
+          - feature: chat-offline
+            tests: 'mx.petmate.app.data.repository.ChatRepositoryImplTest'
+          # Ajustes alcanzable desde Perfil: una pantalla sin llamador pasa todas sus pruebas y nadie la ve
+          # (017/T-008).
+          - feature: ajustes-cableado
+            tests: 'mx.petmate.app.ui.navigation.SettingsWiringTest'
+          # Textos del formulario de negocio en strings.xml, no escritos a mano (011/T-010).
+          - feature: textos-formulario-negocio
+            tests: 'mx.petmate.app.ui.business.BusinessFormTextsTest'
+          # Eliminacion permanente de cuenta en pantalla (017/T-011).
+          - feature: eliminar-cuenta-pantalla
+            tests: 'mx.petmate.app.ui.home.DeleteAccountViewModelTest'
     steps:
       - uses: actions/checkout@v5
 

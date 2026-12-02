@@ -10,6 +10,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavGraphBuilder
@@ -19,26 +20,15 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
-import mx.petmate.app.ui.pets.AllergiesScreen
-import mx.petmate.app.ui.pets.AllergyFormScreen
-import mx.petmate.app.ui.pets.CarnetScreen
-import mx.petmate.app.ui.pets.CarnetSection
-import mx.petmate.app.ui.pets.ConsultationDetailScreen
-import mx.petmate.app.ui.pets.PetHistoryScreen
-import mx.petmate.app.ui.pets.DewormFormScreen
-import mx.petmate.app.ui.pets.DewormScreen
-import mx.petmate.app.ui.pets.PetCarnetViewModel
-import mx.petmate.app.ui.pets.PetFormScreen
-import mx.petmate.app.ui.pets.PetsScreen
-import mx.petmate.app.ui.pets.QrScreen
-import mx.petmate.app.ui.pets.VaccineFormScreen
-import mx.petmate.app.ui.pets.VaccinesScreen
-import mx.petmate.app.ui.pets.WeightScreen
 import mx.petmate.app.domain.model.SessionState
 import mx.petmate.app.domain.model.User
+import mx.petmate.app.ui.ajustes.SettingsScreen
 import mx.petmate.app.ui.auth.LoginScreen
 import mx.petmate.app.ui.auth.RegisterScreen
 import mx.petmate.app.ui.auth.WelcomeScreen
+import mx.petmate.app.ui.business.AffiliateScreen
+import mx.petmate.app.ui.business.BizProfileScreen
+import mx.petmate.app.ui.business.ShareScreen
 import mx.petmate.app.ui.components.DemoStrip
 import mx.petmate.app.ui.components.OwnerTab
 import mx.petmate.app.ui.home.DeleteAccountScreen
@@ -46,9 +36,21 @@ import mx.petmate.app.ui.home.HomeScreen
 import mx.petmate.app.ui.home.LegalScreen
 import mx.petmate.app.ui.home.ProfileActions
 import mx.petmate.app.ui.map.MapScreen
-import mx.petmate.app.ui.business.AffiliateScreen
-import mx.petmate.app.ui.business.BizProfileScreen
-import mx.petmate.app.ui.business.ShareScreen
+import mx.petmate.app.ui.pets.AllergiesScreen
+import mx.petmate.app.ui.pets.AllergyFormScreen
+import mx.petmate.app.ui.pets.CarnetScreen
+import mx.petmate.app.ui.pets.CarnetSection
+import mx.petmate.app.ui.pets.ConsultationDetailScreen
+import mx.petmate.app.ui.pets.DewormFormScreen
+import mx.petmate.app.ui.pets.DewormScreen
+import mx.petmate.app.ui.pets.PetCarnetViewModel
+import mx.petmate.app.ui.pets.PetFormScreen
+import mx.petmate.app.ui.pets.PetHistoryScreen
+import mx.petmate.app.ui.pets.PetsScreen
+import mx.petmate.app.ui.pets.QrScreen
+import mx.petmate.app.ui.pets.VaccineFormScreen
+import mx.petmate.app.ui.pets.VaccinesScreen
+import mx.petmate.app.ui.pets.WeightScreen
 import mx.petmate.app.ui.splash.SplashScreen
 
 /**
@@ -217,6 +219,7 @@ private fun MainGraph(
                     onCreateAccountClick = createAccount,
                     onLoginClick = { onLeaveDemo(Route.LOGIN) },
                     onExitDemoClick = { onLeaveDemo(Route.WELCOME) },
+                    onRemindersClick = { navController.navigate(Route.SETTINGS) },
                     onPrivacyClick = { navController.navigate(Route.LEGAL) },
                     onDeleteAccountClick = { navController.navigate(Route.DELETE_ACCOUNT) },
                     onAffiliateClick = { if (isGuest) createAccount() else navController.navigate(Route.AFFILIATE) },
@@ -233,6 +236,17 @@ private fun MainGraph(
         }
         composable(Route.DELETE_ACCOUNT) {
             DeleteAccountScreen(onBackClick = { navController.popBackStack() })
+        }
+        composable(Route.SETTINGS) {
+            val uriHandler = LocalUriHandler.current
+            SettingsScreen(
+                onBack = { navController.popBackStack() },
+                // Al cerrar sesion el estado pasa a SignedOut y PetMateNavHost cambia solo de MainGraph a
+                // AuthGraph: navegar aqui tambien pelearia con ese cambio.
+                onLoggedOut = {},
+                onOpenLegal = { url -> uriHandler.openUri(url) },
+                onDeleteAccount = { navController.navigate(Route.DELETE_ACCOUNT) },
+            )
         }
 
         petsGraph(navController = navController, user = user, isGuest = isGuest, onNeedAccount = createAccount)

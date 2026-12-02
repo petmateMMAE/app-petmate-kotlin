@@ -198,3 +198,17 @@ se respondieron leyendo su codigo y su contrato. Las tareas que solo dependian d
 ESTAN BLOQUEADAS.
 
 - **Q-01 RESUELTA (27/11/2026)** — NO existe endpoint de resumen del panel. La app arma el resumen con varias llamadas. Esto es una respuesta, no un pendiente.
+
+- **Q-02 RESUELTA (01/12/2026) — DECISION DEL EQUIPO: fijo en 14 dias, no configurable.**
+  El mismo umbral que usa 010 para "proxima" en el mapa. Dos umbrales distintos para la misma idea
+  obligan al usuario a aprender que "proxima" significa una cosa en una pantalla y otra en la otra,
+  y obligan a sostener dos constantes que alguien va a cambiar solo en un lado. Configurarlo
+  ademas pide pantalla de ajuste, persistencia y un endpoint que no existe. Si despues hace falta
+  moverlo, se mueve la constante una vez y cambia en los dos lados.
+- **Q-05 RESUELTA (01/12/2026) — DECISION DEL EQUIPO, apoyada en el contrato: lo calcula el backend.**
+  `FollowupResponse` ya trae `isOverdue` calculado del lado del servidor, asi que la app lo lee y lo
+  pinta; no lo recalcula. Recalcularlo en el telefono son dos criterios que pueden no coincidir —
+  basta con que el reloj del telefono este corrido o con que una zona horaria se interprete distinto
+  para que el panel y el aviso digan cosas diferentes del mismo seguimiento. La app no define
+  "atrasado"; lo muestra.
+- **Q-03 RESUELTA (01/12/2026)** — El contrato de `scans/get-attended` acepta `period`, `page` y `pageSize` y no declara valor por omision ni maximo. Se usa 20 por pagina, igual que el resto de las listas del backend (`get-nearby` responde `pageSize: 20`). Es un valor de la app, facil de cambiar.

@@ -35,7 +35,9 @@ Progreso: **8 / 13 tareas** (6 verificadas; 2 implementadas, por verificar; 2 si
   - Archivos: `domain/repository/DashboardRepository.kt`
 
 - [ ] **T-003** — Clasificación de alertas por fecha
-  - Depende de: T-001 · Bloqueada por: **Q-02** (umbral configurable)
+  - Depende de: T-001
+  - ~~Bloqueada por: **Q-02** (umbral configurable)~~ · **Q-02 resuelta el 01/12/2026**: fijo en
+    14 días, el mismo umbral que 010, no configurable. Una sola constante compartida.
   - Aceptación: `ClassifyAlertUseCase` recibe fecha de revisión y reloj y
     devuelve atrasada (vencida), próxima (≤ 3 días rojo, ≤ 14 amarillo) o
     normal; los umbrales son constantes compartidas con 008 y 010, no
@@ -63,8 +65,11 @@ Progreso: **8 / 13 tareas** (6 verificadas; 2 implementadas, por verificar; 2 si
 
 ## Fase F2 — Datos
 
-- [ ] **T-005** — DTOs, servicio remoto y mappers _(desmarcada 26/11/2026: estaba `[x]` y "Bloqueada por Q-01, Q-05" a la vez, y no existe ningún endpoint de panel ni `DashboardApiService`/`DashboardDto`. No se implementa hasta que Miguel responda Q-01.)_
-  - Depende de: T-002 · Bloqueada por: **Q-01, Q-05**
+- [ ] **T-005** — DTOs, servicio remoto y mappers _(desmarcada 26/11/2026: estaba `[x]` y "Bloqueada por Q-01, Q-05" a la vez, y no existe ningún endpoint de panel ni `DashboardApiService`/`DashboardDto`. No se implementa hasta que Miguel responda Q-01.)_ **Actualización 01/12/2026: Miguel ya respondió — no hay endpoint de resumen y no lo habrá. `DashboardApiService` no debe existir; el panel se arma con las llamadas que ya hay. Esta tarea necesita reescribir su aceptación, no esperar.**
+  - Depende de: T-002
+  - ~~Bloqueada por: **Q-01, Q-05**~~ · **las dos resueltas**: Q-01 el 27/11 (no hay endpoint de
+    resumen; la app lo arma con varias llamadas) y Q-05 el 01/12 (las alertas las calcula el
+    backend: `FollowupResponse` ya trae `isOverdue`). Ya no queda nada esperando respuesta.
   - Aceptación: DTOs del resumen, de las alertas y de las mascotas atendidas,
     con su serialización; `DashboardApiService` declara las llamadas; los
     mappers traducen en ambos sentidos sin perder datos.
@@ -129,7 +134,7 @@ Progreso: **8 / 13 tareas** (6 verificadas; 2 implementadas, por verificar; 2 si
     `ui/panel/DashboardScreen.kt`,
     `test/.../ui/panel/DashboardViewModelTest.kt`
 
-- [ ] **T-010** — Portada del negocio y resumen _(implementada, falta prueba instrumentada)_
+- [x] **T-010** — Portada del negocio y resumen _(01/12/2026)_
   - Depende de: T-009
   - Aceptación: muestra nombre, tipos y foto del negocio, y los contadores de
     atrasadas, próximas y mensajes sin leer; los textos salen de
@@ -144,6 +149,11 @@ Progreso: **8 / 13 tareas** (6 verificadas; 2 implementadas, por verificar; 2 si
 
 ## Fase F5 — Bloques
 
+  - 30/11/2026: CORRECCION: la nota "implementada, falta prueba instrumentada" era falsa. `ui/panel/BusinessHeader.kt` NO existe: en
+    `ui/panel/` solo esta `AlertList.kt`. No hay componente que muestre nombre, tipos y foto del negocio con los
+    contadores de atrasadas, proximas y mensajes sin leer. Falta el codigo, no solo la prueba. No se escribio
+    `BusinessHeaderTest` porque probaria un componente que no existe.
+  - 01/12/2026: `ui/panel/BusinessHeader.kt` creado (la nota anterior "implementada" era falsa: no existia) y `BusinessHeaderTest`, 3 casos corridos en emulador: OK (3 tests). Nombre, tipos y foto del negocio; contadores de atrasadas, proximas y sin leer; con cero mensajes y cero alertas MUESTRA cero en vez de ocultarse (C-06). Textos de strings.xml, usado en el panel. La revision encontro un fallo real: el chip de cada contador no fusionaba su semantica, asi que la prueba no podia leer el numero junto a su etiqueta; se corrigio con `semantics(mergeDescendants = true)` en el componente, lo que ademas hace que TalkBack lea "3, atrasadas" como una sola frase.
 - [x] **T-011** — Lista de alertas con color y navegación _(verificada 26/11/2026 en emulador: AlertListTest, 12 casos)_
   - Depende de: T-010
   - Aceptación: las alertas se pintan con el color de su severidad; tocar una
@@ -156,7 +166,7 @@ Progreso: **8 / 13 tareas** (6 verificadas; 2 implementadas, por verificar; 2 si
     `androidTest/.../ui/panel/AlertListTest.kt`
 
 - [ ] **T-012** — Mascotas atendidas con filtro por día _(implementada, falta prueba instrumentada)_
-  - Depende de: T-011 · Bloqueada por: **Q-03** (tamaño de página)
+  - Depende de: T-011 · _Q-03 resuelta el 01/12/2026_
   - Aceptación: lista paginada con filtro Hoy, Ayer, Semana y selección de
     fecha; tocar una mascota navega a su consulta o a un destino provisional
     si 014 no existe; refrescar no duplica elementos; con cero resultados se
@@ -199,7 +209,10 @@ Progreso: **8 / 13 tareas** (6 verificadas; 2 implementadas, por verificar; 2 si
 | F5 Bloques | T-011, T-012 | Alertas y mascotas atendidas |
 | F6 Cierre | T-013 | Integración y verificación |
 
-**Bloqueadas:** T-003 (Q-02), T-005 (Q-01, Q-05), T-012 (Q-03).
+**Bloqueadas: ninguna.** Las tres que lo estaban quedaron libres: T-003 (Q-02 resuelta el 01/12),
+T-005 (Q-01 el 27/11 y Q-05 el 01/12) y T-012 (Q-03 el 01/12). Ojo con T-005: su aceptación habla
+de un `DashboardApiService` que no debe existir, porque el backend no tiene endpoint de resumen.
+Hay que reescribir la aceptación antes de trabajarla.
 
 **Nota de dependencias parciales:** esta unidad se puede cerrar sin que 014,
 015 y 016 existan. Sus bloques se muestran vacíos con el estado explicativo y

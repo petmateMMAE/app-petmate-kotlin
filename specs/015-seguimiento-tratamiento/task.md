@@ -63,7 +63,7 @@ Progreso: **4 / 11 tareas** (4 verificadas; 3 sin marcar: implementadas, falta p
   - Archivos: `domain/repository/FollowUpRepository.kt`
 
 - [ ] **T-005** — Cambio de estado con validación y moderación
-  - Depende de: T-004, T-002 · Bloqueada por: **Q-03** (revisión obligatoria)
+  - Depende de: T-004, T-002 · _Q-03 resuelta el 01/12/2026_
   - Aceptación: `ChangeFollowUpStatusUseCase` rechaza transiciones inválidas
     antes de llamar a la red; modera la nota por el punto de 004; una nota
     rechazada no se envía y devuelve el error correspondiente.
@@ -80,7 +80,7 @@ Progreso: **4 / 11 tareas** (4 verificadas; 3 sin marcar: implementadas, falta p
 ## Fase F3 — Datos
 
 - [ ] **T-006** — DTOs, servicio remoto y mappers
-  - Depende de: T-004 · Bloqueada por: **Q-01, Q-02**
+  - Depende de: T-004 · Bloqueada por: **Q-01**
   - Aceptación: DTOs del seguimiento y de la bitácora con su serialización;
     `FollowUpApiService` declara crear, consultar y cambiar estado; mappers en
     ambos sentidos; **el orden de la bitácora lo fija la fecha del servidor**,
@@ -90,7 +90,7 @@ Progreso: **4 / 11 tareas** (4 verificadas; 3 sin marcar: implementadas, falta p
     `data/remote/FollowUpApiService.kt`, `data/mapper/FollowUpMapper.kt`,
     `test/.../data/mapper/FollowUpMapperTest.kt`
 
-- [ ] **T-007** — Persistencia para lectura sin conexión _(implementada, falta prueba instrumentada)_
+- [x] **T-007** — Persistencia para lectura sin conexión _(30/11/2026)_
   - Depende de: T-001
   - Aceptación: entidad y DAO guardan estado, fechas, autor y notas; **no
     guardan diagnóstico ni receta** (D-06); el DAO expone `Flow`.
@@ -133,6 +133,10 @@ Progreso: **4 / 11 tareas** (4 verificadas; 3 sin marcar: implementadas, falta p
 
 ## Fase F4 — Repositorio
 
+  - 30/11/2026: `FollowUpDaoTest`, 10 casos corridos en emulador: OK (10 tests). Cubre guardado y lectura, upsert que reemplaza,
+    aislamiento entre cuentas (el mismo consultationId en dos cuentas no se pisa), notas tal cual, fecha opcional,
+    D-06 con `PRAGMA table_info` (ninguna columna clinica y la lista exacta de columnas fijada) y el criterio de Flow:
+    `observe` reemite al cambiar el estado y `observeAll` solo trae los de la cuenta activa.
 - [x] **T-008** — `FollowUpRepositoryImpl` _(hecha 27/11/2026)_
   - Depende de: T-006, T-007, T-005
   - Estado (27/11/2026): **los cuatro casos de la verificación corren en verde**
@@ -181,7 +185,7 @@ Progreso: **4 / 11 tareas** (4 verificadas; 3 sin marcar: implementadas, falta p
 
 ## Fase F5 — Presentación
 
-- [ ] **T-009** — ViewModel y pantalla con permisos por rol _(implementada, falta prueba instrumentada)_
+- [ ] **T-009** — ViewModel y pantalla con permisos por rol _(parcial, ver nota)_
   - Depende de: T-008
   - Aceptación: `FollowUpViewModel` expone un `StateFlow` con el seguimiento,
     la bitácora y si el usuario puede editar; **el dueño no ve los controles
@@ -195,7 +199,12 @@ Progreso: **4 / 11 tareas** (4 verificadas; 3 sin marcar: implementadas, falta p
     `ui/seguimiento/FollowUpScreen.kt`,
     `test/.../ui/seguimiento/FollowUpViewModelTest.kt`
 
-- [ ] **T-010** — Bitácora y distintivo de la fecha de revisión _(implementada, falta prueba instrumentada)_
+  - 30/11/2026: Revisado contra el codigo: el criterio pide que `FollowUpViewModel` exponga si el usuario puede editar y que el DUENO no
+    vea los controles de cambio de estado. En `ui/seguimiento/` NO existe ningun `canEdit` ni distincion de rol, y
+    `FollowUpScreen` solo se usa desde `BusinessModeScreens` (el lado de la veterinaria): el dueno no ve los controles porque
+    no tiene esta pantalla, no porque se oculten. No hay vista de seguimiento para el dueno. Falta ese codigo; la prueba de
+    roles que pide la spec no se puede escribir sin el.
+- [ ] **T-010** — Bitácora y distintivo de la fecha de revisión _(parcial, ver nota)_
   - Depende de: T-009
   - Aceptación: `StatusTimeline` muestra los cambios en orden, el más reciente
     arriba, con fecha, autor y nota; `ReviewDateBadge` pinta la fecha con el
@@ -213,6 +222,12 @@ Progreso: **4 / 11 tareas** (4 verificadas; 3 sin marcar: implementadas, falta p
 
 ## Fase F6 — Cierre
 
+  - 30/11/2026: `StatusTimelineTest`, 6 casos en emulador: OK (6 tests). Cubre el criterio C-06 y C-12: tres cambios consecutivos con el
+    mas reciente ARRIBA (se compara la posicion en pantalla, no el indice del arbol), fecha y nota, estado vacio, y el
+    distintivo en cada clasificacion; lo atrasado se dice con palabras ademas del color.
+    SIGUE ABIERTA por dos huecos que esta prueba no toca: (1) "dar de alta marca el seguimiento como cerrado y deshabilita
+    los controles" vive en la pantalla, no en estos componentes; (2) el criterio pide mostrar el AUTOR de cada cambio y
+    el backend guarda fecha y texto pero no autor, asi que no se puede mostrar. Es pregunta de contrato, no defecto de UI.
 - [ ] **T-011** — Integración y cierre de la unidad
   - Depende de: T-010
   - Aceptación: el seguimiento se abre desde una consulta de 014; el dueño

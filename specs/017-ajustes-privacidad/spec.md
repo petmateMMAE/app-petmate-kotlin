@@ -202,4 +202,43 @@ se respondieron leyendo su codigo y su contrato. Las tareas que solo dependian d
 ESTAN BLOQUEADAS.
 
 - **Q-01 RESUELTA (27/11/2026)** — POST /api/v1/account-deletion/request y POST /api/v1/account-deletion/confirm (dos pasos, con confirmacion).
+- **Q-01 CORREGIDA Y AMPLIADA (01/12/2026)** — La respuesta del 27/11 estaba a medias y la mitad que
+  falto es justo la que necesita la app. Esos dos endpoints son el camino **de la web, sin sesion**:
+  piden correo y luego un token que llega por enlace (estan en `PublicSurfaceTests` del backend).
+  Para la app, que si tiene sesion, el endpoint es otro:
+
+  **`DELETE /api/v1/users/me/delete` con `{ password }`.** La contrasena es la reautenticacion que
+  pide R-05, en la misma llamada. Codigos: 200 borrado, 400 contrasena vacia o campos de sobra,
+  401 sesion vencida (se renueva y se reintenta), **403 contrasena incorrecta y no borro nada**,
+  429 bloqueo de 5 intentos cada 15 minutos. El 403 en lugar de 401 es deliberado del backend
+  ("para que la app no lo confunda con una sesion vencida"): mapearlo a 401 cierra la sesion del
+  usuario por escribir mal su contrasena.
+
+  Que la respuesta quedara a medias tuvo consecuencia real: `DeleteAccountScreen` se escribio con un
+  comentario que afirma "el backend todavia no tiene el endpoint de borrado" y manda al usuario a
+  `petmate.mx/eliminar-cuenta`, una pagina que no existe porque el dominio nunca se compro.
+
+  **Esto tambien cierra G-02 y G-07.** `AccountEraser` (en `PetMate.Application/Accounts/`) borra, en
+  orden: sesiones y access tokens revocados; cada mascota con todo lo suyo (carnet, QR,
+  autorizaciones, escaneos, conversaciones, fotos, consultas); el negocio del afiliado con su
+  catalogo, foto, escaneos y autorizaciones; dispositivos; ajustes de notificacion; tokens de
+  recuperacion. Una excepcion a proposito (pm-163#CA-03): **las consultas que el negocio registro en
+  carnets ajenos se conservan**, para no borrar historial medico de las mascotas de otros.
+- **Q-03 RESUELTA (01/12/2026)** — **No hay periodo de gracia: el borrado es inmediato.**
+  `DeleteAccountHandler` llama `eraser.Erase(user.Id)` y devuelve exito; no programa ni marca nada
+  para despues. Una prueba de contrato del backend lo confirma: tras el 200, el perfil, el refresh
+  token y el login responden 401. Las cadenas que prometen "borramos todo en un maximo de 30 dias"
+  dejaron de ser ciertas.
 - **Q-04 RESUELTA (27/11/2026)** — En el servidor: notification-settings/get y /update. Igual que 006/Q-02.
+
+- **Q-07 RESUELTA (01/12/2026) — DECISION DEL EQUIPO: se quita de la pantalla de perfil.**
+  No existe nada que lo alimente. El backend no tiene endpoint de visitas al perfil y no guarda
+  nada parecido: lo unico que registra son los escaneos de QR (`scans/get-attended`), que es otra
+  cosa — es "a quien atendio este negocio", no "quien vio tu perfil". Inventarlo en la app seria un
+  numero falso en pantalla, y en una app que maneja datos de salud un numero inventado es peor que
+  un hueco. Si algun dia se quiere de verdad, necesita endpoint nuevo, definir que cuenta como
+  visita y guardarlas: es una funcionalidad completa, no un campo.
+  **T-012 queda libre de esta pregunta**: se implementa el perfil sin el contador de visitas.
+- **Q-02 RESUELTA (01/12/2026)** — Igual que 002/Q-07: el aviso es el registrado en Play Console; landing en petmatemx.netlify.app. URL completa y pagina de terminos, PENDIENTES de Eduardo. Eliminar cuenta: en Play se declaro un Google Form. DEFECTO ENCONTRADO: la app apunta a `petmate.mx/eliminar-cuenta` y `petmate.mx/legal` (strings.xml: legal_tip, legal_delete_body, delete_pending), dominios que no existen. Hay que abrir la misma URL declarada en Play (version 0.1.2).
+
+- **CORRECCION a Q-01 y Q-03 (01/12/2026)** — Existen DOS caminos de borrado, no uno, y la nota anterior solo describia el segundo. (1) DENTRO DE LA APP, con la sesion iniciada: `DELETE /api/v1/users/me/delete { password }`; verifica la contrasena, limita a 5 intentos cada 15 minutos (429) y borra de inmediato y en cascada. Es el que usa la app y el correcto para esta pantalla. (2) Por correo, para quien no puede iniciar sesion: `POST account-deletion/request { email }` y luego `POST account-deletion/confirm { token }`. Los dos terminan en el mismo `AccountEraser` (revoca sesiones, borra mascotas, negocio, ajustes y usuario), sin periodo de gracia. Verificado leyendo `AccountDeletion.cs` el 01/12/2026.

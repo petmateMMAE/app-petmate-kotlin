@@ -136,7 +136,7 @@ Puerta de calidad de toda tarea que toque código:
     `test/.../ui/health/CarnetScreenTest.kt`
 
 - [ ] **T-008** — Formulario de vacuna _(implementada, falta prueba instrumentada)_
-  - Depende de: T-001, T-007 · Bloqueada por: **Q-02, Q-06, Q-08, Q-10**
+  - Depende de: T-001, T-007 · _Q-02/Q-06/Q-08/Q-10 resueltas el 01/12/2026_
   - Aceptación: registra nombre, fecha, dosis, próxima dosis y lugar; valida lo
     mínimo; guarda la próxima dosis como fecha; funciona sin conexión según
     005.
@@ -146,7 +146,7 @@ Puerta de calidad de toda tarea que toque código:
     `test/.../ui/health/VaccineFormTest.kt`
 
 - [ ] **T-009** — Formularios de desparasitación y peso _(implementada, falta prueba instrumentada)_
-  - Depende de: T-001, T-007 · Bloqueada por: **Q-02, Q-03**
+  - Depende de: T-001, T-007 · _Q-03 resuelta el 01/12/2026_
   - Aceptación: la desparasitación distingue interna y externa con producto y
     fecha; el peso se registra en kilogramos con fecha y se muestra en orden
     cronológico; ambos funcionan sin conexión.
@@ -156,7 +156,7 @@ Puerta de calidad de toda tarea que toque código:
     `test/.../ui/health/HealthFormsTest.kt`
 
 - [ ] **T-010** — Formularios de alergia y condición _(implementada, falta prueba instrumentada)_
-  - Depende de: T-001, T-007 · Bloqueada por: **Q-05**
+  - Depende de: T-001, T-007 · _Q-05 resuelta el 01/12/2026_
   - Aceptación: la alergia se marca como crítica y se muestra siempre; la
     condición indica si es crónica y desde cuándo; ambas se pueden editar y
     borrar si son del dueño.

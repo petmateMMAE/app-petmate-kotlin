@@ -40,6 +40,7 @@ fun SettingsScreen(
     onLoggedOut: () -> Unit,
     onOpenLegal: (String) -> Unit,
     modifier: Modifier = Modifier,
+    onDeleteAccount: (() -> Unit)? = null,
     viewModel: SettingsViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -109,6 +110,18 @@ fun SettingsScreen(
                     .clickable(enabled = !state.isLoggingOut) { viewModel.logOut() }
                     .padding(vertical = 14.dp),
             )
+
+            if (onDeleteAccount != null) {
+                Text(
+                    text = stringResource(R.string.settings_delete_account),
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = MaterialTheme.colorScheme.error,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clickable(onClick = onDeleteAccount)
+                        .padding(vertical = 14.dp),
+                )
+            }
 
             state.error?.let { error ->
                 Text(

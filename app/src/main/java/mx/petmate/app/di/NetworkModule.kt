@@ -13,6 +13,7 @@ import mx.petmate.app.data.remote.AuthApiService
 import mx.petmate.app.data.remote.BackendHealth
 import mx.petmate.app.data.remote.DeviceApiService
 import mx.petmate.app.data.remote.HealthApiService
+import mx.petmate.app.data.remote.NotificationSettingsApiService
 import mx.petmate.app.data.remote.IdempotencyKeyInterceptor
 import mx.petmate.app.data.remote.RetryInterceptor
 import okhttp3.MediaType.Companion.toMediaType
@@ -82,6 +83,13 @@ object NetworkModule {
     @Singleton
     fun provideDeviceApiService(retrofit: Retrofit): DeviceApiService =
         retrofit.create(DeviceApiService::class.java)
+
+    // Preferencias de notificacion en el servidor (006/T-008). GET get y **PUT** update, verificadas
+    // contra el OpenAPI: como POST el backend responde 405.
+    @Provides
+    @Singleton
+    fun provideNotificationSettingsApiService(retrofit: Retrofit): NotificationSettingsApiService =
+        retrofit.create(NotificationSettingsApiService::class.java)
 
     // Salud del backend (001/T-033). Rutas health/live y health/ready, resueltas en Q-02 el
     // 27/11/2026. La comprobacion no bloquea el arranque: solo informa y despierta el contenedor

@@ -71,7 +71,7 @@ Progreso: **4 / 15 tareas** (1 verificada; 3 implementadas, por verificar; 2 sin
   - Archivos: `domain/model/ChargeLine.kt`, `domain/model/ChargeSummary.kt`,
     `domain/model/TaxRate.kt`
 
-- [ ] **T-002** — Cálculo del cobro con redondeo documentado
+- [~] **T-002** — Cálculo del cobro con redondeo documentado _(FUERA DE ALCANCE · 01/12/2026)_
   - Depende de: T-001 · Bloqueada por: **Q-03** (tasa de IVA)
   - Aceptación: `CalculateChargeUseCase` suma los renglones en enteros, aplica
     la tasa sobre el subtotal y redondea **una sola vez al final**, al centavo
@@ -139,7 +139,7 @@ Progreso: **4 / 15 tareas** (1 verificada; 3 implementadas, por verificar; 2 sin
     `domain/repository/ConsultationRepository.kt`
 
 - [ ] **T-005** — Validación y guardado _(desmarcada 27/11/2026: `ValidateConsultationUseCase` y `SaveConsultationUseCase` no existen. La validación vive en `VeterinaryActionViewModel`, dentro de `ui`.)_
-  - Depende de: T-004, T-002 · Bloqueada por: **Q-04** (formas de pago)
+  - Depende de: T-004, T-002 · _Q-04 resuelta el 01/12/2026_
   - Aceptación: `ValidateConsultationUseCase` rechaza guardar sin forma de
     pago y sin renglones de cobro; `SaveConsultationUseCase` guarda la
     consulta **y propaga el peso al carnet de 008 en la misma operación**
@@ -156,7 +156,7 @@ Progreso: **4 / 15 tareas** (1 verificada; 3 implementadas, por verificar; 2 sin
 ## Fase F3 — Datos
 
 - [x] **T-006** — DTOs, servicio remoto y mappers _(implementada, por verificar · 17/11/2026)_
-  - Depende de: T-003 · Bloqueada por: **Q-01, Q-05**
+  - Depende de: T-003 · Bloqueada por: **Q-01**
   - Aceptación: DTOs de consulta, receta y renglones con su serialización;
     `ConsultationApiService` declara crear consulta y crear servicio; mappers
     en ambos sentidos sin pérdida de precisión en los montos.
@@ -167,7 +167,7 @@ Progreso: **4 / 15 tareas** (1 verificada; 3 implementadas, por verificar; 2 sin
     `data/mapper/ConsultationMapper.kt`,
     `test/.../data/mapper/ConsultationMapperTest.kt`
 
-- [ ] **T-007** — Borrador persistente
+- [x] **T-007** — Borrador persistente _(30/11/2026)_
   - Depende de: T-004
   - Aceptación: `ConsultationDraftEntity` y su DAO guardan el borrador en
     curso asociado al negocio y a la mascota; el borrador sobrevive al cierre
@@ -185,7 +185,7 @@ Progreso: **4 / 15 tareas** (1 verificada; 3 implementadas, por verificar; 2 sin
 ## Fase F4 — Repositorio
 
 - [x] **T-008** — `ConsultationRepositoryImpl` _(implementada, por verificar · 17/11/2026)_
-  - Depende de: T-006, T-007 · Bloqueada por: **Q-02**
+  - Depende de: T-006, T-007 · _Q-02 resuelta el 01/12/2026_
   - Aceptación: guarda la consulta enviando el token del escaneo de 013; un
     permiso expirado se traduce a un error claro y **no se guarda** (D-06);
     sin red devuelve el error correspondiente sin perder el borrador; crear un
@@ -235,7 +235,7 @@ Progreso: **4 / 15 tareas** (1 verificada; 3 implementadas, por verificar; 2 sin
     `androidTest/.../ui/consulta/ClinicalSectionTest.kt`
 
 - [ ] **T-012** — Receta con varios medicamentos _(implementada, falta prueba instrumentada)_
-  - Depende de: T-011 · Bloqueada por: **Q-05** (catálogo de medicamentos)
+  - Depende de: T-011 · _Q-05 resuelta el 01/12/2026_
   - Aceptación: agrega, edita y elimina renglones de receta, cada uno con
     medicamento, dosis, frecuencia y duración; permite al menos tres sin
     degradarse; una receta vacía es válida (no toda consulta receta).
@@ -250,7 +250,7 @@ Progreso: **4 / 15 tareas** (1 verificada; 3 implementadas, por verificar; 2 sin
 
 ## Fase F6 — Cobro y cierre
 
-- [ ] **T-013** — Sección de cobro con total en vivo
+- [~] **T-013** — Sección de cobro con total en vivo _(FUERA DE ALCANCE · 01/12/2026)_
   - Depende de: T-012 · Bloqueada por: **Q-03, Q-04**
   - Aceptación: agrega renglones desde los servicios del negocio, vacunas y
     medicinas; muestra subtotal, IVA y total actualizados al momento; permite
@@ -262,7 +262,7 @@ Progreso: **4 / 15 tareas** (1 verificada; 3 implementadas, por verificar; 2 sin
     `androidTest/.../ui/consulta/ChargeSectionTest.kt`
 
 - [ ] **T-014** — Servicio nuevo durante la consulta
-  - Depende de: T-013 · Bloqueada por: **Q-02**
+  - Depende de: T-013 · _Q-02 resuelta el 01/12/2026_
   - Aceptación: un diálogo permite crear un servicio con nombre y costo sin
     salir de la consulta; el servicio se agrega al cobro y **queda disponible
     para el negocio** después; si la creación falla, la consulta no se pierde.
@@ -308,3 +308,16 @@ cálculo entero. Es la pregunta más urgente de esta unidad.
     cerro. Se cubren los dos finales de la consulta —guardar con exito y descartar— porque los dos
     deben dejar el almacenamiento limpio, y que borrar una no toque el borrador de otra mascota,
     que puede estar a medias.
+  - 30/11/2026: `androidTest/.../data/local/ConsultationDraftDaoTest.kt`, 8 casos, corridos en
+    emulador: OK (8 tests).
+    El caso que importa es C-12, el unico que no se puede probar en memoria: se escribe el
+    borrador en una base en disco, se cierra la instancia y se abre otra sobre el mismo archivo.
+    Eso es lo que ve la app cuando Android la mata por falta de memoria y el veterinario la
+    vuelve a abrir: su diagnostico a medias tiene que seguir ahi. Una consulta se interrumpe todo
+    el tiempo y volver a teclearla desde cero es la friccion que hace que la gente deje de usar
+    la herramienta.
+    Los otros 7: upsert reemplaza en vez de duplicar, cada mascota tiene su borrador (atender dos
+    seguidas no mezcla diagnosticos), aislamiento entre cuentas aplicado por SQLite, y borrar uno
+    no toca el de la mascota de al lado, que puede estar a medias.
+  - FUERA DE ALCANCE, no pendiente. Decision de Adrian registrada en 014/Q-03 y Q-04: el cobro NO va en esta entrega, y la razon es un hecho del backend: no existe IVA ni cobro en el contrato (cero coincidencias de `tax`, `iva`, `impuesto` y `VAT` en `openapi.json`; `consultations/create` y `add-medication` no llevan total, renglones ni forma de pago). Cuando se retome: efectivo y transferencia, como enum para poder agregar tarjeta sin romper nada.
+  - FUERA DE ALCANCE, no pendiente. Decision de Adrian registrada en 014/Q-03 y Q-04: el cobro NO va en esta entrega, y la razon es un hecho del backend: no existe IVA ni cobro en el contrato (cero coincidencias de `tax`, `iva`, `impuesto` y `VAT` en `openapi.json`; `consultations/create` y `add-medication` no llevan total, renglones ni forma de pago). Cuando se retome: efectivo y transferencia, como enum para poder agregar tarjeta sin romper nada.

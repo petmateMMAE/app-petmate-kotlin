@@ -17,6 +17,9 @@ object Route {
     /** Eliminar mi cuenta, desde Perfil. */
     const val DELETE_ACCOUNT = "delete_account"
 
+    /** Ajustes: categorias de notificacion, enlaces legales y cerrar sesion (spec 017, T-008). Desde Perfil. */
+    const val SETTINGS = "settings"
+
     // ---------- Mascotas y carnet (specs 007, 008 y 009) ----------
     const val ARG_PET_ID = "petId"
     const val ARG_ALLERGY_ID = "allergyId"

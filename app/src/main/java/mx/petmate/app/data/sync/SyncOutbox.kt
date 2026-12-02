@@ -52,11 +52,17 @@ class SyncOutbox(
     }
 
     /** Marca el inicio del envio y suma un intento. */
-    suspend fun markSending(item: QueuedOperation) = withContext(dispatchers.io) {
+    suspend fun markSending(item: QueuedOperation): QueuedOperation = withContext(dispatchers.io) {
         dao.updateState(item.localId, SyncOperationState.Sending.name, item.attempts + 1, null)
+        item.copy(state = SyncOperationState.Sending, attempts = item.attempts + 1, lastError = null)
     }
 
-    /** Devuelve a la espera una operacion que fallo por un error transitorio. */
+    /**
+     * Devuelve a la espera una operacion que fallo por un error transitorio.
+     *
+     * [item] debe ser el que devolvio [markSending]: ese ya trae el intento contado. Con el que se leyo
+     * antes de enviar, el contador retrocede y la operacion nunca llega al tope de intentos.
+     */
     suspend fun markRetry(item: QueuedOperation, reason: String) = withContext(dispatchers.io) {
         dao.updateState(item.localId, SyncOperationState.Pending.name, item.attempts, reason)
     }

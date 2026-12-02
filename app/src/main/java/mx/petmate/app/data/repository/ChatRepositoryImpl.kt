@@ -105,7 +105,7 @@ class ChatRepositoryImpl @Inject constructor(
     override suspend fun send(conversationId: String, content: MessageContent): AppResult<Message> = io { owner ->
         val texto = when (content) {
             is MessageContent.Text -> content.text
-            is MessageContent.Image -> return@io AppResult.Failure(AppError.Unknown)
+            is MessageContent.Image -> return@io AppResult.Failure(AppError.Unknown())
         }
         val enviado = caller.call { bearer ->
             api.sendMessage(bearer, SendMessageRequestDto(conversationId, texto)).data
@@ -113,7 +113,7 @@ class ChatRepositoryImpl @Inject constructor(
         when (enviado) {
             is AppResult.Failure -> AppResult.Failure(enviado.error)
             is AppResult.Success -> {
-                val dto = enviado.data ?: return@io AppResult.Failure(AppError.Unknown)
+                val dto = enviado.data ?: return@io AppResult.Failure(AppError.Unknown())
                 messageDao.upsert(dto.toEntity(owner))
                 AppResult.Success(dto.toDomain())
             }
@@ -158,8 +158,9 @@ class ChatRepositoryImpl @Inject constructor(
  * La foto **no** se guarda: solo [MessageEntity.hasPhoto]. La URL viene firmada y expira, asi que
  * guardarla seria guardar una URL muerta (D-05).
  *
- * `createdAt` se guarda como milisegundos para poder ordenar e indexar; si no se puede leer, queda
- * en 0 y el orden lo sostiene `seq`, que es quien manda.
+ * `createdAt` se guarda tal cual, en el texto ISO-8601 UTC del servidor: `java.time` no existe con
+ * minSdk 24 sin desugaring, y un ISO-8601 UTC ordena igual como texto que como instante. El orden
+ * de la conversacion lo sostiene `seq` de todas formas.
  */
 internal fun MessageDto.toEntity(ownerId: String): MessageEntity = MessageEntity(
     ownerId = ownerId,
@@ -169,7 +170,7 @@ internal fun MessageDto.toEntity(ownerId: String): MessageEntity = MessageEntity
     kind = kind,
     isMine = isMine,
     text = text,
-    createdAtMillis = createdAt.toEpochMillisOrZero(),
+    createdAt = createdAt,
     hasPhoto = hasPhoto || kind == MessageDto.KIND_PHOTO,
     status = MessageStatus.Sent.name,
     localId = null,
@@ -184,13 +185,6 @@ internal fun MessageEntity.toDomain(): Message = Message(
     } else {
         MessageContent.Text(text)
     },
-    sentAt = createdAtMillis.toIsoUtc(),
+    sentAt = createdAt,
     status = runCatching { MessageStatus.valueOf(status) }.getOrDefault(MessageStatus.Sent),
 )
-
-private fun String.toEpochMillisOrZero(): Long =
-    runCatching { java.time.Instant.parse(this).toEpochMilli() }
-        .recoverCatching { java.time.OffsetDateTime.parse(this).toInstant().toEpochMilli() }
-        .getOrDefault(0L)
-
-private fun Long.toIsoUtc(): String = java.time.Instant.ofEpochMilli(this).toString()

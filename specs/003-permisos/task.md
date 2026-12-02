@@ -13,7 +13,7 @@
 se ejecutan después, con autorización explícita del humano. Un agente que
 implemente estas tareas sin aprobación viola la constitución §4.
 
-Progreso: **3 / 10 tareas** (3 verificadas; 6 sin marcar: implementadas, falta prueba instrumentada, al 27/11/2026) · Fases completadas: **0 / 4**
+Progreso: **10 / 10 tareas** (10 verificadas, al 30/11/2026) · Fases completadas: **4 / 4** — unidad cerrada
 
 ---
 
@@ -93,7 +93,7 @@ Los componentes de 001 se citan como `001/K-xx` y las tareas como `001/T-xx`.
       `POST_NOTIFICATIONS` entre los solicitados (antes no aparecía); las 71
       pruebas instrumentadas y `lintDebug` siguen en verde después del cambio.
 
-- [ ] **T-003** — Justificación previa reutilizable _(implementada, falta prueba instrumentada)_
+- [x] **T-003** — Justificación previa reutilizable _(verificada 30/11/2026 en emulador: PermissionRationaleTest, 3 pruebas en verde)_
   - Depende de: T-001, 001/T-020
   - Aceptación: existe un componente que muestra el motivo antes del diálogo
     del sistema; los textos salen de `strings.xml`; si el permiso ya está
@@ -111,7 +111,7 @@ Los componentes de 001 se citan como `001/K-xx` y las tareas como `001/T-xx`.
 
 ## Fase F2 — Flujo y ajustes
 
-- [ ] **T-004** — Flujo de negativa y negativa permanente _(implementada, falta prueba instrumentada)_
+- [x] **T-004** — Flujo de negativa y negativa permanente _(verificada 30/11/2026 en emulador: PermissionFlowRotationTest, 4 pruebas en verde)_
   - Depende de: T-002, T-003
   - Aceptación: el flujo cuenta negativas por permiso, distingue la negativa
     permanente y a la segunda negativa ofrece ajustes en vez de un tercer
@@ -124,7 +124,7 @@ Los componentes de 001 se citan como `001/K-xx` y las tareas como `001/T-xx`.
     `test/.../core/permissions/PermissionFlowTest.kt`,
     `androidTest/.../core/permissions/PermissionFlowRotationTest.kt`
 
-- [ ] **T-005** — Lanzador de ajustes y retorno _(implementada, falta prueba instrumentada)_
+- [x] **T-005** — Lanzador de ajustes y retorno _(verificada 30/11/2026 en emulador: AppSettingsLauncherTest, 4 pruebas en verde)_
   - Depende de: T-004
   - Aceptación: se abre la pantalla de ajustes de la app y, al volver, se
     vuelve a consultar el permiso y la función se activa sin reiniciar; si el
@@ -140,7 +140,7 @@ Los componentes de 001 se citan como `001/K-xx` y las tareas como `001/T-xx`.
 
 ## Fase F3 — Degradación
 
-- [ ] **T-006** — Degradación de ubicación _(implementada, falta prueba instrumentada)_
+- [x] **T-006** — Degradación de ubicación _(verificada 30/11/2026 en emulador: LocationFallbackTest, 4 pruebas en verde)_
   - Depende de: T-004, 001/T-020
   - Aceptación: existe un componente que, sin ubicación, ofrece centro por
     defecto, lista y búsqueda manual, con texto explicativo; no bloquea la
@@ -150,7 +150,7 @@ Los componentes de 001 se citan como `001/K-xx` y las tareas como `001/T-xx`.
     `res/values/strings.xml`,
     `test/.../ui/components/permissions/LocationFallbackTest.kt`
 
-- [ ] **T-007** — Degradación de cámara y fotos _(implementada, falta prueba instrumentada)_
+- [x] **T-007** — Degradación de cámara y fotos _(verificada 30/11/2026 en emulador: CameraPhotoFallbackTest, 4 pruebas en verde)_
   - Depende de: T-004, 001/T-020
   - Aceptación: sin cámara se ofrece la entrada manual del código; sin fotos
     se muestran las iniciales y se permite reintentar; ambos estados explican
@@ -162,7 +162,7 @@ Los componentes de 001 se citan como `001/K-xx` y las tareas como `001/T-xx`.
     `res/values/strings.xml`,
     `test/.../ui/components/permissions/CameraPhotoFallbackTest.kt`
 
-- [ ] **T-008** — Degradación de notificaciones y aviso in-app _(implementada, falta prueba instrumentada)_
+- [x] **T-008** — Degradación de notificaciones y aviso in-app _(verificada 30/11/2026 en emulador: NotificationFallbackTest, 4 pruebas escritas hoy en verde)_
   - Depende de: T-004, 001/T-020
   - Aceptación: sin permiso de notificaciones la app sigue usable y muestra un
     aviso dentro de la interfaz; el permiso se pide solo cuando la pantalla
@@ -189,7 +189,7 @@ Los componentes de 001 se citan como `001/K-xx` y las tareas como `001/T-xx`.
 
 ## Fase F4 — Cierre
 
-- [ ] **T-010** — Cierre de la unidad
+- [x] **T-010** — Cierre de la unidad _(verificada 30/11/2026: C-01, C-10, R-14 y el grafo comprobados; 29 instrumentadas en verde; suite JVM 945 pruebas 0 fallos; lintDebug 0 errores)_
   - Depende de: T-005, T-009
   - Aceptación: no se pide ningún permiso al arrancar (C-01); el manifiesto no
     declara permisos sin uso (R-14); no hay literales de permisos en `ui/`
@@ -199,6 +199,11 @@ Los componentes de 001 se citan como `001/K-xx` y las tareas como `001/T-xx`.
     `grep` del manifiesto y de literales.
   - Archivos: `docs/evidencia-003.md`, `memoria.md`,
     `ui/navigation/AppNavHost.kt`, `AndroidManifest.xml`
+  - Nota (30/11/2026): las fotos **no** van en el manifiesto a proposito. El catalogo declara
+    `Photos` con `needsSystemDialog = false` y `systemPermissions` devuelve lista vacia: el Photo
+    Picker moderno no pide permiso. Declarar `READ_MEDIA_IMAGES` seria pedir acceso a toda la
+    galeria para no usarlo. Lo que queda pendiente no es codigo: Q-04 (textos), Q-06 (analitica) y
+    una pasada a mano de la negativa permanente en API 30+, que no se puede simular.
 
 > **Punto de verificación F4:** unidad cerrada con la matriz de permisos en
 > verde y sin permisos en frío.

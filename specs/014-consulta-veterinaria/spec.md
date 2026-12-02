@@ -215,3 +215,33 @@ se respondieron leyendo su codigo y su contrato. Las tareas que solo dependian d
 ESTAN BLOQUEADAS.
 
 - **Q-01 RESUELTA (27/11/2026)** — 4 rutas bajo /api/v1/consultations: create, get-all, get-by-id/{id}, add-medication. Detalle en backend-petmate-sdd-aspnetcore/openapi/openapi.json (76 rutas, 132 esquemas). El backend esta TERMINADO y desplegado; el contrato completo esta ahi, no hay que preguntarle a nadie.
+
+- **Q-03 RESUELTA (01/12/2026) — el cobro NO va en esta entrega.** Decisión de
+  Adrián, y la razón es un hecho del backend: **no existe el IVA ni el cobro en
+  el contrato.** Se buscó `tax`, `iva`, `impuesto` y `VAT` en las 341 KB de
+  `openapi.json`: **cero coincidencias**. De los 132 esquemas, los únicos con
+  dinero son `ServiceRequest`, `ServiceResponse` y `PublicServiceResponse`, y
+  solo con un campo `price`. `consultations/create` y `add-medication` no llevan
+  total, ni renglones de cobro, ni forma de pago.
+  Por eso **el cobro no se muestra**: enseñar un total que el sistema no guarda
+  promete algo que no existe. Si el dueño cerrara la app, no quedaría registro
+  de nada.
+  **Qué pasa con el código que ya existe.** `TaxRate`, `ChargeLine` y
+  `ChargeSummary` están en `domain/model/` con 21 pruebas en verde, y **no los
+  usa nadie**: cero referencias en `ui/` y cero en `data/` (verificado el
+  01/12/2026). Se dejan ahí a propósito en vez de borrarlos — calculan bien y el
+  día que el backend tenga impuestos están listos— pero **que nadie los conecte
+  a una pantalla sin volver a abrir esta pregunta.**
+  Si algún día se retoma: el precio **no** incluye IVA, y es el dueño del local
+  quien decide si aplica y con qué tasa (`TaxRate` ya es configurable y por
+  omisión es `Exempt`). Falta saber dónde se guardaría esa preferencia, porque
+  hoy no hay campo en el servidor.
+
+- **Q-04 RESUELTA (01/12/2026)** — Formas de pago: **efectivo y transferencia**
+  (decisión de Adrián; sin tarjeta). **No se implementa en esta entrega** por lo
+  mismo que Q-03: `consultations/create` no tiene campo de forma de pago, así
+  que no hay dónde registrarla. Cuando se retome, va como enum para poder
+  agregar tarjeta después sin romper nada.
+
+- **Q-02 RESUELTA (01/12/2026)** — El mismo endpoint: solo existe `services/create` (mas get-all, update y delete).
+- **Q-05 RESUELTA (01/12/2026)** — Texto libre: `MedicationRequest` es name, dose, frequency, duration e instructions, todos texto y todos opcionales.

@@ -79,7 +79,7 @@ Puerta de calidad de toda tarea que toque código:
     `test/.../data/sharing/remote/ShareContractTest.kt`
 
 - [ ] **T-004** — Directorio de negocios y opción "cualquier veterinaria" _(implementada, falta prueba instrumentada)_
-  - Depende de: T-001, 001/T-012 · Bloqueada por: **Q-07, Q-08**
+  - Depende de: T-001, 001/T-012 · _Q-07 resuelta el 01/12/2026_
   - Aceptación: el selector muestra los negocios del directorio con nombre y
     tipo, más la opción "cualquier veterinaria"; no permite crear ni editar
     negocios; hay estado vacío y error.
@@ -119,8 +119,8 @@ Puerta de calidad de toda tarea que toque código:
   - Archivos: `ui/sharing/QrRenderer.kt`, `data/sharing/ShareCache.kt`,
     `test/.../ui/sharing/QrRendererTest.kt`
 
-- [ ] **T-007** — Regeneración e invalidación
-  - Depende de: T-003, T-006 · Bloqueada por: **Q-04, Q-05, Q-06**
+- [x] **T-007** — Regeneración e invalidación _(01/12/2026)_
+  - Depende de: T-003, T-006 · _Q-04/Q-05/Q-06 resueltas el 01/12/2026_
   - Aceptación: regenerar emite un token nuevo e invalida el anterior; el
     anterior ya no resuelve contenido; se respeta el máximo de QR vigentes.
   - Verificación: `./gradlew test` con dos emisiones (C-05).
@@ -162,7 +162,7 @@ Puerta de calidad de toda tarea que toque código:
 
 ## Fase F5 — Cierre
 
-- [ ] **T-010** — Matriz de pruebas de compartir
+- [x] **T-010** — Matriz de pruebas de compartir _(30/11/2026)_
   - Depende de: T-007, T-008, T-009
   - Aceptación: una suite cubre selección, alergias obligatorias, expiración,
     regeneración, caché sin red, secciones autorizadas y auditoría; el
@@ -198,3 +198,14 @@ T-004 (Q-07, Q-08), T-007 (Q-04, Q-05, Q-06), T-008 (Q-09, Q-10).
 
 Esas preguntas deben resolverse con el responsable del backend y con el equipo
 antes de ejecutar las tareas correspondientes.
+  - 30/11/2026: `test/.../sharing/ShareMatrixTest.kt`, 12 pruebas. Las suites de ShareSections,
+    ShareExpiry y ShareAuditLogger ya probaban cada pieza por separado; esta prueba la COSTURA, que
+    es donde un sistema de compartir con sus tres partes correctas puede filtrar datos igual.
+    Lo que cubre: las alergias no son una casilla desmarcable (no hay validacion que quitar,
+    simplemente no existe la opcion en el enum, G-02); lo que viaja en el QR es una llave y no el
+    historial, asi que fotografiar el QR de otro no da acceso a nada sin pasar por el servidor
+    (C-11); lo que el dueno marco es exactamente lo que se pide, ni una seccion de mas; una fecha
+    ilegible o ausente no se toma por vigente, para que un servidor que manda basura no se
+    convierta en un permiso eterno.
+  - 01/12/2026: `test/.../domain/sharing/RegenerateShareTest.kt`, 4 casos. El criterio se cumple POR COMPOSICION y no se creo `RegenerateShareUseCase`: quien invalida el QR viejo es el servidor (`Pet.RegenerateQr` hace `Qr = PetQr.Generate()`, REEMPLAZA el valor; por eso el maximo de QR vigentes por mascota es 1) y alli esta anclado: `Regenerate_qr_replaces_token_and_code_and_the_old_ones_stop_being_current` (PetEndpointsTests) y, en el escaneo, el codigo viejo responde 404 y el permiso viejo 403. Un caso de uso seria un envoltorio sin comportamiento propio, y el ViewModel ya ignora el segundo toque (`if (isBusy) return`).
+    Lo que si le toca a la app y la prueba comprueba: dos regeneraciones seguidas entregan cada una un token NUEVO sin reutilizar uno viejo y sin reintentos propios (3 peticiones exactas); un fallo no devuelve ningun QR; y el QR NUNCA se guarda en el telefono (ni una columna de `data/local` lo menciona), asi que no queda un token viejo en disco. Deuda de nombres: la spec nombra un archivo que no existe.

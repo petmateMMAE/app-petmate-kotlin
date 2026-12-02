@@ -91,7 +91,7 @@ Progreso: **3 / 13 tareas** (3 verificadas, al 27/11/2026)
     `test/.../data/repository/ChatRepositoryImplTest.kt`
 
 - [ ] **T-006** — Envío con moderación y cola
-  - Depende de: T-005 · Bloqueada por: **Q-04** (límite de fotos)
+  - Depende de: T-005 · _Q-04 resuelta el 01/12/2026_
   - Aceptación: `SendMessageUseCase` **modera antes de encolar** (D-03); si el
     contenido se rechaza, no se encola y se explica; sin conexión el mensaje
     entra a la cola de 005 con clave de idempotencia y se marca pendiente; al
@@ -154,7 +154,7 @@ Progreso: **3 / 13 tareas** (3 verificadas, al 27/11/2026)
 ## Fase F5 — Fotos
 
 - [ ] **T-011** — Adjuntar fotos moderadas
-  - Depende de: T-010 · Bloqueada por: **Q-04**
+  - Depende de: T-010 · _Q-04 resuelta el 01/12/2026_
   - Aceptación: se puede adjuntar una foto desde cámara o galería pidiendo el
     permiso según 003; la foto pasa por moderación antes de subirse; una foto
     rechazada no se envía y se explica sin perder el resto del mensaje; las

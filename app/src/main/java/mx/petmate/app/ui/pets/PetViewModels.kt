@@ -111,6 +111,8 @@ data class PetFormUiState(
     val breed: String = "",
     val sex: PetSex = PetSex.Unknown,
     val birthDate: String? = null,
+    /** Foto de la mascota que se edita (007/T-005). En un alta no hay foto todavia. */
+    val photoUrl: String? = null,
     val errors: Map<PetRules.Field, UiText> = emptyMap(),
     val isSaving: Boolean = false,
     val message: UiText? = null,
@@ -138,7 +140,7 @@ class PetFormViewModel @Inject constructor(
         when (val result = repository.getPet(id)) {
             is AppResult.Success -> _uiState.update {
                 val p = result.data
-                it.copy(isLoading = false, name = p.name, species = p.species, breed = p.breed.orEmpty(), sex = p.sex, birthDate = p.birthDate)
+                it.copy(isLoading = false, name = p.name, species = p.species, breed = p.breed.orEmpty(), sex = p.sex, birthDate = p.birthDate, photoUrl = p.photoUrl)
             }
             is AppResult.Failure -> _uiState.update { it.copy(isLoading = false, message = result.error.toPetUiText()) }
         }

@@ -194,3 +194,11 @@ Play, la instala y la usa.
 - [ ] Supuesto 3 confirmado: esta unidad arranca en paralelo, no al final.
 - [ ] Preguntas abiertas con dueño, en especial Q-01 y Q-03.
 - [ ] **Aprobada para pasar a `plan.md`.**
+
+
+## Preguntas resueltas (publicacion en Play, respuesta de Eduardo)
+
+- **Q-02 RESUELTA (01/12/2026)** — La cuota la cubre la cuenta personal de desarrollador de Eduardo.
+- **Q-04 RESUELTA (01/12/2026)** — La landing ya esta publicada en petmatemx.netlify.app y Play ya acepto la URL de la politica. No bloquea nada. Pendiente (0.1.2): el texto de privacidad que muestra la app debe coincidir con el de la landing.
+- **Q-06 RESUELTA (01/12/2026)** — La llave de subida `petmate-upload.jks` (alias `upload`) se genero el 05/11 y la resguarda Eduardo en su equipo, fuera del repositorio. El riesgo es menor de lo que decia la tarea: la app usa Firma de apps de Play, asi que la llave que firma la app final la guarda Google; la nuestra es solo de subida y, si se pierde, Play Console permite pedir que la restablezcan. SIGUE PENDIENTE hacer una segunda copia cifrada fuera de ese equipo (USB cifrada o nube privada) con la contrasena aparte, en un gestor de contrasenas, nunca junto al .jks.
+- **Q-07 RESUELTA (01/12/2026)** — Solo Mexico en la primera publicacion.

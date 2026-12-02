@@ -204,3 +204,7 @@ ESTAN BLOQUEADAS.
 
 - **Q-01 RESUELTA (27/11/2026)** — POST /api/v1/scans/resolve, recibe { code } y devuelve la ficha. Los negocios atendidos salen de GET /api/v1/scans/get-attended.
 - **Q-04 RESUELTA (27/11/2026)** — El codigo corto es el campo qrCode que devuelve pets/get-qr/{id}, el mismo que recibe scans/resolve en { code }.
+
+- **Q-02 RESUELTA (01/12/2026)** — Filtra el backend: `businesses/get-nearby` acepta latitude, longitude, radiusKm, `types`, search, page y pageSize. No hay nada que cambiar.
+
+- **Q-05 RESUELTA (01/12/2026) — DECISION DEL EQUIPO, apoyada en el contrato: un tipo por negocio, se queda asi.** El contrato da un solo `type` por negocio (`BusinessResponse`), asi que el caso de un negocio con veterinaria y estetica a la vez no existe hoy. Si algun dia el backend admite varios tipos, se reabre.

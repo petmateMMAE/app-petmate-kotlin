@@ -54,7 +54,7 @@ Puerta de calidad de toda tarea que toque código:
     `domain/pets/usecase/SavePetUseCase.kt`,
     `test/.../domain/pets/PetAgeTest.kt`
 
-- [ ] **T-002** — Entidad, DAO y migración de Room _(implementada, falta prueba instrumentada)_
+- [x] **T-002** — Entidad, DAO y migración de Room _(PetStorageTest 6/6; migración 5→6 en PetMateDatabaseMigrationTest 3/3 y RoomMigrationsRegisteredTest 4/4; solo se prueba 5→6, falta exportSchema para las futuras)_
   - Depende de: T-001, 001/T-011 · Requiere autorización de esquema
   - Aceptación: existe `PetEntity` con su DAO; el `Flow` de la lista filtra por
     usuario y por activo; la migración se prueba desde la versión anterior; el
@@ -97,8 +97,36 @@ Puerta de calidad de toda tarea que toque código:
 
 ## Fase F3 — Foto
 
-- [ ] **T-005** — Selección de foto con permisos
-  - Depende de: T-001, 003/T-007 · Requiere autorización de Coil
+- [ ] **T-005** — Selección de foto con permisos _(a medias: ver abajo)_
+  - Depende de: T-001, 003/T-007
+  - **AUTORIZACIÓN REGISTRADA (27/11/2026).** Adrián autorizó `coil-compose`.
+    Se agregó al catálogo como `coil = "3.6.3"` con dos artefactos,
+    `io.coil-kt.coil3:coil-compose` y `io.coil-kt.coil3:coil-network-okhttp`,
+    porque Coil 3 no trae red por omisión. Se comprobó en Maven Central que
+    `coil-network-okhttp:3.6.3` depende de **OkHttp 4.12.0**, la misma del
+    catálogo: no sube OkHttp ni afecta a Retrofit. El cargador de red se
+    registra solo por ServiceLoader, así que no hay código de arranque.
+  - **Hecho:** la foto remota se muestra. `PetAvatar` elige entre `photoUrl` y
+    la imagen local, y las imágenes locales quedan como marcador de posición y
+    como respaldo si la descarga falla, así que un error de red no deja hueco.
+    Conectada en la tarjeta de la lista, el encabezado del carnet, el avatar
+    del QR y el formulario (se añadió `photoUrl` a `PetFormUiState`).
+    Respaldado por `androidTest/.../ui/pets/PetAvatarTest.kt`, 4 casos.
+  - **Falta, y por qué:** el selector de galería o cámara (`PetPhotoPicker.kt`)
+    no está escrito. La galería se puede hacer entera en `ui/` con
+    `PickVisualMedia`, que no pide permiso. **La cámara no**: `TakePicture`
+    necesita un `FileProvider` declarado en `AndroidManifest.xml` con su
+    `file_paths.xml`, y eso sale de `ui/`. Decidir quién lo agrega antes de
+    seguir.
+  - **Decisión del 27/11/2026 sobre de dónde sale la foto:** se usa el campo
+    `photoUrl` de `PetResponse`, no el contenedor privado. El backend tiene
+    los dos caminos: `photoUrl` es una URL HTTPS que el cliente manda y guarda,
+    y además existen `upload-photo/{id}` y `get-photo-url/{id}`, que guardan en
+    un contenedor **privado** y devuelven una URL **firmada y con expiración**
+    (`PetPhotoResponse(petId, url, expiresAt)`, pm-081). El segundo camino es
+    el que el backend diseñó para mascotas, pero `pets/get-photo-url` **no está
+    en `PetApiService`** y añadirlo es `data/`. Hay precedente de cómo se hace:
+    el chat ya resuelve lo mismo con `messages/get-photo-url`. Queda para T-006.
   - Aceptación: se puede elegir de galería o cámara; si el permiso se niega, se
     usa el componente de degradación de 003; `coil-compose` se agrega al
     catálogo con autorización previa; la imagen se muestra en la tarjeta y en
@@ -219,10 +247,12 @@ Puerta de calidad de toda tarea que toque código:
 | F4 Presentación | T-007 … T-010 | Lista, formulario, borrado y navegación |
 | F5 Cierre | T-011 … T-013 | Estados, matriz y evidencia |
 
-**Tareas bloqueadas por preguntas abiertas:** T-005 (Q-05), T-012 (Q-03, Q-07, Q-10).
+**Tareas bloqueadas por preguntas abiertas:** T-012 (Q-03, Q-07, Q-10).
 
-Q-01, Q-02, Q-04, Q-06, Q-08 y Q-09 quedaron resueltas contra el backend ya
-terminado el 27/11/2026; sus tareas ya no están bloqueadas.
+Q-01, Q-02, Q-04, Q-05, Q-06, Q-08 y Q-09 quedaron resueltas contra el backend
+ya terminado el 27/11/2026; sus tareas ya no están bloqueadas. T-005 ya no
+espera a Q-05 ni a la autorización de Coil: lo que le falta es la cámara, por
+el `FileProvider` del manifiesto.
 
 Esas preguntas deben resolverse con el responsable del backend y con el equipo
 antes de ejecutar las tareas correspondientes.

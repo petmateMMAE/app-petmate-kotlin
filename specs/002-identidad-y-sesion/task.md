@@ -186,7 +186,7 @@ tareas de esta unidad.
     `test/.../data/identity/repository/IdentityRepositoryTest.kt`
 
 - [ ] **T-010** — Logout local-first e invalidación pendiente
-  - Depende de: T-009, T-007 · Bloqueada por: **Q-06**
+  - Depende de: T-009, T-007 · _Q-06 resuelta el 01/12/2026_
   - Aceptación: el logout borra primero lo local y cambia el estado a sin
     sesión; después intenta invalidar en el servidor; sin red, deja una marca
     pendiente y la reintenta en el siguiente arranque con red; la interfaz no
@@ -218,7 +218,7 @@ tareas de esta unidad.
     `test/.../ui/identity/WelcomeTest.kt`
 
 - [ ] **T-012** — Pantalla de alta _(implementada, falta prueba instrumentada)_
-  - Depende de: T-003, T-006, T-011 · Bloqueada por: **Q-02, Q-07, Q-09**
+  - Depende de: T-003, T-006, T-011 · Bloqueada por: **Q-02**
   - Aceptación: pide correo y contraseña, exige aceptar el aviso de privacidad
     y muestra su enlace; no continúa sin aceptación; con un servidor lento
     muestra estado de carga antes de 300 ms; los errores son comprensibles.
@@ -230,7 +230,7 @@ tareas de esta unidad.
   - Nota: los datos del alta y la URL del aviso dependen de Q-02, Q-07 y Q-09.
 
 - [ ] **T-013** — Pantalla de verificación
-  - Depende de: T-003, T-012 · Bloqueada por: **Q-03**
+  - Depende de: T-003, T-012 · _Q-03 resuelta el 01/12/2026_
   - Aceptación: acepta un código de 6 dígitos, permite reenviar y muestra el
     estado y el temporizador que devuelve el servidor; un código incorrecto o
     expirado no activa la sesión; no se inventan tiempos locales.
@@ -240,7 +240,7 @@ tareas de esta unidad.
     `test/.../ui/identity/VerificationTest.kt`
 
 - [ ] **T-014** — Pantalla de login _(implementada, falta prueba instrumentada)_
-  - Depende de: T-004, T-006, T-011 · Bloqueada por: **Q-04, Q-10**
+  - Depende de: T-004, T-006, T-011 · Bloqueada por: **Q-10**
   - Aceptación: autentica con correo y contraseña; credenciales inválidas y
     correo inexistente muestran el mismo mensaje; con servidor lento muestra
     carga antes de 300 ms; sin red muestra un error comprensible y no cierra
@@ -251,7 +251,7 @@ tareas de esta unidad.
     `test/.../ui/identity/LoginTest.kt`
 
 - [ ] **T-015** — Pantalla de recuperación
-  - Depende de: T-004, T-006, T-011 · Bloqueada por: **Q-08**
+  - Depende de: T-004, T-006, T-011 · _Q-08 resuelta el 01/12/2026_
   - Aceptación: solicita la recuperación por correo y muestra la misma
     respuesta exista o no la cuenta; el flujo sigue lo que defina Q-08; no
     revela si el correo está registrado.

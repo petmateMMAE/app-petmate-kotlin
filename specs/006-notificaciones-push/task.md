@@ -51,7 +51,7 @@ Puerta de calidad de toda tarea que toque código:
     `test/.../domain/push/NotificationPreferencesTest.kt`
 
 - [ ] **T-002** — Contrato y parser del payload
-  - Depende de: T-001 · Bloqueada por: **Q-01**
+  - Depende de: T-001 · _Q-01 resuelta el 01/12/2026_
   - Aceptación: existe un contrato de mensaje con categoría, destino y clave de
     evento; el parser descarta un payload inválido o con campos prohibidos y no
     cierra la app; hay pruebas con mensajes válidos, incompletos y malformados.
@@ -86,7 +86,7 @@ Puerta de calidad de toda tarea que toque código:
     `test/.../data/push/NotificationPresenterTest.kt`
 
 - [ ] **T-005** — Deduplicación por clave de evento
-  - Depende de: T-003 · Bloqueada por: **Q-08**
+  - Depende de: T-003 · _Q-08 resuelta el 01/12/2026_
   - Aceptación: un mensaje con una clave ya mostrada se ignora; dos eventos
     distintos con el mismo texto se muestran ambos; hay prueba con entrega
     duplicada.
@@ -101,7 +101,10 @@ Puerta de calidad de toda tarea que toque código:
 ## Fase F3 — Destinos
 
 - [ ] **T-006** — Deep links a las pantallas
-  - Depende de: T-002, 001/T-022 · Bloqueada por: **Q-07**
+  - Depende de: T-002, 001/T-022
+  - ~~Bloqueada por: **Q-07**~~ · **Q-07 resuelta el 01/12/2026**: esquema propio
+    `petmate://<seccion>/<id>`, no enlaces HTTPS. Ver el spec para el por qué (el QR no trae URL y
+    el dominio no existe). Falta el `intent-filter` con `scheme="petmate"` en el manifiesto.
   - Aceptación: cada categoría abre su destino (mascota/carnet, chat,
     seguimiento, mapa); un destino desconocido abre el inicio sin cerrar la
     app; las rutas son tipadas.
@@ -124,8 +127,29 @@ Puerta de calidad de toda tarea que toque código:
   - Archivos: `data/push/NotificationPreferencesStore.kt`,
     `test/.../data/push/NotificationPreferencesStoreTest.kt`
 
-- [ ] **T-008** — Sincronización de preferencias con el servidor
-  - Depende de: T-007 · Bloqueada por: **Q-02**
+- [x] **T-008** — Sincronización de preferencias con el servidor
+  - Depende de: T-007 · **Q-02 RESUELTA el 27/11/2026**: ya no bloquea
+  - Estado (30/11/2026): cerrada. `NotificationSettingsApiService`,
+    `NotificationSettingsMapper`, `PreferencesSync` y el proveedor en
+    `NetworkModule`. **7 pruebas en verde** con doble de API contando
+    peticiones y leyendo el cuerpo.
+    **Dos hallazgos del contrato real** (verificados contra `openapi.json`):
+    1. `notification-settings/update` es **`PUT`, no POST**. Como POST el
+       backend responde 405.
+    2. Los nombres **no coinciden** con las categorías de la app: el servidor
+       usa `vaccines`, `reviews`, `chat`, `followups`; la app tiene `health`,
+       `followup`, `chat`, `news`, `security`. El mapeo está en
+       `NotificationSettingsMapper`, con la tabla escrita en su KDoc.
+       `News` y `Security` **no se sincronizan**: el servidor no tiene dónde
+       guardarlas. `Security` no importa (no se puede apagar, A-09) y `News`
+       viene apagada por omisión, así que el caso molesto no ocurre.
+       `reviews`, `sound` y `reminderDaysBefore` se **conservan** tal como
+       vinieron: pisarlos con valores inventados borraría ajustes que la
+       persona configuró en otro lado. Hay prueba de eso.
+    **El teléfono manda**: se guarda local y después se envía. Si el envío
+    falla, el cambio queda aplicado y pendiente de reintento; y un `pull` con
+    un cambio pendiente **envía en vez de leer**, porque leer sobreescribiría
+    con un valor viejo justo lo que la persona acaba de cambiar sin red.
   - Aceptación: al cambiar una preferencia se envía al servidor; si falla,
     queda pendiente y se reintenta; el servidor recibe el mismo valor que ve el
     usuario.

@@ -30,6 +30,13 @@ coroutines = "1.9.0"
 mockk = "1.13.13"
 turbine = "1.2.0"
 osmdroid = "6.1.20"
+# Imagenes remotas de las fotos de mascotas (007/T-005). Autorizado por Adrian el 27/11/2026.
+# Coil 2.7.0 y no la 3.x: la 3.x arrastra Compose 1.12.0, que exige AGP 9.1.0 y el proyecto usa
+# 8.9.1, asi que rompia `checkDebugAarMetadata` y nadie podia compilar (bajada el 27/11/2026,
+# autorizada por Adrian). La 2.7.0 es la ultima linea compatible con Compose 1.7.x y AGP 8.x.
+# Depende de OkHttp 4.12.0, la misma del catalogo: no sube OkHttp
+# ni afecta a Retrofit. El cargador de red se registra solo por ServiceLoader, sin codigo de arranque.
+coil = "2.7.0"
 zxing = "3.5.3"
 zxingEmbedded = "4.3.0"
 
@@ -77,6 +84,9 @@ androidx-security-crypto = { group = "androidx.security", name = "security-crypt
 
 # Mapas: OpenStreetMap sin API key ni tarjeta (spec 010, Q-07)
 osmdroid-android = { group = "org.osmdroid", name = "osmdroid-android", version.ref = "osmdroid" }
+coil-compose = { group = "io.coil-kt", name = "coil-compose", version.ref = "coil" }
+# En Coil 2 el cargador de red ya viene en coil-compose; no hay artefacto aparte.
+coil-okhttp = { group = "io.coil-kt", name = "coil", version.ref = "coil" }
 zxing-core = { group = "com.google.zxing", name = "core", version.ref = "zxing" }
 zxing-android-embedded = { group = "com.journeyapps", name = "zxing-android-embedded", version.ref = "zxingEmbedded" }
 

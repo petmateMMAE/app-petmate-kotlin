@@ -39,6 +39,7 @@ object DatabaseModule {
                 PetMateDatabase.MIGRATION_2_3,
                 PetMateDatabase.MIGRATION_3_4,
                 PetMateDatabase.MIGRATION_4_5,
+                PetMateDatabase.MIGRATION_5_6,
             )
             .build()
 

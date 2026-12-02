@@ -209,3 +209,5 @@ ESTAN BLOQUEADAS.
 
 - **Q-01 RESUELTA (27/11/2026)** — conversations (get-all, mark-read, reopen) y messages (get-all, send, send-photo, get-photo-url).
 - **Q-02 RESUELTA (27/11/2026)** — Por CURSOR. MessageResponse trae un campo seq que sirve de cursor estable; no pagines por fecha.
+
+- **Q-04 RESUELTA (01/12/2026)** — Una foto por mensaje (`messages/send-photo`, singular), maximo 1 MB (`ImageRules.MaxChatPhotoBytes`; la de mascota es 2 MB y la de negocio 1 MB). Formatos JPEG, PNG y WebP, reconocidos por bytes magicos.

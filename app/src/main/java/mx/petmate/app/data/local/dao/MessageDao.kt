@@ -27,14 +27,14 @@ interface MessageDao {
      */
     @Query(
         "SELECT * FROM messages WHERE ownerId = :ownerId AND conversationId = :conversationId " +
-            "ORDER BY seq = 0, seq ASC, createdAtMillis ASC",
+            "ORDER BY seq = 0, seq ASC, createdAt ASC",
     )
     fun observeConversation(ownerId: String, conversationId: String): Flow<List<MessageEntity>>
 
     /** La misma consulta, de una sola vez. */
     @Query(
         "SELECT * FROM messages WHERE ownerId = :ownerId AND conversationId = :conversationId " +
-            "ORDER BY seq = 0, seq ASC, createdAtMillis ASC",
+            "ORDER BY seq = 0, seq ASC, createdAt ASC",
     )
     suspend fun getConversation(ownerId: String, conversationId: String): List<MessageEntity>
 
@@ -57,7 +57,7 @@ interface MessageDao {
     /** Los que aun no salieron del telefono, del mas viejo al mas nuevo: el orden en que se reintentan. */
     @Query(
         "SELECT * FROM messages WHERE ownerId = :ownerId AND status = :status " +
-            "ORDER BY createdAtMillis ASC",
+            "ORDER BY createdAt ASC",
     )
     suspend fun byStatus(ownerId: String, status: String): List<MessageEntity>
 

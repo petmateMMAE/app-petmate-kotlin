@@ -56,7 +56,7 @@ Los componentes de 001 se citan como `001/K-xx` y los de 002 como `002/ID-xx`.
     `test/.../domain/moderation/ModerationVerdictTest.kt`
 
 - [ ] **T-002** — Cliente del backend y DTOs
-  - Depende de: T-001, 001/T-012 · Bloqueada por: **Q-01**
+  - Depende de: T-001, 001/T-012 · _Q-01 resuelta el 01/12/2026_
   - Aceptación: existe un cliente que envía texto, imagen o video al endpoint
     del backend y mapea la respuesta a `ModerationVerdict`; las rutas y los
     campos salen del contrato acordado; hay pruebas de serialización con
@@ -104,7 +104,7 @@ Los componentes de 001 se citan como `001/K-xx` y los de 002 como `002/ID-xx`.
     `test/.../data/moderation/InlineTextModeratorTest.kt`
 
   - 27/11/2026: `InlineTextModerator` con 4 pruebas. Modera ANTES de guardar: al reves, un texto rechazado ya habria quedado en la base, con la ventana en la que alguien pudo leerlo. Una de las pruebas verifica justo ese orden. Si el servicio falla no se guarda (R-08).
-- [ ] **T-005** — Moderación de texto diferida al sincronizar
+- [x] **T-005** — Moderación de texto diferida al sincronizar _(30/11/2026)_
   - Depende de: T-004, 005/T-009 (contrato de sincronización)
   - Aceptación: sin red, el texto se guarda marcado como pendiente; al
     sincronizar se modera antes de enviar; si se rechaza, queda marcado como
@@ -125,6 +125,15 @@ Los componentes de 001 se citan como `001/K-xx` y los de 002 como `002/ID-xx`.
 
 ## Fase F3 — Archivos
 
+  - 30/11/2026: `DeferredTextModerator` + `ModerationState`, 6 pruebas con el ciclo completo.
+    El caso real es el dueno escribiendo una nota en el veterinario, sin senal: el texto se guarda
+    como Pending —se ve en su telefono pero no ha salido— y al volver la red se modera ANTES de
+    enviarse.
+    Tres reglas con su razon: nada sale sin veredicto, porque un pendiente que se enviara "ya
+    esperamos bastante" convertiria quedarse sin red en la forma de saltarse la moderacion; lo
+    rechazado se CONSERVA, porque borrarlo es perder lo que el usuario escribio sin decirle que
+    paso; y Pending y Rejected son estados distintos, porque "todavia no se revisa" no es lo
+    mismo que "no se puede publicar" y mezclarlos hace que alguien borre algo que solo esperaba.
 - [x] **T-006** — Moderación de imagen antes de subir _(27/11/2026)_
   - Depende de: T-003, 001/T-012
   - Aceptación: la imagen se modera antes de la subida; el aprobado se sube una
@@ -163,7 +172,7 @@ Los componentes de 001 se citan como `001/K-xx` y los de 002 como `002/ID-xx`.
     dia se agrega el video, `ImageModerator` ya tiene la forma a copiar y `ModerationGateway` ya
     declara `moderateVideo`, que hoy devuelve NotValidated — es decir, sin video no se sube nada,
     que es el comportamiento seguro.
-- [ ] **T-008** — Fail-closed, timeout e idempotencia
+- [x] **T-008** — Fail-closed, timeout e idempotencia _(30/11/2026)_
   - Depende de: T-004, T-006 · Bloqueada por: **Q-04**
   - Aceptación: timeout, 5xx y respuesta ambigua se traducen a "no validado" y
     bloquean la publicación; cada solicitud lleva una clave de idempotencia
@@ -175,6 +184,17 @@ Los componentes de 001 se citan como `001/K-xx` y los de 002 como `002/ID-xx`.
     `data/moderation/ModerationIdempotency.kt`,
     `test/.../data/moderation/ModerationRetryPolicyTest.kt`
 
+  - 30/11/2026: `ModerationRetryPolicy`, 9 pruebas. **Q-04 resuelta sin inventar numeros**: los
+    tiempos salen de lo que el proyecto ya decidio para la red en 001/T-033 (`RetryInterceptor`):
+    3 intentos con espera creciente. El fallo es el mismo —la red o el servicio— y tener dos
+    politicas distintas solo hace que una se olvide al cambiar la otra. El tiempo de espera son
+    10 s, que es lo que una persona tolera mirando la pantalla antes de volver a tocar el boton.
+    Fail-closed: timeout, 5xx, corte de red, respuesta ambigua y 4xx terminan TODOS en
+    NotValidated. Una prueba recorre el enum entero para que un fallo nuevo no pueda nacer
+    aprobando por descuido.
+    Idempotencia: la clave lleva el usuario ademas del contenido, porque "Vacunado hoy" lo
+    escriben muchos y sin eso uno recibiria el veredicto de otro. La clave es hexadecimal y no
+    revela el texto: viaja en una cabecera y puede acabar en un log del servidor.
 - [x] **T-009** — Auditoría sin contenido _(27/11/2026)_
   - Depende de: T-003, 001/T-006
   - Aceptación: se registran tipo, resultado, duración e identificador opaco;

@@ -188,21 +188,21 @@ class ArchitectureLayersTest {
         const val PROVEEDOR_DE_DISPATCHERS = "core/coroutines/DispatcherProvider.kt"
 
         /**
-         * Violaciones de la regla 2 que ya existian al escribir esta prueba (27/11/2026).
+         * **Vacia desde el 30/11/2026: las dos violaciones que habia se corrigieron** (001/T-026).
          *
-         * Las dos estan en `ui/`, que es territorio de Eduardo, y corregirlas significa cambiar
-         * sus pantallas: no se tocan desde aqui. Quedan anotadas para que la prueba proteja contra
-         * violaciones **nuevas** en vez de estar en rojo por estas dos, y para que no se olviden.
+         * Eran las que la lista anotaba el 27/11, con su arreglo ya escrito aqui, y se hizo tal
+         * cual:
+         *  - `ShareDuration.label()` era presentacion viviendo en `data/repository`. Se movio a
+         *    `ui/business/ShareDurationLabels.kt` y ahora devuelve `@StringRes` en vez de texto
+         *    incrustado, siguiendo el precedente de `FollowUpStatus.label()`.
+         *  - `SamplePetRepository` se importaba entero para leer dos constantes de id. Los ids
+         *    pasaron a `domain/model/Pet.kt` (`SamplePetIds`), que es donde pueden verlos las dos
+         *    capas; el repositorio los reexporta para no tocar cada uso.
          *
-         * Que hay que hacer con cada una:
-         *  - `label` es una funcion de presentacion que vive en `data/repository`; su lugar es
-         *    `ui/` o un mapper de `domain`.
-         *  - `SamplePetRepository` es un repositorio concreto usado desde un componente de
-         *    Compose; deberia llegar por un caso de uso o como parametro de vista previa.
+         * **Mantenerla vacia.** Si aparece una violacion nueva, la regla 2 falla y eso es lo
+         * correcto: agregar una entrada aqui es aceptar deuda, no arreglarla, y solo vale con la
+         * fecha y el motivo escritos.
          */
-        val EXCEPCIONES_UI_IMPORTA_DATA = listOf(
-            "ui/business/OwnerBusinessScreens.kt",
-            "ui/pets/PetComponents.kt",
-        )
+        val EXCEPCIONES_UI_IMPORTA_DATA = emptyList<String>()
     }
 }

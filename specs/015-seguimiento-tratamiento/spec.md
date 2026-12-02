@@ -201,3 +201,6 @@ se respondieron leyendo su codigo y su contrato. Las tareas que solo dependian d
 ESTAN BLOQUEADAS.
 
 - **Q-01 RESUELTA (27/11/2026)** — 5 rutas bajo /api/v1/followups: create, get-all, get-by-consultation/{id}, add-note y el cambio de estado. Detalle en backend-petmate-sdd-aspnetcore/openapi/openapi.json (76 rutas, 132 esquemas). El backend esta TERMINADO y desplegado; el contrato completo esta ahi, no hay que preguntarle a nadie.
+
+- **Q-02 RESUELTA (01/12/2026)** — No hay disparador de notificacion en el seguimiento: la app no dispara nada. Lee el estado que el backend ya decidio, que viene en `FollowupResponse.isOverdue`. (Se reviso el contrato y el handler; si el backend llegara a notificar por su cuenta seria cosa del servidor.)
+- **Q-03 RESUELTA (01/12/2026)** — Puede quedar vacia: `CreateFollowupRequest.nextReviewInDays` es nullable.

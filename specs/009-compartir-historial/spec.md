@@ -222,3 +222,8 @@ ESTAN BLOQUEADAS.
 
 - **Q-01 RESUELTA (27/11/2026)** — GET /api/v1/pets/get-qr/{id} devuelve { petId, qrToken, qrCode }. POST /api/v1/pets/regenerate-qr/{id} lo renueva. El escaner canjea con POST /api/v1/scans/resolve, que recibe { code }.
 - **Q-07 RESUELTA (27/11/2026)** — El directorio es /api/v1/businesses (9 rutas). Para el selector sirve businesses/get-nearby, el mismo del mapa.
+
+- **Q-04 RESUELTA (01/12/2026)** — No. No existe endpoint de revocacion: de acceso solo hay `access-grants/create`. El unico recurso es regenerar el QR de la mascota. La pantalla no debe prometer "revocar a este negocio": es "invalidar para todos".
+- **Q-05 RESUELTA (01/12/2026)** — El anterior muere de inmediato: `Pet.RegenerateQr` hace `Qr = PetQr.Generate()`, reemplaza el valor, no conviven dos.
+- **Q-06 RESUELTA (01/12/2026)** — Uno. El QR es permanente por mascota (`pets/get-qr/{id}`, singular) y se reemplaza al regenerar. Lo que puede haber en plural son los permisos de acceso (`access-grants`), cada uno con su `expiresAt`; son cosas distintas y conviene no confundirlas en la interfaz.
+- **Q-08 RESUELTA (01/12/2026)** — Cualquier negocio que escanee. `AccessGrantResponse.businessId` es nullable y ese nulo significa "sin negocio concreto"; el backend no filtra por tipo al resolver el escaneo. Solo veterinarias seria un cambio de backend.

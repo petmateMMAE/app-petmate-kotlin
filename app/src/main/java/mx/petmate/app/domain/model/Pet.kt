@@ -59,3 +59,19 @@ data class PetQr(
     val token: String,
     val shortCode: String,
 )
+
+/**
+ * Ids de las mascotas de ejemplo del modo demo (001/T-026).
+ *
+ * Viven en `domain` porque los usan **las dos** capas: `data` las construye en
+ * `SamplePetRepository` y `ui` les pone su foto de la maqueta en `petPhoto`. Estaban en el
+ * repositorio, lo que obligaba a `ui` a importar `data` y era una de las dos violaciones de la
+ * regla «ui no importa data» que tenia abierta 001/T-026.
+ *
+ * Son una sola fuente de verdad a proposito: duplicarlas en cada capa haria que cambiar una
+ * dejara a la mascota de ejemplo sin su foto, y nada fallaria al compilar.
+ */
+object SamplePetIds {
+    const val FIRULAIS = "ejemplo-firulais"
+    const val MICHI = "ejemplo-michi"
+}

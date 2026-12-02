@@ -1,6 +1,7 @@
 package mx.petmate.app.ui.business
 
 import androidx.annotation.DrawableRes
+import androidx.annotation.StringRes
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -33,18 +34,19 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import java.util.Locale
 import mx.petmate.app.R
 import mx.petmate.app.domain.model.BusinessKind
 import mx.petmate.app.domain.model.SCHEDULE_DAYS
 import mx.petmate.app.domain.model.TimeRange
 import mx.petmate.app.ui.theme.petMateColors
-import java.util.Locale
 
 /* Piezas del modo negocio (pantallas panel, scanner, attended, bizEdit y services de PetMate_App.html). */
 
@@ -89,15 +91,15 @@ fun BusinessBottomBar(selected: BusinessTab, onTabSelected: (BusinessTab) -> Uni
 }
 
 /** Nombre, icono y colores de cada tipo, como TYPE de la maqueta. */
-data class KindStyle(val name: String, @DrawableRes val icon: Int, val soft: Color, val ink: Color, @DrawableRes val photo: Int)
+data class KindStyle(@StringRes val nameRes: Int, @DrawableRes val icon: Int, val soft: Color, val ink: Color, @DrawableRes val photo: Int)
 
 @Composable
 fun BusinessKind.style(): KindStyle {
     val c = MaterialTheme.petMateColors
     return when (this) {
-        BusinessKind.Veterinary -> KindStyle("Veterinaria", R.drawable.ic_pm_cross, c.vetSoft, c.vet, R.drawable.sample_business_vet)
-        BusinessKind.Store -> KindStyle("Tienda", R.drawable.ic_pm_bag, c.shopSoft, c.shop, R.drawable.sample_business_shop)
-        BusinessKind.Grooming -> KindStyle("Estética", R.drawable.ic_pm_scissors, c.spaSoft, c.spa, R.drawable.sample_business_spa)
+        BusinessKind.Veterinary -> KindStyle(R.string.business_kind_veterinary, R.drawable.ic_pm_cross, c.vetSoft, c.vet, R.drawable.sample_business_vet)
+        BusinessKind.Store -> KindStyle(R.string.business_kind_store, R.drawable.ic_pm_bag, c.shopSoft, c.shop, R.drawable.sample_business_shop)
+        BusinessKind.Grooming -> KindStyle(R.string.business_kind_grooming, R.drawable.ic_pm_scissors, c.spaSoft, c.spa, R.drawable.sample_business_spa)
     }
 }
 
@@ -110,7 +112,7 @@ fun KindBadge(kind: BusinessKind, modifier: Modifier = Modifier) {
     ) {
         Icon(painterResource(s.icon), contentDescription = null, tint = s.ink, modifier = Modifier.size(12.dp))
         Spacer(Modifier.width(4.dp))
-        Text(s.name, color = s.ink, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+        Text(stringResource(s.nameRes), color = s.ink, fontSize = 12.sp, fontWeight = FontWeight.Bold)
     }
 }
 

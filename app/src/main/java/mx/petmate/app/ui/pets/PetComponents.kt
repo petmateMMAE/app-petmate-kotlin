@@ -47,6 +47,7 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -56,14 +57,15 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import coil.compose.AsyncImage
 import com.google.zxing.BarcodeFormat
 import com.google.zxing.EncodeHintType
 import com.google.zxing.qrcode.QRCodeWriter
 import com.google.zxing.qrcode.decoder.ErrorCorrectionLevel
 import mx.petmate.app.R
 import mx.petmate.app.core.ui.UiText
-import mx.petmate.app.data.repository.SamplePetRepository
 import mx.petmate.app.domain.model.PetSpecies
+import mx.petmate.app.domain.model.SamplePetIds
 import mx.petmate.app.domain.usecase.PetDates
 import mx.petmate.app.ui.components.PetMateIconButton
 import mx.petmate.app.ui.theme.petMateColors
@@ -131,18 +133,35 @@ fun PetScaffoldColumn(
  * Foto de la mascota, como petArt() de la maqueta: las mascotas de ejemplo tienen la suya y las demas la foto
  * por defecto de su especie.
  *
- * Nota del 27/11/2026: el backend SI guarda fotos (upload-photo, get-photo-url) y `Pet.photoUrl` ya llega hasta
- * aqui por el mapper. Lo que falta para pintar la foto real no es el dato, es un cargador de imagenes remotas:
- * `coil-compose` no esta en el catalogo y 007/T-005 exige su autorizacion registrada. Mientras no se autorice,
- * esta funcion se queda con las imagenes locales. No usar `photoUrl` aqui sin ese cargador.
+ * Esta funcion decide solo la imagen LOCAL. La foto remota la pinta [PetAvatar] cuando la mascota tiene
+ * `photoUrl`, y entonces estas imagenes quedan como marcador de posicion y como respaldo si la carga falla.
  */
 @DrawableRes
 fun petPhoto(species: PetSpecies, petId: String? = null): Int = when (petId) {
-    SamplePetRepository.FIRULAIS_ID -> R.drawable.splash_firulais
-    SamplePetRepository.MICHI_ID -> R.drawable.splash_michi
+    SamplePetIds.FIRULAIS -> R.drawable.splash_firulais
+    SamplePetIds.MICHI -> R.drawable.splash_michi
     else -> if (species == PetSpecies.Cat) R.drawable.pet_default_cat else R.drawable.pet_default_dog
 }
 
+/** Etiquetas de [PetAvatar] para las pruebas de interfaz. */
+object PetAvatarTags {
+    /** Se pinto la foto remota de la mascota. */
+    const val REMOTE = "pet_avatar_remote"
+
+    /** Se pinto la imagen local: la mascota no tiene foto, o su URL venia vacia. */
+    const val LOCAL = "pet_avatar_local"
+}
+
+/**
+ * Foto de la mascota.
+ *
+ * Con [photoUrl] se carga la foto real desde la red (007/T-005). Las imagenes locales de [petPhoto] siguen
+ * sirviendo mientras carga y si la carga falla, asi que un error de red nunca deja un hueco en la tarjeta.
+ * Sin [photoUrl] se pinta directamente la imagen local y no se toca la red.
+ *
+ * `photoUrl` es el campo que manda el backend en `PetResponse` (decidido el 27/11/2026). El contenedor privado
+ * con URL firmada de pm-081 es otro camino, y queda anotado en 007/T-005 y T-006.
+ */
 @Composable
 fun PetAvatar(
     name: String,
@@ -151,15 +170,30 @@ fun PetAvatar(
     modifier: Modifier = Modifier,
     radius: Dp = 20.dp,
     petId: String? = null,
+    photoUrl: String? = null,
 ) {
-    Image(
-        painter = painterResource(petPhoto(species, petId)),
-        contentDescription = name.ifBlank { null },
-        contentScale = ContentScale.Crop,
-        modifier = modifier
-            .size(size)
-            .clip(RoundedCornerShape(radius)),
-    )
+    val local = painterResource(petPhoto(species, petId))
+    val shape = modifier
+        .size(size)
+        .clip(RoundedCornerShape(radius))
+    if (photoUrl.isNullOrBlank()) {
+        Image(
+            painter = local,
+            contentDescription = name.ifBlank { null },
+            contentScale = ContentScale.Crop,
+            modifier = shape.testTag(PetAvatarTags.LOCAL),
+        )
+    } else {
+        AsyncImage(
+            model = photoUrl,
+            contentDescription = name.ifBlank { null },
+            placeholder = local,
+            error = local,
+            fallback = local,
+            contentScale = ContentScale.Crop,
+            modifier = shape.testTag(PetAvatarTags.REMOTE),
+        )
+    }
 }
 
 /** Fondo del encabezado del carnet segun la especie (.hero). */

@@ -35,6 +35,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
@@ -46,6 +47,7 @@ import com.journeyapps.barcodescanner.ScanOptions
 import androidx.activity.compose.rememberLauncherForActivityResult
 import mx.petmate.app.R
 import mx.petmate.app.domain.model.BusinessKind
+import mx.petmate.app.domain.model.DashboardSummary
 import mx.petmate.app.domain.model.ScanFicha
 import mx.petmate.app.domain.permissions.PermissionType
 import mx.petmate.app.ui.components.ErrorNotice
@@ -57,6 +59,7 @@ import mx.petmate.app.ui.components.permissions.rememberPermissionRequest
 import mx.petmate.app.ui.ficha.AllergyBanner
 import mx.petmate.app.ui.ficha.AllergyLine
 import mx.petmate.app.ui.map.rememberMapCommands
+import mx.petmate.app.ui.panel.BusinessHeader
 import mx.petmate.app.ui.pets.PetBottomAction
 import mx.petmate.app.ui.pets.PetConfirmDialog
 import mx.petmate.app.ui.pets.PetEmptyState
@@ -91,23 +94,14 @@ fun BusinessPanelScreen(
 
     Column(modifier = modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
         Column(modifier = Modifier.weight(1f).verticalScroll(rememberScrollState())) {
-            // Encabezado con la foto y el nombre, como el panel de la maqueta.
-            Box(modifier = Modifier.fillMaxWidth().height(220.dp)) {
-                BusinessPhoto(kind, modifier = Modifier.fillMaxSize(), radius = 0.dp)
-                Box(Modifier.fillMaxSize().background(Brush.verticalGradient(0f to Color.Transparent, 1f to Color.Black.copy(alpha = 0.7f))))
-                Column(modifier = Modifier.align(Alignment.BottomStart).padding(18.dp).statusBarsPadding()) {
-                    Text("Mi negocio", color = Color.White.copy(alpha = 0.85f), fontWeight = FontWeight.Bold, fontSize = 14.sp)
-                    Text(
-                        b?.name ?: "Tu negocio",
-                        color = Color.White,
-                        style = MaterialTheme.typography.headlineSmall.copy(fontSize = 26.sp, fontWeight = FontWeight.ExtraBold),
-                    )
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 6.dp)) {
-                        KindBadge(kind)
-                        b?.let { Text(scheduleSummary(it.schedule), color = Color.White, fontSize = 13.sp, maxLines = 1) }
-                    }
-                }
-            }
+            // Portada compartida del negocio (012/T-010).
+            BusinessHeader(
+                name = b?.name ?: stringResource(R.string.dashboard_header_business_fallback),
+                kinds = listOf(kind),
+                photoUrl = null,
+                summary = DashboardSummary(),
+                subtitle = b?.let { scheduleSummary(it.schedule) },
+            )
             Column(modifier = Modifier.padding(horizontal = 18.dp)) {
                 VSpace(16.dp)
                 if (b == null) {

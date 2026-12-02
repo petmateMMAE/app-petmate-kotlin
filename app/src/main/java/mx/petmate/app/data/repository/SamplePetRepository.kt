@@ -16,6 +16,7 @@ import mx.petmate.app.domain.model.PetDraft
 import mx.petmate.app.domain.model.PetQr
 import mx.petmate.app.domain.model.PetSex
 import mx.petmate.app.domain.model.PetSpecies
+import mx.petmate.app.domain.model.SamplePetIds
 import mx.petmate.app.domain.model.RecordOrigin
 import mx.petmate.app.domain.model.Vaccine
 import mx.petmate.app.domain.model.VaccineDraft
@@ -187,9 +188,13 @@ class SamplePetRepository : PetRepository {
     }
 
     companion object {
-        /** Ids de las mascotas de ejemplo: la interfaz les pone su foto de la maqueta. */
-        const val FIRULAIS_ID = "ejemplo-firulais"
-        const val MICHI_ID = "ejemplo-michi"
+        /**
+         * Los ids viven en `domain` ([SamplePetIds]) porque la interfaz tambien los necesita para
+         * ponerles su foto de la maqueta; aqui solo se reexportan para no tocar cada uso
+         * (001/T-026).
+         */
+        const val FIRULAIS_ID = SamplePetIds.FIRULAIS
+        const val MICHI_ID = SamplePetIds.MICHI
 
         /** Sin simbolos ambiguos (0/O, 1/I), como el codigo corto del backend. */
         private const val CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"

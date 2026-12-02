@@ -383,6 +383,11 @@ dependencies {
 
     implementation(libs.osmdroid.android)
 
+    // Foto remota de la mascota (007/T-005), autorizada el 27/11/2026. El artefacto de red va
+    // aparte porque Coil 3 no trae red por omision; con importarlo basta, se registra solo.
+    implementation(libs.coil.compose)
+    implementation(libs.coil.okhttp)
+
     // Dibuja el QR de cada mascota (spec 009). Solo el codificador, sin camara.
     implementation(libs.zxing.core)
     // Lector de QR con la camara del negocio (spec 012); trae su propia pantalla de captura.

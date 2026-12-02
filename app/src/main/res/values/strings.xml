@@ -570,4 +570,61 @@
     <string name="moderation_file_too_large">El archivo pesa demasiado. Elige uno más ligero.</string>
     <string name="moderation_unsupported_format">Ese formato de archivo no se admite.</string>
     <string name="moderation_not_validated">No se pudo revisar el contenido en este momento. Inténtalo más tarde.</string>
+    <!-- Duraciones para compartir el historial (001/T-026: salieron de data/repository) -->
+    <string name="share_duration_30_minutes">30 min</string>
+    <string name="share_duration_1_day">1 día</string>
+    <string name="share_duration_7_days">7 días</string>
+    <string name="share_success_body">Compartiste el historial con %1$s por %2$s. Que escaneen el QR de %3$s.</string>
+    <string name="share_success_pet_fallback">tu mascota</string>
+    <!-- Baja de cuenta (017/T-002). El backend distingue a proposito contrasena incorrecta (403) de
+         sesion vencida (401), y bloquea tras 5 intentos en 15 minutos (429): un mensaje por caso. -->
+    <string name="delete_error_password">Esa no es tu contraseña. Inténtalo de nuevo.</string>
+    <string name="delete_error_throttled">Demasiados intentos. Espera unos minutos y vuelve a intentarlo.</string>
+    <string name="delete_error_network">No se pudo conectar. Revisa tu internet e inténtalo de nuevo.</string>
+    <string name="delete_done">Tu cuenta se eliminó. Gracias por haber estado aquí.</string>
+    <!-- Formulario de datos del negocio (011/T-010): salieron del Composable -->
+    <string name="business_form_kind_title">¿Qué ofreces?</string>
+    <string name="business_form_kind_hint">Elige uno. Para otro tipo, afilia otro negocio con otra cuenta.</string>
+    <string name="business_form_name_label">Nombre del negocio</string>
+    <string name="business_form_name_placeholder">Ej. Veterinaria Los Ángeles</string>
+    <string name="business_form_phone_label">Teléfono</string>
+    <string name="business_form_phone_placeholder">10 dígitos</string>
+    <string name="business_form_whatsapp_label">WhatsApp</string>
+    <string name="business_form_whatsapp_placeholder">Déjalo vacío si no tienes</string>
+    <string name="business_form_address_label">Dirección</string>
+    <string name="business_form_address_placeholder">Calle, número y colonia</string>
+    <string name="business_form_description_label">Descripción</string>
+    <string name="business_form_description_placeholder">Opcional: qué te hace especial</string>
+    <string name="business_form_license_label">Cédula profesional del veterinario</string>
+    <string name="business_form_license_placeholder">7 u 8 números</string>
+    <string name="business_form_license_hint">Solo las veterinarias pueden registrar consultas y vacunas.</string>
+    <string name="business_form_schedule_label">Horario</string>
+    <string name="business_form_open_label">Abre</string>
+    <string name="business_form_close_label">Cierra</string>
+    <string name="business_form_hours_hint">Formato 24 h. Para cerrar a medianoche escribe 23:59.</string>
+    <string name="business_form_no_days">Sin días marcados el negocio aparece como cerrado.</string>
+    <string name="business_form_photo_tip">La foto del local llega pronto: mientras tanto se muestra una imagen de tu tipo de negocio.</string>
+    <string name="business_kind_veterinary">Veterinaria</string>
+    <string name="business_kind_store">Tienda</string>
+    <string name="business_kind_grooming">Estética</string>
+    <!-- Componentes de estado compartidos (001/T-021) -->
+    <string name="state_loading_description">Cargando contenido</string>
+    <string name="state_error_title">Ocurrió un problema</string>
+    <!-- Portada del panel de negocio (012/T-010) -->
+    <string name="dashboard_header_section">Mi negocio</string>
+    <string name="dashboard_header_business_fallback">Tu negocio</string>
+    <string name="dashboard_header_photo_cd">Foto de %1$s</string>
+    <string name="dashboard_counter_overdue">Atrasadas</string>
+    <string name="dashboard_counter_soon">Próximas</string>
+    <string name="dashboard_counter_unread">Sin leer</string>
+    <!-- Eliminacion real de cuenta y textos legales sin petmate.mx (017/T-011) -->
+    <string name="legal_tip_current">Última actualización: diciembre de 2026.</string>
+    <string name="legal_delete_body_current">Puedes borrarla desde Perfil → Eliminar mi cuenta. Se borra de inmediato y no se puede deshacer.</string>
+    <string name="delete_lead_immediate">Esta acción es inmediata y NO se puede deshacer. Se borra:</string>
+    <string name="delete_confirm_dialog_title">¿Eliminar tu cuenta para siempre?</string>
+    <string name="delete_confirm_dialog_body">El borrado es inmediato, en cascada y no se puede deshacer.</string>
+    <string name="delete_confirm_dialog_action">Sí, eliminar para siempre</string>
+    <string name="delete_error_empty">Escribe tu contraseña para continuar.</string>
+    <string name="delete_error_generic">No se pudo eliminar la cuenta. Inténtalo de nuevo.</string>
+    <string name="settings_delete_account">Eliminar mi cuenta</string>
 </resources>

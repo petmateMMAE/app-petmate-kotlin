@@ -18,6 +18,8 @@ import mx.petmate.app.data.repository.OfflineFirstPetRepository
 import mx.petmate.app.data.repository.PetRepositoryImpl
 import mx.petmate.app.data.repository.PetRepositoryRouter
 import mx.petmate.app.data.repository.SamplePetRepository
+import mx.petmate.app.data.sync.SyncOutbox
+import mx.petmate.app.data.sync.TombstoneStore
 import mx.petmate.app.domain.model.SessionState
 import mx.petmate.app.domain.repository.AuthRepository
 import mx.petmate.app.domain.repository.PetRepository
@@ -45,6 +47,8 @@ object PetsModule {
         dispatchers: DispatcherProvider,
         petDao: PetDao,
         healthDao: HealthDao,
+        syncOutbox: SyncOutbox,
+        tombstoneStore: TombstoneStore,
     ): PetRepository {
         val sample = SamplePetRepository()
         if (BuildConfig.USE_FAKE_BACKEND) return sample
@@ -60,6 +64,8 @@ object PetsModule {
             healthDao = healthDao,
             currentUserId = { (session.value as? SessionState.SignedIn)?.user?.id },
             dispatchers = dispatchers,
+            outbox = syncOutbox,
+            tombstones = tombstoneStore,
         )
         return PetRepositoryRouter(
             remote = offlineFirst,

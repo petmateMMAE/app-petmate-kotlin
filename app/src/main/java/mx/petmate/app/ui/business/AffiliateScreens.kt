@@ -146,56 +146,56 @@ fun BusinessDataForm(
     Column(modifier = modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 18.dp)) {
         header()
         if (!editing) {
-            PetFieldLabel("¿Qué ofreces?", required = true)
-            Text("Elige uno. Para otro tipo, afilia otro negocio con otra cuenta.", color = extra.ink2, fontSize = 13.sp, modifier = Modifier.padding(bottom = 8.dp))
+            PetFieldLabel(stringResource(R.string.business_form_kind_title), required = true)
+            Text(stringResource(R.string.business_form_kind_hint), color = extra.ink2, fontSize = 13.sp, modifier = Modifier.padding(bottom = 8.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
                 BusinessKind.entries.forEach { kind -> KindOption(kind, selected = form.kind == kind, onClick = { onKind(kind) }, modifier = Modifier.weight(1f)) }
             }
             form.errors["kind"]?.let { Text(stringResource(it), color = extra.alert, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(top = 6.dp)) }
             VSpace(14.dp)
         }
-        PetMateTextField(form.name, { v -> onForm { it.copy(name = v.take(80)) } }, "Nombre del negocio", placeholder = "Ej. Veterinaria Los Ángeles", leadingIcon = R.drawable.ic_pm_store, required = true, error = err("name"))
-        PetMateTextField(form.phone, { v -> onForm { it.copy(phone = v.take(13)) } }, "Teléfono", placeholder = "10 dígitos", leadingIcon = R.drawable.ic_pm_phone, required = true, keyboardType = KeyboardType.Phone, error = err("phone"))
-        PetMateTextField(form.whatsApp, { v -> onForm { it.copy(whatsApp = v.take(13)) } }, "WhatsApp", placeholder = "Déjalo vacío si no tienes", leadingIcon = R.drawable.ic_pm_chat, keyboardType = KeyboardType.Phone, error = err("whatsApp"))
+        PetMateTextField(form.name, { v -> onForm { it.copy(name = v.take(80)) } }, stringResource(R.string.business_form_name_label), placeholder = stringResource(R.string.business_form_name_placeholder), leadingIcon = R.drawable.ic_pm_store, required = true, error = err("name"))
+        PetMateTextField(form.phone, { v -> onForm { it.copy(phone = v.take(13)) } }, stringResource(R.string.business_form_phone_label), placeholder = stringResource(R.string.business_form_phone_placeholder), leadingIcon = R.drawable.ic_pm_phone, required = true, keyboardType = KeyboardType.Phone, error = err("phone"))
+        PetMateTextField(form.whatsApp, { v -> onForm { it.copy(whatsApp = v.take(13)) } }, stringResource(R.string.business_form_whatsapp_label), placeholder = stringResource(R.string.business_form_whatsapp_placeholder), leadingIcon = R.drawable.ic_pm_chat, keyboardType = KeyboardType.Phone, error = err("whatsApp"))
         if (!editing) {
-            PetMateTextField(form.address, { v -> onForm { it.copy(address = v.take(200)) } }, "Dirección", placeholder = "Calle, número y colonia", leadingIcon = R.drawable.ic_pm_pin, required = true, error = err("address"))
+            PetMateTextField(form.address, { v -> onForm { it.copy(address = v.take(200)) } }, stringResource(R.string.business_form_address_label), placeholder = stringResource(R.string.business_form_address_placeholder), leadingIcon = R.drawable.ic_pm_pin, required = true, error = err("address"))
         }
-        PetMateTextField(form.description, { v -> onForm { it.copy(description = v.take(500)) } }, "Descripción", placeholder = "Opcional: qué te hace especial")
+        PetMateTextField(form.description, { v -> onForm { it.copy(description = v.take(500)) } }, stringResource(R.string.business_form_description_label), placeholder = stringResource(R.string.business_form_description_placeholder))
         if (!editing && form.kind == BusinessKind.Veterinary) {
             PetMateTextField(
                 form.licenseNumber,
                 { v -> onForm { it.copy(licenseNumber = v.take(20)) } },
-                "Cédula profesional del veterinario",
-                placeholder = "7 u 8 números",
+                stringResource(R.string.business_form_license_label),
+                placeholder = stringResource(R.string.business_form_license_placeholder),
                 leadingIcon = R.drawable.ic_pm_file,
                 required = true,
                 keyboardType = KeyboardType.Number,
-                hint = "Solo las veterinarias pueden registrar consultas y vacunas.",
+                hint = stringResource(R.string.business_form_license_hint),
                 error = err("license"),
             )
         }
-        PetFieldLabel("Horario")
+        PetFieldLabel(stringResource(R.string.business_form_schedule_label))
         FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             ORDERED_DAYS.forEach { day -> SelectChip(DAY_LABELS.getValue(day), selected = day in form.days, onClick = { onToggleDay(day) }) }
         }
         VSpace(10.dp)
         if (form.days.isNotEmpty()) {
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                PetMateTextField(form.open, { v -> onForm { it.copy(open = v.take(5)) } }, "Abre", placeholder = "09:00", leadingIcon = R.drawable.ic_pm_calendar, modifier = Modifier.weight(1f), bottomSpacing = 4.dp)
-                PetMateTextField(form.close, { v -> onForm { it.copy(close = v.take(5)) } }, "Cierra", placeholder = "18:00", modifier = Modifier.weight(1f), bottomSpacing = 4.dp)
+                PetMateTextField(form.open, { v -> onForm { it.copy(open = v.take(5)) } }, stringResource(R.string.business_form_open_label), placeholder = "09:00", leadingIcon = R.drawable.ic_pm_calendar, modifier = Modifier.weight(1f), bottomSpacing = 4.dp)
+                PetMateTextField(form.close, { v -> onForm { it.copy(close = v.take(5)) } }, stringResource(R.string.business_form_close_label), placeholder = "18:00", modifier = Modifier.weight(1f), bottomSpacing = 4.dp)
             }
             Text(
                 form.errors["hours"]?.let { stringResource(it) }
-                    ?: "Formato 24 h. Para cerrar a medianoche escribe 23:59.",
+                    ?: stringResource(R.string.business_form_hours_hint),
                 color = if (form.errors["hours"] != null) extra.alert else extra.ink2,
                 fontSize = 13.sp,
                 modifier = Modifier.padding(bottom = 14.dp),
             )
         } else {
-            Text("Sin días marcados el negocio aparece como cerrado.", color = extra.ink2, fontSize = 13.sp, modifier = Modifier.padding(bottom = 14.dp))
+            Text(stringResource(R.string.business_form_no_days), color = extra.ink2, fontSize = 13.sp, modifier = Modifier.padding(bottom = 14.dp))
         }
         if (!editing) {
-            TipBox("La foto del local llega pronto: mientras tanto se muestra una imagen de tu tipo de negocio.", modifier = Modifier.padding(bottom = 24.dp))
+            TipBox(stringResource(R.string.business_form_photo_tip), modifier = Modifier.padding(bottom = 24.dp))
         }
         footer()
     }
@@ -219,7 +219,7 @@ private fun KindOption(kind: BusinessKind, selected: Boolean, onClick: () -> Uni
             Icon(painterResource(s.icon), contentDescription = null, tint = s.ink, modifier = Modifier.size(22.dp))
         }
         Spacer(Modifier.heightIn(min = 6.dp))
-        Text(s.name, fontWeight = FontWeight.Bold, fontSize = 14.sp, color = if (selected) s.ink else MaterialTheme.colorScheme.onSurface)
+        Text(stringResource(s.nameRes), fontWeight = FontWeight.Bold, fontSize = 14.sp, color = if (selected) s.ink else MaterialTheme.colorScheme.onSurface)
     }
 }
 
@@ -228,7 +228,7 @@ private fun ServicesStep(state: AffiliateUiState, viewModel: AffiliateViewModel)
     val extra = MaterialTheme.petMateColors
     Column(modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 18.dp)) {
         TipBox("Elige al menos uno. Así aparecen en tu perfil del mapa. Sin precio dirá «Pregunta el precio».")
-        state.form.kind?.let { PetSectionTitle(it.style().name) }
+        state.form.kind?.let { PetSectionTitle(stringResource(it.style().nameRes)) }
         state.services.forEachIndexed { index, s ->
             Row(
                 verticalAlignment = Alignment.CenterVertically,

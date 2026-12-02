@@ -53,7 +53,7 @@ import mx.petmate.app.data.sync.TombstoneEntity
         ConsultationDraftEntity::class,
         MessageEntity::class,
     ],
-    version = 5,
+    version = 6,
     exportSchema = false,
 )
 @TypeConverters(DateConverters::class)
@@ -200,7 +200,7 @@ abstract class PetMateDatabase : RoomDatabase() {
                     "CREATE TABLE IF NOT EXISTS `messages` (" +
                         "`ownerId` TEXT NOT NULL, `id` TEXT NOT NULL, `conversationId` TEXT NOT NULL, " +
                         "`seq` INTEGER NOT NULL, `kind` TEXT NOT NULL, `isMine` INTEGER NOT NULL, " +
-                        "`text` TEXT NOT NULL, `createdAtMillis` INTEGER NOT NULL, " +
+                        "`text` TEXT NOT NULL, `createdAt` TEXT NOT NULL, " +
                         "`hasPhoto` INTEGER NOT NULL, `status` TEXT NOT NULL, `localId` TEXT, " +
                         "PRIMARY KEY(`ownerId`, `id`))",
                 )
@@ -208,6 +208,20 @@ abstract class PetMateDatabase : RoomDatabase() {
                     "CREATE INDEX IF NOT EXISTS `index_messages_ownerId_conversationId_seq` " +
                         "ON `messages` (`ownerId`, `conversationId`, `seq`)",
                 )
+            }
+        }
+
+        /**
+         * Foto de la mascota (spec 007, T-002 y T-005).
+         *
+         * Agrega una columna **nullable** a `pets`: no hay valor que inventar para las filas que
+         * ya existian (se quedan sin foto, que es un estado valido) y ninguna otra tabla cambia.
+         * Se hace en una sola migracion para no obligar a Room a recrear la base y borrarle el
+         * carnet a quien ya la tenia.
+         */
+        val MIGRATION_5_6 = object : Migration(5, 6) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE `pets` ADD COLUMN `photoUrl` TEXT")
             }
         }
     }

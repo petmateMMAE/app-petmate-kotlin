@@ -6,6 +6,11 @@ import androidx.room.Index
 /**
  * Un mensaje del chat de seguimiento guardado en el telefono (spec 016, T-004).
  *
+ * [createdAt] se guarda como el **texto ISO-8601 UTC** que manda el servidor, no como
+ * milisegundos: `java.time` no existe con minSdk 24 sin desugaring (lo mismo que ya dice
+ * `DateConverters`), y un ISO-8601 UTC ordena igual comparado como texto que como instante. Asi no
+ * se pierde el valor original ni hace falta convertir en los dos sentidos.
+ *
  * ## La llave es (ownerId, id)
  *
  * `ownerId` entra en la llave porque **toda consulta de Room filtra por ownerId**: dos cuentas en
@@ -20,7 +25,7 @@ import androidx.room.Index
  *
  * ## El orden es [seq], no la fecha
  *
- * `seq` es monotono por conversacion y lo asigna el servidor. [createdAtMillis] llega en segundos
+ * `seq` es monotono por conversacion y lo asigna el servidor. [createdAt] llega en segundos
  * y dos mensajes del mismo segundo empatarian; ademas el reloj de un telefono puede estar mal. El
  * indice por `(ownerId, conversationId, seq)` es el que sirve las consultas de la conversacion.
  *
@@ -47,7 +52,7 @@ data class MessageEntity(
     val kind: String,
     val isMine: Boolean,
     val text: String,
-    val createdAtMillis: Long,
+    val createdAt: String,
     val hasPhoto: Boolean,
     /** `Pending`, `Sent`, `Delivered` o `Failed`; los dos primeros y el ultimo son estados locales. */
     val status: String,

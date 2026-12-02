@@ -216,3 +216,44 @@ se respondieron leyendo su codigo y su contrato. Las tareas que solo dependian d
 ESTAN BLOQUEADAS.
 
 - **Q-02 RESUELTA (27/11/2026)** — SI se guardan en el servidor: GET /api/v1/notification-settings/get y POST /api/v1/notification-settings/update. El dispositivo se registra con devices/register y devices/unregister.
+
+- **Q-01 RESUELTA (01/12/2026)** — El backend manda SOLO `notification { title, body }` por FCM v1 (`FcmPushSender`): NO envia campo `data`. El titulo y el texto nombran a la mascota y al registro. Los temas son dos, Chat y Followups, y la preferencia del usuario se aplica EN EL SERVIDOR antes de enviar. DESAJUSTE CON LA APP: `NotificationPresenter` espera en el payload las claves `category`, `targetId` y `eventKey`, y el backend no manda ninguna. Hoy la app puede mostrar el aviso pero NO puede saber a que pantalla abrir (sin `targetId`) ni de que categoria es. Para abrir el destino correcto hay que pedirle al backend que agregue `data` a `FcmMessage`, o la app abre una pantalla generica segun el tema.
+- **Q-01 PRECISADA (01/12/2026)** — Dos correcciones a la linea de arriba, verificadas en el codigo:
+
+  1. **No es que "muestra el aviso pero no sabe a donde abrir": con la app abierta no muestra nada.**
+     `PushMessageRouter.route()` empieza con
+     `NotificationPresenter.present(payload) ?: return PushRoute.Ignore(IgnoreReason.UnknownCategory)`,
+     y `present()` devuelve null si falta `category`. Payload sin `data` = mensaje **descartado**.
+     En segundo plano si aparece, pero porque la dibuja el sistema con el `notification` de FCM sin
+     pasar por el codigo de la app; al tocarla abre la app sin destino.
+  2. **La salida de "abrir una pantalla generica segun el tema" no es posible.** No hay tema que
+     leer: el payload llega sin `data`, vacio. No hay nada de donde deducir la categoria. Las
+     opciones reales son dos: que Miguel agregue `data` al envelope, o aceptar que tocar el aviso
+     abre el inicio y no prometer navegacion.
+
+  **Prioridad:** esto no se puede demostrar de ningun modo hoy, porque la app todavia no se registra
+  para push. Lo que esta cableado es `NoPushTokenProvider` y nadie usa `DeviceApiService`: falta el
+  `PushRegistrar` (001/T-039, a medias). Sin token registrado el backend no le puede enviar nada a
+  ese telefono. Arreglar el `data` sin cerrar T-039 no cambia nada visible.
+- **Q-07 RESUELTA (01/12/2026) — DECISION DEL EQUIPO: esquema propio `petmate://`, no enlaces HTTPS.**
+  Tres razones, en orden de peso:
+
+  1. **El QR no contiene ninguna URL.** `PetQr` en el backend es un token de 43 caracteres base64url
+     y un codigo de 8 letras sin ambiguedad (`PetQr.Generate()`), y `pets/find-by-qr` acepta
+     cualquiera de los dos. No hay un `https://.../s/<token>` que alguien pueda abrir desde la camara
+     del telefono, asi que no hay nada externo que necesite entrar por enlace verificado.
+     (Nota: `ScanViewModelTest` prueba tambien la forma `https://petmate.mx/s/<token>`. Que el
+     escaner la tolere esta bien como defensa, pero el backend nunca produce esa cadena.)
+  2. **`petmate.mx` nunca se compro.** Un enlace HTTPS verificado (App Links) necesita un
+     `assetlinks.json` servido desde el dominio del enlace, con el SHA-256 del certificado de firma.
+     Tecnicamente se podria hospedar en `petmatemx.netlify.app/.well-known/`, pero entonces los
+     enlaces quedarian atados a un subdominio temporal de Netlify y habria que sacar la huella del
+     certificado de Play App Signing desde Play Console. Son pasos que no compran nada hoy.
+  3. Sin verificacion de dominio, un enlace HTTPS no verificado abre el navegador o un selector de
+     app, que es peor experiencia que un esquema propio que siempre resuelve a la app.
+
+  Forma acordada: `petmate://<seccion>/<id>`, por ejemplo `petmate://pet/<petId>` y
+  `petmate://consulta/<consultationId>`. Se declara en el manifiesto con un `intent-filter` por
+  `scheme="petmate"`. Si algun dia se compra el dominio, se pueden agregar App Links **sin quitar**
+  el esquema propio: conviven.
+- **Q-08 RESUELTA (01/12/2026)** — El backend no reintenta: `PushNotifier` no tiene cola ni reintentos y un aviso que falla se pierde (esta anotado como shortcut en el codigo). Por tanto un reintento del backend no puede duplicar. Lo que SI puede repetirse es el mismo aviso en varios dispositivos de la misma cuenta, porque se envia a todos los tokens registrados. El mensaje no lleva clave de idempotencia ni collapse key, asi que la app no puede deduplicar por id: si hiciera falta, tendria que ser por (tema, texto) en una ventana corta.

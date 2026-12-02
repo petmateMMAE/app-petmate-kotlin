@@ -182,8 +182,21 @@ Puerta de calidad de toda tarea que toque código:
     `data/sync/ConflictNotice.kt`,
     `test/.../data/sync/ConflictResolverTest.kt`
 
-- [ ] **T-007** — Lápidas de borrado
-  - Depende de: T-002 · Bloqueada por: **Q-06**
+- [x] **T-007** — Lápidas de borrado
+  - Depende de: T-002 · **Q-06 RESUELTA el 27/11/2026** (DELETE /api/v1/pets/delete/{id}): ya no bloquea
+  - Estado (27/11/2026): cerrada. `TombstoneEntity` + `TombstoneDao` +
+    `TombstoneStore`, con **migración explícita 3 → 4** (`MIGRATION_3_4`,
+    registrada en `DatabaseModule`) y proveedores en `DatabaseModule`.
+    **8 pruebas en verde** con `InMemoryTombstoneDao`, siguiendo el mismo
+    patrón de `SyncOutboxTest`: la persistencia real va en `androidTest`.
+    Dos decisiones que conviene no deshacer:
+    1. La lápida vive en **Room, no en memoria**: si se perdiera al morir el
+       proceso, la siguiente lectura del servidor resucitaría el elemento, que
+       es justo lo que C-08 prohíbe.
+    2. **Confirmar NO borra la lápida**, solo la marca. Una respuesta del
+       servidor que salió antes de que procesara el borrado puede llegar
+       después, y sin la lápida ese dato volvería a entrar. La limpieza la hace
+       `pruneConfirmed` a los 30 días. Hay prueba de las dos cosas.
   - Aceptación: borrar sin red deja una lápida; al sincronizar se envía y no
     se recrea el elemento; una lectura posterior no lo devuelve.
   - Verificación: `./gradlew test` (C-08).
@@ -197,8 +210,25 @@ Puerta de calidad de toda tarea que toque código:
 
 ## Fase F4 — Visibilidad
 
-- [ ] **T-008** — Estado observable por elemento _(implementada, falta prueba instrumentada)_
+- [ ] **T-008** — Estado observable por elemento _(datos probados; falta el llamador del indicador)_
   - Depende de: T-002, 001/T-020
+  - Estado (01/12/2026): **lado de datos cerrado y probado**, lado de interfaz no.
+    Datos: `SyncStatusRepositoryImpl` (5 pruebas JVM) y, nuevo, `D-17` en
+    `SyncMatrixTest`: al agotar los reintentos el elemento queda en `Error`
+    visible y el reintento manual lo devuelve a la cola hasta `Synced`.
+    **Esa prueba falló al escribirla y destapó un defecto real**: `markRetry`
+    escribía el contador de intentos del ítem leído *antes* de `markSending`, así
+    que el contador retrocedía y ninguna operación llegaba nunca al tope; y
+    `GaveUp` se trataba como reintento (volvía a `Pending` y se mandaba en bucle,
+    sin avisar). Arreglado: `markSending` ahora **devuelve** el ítem en vuelo con
+    el intento contado, y el ciclo de referencia pasa ese a las marcas.
+    Falta, y no es de `data/`: `SyncStatusIndicator` **no tiene ningún llamador**
+    en la app (solo su propia prueba), así que C-11 ("la UI muestra pendiente,
+    sincronizando y error") no se cumple en pantalla aunque el componente exista.
+    Y las 4 pruebas de `androidTest` están escritas pero no consta que se
+    hayan corrido. Para `ui/`: usarlo en el carnet y la lista de mascotas.
+    Riesgo menor anotado: `retryManually` conserva `attempts`, así que tras un
+    reintento manual un solo fallo vuelve a dar `GaveUp` de inmediato.
   - Aceptación: el outbox expone `Flow<SyncStatus>` por operación; existe un
     indicador visual con pendiente, sincronizando y error, y un botón de
     reintento; la UI no conoce el outbox directamente.
@@ -207,8 +237,29 @@ Puerta de calidad de toda tarea que toque código:
     `ui/components/sync/SyncStatusIndicator.kt`,
     `test/.../ui/components/sync/SyncStatusIndicatorTest.kt`
 
-- [ ] **T-009** — Integración con la moderación diferida
+- [x] **T-009** — Integración con la moderación diferida
   - Depende de: T-003, 004/T-005
+  - Estado (27/11/2026): cerrada. `ModerationGate` + `ModerationVerdictSource`,
+    lógica pura, **7 pruebas en verde**. No está en el DI todavía **a
+    propósito**: quien conecte el motor de envío decide de dónde sale el
+    veredicto (`ModerationVerdictSource` es una `fun interface` de una sola
+    función), y un `@Provides` con una fuente inventada solo serviría para que
+    Hilt compilara.
+    Tres decisiones que conviene no deshacer:
+    1. **Tres salidas, no dos**: `Send`, `Wait` y `Reject`. "Sin veredicto" no
+       es "rechazado": la primera se reintenta y la segunda no. Confundirlas
+       significa publicar algo rechazado o perder un texto que solo esperaba.
+       `NotValidated` cae en `Wait` por lo mismo (un corte de red no borra el
+       texto del usuario).
+    2. **Lo que no lleva texto no espera veredicto.** Un peso o una vacuna son
+       datos medidos; nadie va a emitir un veredicto sobre ellos y esperarlo
+       los dejaría atorados en la cola para siempre. La lista de entidades con
+       texto es explícita, no se adivina mirando el payload.
+    3. **Un borrado nunca espera moderación**, o el contenido rechazado sería
+       justamente el que no se puede quitar.
+    `filter()` devuelve las tres listas juntas porque quien llama necesita las
+    tres: sin las rechazadas, el texto se quedaría callado en la cola y el
+    usuario nunca sabría por qué no se publicó.
   - Aceptación: antes de enviar un texto, el planificador consulta el estado
     de moderación; si no hay veredicto, la operación espera; si el veredicto es
     rechazo, no se envía y queda marcada.
@@ -223,8 +274,24 @@ Puerta de calidad de toda tarea que toque código:
 
 ## Fase F5 — Cierre
 
-- [ ] **T-010** — Entidad de prueba de extremo a extremo
+- [x] **T-010** — Entidad de prueba de extremo a extremo
   - Depende de: T-003, T-004, T-005, T-006, T-007
+  - Estado (30/11/2026): cerrada. `FakeSyncableEntity` +
+    `SyncEngineEndToEndTest`, **7 pruebas en verde**.
+    El recorrido usa las clases **reales** (`SyncOutbox`, `SyncScheduler`,
+    `SyncRetryPolicy`, `TombstoneStore`), ninguna simulada, y un doble de API
+    que **cuenta** las peticiones: sin contar, "no se duplicó" es una
+    afirmación sin prueba.
+    Cubre crear → editar → borrar sin red con el orden correcto, reenvío con la
+    misma clave sin aplicar dos veces, padre antes que hijo, 4xx sin reintento,
+    proceso muerto en "enviando" que se recupera, y la lápida tapando la
+    lectura.
+    **El ciclo del motor vive en la prueba a propósito**: no existe `SyncEngine`
+    en `data/sync` todavía. Lo que T-010 pide demostrar es que las piezas ya
+    ensamblan, y eso queda demostrado; quien escriba el motor de producción
+    tiene aquí el ensamblado de referencia (ahora en `ReferenceSyncCycle.kt`, un solo lugar).
+    `FakeSyncableEntity` no la conoce nadie más: si alguien acopla el motor a
+    `Pet`, estas pruebas dejan de compilar (plan 005, principio 3).
   - Aceptación: una entidad de prueba con la forma de una mascota recorre
     crear → editar → borrar sin red, sincroniza y reconcilia; demuestra que el
     motor no depende de 007 ni de 008.
@@ -232,8 +299,25 @@ Puerta de calidad de toda tarea que toque código:
   - Archivos: `test/.../data/sync/FakeSyncableEntity.kt`,
     `test/.../data/sync/SyncEngineEndToEndTest.kt`
 
-- [ ] **T-011** — Matriz de pruebas de sincronización
-  - Depende de: T-008, T-009, T-010
+- [x] **T-011** — Matriz de pruebas de sincronización
+  - Depende de: T-008, T-009, T-010 (T-008 solo le falta la prueba de interfaz, que es de `ui/`)
+  - Estado (30/11/2026): cerrada. `SyncMatrixTest`, **10 pruebas en verde**,
+    cada una nombrada como su criterio: el reporte de fallos dice `C-04` y no
+    `plan ordena por nivel`.
+    **Por qué existe si ya había 10 clases de prueba en el paquete:** cada una
+    comprueba su pieza y ninguna respondía la pregunta de la unidad, *¿están
+    los criterios cubiertos?* Antes eso se contestaba leyendo diez archivos y
+    confiando en que nadie borró un caso.
+    Cubre C-01 a C-09 y C-12 con el doble de API **contando** las peticiones.
+    **Tres quedan fuera a propósito, no por olvido:**
+    - **C-09** solo parcial: el mecanismo (`recoverInterrupted` y que la clave
+      de idempotencia sobreviva) sí se prueba aquí; que la fila siga en disco
+      tras reiniciar necesita Room de verdad y va en `androidTest`.
+    - **C-10** y **C-11** son de la capa `ui` y de 007/008, no de esta unidad.
+    Dos cosas que la matriz fija y conviene no deshacer: en lo clínico gana el
+    servidor **aunque la marca local sea más nueva** (la veterinaria es quien
+    registra), y en la mascota **el empate lo gana el servidor**, porque
+    `updatedAt` llega en segundos y el reloj de un teléfono puede estar mal.
   - Aceptación: una sola suite cubre orden, idempotencia, 4xx, conflictos,
     lápidas, proceso muerto, lectura offline y moderación; el doble de API
     cuenta las peticiones.

@@ -41,7 +41,11 @@ Puerta de calidad de toda tarea que toque código:
 ## Fase F1 — Cimientos
 
 - [ ] **T-001** — Escribir la matriz de versionamiento
-  - Depende de: — · Bloqueada por: **Q-07** _(ya no bloquea, ver abajo)_
+  - Depende de: —
+  - ~~Bloqueada por: **Q-07**~~ · **Q-07 resuelta el 01/12/2026: una matriz por repositorio**, que
+    es exactamente como está escrito el documento. Ya no hay nada que decidir aquí.
+  - **Lo único que falta es que Adrián lea `docs/matriz-versionamiento.md` y diga que va.** La
+    verificación de esta tarea es, literalmente, su revisión.
   - Estado (27/11/2026): **escrita**, en `docs/matriz-versionamiento.md`. Queda en
     `[ ]` porque su verificación es *revisión del documento por el responsable
     del proyecto*, y eso lo hace Adrián, no yo. **Es lo único que falta.**
@@ -73,7 +77,7 @@ Puerta de calidad de toda tarea que toque código:
     matriz **antes** de desarrollar, por eso es la tarea 1.
 
 - [x] **T-002** — Corregir la configuración base del módulo `app` _(implementada, por verificar · 17/11/2026)_
-  - Depende de: T-001 · Bloqueada por: **Q-01, Q-05**
+  - Depende de: T-001 · Bloqueada por: **Q-01**
   - Aceptación: `minSdk` confirmado; `release` con `isMinifyEnabled = true`,
     `isShrinkResources = true`, `isDebuggable = false` y reglas de ProGuard
     (se elimina el `optimization { enable = false }` actual); `buildConfig`
@@ -253,7 +257,7 @@ Puerta de calidad de toda tarea que toque código:
 
 ## Fase F4 — Sesión
 
-- [ ] **T-014** — `SessionStore` cifrado _(implementada, falta prueba instrumentada)_
+- [x] **T-014** — `SessionStore` cifrado _(30/11/2026)_
   - Depende de: T-010
   - Aceptación: los tokens se guardan en `EncryptedSharedPreferences`; existen
     operaciones de guardar, leer y borrar; si la inicialización del cifrado
@@ -263,6 +267,14 @@ Puerta de calidad de toda tarea que toque código:
   - Archivos: `data/session/SessionStore.kt`, `di/SessionModule.kt`,
     `androidTest/.../data/session/SessionStoreTest.kt`
 
+  - 30/11/2026: `androidTest/.../data/session/SessionStoreTest.kt`, 8 casos corridos en emulador: OK (8 tests).
+    C-10: se abre el archivo de preferencias en disco y se busca el token dentro; no aparece ni el valor ni el
+    nombre de la clave ni el correo. No basta con que `readAccessToken()` devuelva lo guardado: eso pasaria igual con
+    SharedPreferences normales, hay que mirar los bytes. Una segunda prueba exige que el archivo no este vacio, para
+    que la primera no pase por la razon equivocada (sin cifrado y sin datos tampoco habria texto claro).
+    G-08: con un Context cuyo almacenamiento lanza, leer devuelve nulo —que manda al login, es la reautenticacion
+    forzada—, guardar no lanza y el fallo queda registrado. Dato util: un keyset CORRUPTO no sirve para reproducirlo,
+    porque Tink lo regenera en silencio (la sesion se pierde pero nada falla).
 - [x] **T-015** — Interfaz y repositorio de sesión
   - Depende de: T-014, T-013
   - Aceptación: `SessionRepository` declarada en `domain/repository/` y
@@ -349,7 +361,7 @@ Puerta de calidad de toda tarea que toque código:
   - Verificación: `@Preview` en claro y oscuro; revisión visual (C-14).
   - Archivos: `ui/theme/Color.kt`, `ui/theme/Theme.kt`, `ui/theme/Type.kt`
 
-- [ ] **T-021** — Componentes base reutilizables _(implementada, falta prueba instrumentada)_
+- [x] **T-021** — Componentes base reutilizables _(01/12/2026)_
   - Depende de: T-020, T-008
   - Aceptación: existen los componentes de estado de carga, estado vacío,
     estado de error con reintento, botón primario y campo de texto; todos sin
@@ -359,7 +371,13 @@ Puerta de calidad de toda tarea que toque código:
     del componente de error y su reintento.
   - Archivos: `ui/components/`, `androidTest/.../ui/components/`
 
-- [ ] **T-022** — Navegación con rutas tipadas _(implementada, falta prueba instrumentada)_
+  - 30/11/2026: `BaseComponentsTest`, 5 casos en emulador: OK (5 tests), sobre el boton primario (toque, deshabilitado no dispara, area
+    tactil >= 48 dp) y el campo de texto (etiqueta y error).
+    SIGUE ABIERTA y la nota anterior ("implementada, falta prueba instrumentada") era falsa en parte: el criterio pide
+    estados de carga, vacio y ERROR CON REINTENTO como componentes compartidos y no existen. `ErrorNotice` solo recibe un
+    texto, sin reintento, y no hay componente de carga ni de vacio reutilizable; cada pantalla pinta el suyo.
+  - 01/12/2026: Ahora SI existen los estados de carga (`LoadingState`), vacio (`EmptyState`) y error con REINTENTO (`RetryErrorState`) en `ui/components/StateComponents.kt`, con 3 @Preview. `BaseComponentsTest`, 9 casos en emulador: OK (9 tests): boton (toque, deshabilitado no dispara, area tactil >= 48 dp), campo de texto, y los tres estados incluyendo que el boton de reintento DISPARE el reintento y cumpla el area tactil. El estado de carga anuncia su contenido para accesibilidad.
+- [ ] **T-022** — Navegación con rutas tipadas _(parcial, ver nota)_
   - Depende de: T-021
   - Aceptación: un solo `NavHost`; rutas tipadas (sin cadenas concatenadas);
     ningún Composable recibe el `NavController`, la navegación sube como
@@ -377,6 +395,12 @@ Puerta de calidad de toda tarea que toque código:
 
 ## Fase F7 — Verificación de extremo a extremo
 
+  - 30/11/2026: Medido contra el codigo, SIN escribir prueba: el criterio dice "un solo NavHost; rutas tipadas (sin cadenas
+    concatenadas)". Hay TRES `NavHost(`: login y principal en `PetMateNavHost.kt` (lineas 113 y 185) y uno de negocio en
+    `BusinessNavGraph.kt`. Y las rutas son constantes de texto con plantillas (`"carnet/{$ARG_PET_ID}"`), que es justo la
+    concatenacion que el criterio quiere evitar. No es un fallo de prueba: es una DECISION DE DISENO distinta de la spec.
+    Hay que decidir si se actualiza el criterio (tres grafos segun el estado de sesion es razonable) o se refactoriza la
+    navegacion, que es archivo compartido y de riesgo. Mientras no se decida, no hay prueba que escribir.
 - [x] **T-023** — Infraestructura compartida de pruebas _(hecha 27/11/2026)_
   - Cierre (27/11/2026): los cinco puntos de la aceptacion cumplidos.
       - Regla del dispatcher -> `MainDispatcherRule` + `testDispatcherProvider()`.
@@ -473,7 +497,7 @@ Puerta de calidad de toda tarea que toque código:
     captura de pantalla.
   - Archivos: — (solo verificación; si falla, se corrige el repositorio)
 
-- [ ] **T-026** — Revisión de capas
+- [x] **T-026** — Revisión de capas _(cerrada 30/11/2026: las 2 violaciones de la regla 2 corregidas, EXCEPCIONES_UI_IMPORTA_DATA vacía, regla 2 limpia por grep y por prueba)_
   - Depende de: T-024
   - Estado (27/11/2026): auditoria corrida y convertida en prueba. En vez de
     dejarla como auditoria de una sola vez, las reglas de la skill viven ahora en
@@ -498,6 +522,21 @@ Puerta de calidad de toda tarea que toque código:
     dentro de la prueba, para que proteja contra violaciones nuevas en vez de
     quedarse en rojo por estas dos. Hay que hablarlo con Eduardo; en cuanto las
     corrija, se quitan de esa lista y T-026 se cierra.
+    **Cerrada el 30/11/2026.** Las dos violaciones se corrigieron tal como las describia
+    la propia lista de excepciones, que ya traia el arreglo escrito:
+    1. `ShareDuration.label()` era presentacion viviendo en `data/repository`. Paso a
+       `ui/business/ShareDurationLabels.kt` y ahora devuelve `@StringRes` en lugar de texto
+       en espanol incrustado, siguiendo el precedente de `FollowUpStatus.label()`. Los cinco
+       textos se agregaron al final de `strings.xml`.
+    2. `ui/pets/PetComponents.kt` importaba `SamplePetRepository` entero para leer dos
+       constantes de id. Pasaron a `domain/model/Pet.kt` como `SamplePetIds`, que es donde
+       las dos capas pueden verlas; el repositorio las reexporta para no tocar cada uso.
+    `EXCEPCIONES_UI_IMPORTA_DATA` quedo **vacia** y asi debe seguir: agregar una entrada es
+    aceptar deuda, no arreglarla. Verificado con `grep` (cero imports de `data` en `ui/`) y
+    con la prueba. Suite: 954 pruebas, corrida completa; `lintDebug` 0 errores.
+    Queda **un fallo ajeno en la regla 5**: un `@Suppress("UNUSED_PARAMETER")` en
+    `data/moderation/ModerationRetryPolicy.kt`, escrito hoy a las 20:36 por otra sesion. No es
+    de esta tarea ni de `ui/`.
     Nota aparte: la skill `revisar-capas` apunta al paquete viejo
     `com.example.petmateedel`. Corre en vacio tal como esta. La prueba usa el
     paquete real `mx.petmate.app`; convendria actualizar la skill (deuda D-01).
@@ -600,8 +639,31 @@ Puerta de calidad de toda tarea que toque código:
     leer que lo que hay. Se reescribieron las tres aceptaciones en vez de partir
     algo que funciona.
 
-- [ ] **T-029** — Etapas de seguridad en el pipeline
+- [x] **T-029** — Etapas de seguridad en el pipeline
   - Depende de: T-028
+  - **Cerrada el 30/11/2026: la prueba deliberada ya se hizo.** Era la mitad
+    que faltaba del criterio ("un secreto introducido a propósito hace fallar
+    el flujo"); que la etapa exista no demuestra que funcione.
+    Cómo se hizo, para que se pueda repetir: se corrió el **mismo comando del
+    pipeline** con Docker, primero sin cebo (línea base) y después con un
+    archivo `CEBO-T029.md` con una llave AWS de ejemplo. Gitleaks lo cazó como
+    `aws-access-token` y **salió con código 1**, que es lo que pone el job en
+    rojo. El cebo y los informes se borraron en el mismo paso; no hubo commits.
+    En Git Bash hace falta `MSYS_NO_PATHCONV=1`, o convierte `/repo` a una ruta
+    de Windows y gitleaks no encuentra el config.
+    Nota sobre el modo: el pipeline usa `detect`, que escanea el **historial**,
+    así que un archivo sin commitear no lo ve; la detección se comprobó con
+    `--no-git` sobre el árbol. En un PR real el commit sí entra en el historial
+    (`fetch-depth: 0`), que es el caso que importa.
+  - **HALLAZGO que bloquea el pipeline hoy** (ver memoria.md): con el repositorio
+    limpio, gitleaks ya reporta **1 fuga** y por lo tanto el job `1 · Secretos`
+    está en rojo. Es un **falso positivo**: la clave `AIzaSyA0000…0x` de
+    `app/src/test/.../security/NoEmbeddedSecretsTest.kt:66`, un cebo de puros
+    ceros que esa prueba usa para verificar que su propio detector funciona.
+    Hay que añadir ese archivo al `[allowlist]` de `.gitleaks.toml` con su
+    motivo, como ya están `ValidateCredentialsUseCaseTest.kt` y
+    `ScanViewModelTest.kt`. **No lo toqué**: el archivo lo escribió otra sesión
+    y el criterio del propio `.gitleaks.toml` es revisar caso por caso.
   - **Desmarcada y reescrita el 27/11/2026** (autorizado por Adrián). Estaba como
     `[x] (implementada, por verificar · 17/11/2026)` apuntando a `pr.yml` y
     `security.yml`, que **no existen**. Pero aquí, al revés de T-028, **el trabajo
@@ -635,6 +697,22 @@ Puerta de calidad de toda tarea que toque código:
 
 - [ ] **T-030** — Probar que el pipeline sí reprueba
   - Depende de: T-029
+  - Estado (01/12/2026): **la lógica está probada; "no se puede integrar" no se cumple.**
+    Probado: `scripts/ci/check-quality-gate.sh` extrae el script de la puerta del
+    propio `pipeline.yml`, lo ejecuta en 6 escenarios (todo verde pasa; fallan
+    pruebas, estilo, gitleaks u omitida una bloqueante → rojo; CodeQL, que es
+    informativa, no bloquea) y exige que cada job de `needs` se lea. **Se comprobó
+    que muerde** con 4 mutaciones del YAML (estilo→informativa, pruebas→informativa,
+    quitar el `exit 1`, dejar de leer `secrets-scan`): las 4 detectadas. Corre en
+    cada PR dentro del job `4 · Cada prueba tiene su job`. Además `actionlint`
+    1.7.7 valida el flujo sin errores estructurales (3 avisos informativos de
+    shellcheck en los scripts de release y humo). Gitleaks ya se probó en T-029.
+    **No se cumple, y es un ajuste de GitHub, no de código:** `main` y `develop`
+    **no tienen protección de rama ni rulesets** (`gh api .../branches/main/protection`
+    → 404 y `.../rules/branches/*` → `[]`). Con la puerta en rojo, **nada impide
+    integrar**. Falta marcar `5 · Puerta de calidad` como check requerido. Es de
+    Adrián (tiene `admin`); no lo toqué.
+    Y sigue faltando la evidencia en una ejecución real de Actions (C-17).
   - Aceptación: un cambio propuesto con una prueba que falla a propósito deja
     el pipeline en rojo y no se puede integrar.
   - Verificación: evidencia de la ejecución en rojo (C-17); después se
@@ -727,7 +805,7 @@ Puerta de calidad de toda tarea que toque código:
   - Nota: no se usa pinning; el balanceador rota certificados (G-09).
 
   - 27/11/2026: `BackendHealth` + `HealthApiService`, 5 pruebas con MockWebServer, cableado en NetworkModule. Informa, no bloquea el arranque: una app offline-first que se niega a abrir porque un endpoint no contesto es peor que una que abre con lo guardado, y el caso comun no es Azure caido sino el dueno en el veterinario sin senal. Pegarle a ready al abrir despierta el contenedor de Azure mientras el usuario mira la primera pantalla (G-09). La prueba que mas vale es que NUNCA lanza: si lanzara, el fallo seria pantalla en blanco al arrancar.
-- [ ] **T-034** — `PermissionController` (permisos en el momento de uso) _(implementada, falta prueba instrumentada)_
+- [x] **T-034** — `PermissionController` (permisos en el momento de uso) _(30/11/2026)_
   - Depende de: T-010, T-008
   - Aceptación: existe el ciclo explicar → pedir → resultado para ubicación,
     cámara, fotos y notificaciones; la justificación es `UiText`; si el usuario
@@ -739,6 +817,13 @@ Puerta de calidad de toda tarea que toque código:
     `core/permissions/PermissionResult.kt`, `di/CoreModule.kt`,
     `androidTest/.../core/permissions/PermissionControllerTest.kt`
 
+  - 30/11/2026: Verificada con evidencia propia en emulador: AndroidPermissionGatewayTest 5/5, PermissionFlowRotationTest 4/4,
+    AppSettingsLauncherTest 4/4, mas `PermissionFlowTest` (JVM) y la nueva `NoPermissionsAtStartupTest` (JVM), que lee
+    MainActivity y Application y exige que no tengan con que pedir un permiso (D-16). Es regla de arquitectura y por
+    eso va en JVM: una instrumentada demostraria que HOY no se pidio nada, esta impide que manana alguien lo agregue.
+    OJO, deuda de documentacion: la tarea nombra `PermissionController` y `PermissionResult`, que no existen con esos
+    nombres; la capacidad vive en `PermissionFlow` / `PermissionStep` / `PermissionFlowState`. El codigo esta; los
+    nombres de archivo de la spec no se respetaron.
 - [x] **T-035** — `ConnectivityObserver`
   - Depende de: T-010
   - Aceptación: expone `Flow<Boolean>` de conectividad, provisto por Hilt, con
@@ -880,7 +965,7 @@ Puerta de calidad de toda tarea que toque código:
     autorización (constitución §4).
 
 - [ ] **T-040** — Firma de `release` y subida al track interno
-  - Depende de: T-031 · Bloqueada por: **Q-09**
+  - Depende de: T-031 · _Q-09 resuelta el 01/12/2026_
   - Aceptación: `release.yml` firma el AAB con los secretos de GitHub, toma
     `versionCode` y `versionName` de la matriz (T-001) y lo sube al track
     interno; el flujo falla si la firma o la versión no coinciden (D-20).
@@ -891,7 +976,7 @@ Puerta de calidad de toda tarea que toque código:
     requiere autorización (constitución §4).
 
 - [ ] **T-041** — Promoción a prueba cerrada y checklist de Play
-  - Depende de: T-040 · Bloqueada por: **Q-09**
+  - Depende de: T-040 · _Q-09 resuelta el 01/12/2026_
   - Aceptación: el AAB del track interno se promueve a prueba cerrada; existe
     `docs/play-release.md` con el checklist de ficha, data safety, política de
     privacidad y eliminación de cuenta; la app se instala desde Play en un

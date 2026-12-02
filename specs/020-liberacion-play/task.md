@@ -27,7 +27,7 @@ llega a la evaluación del 02/12/2026 con la app publicada.
 ## Fase F1 — Cuenta y firma · límite 29/10/2026
 
 - [x] **T-001** — Crear la cuenta de desarrollador y verificar identidad _(implementada, por verificar · 17/11/2026)_
-  - Depende de: — · Bloqueada por: **Q-02** (quién paga la cuota)
+  - Depende de: — · _Q-02 resuelta el 01/12/2026_
   - Aceptación: la cuenta existe, se pagó la cuota y la verificación de
     identidad está enviada; se confirman los requisitos vigentes de prueba
     cerrada (Q-01).
@@ -37,7 +37,7 @@ llega a la evaluación del 02/12/2026 con la app publicada.
     bloquea todo lo demás (RT-01).
 
 - [ ] **T-002** — Generar y resguardar la llave de subida
-  - Depende de: T-001 · Bloqueada por: **Q-06** (quién resguarda)
+  - Depende de: T-001 · _Q-06 resuelta el 01/12/2026_
   - Aceptación: la llave existe; está en los secretos de GitHub; hay una copia
     de seguridad fuera del repositorio con responsable nombrado (D-02); **no
     aparece en el repositorio ni en su historial**.
@@ -62,7 +62,7 @@ llega a la evaluación del 02/12/2026 con la app publicada.
 ## Fase F2 — Ficha y declaraciones · límite 03/11/2026
 
 - [ ] **T-004** — Ficha de la tienda
-  - Depende de: T-003 · Bloqueada por: **Q-07** (alcance geográfico)
+  - Depende de: T-003 · _Q-07 resuelta el 01/12/2026_
   - Aceptación: título, descripción corta y larga, icono, gráfico de
     presentación y al menos dos capturas por tamaño de pantalla requerido;
     categoría y datos de contacto.
@@ -84,7 +84,7 @@ llega a la evaluación del 02/12/2026 con la app publicada.
     cuenta, no solo rechazar la app (G-04).
 
 - [ ] **T-006** — Clasificación de contenido y política de privacidad
-  - Depende de: T-005 · Bloqueada por: **Q-04** (URL de la landing)
+  - Depende de: T-005 · _Q-04 resuelta el 01/12/2026_
   - Aceptación: cuestionario de clasificación respondido; la URL de la
     política de privacidad está capturada y **la página existe y abre**; la
     misma URL es la que usa la app en 017.
@@ -208,8 +208,16 @@ llega a la evaluación del 02/12/2026 con la app publicada.
 | F5 Iteración | 22/11 | T-012, T-013 | Actualizaciones y reversión |
 | F6 Producción | 29/11 | T-014 | App publicada |
 
-**Bloqueadas:** T-001 (Q-02), T-002 (Q-06), T-003 (Q-05), T-004 (Q-07),
-T-006 (Q-04), T-009 (Q-03).
+**Bloqueadas:** T-003 (Q-05, disponibilidad del nombre) y T-009 (Q-03, quienes son los testers).
+Resueltas el 01/12/2026 con la respuesta de Eduardo: Q-02, Q-04, Q-06 y Q-07.
+
+**Plazo que no controlamos:** el 27/11 Google nego el acceso a produccion y pide 14 dias mas de prueba cerrada
+con testers activos. T-014 (publicar en produccion) no puede cerrarse antes de mediados o finales de diciembre,
+aunque todo lo demas este listo.
+
+**Pendientes de accion, no de decision:** segunda copia cifrada de la llave de subida fuera del equipo de Eduardo
+(T-002); crear la cuenta de servicio en Google Cloud y alta en Play Console (T-007); y corregir en la 0.1.2 los
+enlaces `petmate.mx/...` de la app, que apuntan a un dominio que no existe.
 
 ---
 

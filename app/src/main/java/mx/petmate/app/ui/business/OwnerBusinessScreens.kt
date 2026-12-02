@@ -34,6 +34,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -42,7 +43,6 @@ import mx.petmate.app.R
 import mx.petmate.app.domain.model.SCHEDULE_DAYS
 import mx.petmate.app.domain.model.ShareDuration
 import mx.petmate.app.domain.model.SharedData
-import mx.petmate.app.data.repository.label
 import mx.petmate.app.ui.components.ErrorNotice
 import mx.petmate.app.ui.components.PetMateButton
 import mx.petmate.app.ui.components.PetMateIconButton
@@ -222,7 +222,7 @@ fun ShareScreen(viewModel: ShareViewModel, petName: String, onBackClick: () -> U
             Text("Las alergias siempre se comparten para cuidar a ${petName.ifBlank { "tu mascota" }}.", color = extra.ink2, fontSize = 13.sp, modifier = Modifier.padding(top = 8.dp))
             StepTitle(3, "¿Por cuánto tiempo?")
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                ShareDuration.entries.forEach { d -> SelectChip(d.label(), selected = state.duration == d, onClick = { viewModel.duration(d) }, modifier = Modifier.weight(1f)) }
+                ShareDuration.entries.forEach { d -> SelectChip(stringResource(d.label()), selected = state.duration == d, onClick = { viewModel.duration(d) }, modifier = Modifier.weight(1f)) }
             }
             VSpace(24.dp)
         }
@@ -231,7 +231,12 @@ fun ShareScreen(viewModel: ShareViewModel, petName: String, onBackClick: () -> U
     state.sharedWith?.let { who ->
         PetConfirmDialog(
             title = "¡Listo!",
-            text = "Compartiste el historial con $who por ${state.duration.label()}. Que escaneen el QR de ${petName.ifBlank { "tu mascota" }}.",
+            text = stringResource(
+                R.string.share_success_body,
+                who,
+                stringResource(state.duration.label()),
+                petName.ifBlank { stringResource(R.string.share_success_pet_fallback) },
+            ),
             confirm = "Ver el QR",
             icon = R.drawable.ic_pm_check,
             onConfirm = {

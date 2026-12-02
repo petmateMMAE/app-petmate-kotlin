@@ -773,3 +773,162 @@ Costo tiempo y conviene saberlo: la linea base de ktlint guarda las violaciones 
 Tambien quedo claro que el estilo de la casa **si** lleva comas finales y el orden de imports actual: las dos cosas estan en la linea base a proposito, no son deuda. Si un archivo nuevo las "corrige", la puerta lo marca.
 
 **`detekt` quedo rojo por algo ajeno:** `ImageModeratorTest` y `InlineTextModeratorTest` (de otra sesion, sin commitear y sin entrada en la linea base) usan `throw IllegalStateException` y detekt pide `check()`/`error()`. Son 2 issues y no los toque porque no son mios. Quien lleve moderacion: son dos lineas.
+
+### 005/T-009 cerrada: la moderacion decide antes de enviar
+
+`ModerationGate` + `ModerationVerdictSource`, logica pura, **7 pruebas en verde**. Queda **fuera del DI a proposito**: `ModerationVerdictSource` es una `fun interface` de una sola funcion y quien conecte el motor de envio es el que sabe de donde sale el veredicto. Un `@Provides` con una fuente inventada solo serviria para que Hilt compilara.
+
+**Tres salidas y no dos:** `Send`, `Wait` y `Reject`. "Sin veredicto todavia" **no** es "rechazado": la primera se reintenta y la segunda no. Confundirlas significa publicar algo rechazado o perder para siempre un texto que solo estaba esperando. `NotValidated` cae en `Wait` por lo mismo: un corte de red no puede borrar lo que escribio el usuario.
+
+**Lo que no lleva texto no espera veredicto.** Un peso o una vacuna son datos medidos; nadie va a emitir un veredicto sobre ellos y esperarlo los dejaria atorados en la cola para siempre. La lista de entidades con texto es explicita (`Pet`, `Allergy`, `Condition`) y no se adivina mirando el payload: buscar palabras dentro del JSON dejaria pasar sin moderar una entidad nueva con un campo de notas.
+
+**Un borrado nunca espera moderacion**, o el contenido rechazado seria justamente el que no se puede quitar.
+
+`filter()` devuelve las tres listas juntas porque quien llama necesita las tres: sin las rechazadas, el texto se queda callado en la cola y el usuario nunca sabe por que no se publico.
+
+### Estado de la verificacion al 30/11/2026
+
+La suite completa **ya corre**: 915 pruebas, **1 sola falla**, y no es de este trabajo. Mis 30 pruebas de las tres tareas (001/T-039, 005/T-007, 005/T-009) estan en verde. `ktlintCheck` completo en verde tras regenerar la linea base (6293 → 6377 entradas).
+
+**Dos cosas rojas que son de la sesion de chat, no de aqui** (`ChatRepositoryImpl.kt` y su prueba, sin commitear):
+
+1. `ChatRepositoryImplTest > dos cuentas en el mismo telefono no se ven los mensajes` falla. Es la unica falla de las 915.
+2. **`lintDebug` quedo rojo**, y antes pasaba: 6 errores `NewApi` en `ChatRepositoryImpl.kt` lineas 192-196. Usa `java.time` (`Instant`, `OffsetDateTime`), que exige **API 26**, y el `minSdk` del proyecto es **24**. Se arregla con desugaring (`isCoreLibraryDesugaringEnabled = true` mas la dependencia) o usando los tipos de kotlinx-datetime que ya estan en el catalogo. **Esto bloquea el pipeline de todos**, asi que conviene que lo vea quien lleva chat.
+
+Tambien siguen dos clases ajenas fuera de la matriz `feature-tests`: `ChatRepositoryImplTest` y `ShareMatrixTest`. No las agregue porque no se como quieren nombrar su feature.
+
+## Build desbloqueado, 016 avanzada y 003 casi cerrada (30/11/2026, octavo bloque)
+
+Suite al cerrar: **922 pruebas JVM, 0 fallos, 94 clases, corrida completa** (lo confirma
+`check-test-run-complete.sh`, no solo el BUILD SUCCESSFUL). **25 instrumentadas de 003 en verde
+en el emulador.** `lintDebug` 0 errores. Nada commiteado.
+
+### Lo primero: el build estaba roto para las cuatro sesiones
+
+A las 13:21 otra sesion agrego **Coil 3.6.3** al catalogo. Coil 3.x arrastra
+`compose.ui:ui-android` de 1.7.6 a **1.12.0**, que exige **AGP 9.1.0**; el proyecto usa 8.9.1.
+`checkDebugAarMetadata` fallaba antes de compilar nada: no era un problema de una sesion, nadie
+podia compilar.
+
+Se bajo a **Coil 2.7.0** (autorizado por Adrian), que es la ultima linea compatible con Compose
+1.7.x y AGP 8.x. Son tres cambios: la version y el grupo en el catalogo
+(`io.coil-kt.coil3` -> `io.coil-kt`), el alias en `app/build.gradle.kts`, y **un import** en
+`ui/pets/PetComponents.kt` (`coil3.compose.AsyncImage` -> `coil.compose.AsyncImage`). Ese ultimo
+archivo es de Eduardo; es una linea y sin ella nadie compila, pero conviene que lo sepa.
+
+**Para la proxima:** antes de subir una dependencia que dependa de Compose, revisar que no suba
+Compose por debajo. `./gradlew :app:dependencies --configuration debugRuntimeClasspath` lo dice.
+
+### 016/T-004 y T-005: historial del chat en Room
+
+**La migracion es la 4 -> 5, no la 3 -> 4.** Mientras se leia el archivo, la sesion 3 tomo la
+3 -> 4 para las lapidas de 005/T-007. Se detecto por la fecha de modificacion del archivo (un
+minuto antes) y se uso la siguiente. **Mirar el mtime antes de tocar un archivo compartido sigue
+siendo lo que evita las colisiones.**
+
+La tabla `messages` lleva `ownerId` en la llave (C-14) y un indice por
+`(ownerId, conversationId, seq)`. Solo crea tabla e indice: ninguna columna existente cambia.
+
+Dos decisiones que conviene no deshacer:
+
+- **La fecha se guarda como texto ISO-8601, no como milisegundos.** El primer intento la convertia
+  con `java.time.Instant`, y `lintDebug` lo caza: **`java.time` no existe con minSdk 24 sin
+  desugaring**, y ya lo decia `DateConverters`. Un ISO-8601 UTC ordena igual como texto que como
+  instante, asi que guardarlo tal cual evita el problema y no pierde el valor original.
+- **Los pendientes se ordenan al final.** Un mensaje sin enviar tiene `seq = 0`, que es menor que
+  cualquier secuencia real: `ORDER BY seq` a secas los pondria **arriba de todo**, como los mas
+  viejos de la conversacion. La consulta usa `ORDER BY seq = 0, seq ASC, createdAt ASC`.
+
+### El contrato de T-002 estaba al reves y se corrigio
+
+`ChatRepository` documentaba los mensajes *"del mas nuevo al mas viejo"* con un `limit`. El backend
+hace lo contrario: orden **ascendente**, paginacion **hacia adelante**, y el cursor es el **id** del
+ultimo mensaje, no el `seq`. Sin corregirlo, T-005 habria pedido las paginas al reves y habria
+mandado un `seq` donde va un uuid. Corregido con autorizacion de Adrian, con el motivo escrito en
+el KDoc. `observeMessages` perdio el `limit`: lo que se pagina es lo que se trae del servidor, no
+lo que se observa.
+
+### 003: de 3/10 a 8/10, sin escribir casi codigo
+
+Seis tareas decian *"implementada, falta prueba instrumentada"*. Al buscar los archivos, **cinco de
+las seis pruebas ya existian** y nadie las habia corrido: solo faltaba `NotificationFallbackTest`
+(T-008), que se escribio hoy con 4 pruebas. Las 25 instrumentadas de 003 corrieron en el emulador
+y pasaron, asi que se marcaron T-003, T-004, T-006, T-007 y T-008.
+
+**La leccion, que es la misma de las marcas falsas pero al reves:** antes de dar por pendiente una
+tarea, buscar si su prueba ya existe. Hubo cinco tareas sin marcar cuya verificacion ya estaba
+escrita y solo hacia falta ejecutarla.
+
+Queda **T-005** (`AppSettingsLauncherTest`), la unica de 003 sin prueba. Vive en `core/`, que no es
+territorio de esta sesion.
+
+### Deuda consciente: los dos caminos de la foto
+
+El carnet y las mascotas usan **`photoUrl` directo**; el chat usa **`messages/get-photo-url`, que
+devuelve una URL firmada con expiracion**. Son dos modelos distintos de servir imagenes en la misma
+app: el primero asume una URL estable, el segundo que caduca y hay que pedirla al mostrarla.
+
+Se deja a proposito y se sigue con `photoUrl`: unificarlos toca `data/`, que no es de esta sesion.
+**El riesgo concreto** es que alguien guarde en Room una URL firmada del chat y aparezcan imagenes
+roias cuando expire. `MessageEntity` ya lo evita (solo guarda `hasPhoto`), y queda escrito ahi
+mismo por si alguien quiere "optimizar" guardando la URL.
+
+### Nota de operacion
+
+Siguen las colisiones en `app/build/`: `Could not find class file for
+PetMateApplication_ComponentTreeDeps`, `processDebugResources FAILED`, `classes.jar` en uso. **Todas
+se resolvieron reintentando o con `--rerun-tasks`, ninguna era de codigo.** Un `BUILD SUCCESSFUL`
+en 30 segundos que parecia sospechoso resulto ser cache legitima: lo confirmo el guardian nuevo, que
+es exactamente para lo que sirve.
+
+## 003-permisos cerrada, 10/10 (30/11/2026, noveno bloque)
+
+Suite al cerrar: **945 pruebas JVM, 0 fallos, 97 clases, corrida completa**. **29 instrumentadas de
+003 en verde** en el emulador. `lintDebug` 0 errores. Nada commiteado.
+
+### T-005 y T-010: la unidad queda cerrada
+
+`AppSettingsLauncherTest`, 4 pruebas. La maquina de estados del retorno ya la cubria
+`PermissionFlowTest` en la JVM, asi que la instrumentada aporta lo que **solo** se puede comprobar
+en un dispositivo: que el intent apunte a esta app y no a los ajustes generales, que el sistema
+resuelva de verdad esa pantalla (es la condicion que decide si `openAppSettings` devuelve `true`) y
+que lleve `FLAG_ACTIVITY_NEW_TASK`, sin el cual lanzar desde un Context que no es Activity revienta.
+
+**No se abre la pantalla de verdad a proposito:** deja los ajustes del sistema encima de la app y la
+siguiente prueba de interfaz empieza contra una pantalla ajena. Hay una cuarta prueba con una accion
+inventada, para demostrar que `resolveActivity` distingue en lugar de devolver algo siempre.
+
+T-010 se cerro comprobando sus cuatro criterios: no se pide ningun permiso al arrancar (C-01), no
+hay literales de permisos en `ui/` (C-10), el manifiesto cuadra con el catalogo (R-14) y la pantalla
+de prueba no esta en el grafo de producto. `docs/evidencia-003.md` estaba desactualizado (decia que
+`POST_NOTIFICATIONS` no se declaraba, que T-002 ya corrigio) y quedo al dia.
+
+### Una falsa alarma que vale documentar: las fotos no van en el manifiesto
+
+Al revisar R-14 parecia faltar `READ_MEDIA_IMAGES`: el catalogo declara un permiso de fotos y el
+manifiesto no lo declara. **No es un defecto.** `PermissionCatalog` lo declara con
+`needsSystemDialog = false` y `AndroidPermissionGateway.systemPermissions` devuelve lista vacia,
+porque el Photo Picker moderno no pide permiso. Declararlo seria pedir acceso a toda la galeria para
+no usarlo.
+
+Se parecia mucho al defecto real de `POST_NOTIFICATIONS` que encontro T-002, y la diferencia solo se
+ve leyendo las dos piezas: el catalogo **y** el gateway. **Antes de reportar un permiso faltante,
+mirar si `needsSystemDialog` es false.**
+
+### El guardian nuevo se gano su lugar
+
+La primera corrida de la suite dio `OfflineFirstPetRepositoryTest > initializationError` con **682
+pruebas**. Parecia un defecto en `data/repository/`, que es territorio de otra sesion. No lo era:
+`check-test-run-complete.sh` reporto **1 clase con resultado de 97**, o sea un build a medias. Ni
+siquiera se escribio el XML de esa clase, que es la pista: un defecto deja reporte, un build a
+medias no.
+
+Hicieron falta tres intentos (`--stop`, `--rerun-tasks`, `Daemon compilation failed: null`) hasta
+que la corrida salio completa y en verde. **Sin el guardian, lo honesto habria sido reportar un
+fallo ajeno que no existia.** Correrlo despues de cada suite, no solo cuando algo parece raro.
+
+### Lo que queda de 003 no es codigo
+
+Q-04 (aprobacion de los textos) y Q-06 (analitica) son del equipo. Y la **negativa permanente en
+API 30+** pide una pasada a mano: el dialogo del sistema no se puede simular desde una prueba de
+interfaz. La logica esta cubierta en `PermissionFlowTest`; el comportamiento real del dialogo, no.

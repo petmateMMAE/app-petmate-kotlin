@@ -59,7 +59,7 @@ Progreso: **6 / 12 tareas** (6 implementadas, por verificar; 4 sin marcar: imple
 ## Fase F2 — Datos
 
 - [x] **T-004** — DTO, servicio remoto y mapper _(implementada, por verificar · 17/11/2026)_
-  - Depende de: T-002 · Bloqueada por: **Q-01, Q-02**
+  - Depende de: T-002 · Bloqueada por: **Q-01**
   - Aceptación: `ScannedPetCardDto` y su mapper; `ScanApiService` declara el
     canje enviando el token y la credencial de sesión; el interceptor de
     registro **omite el token** (D-03).
@@ -79,8 +79,8 @@ Progreso: **6 / 12 tareas** (6 implementadas, por verificar; 4 sin marcar: imple
   - Archivos: `data/repository/ScanRepositoryImpl.kt`, `di/ScanModule.kt`,
     `test/.../data/repository/ScanRepositoryImplTest.kt`
 
-- [ ] **T-006** — **Prueba de privacidad por tipo de negocio**
-  - Depende de: T-005 · Bloqueada por: **Q-02, Q-05**
+- [x] **T-006** — **Prueba de privacidad por tipo de negocio** _(01/12/2026)_
+  - Depende de: T-005 · _Q-05 resuelta el 01/12/2026_
   - Aceptación: con el doble respondiendo como para una veterinaria, la
     respuesta **contiene** historial clínico; con el doble respondiendo como
     para tienda o estética, la respuesta **no contiene** historial clínico,
@@ -98,6 +98,8 @@ Progreso: **6 / 12 tareas** (6 implementadas, por verificar; 4 sin marcar: imple
 
 ## Fase F3 — Escáner
 
+  - 01/12/2026: `test/.../data/repository/ScanPrivacyTest.kt`, 4 casos: una tienda o estetica recibe la ficha basica y NADA clinico (ni petId ni las cuatro listas); SI recibe las alergias activas (G-02); una veterinaria recibe el historial autorizado (sin este caso la prueba anterior pasaria aunque el mapeo descartara siempre lo clinico); y con una sola categoria autorizada no llegan las otras tres. Los dos JSON replican la forma real del backend.
+    LIMITE QUE CONVIENE SABER: la app no filtra por tipo de negocio por su cuenta; muestra lo que el servidor manda. La linea de defensa de G-01 es el backend, anclada por `Scan_with_a_valid_grant_returns_exactly_the_basic_ficha_and_logs_the_scan` (MapAndAccessEndpointsTests), que exige exactamente 7 campos aunque el dueno haya autorizado vacunas y comprueba que "Rabia" no aparece. Esa prueba del servidor es la que no puede quitarse.
 - [x] **T-007** — Interfaz de lectura y su implementación _(implementada, por verificar · 17/11/2026)_
   - Depende de: T-003 · Bloqueada por: **Q-06** (librería)
   - Aceptación: `QrCodeReader` se declara en el dominio como interfaz; su

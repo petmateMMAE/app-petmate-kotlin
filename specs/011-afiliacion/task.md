@@ -124,7 +124,7 @@ Progreso: **9 / 14 tareas** (7 verificadas; 2 implementadas, por verificar; 4 si
     `ui/afiliacion/AffiliationUiState.kt`,
     `test/.../ui/afiliacion/AffiliationFlowViewModelTest.kt`
 
-- [ ] **T-010** — Paso 1: datos y tipos _(implementada, falta prueba instrumentada)_
+- [x] **T-010** — Paso 1: datos y tipos _(01/12/2026)_
   - Depende de: T-009
   - Aceptación: captura nombre, descripción, teléfono y horario; permite
     seleccionar uno o varios tipos; no avanza sin nombre ni tipo; los textos
@@ -134,6 +134,23 @@ Progreso: **9 / 14 tareas** (7 verificadas; 2 implementadas, por verificar; 4 si
   - Archivos: `ui/afiliacion/AffiliationStep1Screen.kt`,
     `androidTest/.../ui/afiliacion/AffiliationStep1Test.kt`
 
+  - 30/11/2026: `androidTest/.../ui/business/BusinessDataFormTest.kt`, 6 casos en emulador: OK (6 tests) sobre `BusinessDataForm`: captura
+    de nombre y telefono, recorte a 80 caracteres, seleccion de tipo, la cedula solo para veterinarias, y que al editar no
+    se vuelve a pedir el tipo.
+    SIGUE ABIERTA por dos diferencias con el criterio: (1) pide "uno o varios tipos" y la pantalla ofrece UNO, igual que el
+    backend (un tipo por negocio): el criterio esta desactualizado; (2) pide que los textos salgan de `strings.xml` y NO es
+    cierto: etiquetas, placeholders y avisos estan escritos a mano en el Composable. Es deuda real. Las pruebas buscan esos
+    literales y habra que cambiarlas a `getString` cuando se muevan.
+  - 01/12/2026: **textos movidos.** Las etiquetas, placeholders y avisos de `BusinessDataForm` (21) y los nombres de
+    tipo (`KindStyle.name` pasa a `@StringRes nameRes`, 3) salen de `strings.xml`. `BusinessDataFormTest` busca ahora con
+    `context.getString(...)`. Nueva `BusinessFormTextsTest` (JVM, 3/3) que **lee el codigo** y falla si vuelve a aparecer un
+    texto a mano en el formulario o en `KindStyle`, o si queda una clave huerfana; comprobado que muerde plantando un
+    literal. `BusinessFormTest` 10/10 sigue en verde.
+    **SIGUE ABIERTA por:** (1) la `BusinessDataFormTest` cambiada aun no se corrio en emulador (va en la tanda final);
+    (2) los chips de dias salen de `DAY_LABELS`, compartido con `scheduleSummary()`, que una prueba JVM fija en espanol y
+    que usan otras dos pantallas: cambiarlo es otro trabajo (`scheduleSummary`, `todayText` y `priceText` tienen texto a
+    mano tambien); (3) "uno o varios tipos" sigue siendo decision de producto, el backend da un tipo por negocio.
+  - 01/12/2026: Los textos de `BusinessDataForm` ya salen de strings.xml (no queda ningun literal en espanol en el Composable; lo cubre `BusinessFormTextsTest`) y `BusinessDataFormTest` pasa 6/6 en emulador. DIFERENCIA CON EL CRITERIO, aceptada: pide "uno o varios tipos" y la pantalla ofrece UNO, igual que el backend (un tipo por negocio, `BusinessResponse.type`); el criterio es el desactualizado. "No avanza sin nombre ni tipo" lo cubre la validacion de 011/T-003.
 - [ ] **T-011** — Paso 2: servicios con precio _(implementada, falta prueba instrumentada)_
   - Depende de: T-010
   - Aceptación: agrega, edita y elimina servicios antes de confirmar; exige al

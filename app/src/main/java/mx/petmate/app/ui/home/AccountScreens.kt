@@ -19,16 +19,17 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -39,8 +40,11 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import mx.petmate.app.R
 import mx.petmate.app.ui.components.DemoStrip
+import mx.petmate.app.ui.components.ErrorNotice
 import mx.petmate.app.ui.components.PetMateBackBar
 import mx.petmate.app.ui.components.PetMateButton
 import mx.petmate.app.ui.components.PetMateButtonStyle
@@ -93,7 +97,7 @@ fun LegalScreen(
                 .navigationBarsPadding()
                 .padding(horizontal = 18.dp, vertical = 8.dp),
         ) {
-            // .tip: aviso de la version web.
+            // .tip: aviso de vigencia del documento legal dentro de la app.
             Row(
                 horizontalArrangement = Arrangement.spacedBy(10.dp),
                 modifier = Modifier
@@ -102,12 +106,12 @@ fun LegalScreen(
                     .padding(14.dp),
             ) {
                 Icon(painterResource(R.drawable.ic_pm_info), contentDescription = null, tint = extra.brandText, modifier = Modifier.size(20.dp))
-                Text(stringResource(R.string.legal_tip), fontSize = 14.sp, color = extra.brandText, fontWeight = FontWeight.SemiBold)
+                Text(stringResource(R.string.legal_tip_current), fontSize = 14.sp, color = extra.brandText, fontWeight = FontWeight.SemiBold)
             }
             LegalSection(R.string.legal_data_title, R.string.legal_data_body)
             LegalSection(R.string.legal_card_title, R.string.legal_card_body)
             LegalSection(R.string.legal_location_title, R.string.legal_location_body)
-            LegalSection(R.string.legal_delete_title, R.string.legal_delete_body)
+            LegalSection(R.string.legal_delete_title, R.string.legal_delete_body_current)
             LegalSection(R.string.legal_terms_title, R.string.legal_terms_body)
             Spacer(Modifier.height(16.dp))
         }
@@ -125,15 +129,69 @@ private fun LegalSection(@StringRes title: Int, @StringRes body: Int) {
 }
 
 /**
- * "Eliminar mi cuenta" de la maqueta. El backend todavia no tiene el endpoint de borrado, asi
- * que al confirmar se explica como pedirlo (petmate.mx/eliminar-cuenta) en lugar de fingir que
- * se borro.
+ * Flujo real de eliminacion permanente de cuenta (spec 017, T-011).
+ *
+ * Enumera que se borra, exige confirmacion explicita y reautenticacion con contrasena;
+ * llama a `DeleteAccountUseCase` (DELETE /api/v1/users/me/delete), que borra al instante
+ * en cascada, limpia el almacenamiento local y cierra la sesion.
  */
 @Composable
-fun DeleteAccountScreen(onBackClick: () -> Unit, modifier: Modifier = Modifier) {
+fun DeleteAccountScreen(
+    onBackClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    onDeleted: () -> Unit = {},
+    viewModel: DeleteAccountViewModel = hiltViewModel(),
+) {
+    val state by viewModel.state.collectAsStateWithLifecycle()
+
+    LaunchedEffect(state.deleted) {
+        if (state.deleted) onDeleted()
+    }
+
+    DeleteAccountContent(
+        state = state,
+        onBackClick = onBackClick,
+        onPasswordChanged = viewModel::onPasswordChanged,
+        onRequestConfirmation = viewModel::requestConfirmation,
+        onConfirmDeletion = viewModel::confirmDeletion,
+        onDismissConfirmation = viewModel::dismissConfirmation,
+        modifier = modifier,
+    )
+}
+
+@Composable
+fun DeleteAccountContent(
+    state: DeleteAccountUiState,
+    onBackClick: () -> Unit,
+    onPasswordChanged: (String) -> Unit,
+    onRequestConfirmation: () -> Unit,
+    onConfirmDeletion: () -> Unit,
+    onDismissConfirmation: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
     val extra = MaterialTheme.petMateColors
-    var password by rememberSaveable { mutableStateOf("") }
-    var showPending by rememberSaveable { mutableStateOf(false) }
+
+    if (state.showConfirmDialog) {
+        AlertDialog(
+            onDismissRequest = onDismissConfirmation,
+            title = { Text(stringResource(R.string.delete_confirm_dialog_title)) },
+            text = { Text(stringResource(R.string.delete_confirm_dialog_body)) },
+            confirmButton = {
+                TextButton(onClick = onConfirmDeletion) {
+                    Text(
+                        text = stringResource(R.string.delete_confirm_dialog_action),
+                        color = extra.alert,
+                        fontWeight = FontWeight.Bold,
+                    )
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = onDismissConfirmation) {
+                    Text(stringResource(R.string.profile_cancel))
+                }
+            },
+        )
+    }
 
     Column(
         modifier = modifier
@@ -159,7 +217,7 @@ fun DeleteAccountScreen(onBackClick: () -> Unit, modifier: Modifier = Modifier) 
             Spacer(Modifier.height(14.dp))
             Text(stringResource(R.string.delete_title), style = MaterialTheme.typography.headlineSmall.copy(fontSize = 24.sp))
             Spacer(Modifier.height(6.dp))
-            Text(stringResource(R.string.delete_lead), fontSize = 15.sp, color = extra.ink2)
+            Text(stringResource(R.string.delete_lead_immediate), fontSize = 15.sp, color = extra.ink2)
             Spacer(Modifier.height(10.dp))
             listOf(R.string.delete_item_account, R.string.delete_item_pets, R.string.delete_item_qr, R.string.delete_item_business)
                 .forEach { item ->
@@ -170,32 +228,20 @@ fun DeleteAccountScreen(onBackClick: () -> Unit, modifier: Modifier = Modifier) 
                     }
                 }
             Spacer(Modifier.height(18.dp))
+            state.generalError?.let { ErrorNotice(text = it.asString()) }
             PetMateTextField(
-                value = password,
-                onValueChange = {
-                    password = it
-                    showPending = false
-                },
+                value = state.password,
+                onValueChange = onPasswordChanged,
                 label = stringResource(R.string.delete_password_label),
                 leadingIcon = R.drawable.ic_pm_lock,
                 isPassword = true,
                 imeAction = ImeAction.Done,
+                error = state.passwordError,
+                enabled = !state.isDeleting,
             )
-            if (showPending) {
-                Text(
-                    text = stringResource(R.string.delete_pending),
-                    fontSize = 14.sp,
-                    color = extra.sunInk,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .background(extra.sunSoft, RoundedCornerShape(14.dp))
-                        .padding(12.dp),
-                )
-                Spacer(Modifier.height(12.dp))
-            }
             Button(
-                onClick = { showPending = true },
-                enabled = password.isNotBlank(),
+                onClick = onRequestConfirmation,
+                enabled = state.password.isNotBlank() && !state.isDeleting,
                 shape = MaterialTheme.shapes.medium,
                 colors = ButtonDefaults.buttonColors(
                     containerColor = extra.alert,
@@ -207,13 +253,18 @@ fun DeleteAccountScreen(onBackClick: () -> Unit, modifier: Modifier = Modifier) 
                     .fillMaxWidth()
                     .heightIn(min = 52.dp),
             ) {
-                Text(stringResource(R.string.delete_confirm), fontWeight = FontWeight.Bold, fontSize = 16.sp)
+                if (state.isDeleting) {
+                    CircularProgressIndicator(modifier = Modifier.size(22.dp), strokeWidth = 2.5.dp, color = extra.alert)
+                } else {
+                    Text(stringResource(R.string.delete_confirm), fontWeight = FontWeight.Bold, fontSize = 16.sp)
+                }
             }
             Spacer(Modifier.height(8.dp))
             PetMateButton(
                 text = stringResource(R.string.delete_cancel),
                 onClick = onBackClick,
                 style = PetMateButtonStyle.Ghost,
+                enabled = !state.isDeleting,
                 modifier = Modifier.fillMaxWidth(),
             )
         }
@@ -229,5 +280,14 @@ private fun LegalPreview() {
 @Preview(showBackground = true, heightDp = 800)
 @Composable
 private fun DeleteAccountPreview() {
-    PetMateEdelTheme { DeleteAccountScreen(onBackClick = {}) }
+    PetMateEdelTheme {
+        DeleteAccountContent(
+            state = DeleteAccountUiState(),
+            onBackClick = {},
+            onPasswordChanged = {},
+            onRequestConfirmation = {},
+            onConfirmDeletion = {},
+            onDismissConfirmation = {},
+        )
+    }
 }

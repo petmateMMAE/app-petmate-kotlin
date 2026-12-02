@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.room.Room
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -118,6 +119,33 @@ class FollowUpDaoTest {
         // Un seguimiento sin fecha de revision es valido: no se inventa una por conveniencia del esquema.
         assertNull(stored.nextReviewOn)
         assertNull(stored.conversationId)
+    }
+
+
+    // ---- El DAO expone Flow (criterio de T-007) ----
+
+    @Test
+    fun observe_emite_el_seguimiento_y_sus_cambios() = runBlocking {
+        dao.upsert(followUp(status = "Pending"))
+
+        assertEquals("Pending", dao.observe("u1", "c1").first()?.status)
+
+        dao.upsert(followUp(status = "Done"))
+
+        // La lista de seguimientos se actualiza sola cuando la red refresca Room, sin que nadie recargue.
+        assertEquals("Done", dao.observe("u1", "c1").first()?.status)
+    }
+
+    @Test
+    fun observeAll_solo_trae_los_de_la_cuenta_activa() = runBlocking {
+        dao.upsert(followUp(owner = "u1", consultation = "c1"))
+        dao.upsert(followUp(owner = "u1", consultation = "c2"))
+        dao.upsert(followUp(owner = "u2", consultation = "c3"))
+
+        val deU1 = dao.observeAll("u1").first()
+
+        assertEquals(2, deU1.size)
+        assertTrue("u1 no debe ver el seguimiento de u2.", deU1.none { it.ownerId == "u2" })
     }
 
     @Test

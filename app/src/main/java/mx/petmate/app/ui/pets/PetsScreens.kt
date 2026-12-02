@@ -227,7 +227,7 @@ private fun PetCard(summary: PetSummary, onClick: () -> Unit) {
             .padding(12.dp)
             .testTag(PetsTags.card(pet.id)),
     ) {
-        PetAvatar(name = pet.name, species = pet.species, size = 76.dp, petId = pet.id)
+        PetAvatar(name = pet.name, species = pet.species, size = 76.dp, petId = pet.id, photoUrl = pet.photoUrl)
         Column(modifier = Modifier.weight(1f)) {
             Text(pet.name, style = MaterialTheme.typography.headlineSmall.copy(fontSize = 22.sp))
             val parts = listOfNotNull(speciesLabel(pet.species), pet.breed, ageText(pet.birthDate))
@@ -398,12 +398,12 @@ internal fun PetFormContent(
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = 18.dp),
         ) {
-            // Foto: la carga de imagenes llega con pm-079; mientras, la foto por defecto de la especie elegida
-            // (o el recuadro punteado de la maqueta si aun no se elige).
+            // Foto de la mascota que se edita si ya tiene una (007/T-005); si no, la foto por defecto de la
+            // especie elegida, o el recuadro punteado de la maqueta mientras no se elija especie.
             Box(modifier = Modifier.fillMaxWidth().padding(top = 2.dp, bottom = 16.dp), contentAlignment = Alignment.Center) {
                 val species = state.species
                 if (species != null) {
-                    PetAvatar(name = state.name, species = species, size = 116.dp, radius = 34.dp)
+                    PetAvatar(name = state.name, species = species, size = 116.dp, radius = 34.dp, photoUrl = state.photoUrl)
                 } else {
                     Box(
                         contentAlignment = Alignment.Center,
