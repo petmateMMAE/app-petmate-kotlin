@@ -120,7 +120,8 @@ Puerta de calidad de toda tarea que toque código:
 
 ## Fase F4 — Preferencias
 
-- [ ] **T-007** — Persistencia local de preferencias _(implementada, falta prueba instrumentada)_
+- [x] **T-007** — Persistencia local de preferencias
+  - Cierre (02/12/2026): `NotificationPreferencesStoreDeviceTest` (emulador, 5 verdes, archivo real del dispositivo) además de `NotificationPreferencesStoreTest` (JVM): el cambio se ve de inmediato, sobrevive a cerrar y abrir la app (otro DataStore sobre el mismo archivo), seguridad no se apaga ni tras reabrir, y un archivo dañado vuelve a los valores por defecto sin tumbar la app.
   - Depende de: T-001
   - Aceptación: el interruptor cambia de inmediato y sobrevive al cierre de la
     app; la preferencia de seguridad no se puede apagar; hay prueba de

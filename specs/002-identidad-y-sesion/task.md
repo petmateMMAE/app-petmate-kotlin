@@ -144,7 +144,8 @@ tareas de esta unidad.
 
 ## Fase F3 — Sesión
 
-- [ ] **T-007** — Estado de sesión observable _(implementada, falta prueba instrumentada)_
+- [x] **T-007** — Estado de sesión observable
+  - Cierre (02/12/2026): la prueba instrumentada de almacenamiento que pide la verificación es `SessionStoreTest` (emulador, 8 verdes): tokens guardados cifrados (no aparecen en texto claro en el archivo), `clear()` no deja rastro, y si el cifrado falla se registra y no se cae. Restaurar la sesión, los estados y el cierre vacío los cubre `FakeAuthRepositoryTest` y `SessionViewModelTest` (JVM). LÍMITE: no hay una prueba de punta a punta con el repositorio real y una sesión corrupta en disco; el caso corrupto se cubre solo a nivel de `SessionStore`.
   - Depende de: T-001, T-002, 001/T-014, 001/T-015
   - Aceptación: la sesión se expone como `Flow<SessionState>` con los cuatro
     estados; se guarda cifrada y se restaura al arrancar; el cierre la deja
