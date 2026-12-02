@@ -1,5 +1,10 @@
 package mx.petmate.app.ui.navigation
 
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.consumeWindowInsets
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.statusBars
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -19,6 +24,7 @@ import mx.petmate.app.ui.business.EditLocationScreen
 import mx.petmate.app.ui.business.ScannerScreen
 import mx.petmate.app.ui.business.ServiceFormScreen
 import mx.petmate.app.ui.business.ServicesScreen
+import mx.petmate.app.ui.chat.unreadTotal
 import mx.petmate.app.ui.home.DeleteAccountScreen
 import mx.petmate.app.ui.home.HomeScreen
 import mx.petmate.app.ui.home.LegalScreen
@@ -34,6 +40,21 @@ fun BusinessGraph(user: User, onSwitchToOwner: () -> Unit, modifier: Modifier = 
     val back: () -> Unit = { navController.popBackStack() }
     val bar: @Composable (BusinessTab) -> Unit = { tab -> BusinessBottomBar(selected = tab, onTabSelected = { navController.openBusinessTab(it) }) }
 
+    Column(modifier = modifier.fillMaxSize()) {
+        ModeSwitcher(onSwitchToOwner = onSwitchToOwner, unread = unreadTotal())
+        BusinessHost(navController, user, onSwitchToOwner, back, bar, Modifier.weight(1f).consumeWindowInsets(WindowInsets.statusBars))
+    }
+}
+
+@Composable
+private fun BusinessHost(
+    navController: NavHostController,
+    user: User,
+    onSwitchToOwner: () -> Unit,
+    back: () -> Unit,
+    bar: @Composable (BusinessTab) -> Unit,
+    modifier: Modifier
+) {
     NavHost(navController = navController, startDestination = Route.BIZ_PANEL, modifier = modifier) {
         composable(Route.BIZ_PANEL) {
             BusinessPanelScreen(
@@ -49,7 +70,11 @@ fun BusinessGraph(user: User, onSwitchToOwner: () -> Unit, modifier: Modifier = 
             ScannerScreen(viewModel = hiltViewModel(), bottomBar = { bar(BusinessTab.Scanner) })
         }
         composable(Route.BIZ_ATTENDED) {
-            AttendedScreen(viewModel = hiltViewModel(), bottomBar = { bar(BusinessTab.Attended) })
+            AttendedScreen(
+                viewModel = hiltViewModel(),
+                bottomBar = { bar(BusinessTab.Attended) },
+                onPetClick = { navController.openBusinessTab(BusinessTab.Scanner) },
+            )
         }
         composable(Route.BIZ_PROFILE_TAB) {
             HomeScreen(

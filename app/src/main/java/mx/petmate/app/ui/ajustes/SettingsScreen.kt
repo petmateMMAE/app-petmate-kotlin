@@ -17,6 +17,9 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -25,8 +28,11 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import mx.petmate.app.R
 import mx.petmate.app.domain.model.LegalLinks
+import mx.petmate.app.domain.permissions.PermissionType
 import mx.petmate.app.domain.push.NotificationCategory
 import mx.petmate.app.ui.components.PetMateBackBar
+import mx.petmate.app.ui.components.permissions.NotificationFallback
+import mx.petmate.app.ui.components.permissions.rememberPermissionRequest
 
 /**
  * Ajustes del usuario (spec 017, T-006 y T-008). Se abre desde el perfil.
@@ -44,6 +50,13 @@ fun SettingsScreen(
     viewModel: SettingsViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    // El permiso se pide al encender una categoria, nunca al arrancar (spec 006, R-07).
+    var notificationsDenied by rememberSaveable { mutableStateOf(false) }
+    val askNotifications = rememberPermissionRequest(
+        type = PermissionType.Notifications,
+        onGranted = { notificationsDenied = false },
+        onDenied = { notificationsDenied = true }
+    )
 
     // Cerrada la sesion, navegar es responsabilidad de quien llama: la pantalla solo avisa.
     LaunchedEffect(state.loggedOut) {
@@ -89,11 +102,16 @@ fun SettingsScreen(
                     },
                     isOn = toggle.isOn,
                     enabled = toggle.canBeDisabled,
-                    onChange = { viewModel.toggle(toggle.category, it) },
+                    onChange = { on ->
+                        viewModel.toggle(toggle.category, on)
+                        if (on) askNotifications()
+                    }
                 )
             }
 
             HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp))
+
+            if (notificationsDenied) NotificationFallback(onEnable = askNotifications)
 
             SectionHeader(stringResource(R.string.settings_legal_header))
             LegalSection(links = state.legalLinks, onOpenLegal = onOpenLegal)

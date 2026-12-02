@@ -40,11 +40,13 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import mx.petmate.app.R
+import mx.petmate.app.core.ui.UiText
 import mx.petmate.app.domain.model.SCHEDULE_DAYS
 import mx.petmate.app.domain.model.ShareDuration
 import mx.petmate.app.domain.model.SharedData
 import mx.petmate.app.ui.components.ErrorNotice
 import mx.petmate.app.ui.components.PetMateButton
+import mx.petmate.app.ui.components.PetMateButtonStyle
 import mx.petmate.app.ui.components.PetMateIconButton
 import mx.petmate.app.ui.map.dial
 import mx.petmate.app.ui.map.formatDistance
@@ -60,7 +62,6 @@ import mx.petmate.app.ui.pets.PetSectionTitle
 import mx.petmate.app.ui.pets.PetTopBar
 import mx.petmate.app.ui.pets.VSpace
 import mx.petmate.app.ui.theme.petMateColors
-import mx.petmate.app.core.ui.UiText
 
 /* Lo que ve el dueno: perfil publico del negocio (bizProfile) y "Compartir historial" (share). */
 
@@ -176,15 +177,21 @@ private fun ContactAction(text: String, icon: Int, soft: Color, ink: Color, modi
 // ---------- Compartir historial ----------
 
 private val SHARE_ITEMS = listOf(
-    SharedData.Vaccines to ("Vacunas" to R.drawable.ic_pm_syringe),
-    SharedData.Dewormings to ("Desparasitación" to R.drawable.ic_pm_pill),
-    SharedData.Weights to ("Peso" to R.drawable.ic_pm_weight),
-    SharedData.Consultations to ("Consultas y recetas" to R.drawable.ic_pm_file),
+    SharedData.Vaccines to (R.string.share_item_vaccines to R.drawable.ic_pm_syringe),
+    SharedData.Dewormings to (R.string.share_item_dewormings to R.drawable.ic_pm_pill),
+    SharedData.Weights to (R.string.share_item_weights to R.drawable.ic_pm_weight),
+    SharedData.Consultations to (R.string.share_item_consultations to R.drawable.ic_pm_file),
 )
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun ShareScreen(viewModel: ShareViewModel, petName: String, onBackClick: () -> Unit, modifier: Modifier = Modifier) {
+fun ShareScreen(
+    viewModel: ShareViewModel,
+    petName: String,
+    onBackClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    onShared: (expiresAt: String) -> Unit = {},
+) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val extra = MaterialTheme.petMateColors
     val requestLocation = rememberLocationRequest(viewModel::loadVets)
@@ -192,35 +199,59 @@ fun ShareScreen(viewModel: ShareViewModel, petName: String, onBackClick: () -> U
 
     PetScaffoldColumn(
         modifier = modifier.fillMaxSize(),
-        top = { PetTopBar(title = "Compartir historial", subtitle = petName.ifBlank { null }, onBackClick = onBackClick) },
+        top = { PetTopBar(title = stringResource(R.string.share_title), subtitle = petName.ifBlank { null }, onBackClick = onBackClick) },
         bottom = {
             PetBottomAction {
                 Column {
                     state.error?.let { ErrorNotice(it, modifier = Modifier.padding(bottom = 10.dp)) }
-                    PetMateButton("Compartir", viewModel::share, icon = R.drawable.ic_pm_shield, loading = state.saving, modifier = Modifier.fillMaxWidth())
+                    if (state.offline) {
+                        PetMateButton(
+                            stringResource(R.string.share_show_current_qr),
+                            onBackClick,
+                            style = PetMateButtonStyle.Outline,
+                            modifier = Modifier.fillMaxWidth().padding(bottom = 10.dp),
+                        )
+                    }
+                    PetMateButton(stringResource(R.string.share_action), viewModel::share, icon = R.drawable.ic_pm_shield, loading = state.saving, modifier = Modifier.fillMaxWidth())
                 }
             }
         },
     ) {
         Column(modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 18.dp)) {
-            TipBox("Tú decides con quién y qué compartir. Después el negocio escanea el QR de tu mascota.")
-            StepTitle(1, "¿Con quién?")
+            TipBox(stringResource(R.string.share_tip))
+            StepTitle(1, stringResource(R.string.share_step_who))
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 if (state.loadingVets) PetLoading()
                 state.vets.forEach { v ->
-                    ShareOption(v.name, "Veterinaria · a ${formatDistance(v.distanceMeters)}${if (v.isOpen) " · abierta" else ""}", state.businessId == v.id) { viewModel.selectBusiness(v.id) }
+                    val open = if (v.isOpen) stringResource(R.string.share_vet_open) else ""
+                    ShareOption(v.name, stringResource(R.string.share_vet_subtitle, formatDistance(v.distanceMeters)) + open, state.businessId == v.id) {
+                        viewModel.selectBusiness(v.id)
+                    }
                 }
-                ShareOption("Cualquier negocio que escanee", "Si vas a uno que no está en la lista", state.businessId == null) { viewModel.selectBusiness(null) }
+                if (state.vetsFailed) {
+                    ErrorNotice(stringResource(R.string.share_vets_error))
+                    PetMateButton(
+                        stringResource(R.string.share_vets_retry),
+                        { requestLocation(false) },
+                        style = PetMateButtonStyle.Outline,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                } else if (!state.loadingVets && state.vets.isEmpty()) {
+                    Text(stringResource(R.string.share_vets_empty), color = extra.ink2)
+                }
+                ShareOption(stringResource(R.string.share_any_title), stringResource(R.string.share_any_subtitle), state.businessId == null) {
+                    viewModel.selectBusiness(null)
+                }
             }
-            StepTitle(2, "¿Qué puede ver?")
+            StepTitle(2, stringResource(R.string.share_step_what))
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                SelectChip("Alergias", selected = true, onClick = {}, icon = R.drawable.ic_pm_lock, enabled = false)
+                SelectChip(stringResource(R.string.share_item_allergies), selected = true, onClick = {}, icon = R.drawable.ic_pm_lock, enabled = false)
                 SHARE_ITEMS.forEach { (item, meta) ->
-                    SelectChip(meta.first, selected = item in state.data, onClick = { viewModel.toggle(item) }, icon = if (item in state.data) R.drawable.ic_pm_check else meta.second)
+                    SelectChip(stringResource(meta.first), selected = item in state.data, onClick = { viewModel.toggle(item) }, icon = if (item in state.data) R.drawable.ic_pm_check else meta.second)
                 }
             }
-            Text("Las alergias siempre se comparten para cuidar a ${petName.ifBlank { "tu mascota" }}.", color = extra.ink2, fontSize = 13.sp, modifier = Modifier.padding(top = 8.dp))
-            StepTitle(3, "¿Por cuánto tiempo?")
+            Text(stringResource(R.string.share_allergies_note, petName.ifBlank { stringResource(R.string.share_success_pet_fallback) }), color = extra.ink2, fontSize = 13.sp, modifier = Modifier.padding(top = 8.dp))
+            StepTitle(3, stringResource(R.string.share_step_duration))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 ShareDuration.entries.forEach { d -> SelectChip(stringResource(d.label()), selected = state.duration == d, onClick = { viewModel.duration(d) }, modifier = Modifier.weight(1f)) }
             }
@@ -230,16 +261,17 @@ fun ShareScreen(viewModel: ShareViewModel, petName: String, onBackClick: () -> U
 
     state.sharedWith?.let { who ->
         PetConfirmDialog(
-            title = "¡Listo!",
+            title = stringResource(R.string.share_done_title),
             text = stringResource(
                 R.string.share_success_body,
                 who,
                 stringResource(state.duration.label()),
                 petName.ifBlank { stringResource(R.string.share_success_pet_fallback) },
             ),
-            confirm = "Ver el QR",
+            confirm = stringResource(R.string.share_see_qr),
             icon = R.drawable.ic_pm_check,
             onConfirm = {
+                state.expiresAt?.let(onShared)
                 viewModel.dismissShared()
                 onBackClick()
             },

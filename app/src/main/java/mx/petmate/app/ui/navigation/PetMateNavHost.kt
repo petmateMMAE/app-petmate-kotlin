@@ -1,6 +1,5 @@
 package mx.petmate.app.ui.navigation
 
-import mx.petmate.app.ui.components.sync.PetSyncStatus
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.runtime.Composable
@@ -30,8 +29,10 @@ import mx.petmate.app.ui.auth.WelcomeScreen
 import mx.petmate.app.ui.business.AffiliateScreen
 import mx.petmate.app.ui.business.BizProfileScreen
 import mx.petmate.app.ui.business.ShareScreen
+import mx.petmate.app.ui.chat.ChatScreen
 import mx.petmate.app.ui.components.DemoStrip
 import mx.petmate.app.ui.components.OwnerTab
+import mx.petmate.app.ui.components.sync.PetSyncStatus
 import mx.petmate.app.ui.home.DeleteAccountScreen
 import mx.petmate.app.ui.home.HomeScreen
 import mx.petmate.app.ui.home.LegalScreen
@@ -47,11 +48,13 @@ import mx.petmate.app.ui.pets.DewormScreen
 import mx.petmate.app.ui.pets.PetCarnetViewModel
 import mx.petmate.app.ui.pets.PetFormScreen
 import mx.petmate.app.ui.pets.PetHistoryScreen
+import mx.petmate.app.ui.pets.PetPhotoUpload
 import mx.petmate.app.ui.pets.PetsScreen
 import mx.petmate.app.ui.pets.QrScreen
 import mx.petmate.app.ui.pets.VaccineFormScreen
 import mx.petmate.app.ui.pets.VaccinesScreen
 import mx.petmate.app.ui.pets.WeightScreen
+import mx.petmate.app.ui.pets.uploadedPetPhotoUrl
 import mx.petmate.app.ui.splash.SplashScreen
 
 /**
@@ -69,6 +72,8 @@ import mx.petmate.app.ui.splash.SplashScreen
 fun PetMateNavHost(
     modifier: Modifier = Modifier,
     viewModel: SessionViewModel = hiltViewModel(),
+    deepLink: String? = null,
+    onDeepLinkOpened: () -> Unit = {}
 ) {
     val sessionState by viewModel.sessionState.collectAsStateWithLifecycle()
     // Pantalla de identidad que se abre al salir de la demo (null = flujo normal desde la splash).
@@ -98,7 +103,14 @@ fun PetMateNavHost(
         is SessionState.SignedIn -> if (state.businessMode) {
             BusinessGraph(user = state.user, onSwitchToOwner = { viewModel.setBusinessMode(false) }, modifier = modifier)
         } else {
-            MainGraph(user = state.user, onLeaveDemo = {}, onSwitchToBusiness = { viewModel.setBusinessMode(true) }, modifier = modifier)
+            MainGraph(
+                user = state.user,
+                onLeaveDemo = {},
+                onSwitchToBusiness = { viewModel.setBusinessMode(true) },
+                modifier = modifier,
+                deepLink = deepLink,
+                onDeepLinkOpened = onDeepLinkOpened
+            )
         }
     }
 }
@@ -182,6 +194,8 @@ private fun MainGraph(
     onLeaveDemo: (authRoute: String) -> Unit,
     modifier: Modifier = Modifier,
     onSwitchToBusiness: () -> Unit = {},
+    deepLink: String? = null,
+    onDeepLinkOpened: () -> Unit = {}
 ) {
     val isGuest = user == null
     val navController = rememberNavController()
@@ -230,6 +244,13 @@ private fun MainGraph(
                 ),
             )
         }
+        composable(Route.CHAT) { entry ->
+            ChatScreen(
+                conversationId = entry.arguments?.getString(Route.ARG_CONVERSATION_ID).orEmpty(),
+                isClosed = false,
+                onClose = { navController.popBackStack() }
+            )
+        }
         composable(Route.LEGAL) {
             LegalScreen(
                 onBackClick = { navController.popBackStack() },
@@ -264,10 +285,25 @@ private fun MainGraph(
             val pets: PetCarnetViewModel = hiltViewModel(entry)
             val petState by pets.uiState.collectAsStateWithLifecycle()
             LaunchedEffect(Unit) { pets.refresh() }
-            ShareScreen(viewModel = hiltViewModel(entry), petName = petState.pet?.name.orEmpty(), onBackClick = { navController.popBackStack() })
+            ShareScreen(
+                viewModel = hiltViewModel(entry),
+                petName = petState.pet?.name.orEmpty(),
+                onBackClick = { navController.popBackStack() },
+                onShared = { navController.previousBackStackEntry?.savedStateHandle?.set(SHARE_EXPIRES_AT, it) },
+            )
+        }
+    }
+    // Despues del NavHost: el grafo ya existe cuando se navega.
+    LaunchedEffect(deepLink) {
+        if (deepLink != null) {
+            navController.navigate(routeForLink(deepLink)) { launchSingleTop = true }
+            onDeepLinkOpened()
         }
     }
 }
+
+/** Llave con la que "compartir" le devuelve al QR el vencimiento. */
+private const val SHARE_EXPIRES_AT = "shareExpiresAt"
 
 /** Mascotas, carnet y QR (specs 007, 008 y 009). En el modo demo se ven las mascotas de ejemplo y guardar pide cuenta. */
 private fun NavGraphBuilder.petsGraph(
@@ -287,14 +323,19 @@ private fun NavGraphBuilder.petsGraph(
             onPetClick = { navController.navigate(Route.carnet(it)) },
             onAddPet = { navController.navigate(Route.petForm()) },
             onNeedAccount = onNeedAccount,
-            syncStatus = { PetSyncStatus(it) }
+            syncStatus = { PetSyncStatus(it) },
+            uploadedPhoto = { uploadedPetPhotoUrl(it) }
         )
     }
     composable(
         Route.PET_FORM,
         arguments = listOf(navArgument(Route.ARG_PET_ID) { type = NavType.StringType; nullable = true; defaultValue = null }),
     ) {
+        // La foto se sube a una mascota que ya existe: en el alta todavia no hay id.
+        val editedId = it.arguments?.getString(Route.ARG_PET_ID)
         PetFormScreen(
+            photoSection = { if (editedId != null && !isGuest) PetPhotoUpload(editedId) },
+            uploadedPhotoUrl = if (editedId != null && !isGuest) uploadedPetPhotoUrl(editedId) else null,
             onBackClick = back,
             onSaved = { petId, isNew ->
                 if (isNew) {
@@ -346,9 +387,11 @@ private fun NavGraphBuilder.petsGraph(
         ConsultationDetailScreen(consultationId = entry.arguments?.getString(Route.ARG_CONSULTATION_ID).orEmpty(), onBackClick = back)
     }
     composable(Route.QR, arguments = petArg) { entry ->
+        val shareExpiresAt by entry.savedStateHandle.getStateFlow<String?>(SHARE_EXPIRES_AT, null).collectAsStateWithLifecycle()
         QrScreen(
-            hiltViewModel(entry),
-            isGuest,
+            shareExpiresAt = shareExpiresAt,
+            viewModel = hiltViewModel(entry),
+            isGuest = isGuest,
             onBackClick = back,
             onNeedAccount = onNeedAccount,
             onShareClick = { entry.arguments?.getString(Route.ARG_PET_ID)?.let { navController.navigate(Route.share(it)) } },

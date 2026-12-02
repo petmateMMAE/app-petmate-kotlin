@@ -26,6 +26,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import mx.petmate.app.R
 import mx.petmate.app.ui.chat.ChatScreen
+import mx.petmate.app.ui.chat.OpenChatButton
 import mx.petmate.app.ui.components.PetMateBackBar
 import mx.petmate.app.ui.components.PetMateButton
 import mx.petmate.app.ui.components.PetMateButtonStyle
@@ -113,10 +114,9 @@ fun FollowUpScreen(
                     }
                     StatusTimeline(followup.notes)
                     if (followup.conversationId != null) {
-                        PetMateButton(
-                            stringResource(R.string.chat_open),
+                        OpenChatButton(
+                            followup.conversationId,
                             { showChat = true },
-                            style = PetMateButtonStyle.Outline,
                             modifier = Modifier.fillMaxWidth()
                         )
                     }

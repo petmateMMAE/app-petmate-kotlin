@@ -1,6 +1,8 @@
 package mx.petmate.app.domain.repository
 
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.flowOf
+import mx.petmate.app.core.result.AppError
 import mx.petmate.app.core.result.AppResult
 import mx.petmate.app.domain.model.Message
 import mx.petmate.app.domain.model.MessageContent
@@ -59,6 +61,19 @@ interface ChatRepository {
      * mensaje que llego mientras el usuario leia no se da por leido sin haberse visto.
      */
     suspend fun markAsRead(conversationId: String, upToMessageId: String): AppResult<Int>
+
+    /** Guarda [text] como pendiente; [refresh] lo envia cuando vuelve la red. */
+    suspend fun queue(conversationId: String, text: String): AppResult<Message> =
+        AppResult.Failure(AppError.Network)
+
+    /** Vuelve a poner en espera un mensaje fallido y refresca la conversacion. */
+    suspend fun retry(conversationId: String, messageId: String): AppResult<Int> = refresh(conversationId)
+
+    /** Pide al servidor cuantos mensajes hay sin leer; actualiza [observeUnreadCount] y [observeUnread]. */
+    suspend fun refreshUnread(): AppResult<Unit> = AppResult.Success(Unit)
+
+    /** Mensajes sin leer de una conversacion, segun el ultimo [refreshUnread] o [markAsRead]. */
+    fun observeUnread(conversationId: String): Flow<Int> = flowOf(0)
 
     /** Total de mensajes sin leer en todas las conversaciones del usuario. */
     fun observeUnreadCount(): Flow<Int>

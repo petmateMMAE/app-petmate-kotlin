@@ -93,7 +93,8 @@ fun PetsScreen(
     onNeedAccount: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: PetsViewModel = hiltViewModel(),
-    syncStatus: @Composable (petId: String) -> Unit = {}
+    syncStatus: @Composable (petId: String) -> Unit = {},
+    uploadedPhoto: @Composable (petId: String) -> String? = { null }
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     LaunchedEffect(Unit) { viewModel.refresh() }
@@ -107,7 +108,8 @@ fun PetsScreen(
         onNeedAccount = onNeedAccount,
         onRetry = viewModel::refresh,
         modifier = modifier,
-        syncStatus = syncStatus
+        syncStatus = syncStatus,
+        uploadedPhoto = uploadedPhoto
     )
 }
 
@@ -129,7 +131,8 @@ internal fun PetsContent(
     onNeedAccount: () -> Unit,
     onRetry: () -> Unit,
     modifier: Modifier = Modifier,
-    syncStatus: @Composable (petId: String) -> Unit = {}
+    syncStatus: @Composable (petId: String) -> Unit = {},
+    uploadedPhoto: @Composable (petId: String) -> String? = { null }
 ) {
     val firstName = userName.trim().substringBefore(' ')
 
@@ -175,7 +178,11 @@ internal fun PetsContent(
                 val first = state.pets.first()
                 first.next?.let { NextStrip(petName = first.pet.name, event = it, onClick = { onPetClick(first.pet.id) }) }
                 state.pets.forEach { summary ->
-                    PetCard(summary = summary, onClick = { onPetClick(summary.pet.id) })
+                    PetCard(
+                        summary = summary,
+                        photoUrl = uploadedPhoto(summary.pet.id) ?: summary.pet.photoUrl,
+                        onClick = { onPetClick(summary.pet.id) }
+                    )
                     syncStatus(summary.pet.id)
                 }
                 AddPetCard(onClick = if (isGuest) onNeedAccount else onAddPet)
@@ -214,7 +221,7 @@ private fun NextStrip(petName: String, event: NextEvent, onClick: () -> Unit) {
 
 /** .pet-card */
 @Composable
-private fun PetCard(summary: PetSummary, onClick: () -> Unit) {
+private fun PetCard(summary: PetSummary, photoUrl: String?, onClick: () -> Unit) {
     val extra = MaterialTheme.petMateColors
     val pet = summary.pet
     val shape = RoundedCornerShape(22.dp)
@@ -231,7 +238,7 @@ private fun PetCard(summary: PetSummary, onClick: () -> Unit) {
             .padding(12.dp)
             .testTag(PetsTags.card(pet.id)),
     ) {
-        PetAvatar(name = pet.name, species = pet.species, size = 76.dp, petId = pet.id, photoUrl = pet.photoUrl)
+        PetAvatar(name = pet.name, species = pet.species, size = 76.dp, petId = pet.id, photoUrl = photoUrl)
         Column(modifier = Modifier.weight(1f)) {
             Text(pet.name, style = MaterialTheme.typography.headlineSmall.copy(fontSize = 22.sp))
             val parts = listOfNotNull(speciesLabel(pet.species), pet.breed, ageText(pet.birthDate))
@@ -324,6 +331,8 @@ fun PetFormScreen(
     onDeleted: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: PetFormViewModel = hiltViewModel(),
+    photoSection: @Composable () -> Unit = {},
+    uploadedPhotoUrl: String? = null
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val context = LocalContext.current
@@ -351,6 +360,8 @@ fun PetFormScreen(
             onDelete = viewModel::delete,
         ),
         modifier = modifier,
+        photoSection = photoSection,
+        uploadedPhotoUrl = uploadedPhotoUrl
     )
 }
 
@@ -368,6 +379,8 @@ internal fun PetFormContent(
     onBackClick: () -> Unit,
     callbacks: PetFormCallbacks,
     modifier: Modifier = Modifier,
+    photoSection: @Composable () -> Unit = {},
+    uploadedPhotoUrl: String? = null
 ) {
     var confirmDelete by rememberSaveable { mutableStateOf(false) }
 
@@ -407,7 +420,7 @@ internal fun PetFormContent(
             Box(modifier = Modifier.fillMaxWidth().padding(top = 2.dp, bottom = 16.dp), contentAlignment = Alignment.Center) {
                 val species = state.species
                 if (species != null) {
-                    PetAvatar(name = state.name, species = species, size = 116.dp, radius = 34.dp, photoUrl = state.photoUrl)
+                    PetAvatar(name = state.name, species = species, size = 116.dp, radius = 34.dp, photoUrl = uploadedPhotoUrl ?: state.photoUrl)
                 } else {
                     Box(
                         contentAlignment = Alignment.Center,
@@ -421,6 +434,7 @@ internal fun PetFormContent(
                     }
                 }
             }
+            photoSection()
             PetFieldLabel(stringResource(R.string.pet_form_species), required = true)
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
                 SpeciesTile(PetSpecies.Dog, state.species == PetSpecies.Dog, Modifier.weight(1f).testTag(PetsTags.SPECIES_DOG)) { callbacks.onSpecies(PetSpecies.Dog) }

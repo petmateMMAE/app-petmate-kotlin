@@ -1,5 +1,6 @@
 package mx.petmate.app.ui.business
 
+import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -44,7 +45,6 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.journeyapps.barcodescanner.ScanContract
 import com.journeyapps.barcodescanner.ScanOptions
-import androidx.activity.compose.rememberLauncherForActivityResult
 import mx.petmate.app.R
 import mx.petmate.app.domain.model.BusinessKind
 import mx.petmate.app.domain.model.DashboardSummary
@@ -56,9 +56,11 @@ import mx.petmate.app.ui.components.PetMateButtonStyle
 import mx.petmate.app.ui.components.PetMateTextField
 import mx.petmate.app.ui.components.permissions.CameraFallback
 import mx.petmate.app.ui.components.permissions.rememberPermissionRequest
+import mx.petmate.app.ui.consulta.ConsultationFormScreen
 import mx.petmate.app.ui.ficha.AllergyBanner
 import mx.petmate.app.ui.ficha.AllergyLine
 import mx.petmate.app.ui.map.rememberMapCommands
+import mx.petmate.app.ui.panel.AttendedPetList
 import mx.petmate.app.ui.panel.BusinessHeader
 import mx.petmate.app.ui.pets.PetBottomAction
 import mx.petmate.app.ui.pets.PetConfirmDialog
@@ -719,38 +721,23 @@ private fun FichaRow(title: String, subtitle: String, badge: String?) {
 // ---------- Atendidas ----------
 
 @Composable
-fun AttendedScreen(viewModel: AttendedViewModel, bottomBar: @Composable () -> Unit, modifier: Modifier = Modifier) {
+fun AttendedScreen(
+    viewModel: AttendedViewModel,
+    bottomBar: @Composable () -> Unit,
+    modifier: Modifier = Modifier,
+    onPetClick: () -> Unit = {},
+) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val extra = MaterialTheme.petMateColors
     Column(modifier = modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).statusBarsPadding()) {
         PetTopBar(title = "Mascotas atendidas", subtitle = "De la más reciente a la más antigua", onBackClick = null)
         Column(modifier = Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 18.dp)) {
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                SelectChip("Hoy", state.period == "day", { viewModel.load("day") })
-                SelectChip("Esta semana", state.period == "week", { viewModel.load("week") })
-            }
-            VSpace(12.dp)
             TipBox("Para volver a ver su ficha necesitas escanear su QR otra vez. Así cuidamos los datos del dueño.", icon = R.drawable.ic_pm_lock)
             VSpace(12.dp)
-            when {
-                state.loading -> PetLoading()
-                state.error != null -> ErrorNotice(state.error!!)
-                state.items.isEmpty() -> PetEmptyState(R.drawable.ic_pm_paw, "Nadie por aquí", if (state.period == "day") "Hoy aún no escaneas ninguna mascota." else "Esta semana no escaneaste mascotas.")
-                else -> state.items.forEach { a ->
-                    BizCard(modifier = Modifier.padding(bottom = 10.dp)) {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Box(Modifier.size(44.dp).background(extra.spaSoft, RoundedCornerShape(14.dp)), contentAlignment = Alignment.Center) {
-                                Icon(painterResource(R.drawable.ic_pm_paw), contentDescription = null, tint = extra.spa, modifier = Modifier.size(22.dp))
-                            }
-                            Spacer(Modifier.width(12.dp))
-                            Column {
-                                Text(a.name, fontWeight = FontWeight.Bold, fontSize = 16.sp)
-                                Text(scannedText(a.scannedAt), color = extra.ink2, fontSize = 13.sp)
-                            }
-                        }
-                    }
-                }
-            }
+            if (state.loading) PetLoading()
+            state.error?.let { ErrorNotice(it) }
+            // Volver a ver la ficha exige escanear otra vez: tocar una mascota lleva al escaner.
+            AttendedPetList(state, viewModel::load, viewModel::showDay, onPetClick = { onPetClick() })
             VSpace(24.dp)
         }
         bottomBar()

@@ -1,23 +1,40 @@
 package mx.petmate.app
 
+import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import dagger.hilt.android.AndroidEntryPoint
+import mx.petmate.app.ui.components.PushNoticeHost
 import mx.petmate.app.ui.navigation.PetMateNavHost
 import mx.petmate.app.ui.theme.PetMateEdelTheme
 import mx.petmate.app.ui.theme.ThemeSettings
-import androidx.compose.foundation.isSystemInDarkTheme
 
 @AndroidEntryPoint
 class MainActivity : ComponentActivity() {
+
+    /** Enlace `petmate://` pendiente de abrir. */
+    private var deepLink by mutableStateOf<String?>(null)
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        intent.dataString?.let { deepLink = it }
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // Al recrearse la actividad el intent sigue trayendo el enlace ya abierto.
+        if (savedInstanceState == null) deepLink = intent?.dataString
         enableEdgeToEdge()
         setContent {
             PetMateEdelTheme(darkTheme = ThemeSettings.darkMode ?: isSystemInDarkTheme()) {
@@ -27,7 +44,10 @@ class MainActivity : ComponentActivity() {
                     color = MaterialTheme.colorScheme.background,
                     modifier = Modifier.fillMaxSize(),
                 ) {
-                    PetMateNavHost()
+                    Box {
+                        PetMateNavHost(deepLink = deepLink, onDeepLinkOpened = { deepLink = null })
+                        PushNoticeHost(onOpen = { deepLink = it })
+                    }
                 }
             }
         }

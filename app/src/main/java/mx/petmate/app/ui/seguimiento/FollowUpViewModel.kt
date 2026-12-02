@@ -4,6 +4,7 @@ import androidx.annotation.StringRes
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -14,13 +15,13 @@ import mx.petmate.app.core.result.AppResult
 import mx.petmate.app.domain.model.FollowUpStatus
 import mx.petmate.app.domain.model.Followup
 import mx.petmate.app.domain.model.statusKind
+import mx.petmate.app.domain.moderation.ContentGate
 import mx.petmate.app.domain.repository.VeterinaryRepository
 import mx.petmate.app.domain.usecase.ChangeFollowUpStatusUseCase
 import mx.petmate.app.domain.usecase.ClassifyReviewDateUseCase
 import mx.petmate.app.domain.usecase.FollowUpChange
 import mx.petmate.app.domain.usecase.FollowUpTransition
 import mx.petmate.app.domain.usecase.ReviewDateClass
-import javax.inject.Inject
 
 /** Estado de la pantalla de seguimiento (spec 015, T-009). */
 data class FollowUpUiState(
@@ -100,7 +101,7 @@ class FollowUpViewModel @Inject constructor(
         if (text.isEmpty() || text.length > MAX_NOTE) {
             return _state.update { it.copy(error = R.string.followup_error_note) }
         }
-        save { repository.addFollowupNote(followup.id, text) }
+        save { ContentGate.text(text) { repository.addFollowupNote(followup.id, it) } }
     }
 
     private fun save(call: suspend () -> AppResult<Followup>) {

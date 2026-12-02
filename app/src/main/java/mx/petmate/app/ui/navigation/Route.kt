@@ -53,6 +53,9 @@ object Route {
     const val BIZ_SERVICE_FORM = "biz_service_form?$ARG_SERVICE_ID={$ARG_SERVICE_ID}"
 
     const val ARG_CONSULTATION_ID = "consultationId"
+    const val ARG_CONVERSATION_ID = "conversationId"
+    const val CHAT = "chat/{$ARG_CONVERSATION_ID}"
+    fun chat(conversationId: String) = "chat/$conversationId"
     const val HISTORY = "history/{$ARG_PET_ID}"
     const val CONSULTATION = "consultation/{$ARG_CONSULTATION_ID}"
     fun history(petId: String) = "history/$petId"

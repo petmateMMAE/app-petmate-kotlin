@@ -1,11 +1,10 @@
 package mx.petmate.app.data.push
 
 import android.Manifest
-import android.app.NotificationChannel
-import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.net.Uri
 import android.os.Build
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
@@ -21,6 +20,9 @@ import kotlinx.coroutines.launch
 import mx.petmate.app.MainActivity
 import mx.petmate.app.R
 import mx.petmate.app.core.coroutines.DispatcherProvider
+import mx.petmate.app.domain.push.ForegroundNotice
+import mx.petmate.app.domain.push.ForegroundNotices
+import mx.petmate.app.domain.push.NotificationCategory
 
 /**
  * Recibe el token y los mensajes de Firebase (spec 006).
@@ -38,6 +40,8 @@ class PetMateMessagingService : FirebaseMessagingService() {
     @Inject lateinit var router: PushMessageRouter
 
     @Inject lateinit var dispatchers: DispatcherProvider
+
+    @Inject lateinit var foreground: ForegroundNotices
 
     private val job = SupervisorJob()
     private val scope get() = CoroutineScope(job + dispatchers.io)
@@ -57,27 +61,51 @@ class PetMateMessagingService : FirebaseMessagingService() {
             val fromServer = message.notification
             when {
                 data.isNotEmpty() -> when (val route = router.route(data)) {
-                    is PushRoute.Show -> show(getString(route.notification.titleRes), getString(route.notification.bodyRes))
+                    is PushRoute.Show -> deliver(
+                        getString(route.notification.titleRes),
+                        getString(route.notification.bodyRes),
+                        linkOf(route.notification)
+                    )
                     is PushRoute.Ignore -> Unit
                 }
-                fromServer != null -> show(fromServer.title.orEmpty(), fromServer.body.orEmpty())
+                // El backend manda solo titulo y texto: no hay destino que abrir.
+                fromServer != null -> deliver(fromServer.title.orEmpty(), fromServer.body.orEmpty(), null)
             }
         }
     }
 
-    private fun show(title: String, body: String) {
+    private fun deliver(title: String, body: String, link: String?) {
+        if (title.isEmpty() && body.isEmpty()) return
+        if (!foreground.offer(ForegroundNotice(title, body, link))) show(title, body, link)
+    }
+
+    private fun linkOf(notification: PushNotification): String? {
+        val id = notification.targetId ?: return null
+        val section = when (notification.category) {
+            NotificationCategory.Chat -> "chat"
+            NotificationCategory.FollowUp -> "followup"
+            NotificationCategory.Health -> "pet"
+            NotificationCategory.News, NotificationCategory.Security -> return null
+        }
+        return "petmate://$section/$id"
+    }
+
+    private fun show(title: String, body: String, link: String?) {
         val canNotify = Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU ||
             ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
-        if (!canNotify || (title.isEmpty() && body.isEmpty())) return
+        if (!canNotify) return
 
-        ensureChannel()
+        ensureNotificationChannel(this)
+        val intent = Intent(this, MainActivity::class.java)
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
+        link?.let { intent.data = Uri.parse(it) }
         val open = PendingIntent.getActivity(
             this,
-            0,
-            Intent(this, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP),
-            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+            link.hashCode(),
+            intent,
+            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
         )
-        val notification = NotificationCompat.Builder(this, CHANNEL_ID)
+        val notification = NotificationCompat.Builder(this, NOTIFICATION_CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_pm_bell)
             .setContentTitle(title)
             .setContentText(body)
@@ -87,15 +115,4 @@ class PetMateMessagingService : FirebaseMessagingService() {
         NotificationManagerCompat.from(this).notify(System.currentTimeMillis().toInt(), notification)
     }
 
-    private fun ensureChannel() {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
-        val manager = getSystemService(NotificationManager::class.java)
-        manager.createNotificationChannel(
-            NotificationChannel(CHANNEL_ID, getString(R.string.notifications_channel_name), NotificationManager.IMPORTANCE_DEFAULT),
-        )
-    }
-
-    private companion object {
-        const val CHANNEL_ID = "petmate_default"
-    }
 }

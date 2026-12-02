@@ -28,10 +28,12 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import mx.petmate.app.R
+import mx.petmate.app.domain.repository.PhotoRepository
 import mx.petmate.app.ui.components.PetMateBackBar
 import mx.petmate.app.ui.components.PetMateButton
 import mx.petmate.app.ui.components.PetMateButtonStyle
 import mx.petmate.app.ui.components.PetMateTextField
+import mx.petmate.app.ui.components.PhotoPicker
 import mx.petmate.app.ui.theme.petMateColors
 
 /** Chat de un seguimiento (spec 016, T-008, T-012 y T-013). */
@@ -62,7 +64,9 @@ fun ChatScreen(
             verticalArrangement = Arrangement.spacedBy(8.dp),
             modifier = Modifier.weight(1f).fillMaxWidth()
         ) {
-            items(state.messages.asReversed(), key = { it.id }) { MessageBubble(it) }
+            items(state.messages.asReversed(), key = { it.id }) {
+                MessageBubble(it, photoUrl = state.photos[it.id], onRetry = { viewModel.retry(it.id) })
+            }
         }
         Column(
             verticalArrangement = Arrangement.spacedBy(8.dp),
@@ -75,6 +79,7 @@ fun ChatScreen(
             if (state.isClosed) {
                 Text(stringResource(R.string.chat_closed), color = colors.ink2)
             } else {
+                PhotoPicker(PhotoRepository.CHAT_MAX_BYTES, viewModel::sendPhoto, enabled = !state.isSending)
                 PetMateTextField(
                     value = state.draft,
                     onValueChange = viewModel::onDraft,

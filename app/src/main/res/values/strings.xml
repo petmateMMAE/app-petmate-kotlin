@@ -649,4 +649,83 @@
     <string name="chat_error_refresh">No se pudo actualizar. Ves lo guardado en tu teléfono.</string>
     <string name="chat_error_send">No se pudo enviar. Revisa tu conexión e inténtalo de nuevo.</string>
     <string name="chat_error_rejected">El mensaje no fue aceptado. Cámbialo e inténtalo de nuevo.</string>
+
+    <!-- Compartir historial (spec 009) -->
+    <string name="share_title">Compartir historial</string>
+    <string name="share_action">Compartir</string>
+    <string name="share_tip">Tú decides con quién y qué compartir. Después el negocio escanea el QR de tu mascota.</string>
+    <string name="share_step_who">¿Con quién?</string>
+    <string name="share_step_what">¿Qué puede ver?</string>
+    <string name="share_step_duration">¿Por cuánto tiempo?</string>
+    <string name="share_vet_subtitle">Veterinaria · a %1$s</string>
+    <string name="share_vet_open">" · abierta"</string>
+    <string name="share_vets_error">No pudimos cargar las veterinarias.</string>
+    <string name="share_vets_retry">Reintentar</string>
+    <string name="share_vets_empty">No hay veterinarias cercanas en el directorio.</string>
+    <string name="share_any_title">Cualquier negocio que escanee</string>
+    <string name="share_any_subtitle">Si vas a uno que no está en la lista</string>
+    <string name="share_item_allergies">Alergias</string>
+    <string name="share_item_vaccines">Vacunas</string>
+    <string name="share_item_dewormings">Desparasitación</string>
+    <string name="share_item_weights">Peso</string>
+    <string name="share_item_consultations">Consultas y recetas</string>
+    <string name="share_allergies_note">Las alergias siempre se comparten para cuidar a %1$s.</string>
+    <string name="share_done_title">¡Listo!</string>
+    <string name="share_see_qr">Ver el QR</string>
+    <string name="share_show_current_qr">Ver el QR vigente</string>
+
+    <!-- Consulta veterinaria (spec 014) -->
+    <string name="consultation_title">Nueva consulta</string>
+    <string name="consultation_pet">Mascota: %1$s</string>
+    <string name="consultation_save">Guardar consulta y receta</string>
+    <string name="consultation_clinical_open">Datos clínicos ▾</string>
+    <string name="consultation_clinical_closed">Datos clínicos ▸</string>
+    <string name="consultation_reason">Motivo de la consulta</string>
+    <string name="consultation_reason_hint">Ej. Revisión anual, decaimiento, tos…</string>
+    <string name="consultation_diagnosis">Diagnóstico clínico</string>
+    <string name="consultation_diagnosis_hint">Ej. Faringitis leve, buen estado general…</string>
+    <string name="consultation_weight">Peso en kg (opcional)</string>
+    <string name="consultation_weight_hint">Ej. 14.5</string>
+    <string name="consultation_prescription">Receta médica</string>
+    <string name="consultation_prescription_empty">Sin medicamentos en la receta.</string>
+    <string name="consultation_medication">Medicamento #%1$d</string>
+    <string name="consultation_remove">Quitar</string>
+    <string name="consultation_med_name">Nombre del medicamento</string>
+    <string name="consultation_med_dose">Dosis</string>
+    <string name="consultation_med_frequency">Frecuencia</string>
+    <string name="consultation_med_duration">Duración</string>
+    <string name="consultation_med_instructions">Indicaciones adicionales (opcional)</string>
+    <string name="consultation_add_medication">Agregar medicamento</string>
+    <string name="consultation_draft_restored">Recuperamos lo que habías escrito.</string>
+    <string name="consultation_draft_discard">Descartar borrador</string>
+
+    <!-- Modo negocio (specs 011 y 012) -->
+    <string name="mode_business">Modo negocio</string>
+    <string name="mode_to_owner">Mis mascotas</string>
+    <string name="attended_today">Hoy</string>
+    <string name="attended_yesterday">Ayer</string>
+    <string name="attended_week">Esta semana</string>
+    <string name="attended_pick_day">Un día concreto</string>
+    <string name="attended_pick_day_hint">Solo hay datos de los últimos 7 días.</string>
+    <string name="attended_empty_day">Ese día no hay mascotas escaneadas.</string>
+    <string name="attended_empty_today">Hoy aún no escaneas ninguna mascota.</string>
+    <string name="attended_empty_week">Esta semana no escaneaste mascotas.</string>
+
+    <!-- Fotos (specs 007 y 016) -->
+    <string name="photo_gallery">Galería</string>
+    <string name="photo_camera">Cámara</string>
+    <string name="photo_error">No pudimos usar esa imagen. Prueba con otra.</string>
+    <string name="photo_camera_denied">Sin permiso de cámara. Puedes elegir una foto de la galería.</string>
+    <string name="photo_no_camera">No hay una cámara disponible.</string>
+    <string name="photo_uploading">Subiendo foto…</string>
+    <string name="photo_upload_failed">No se pudo subir la foto. Inténtalo de nuevo con conexión.</string>
+
+    <!-- Avisos dentro de la app (spec 006) -->
+    <string name="notice_open">Abrir</string>
+    <string name="notice_close">Cerrar</string>
+
+    <!-- Chat: sin leer y reintento (spec 016) -->
+    <string name="chat_open_unread">Abrir chat (%1$d sin leer)</string>
+    <string name="mode_unread">%1$d sin leer</string>
+    <string name="chat_retry">Reintentar</string>
 </resources>

@@ -5,6 +5,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
@@ -12,8 +13,10 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import coil.compose.AsyncImage
 import java.text.ParsePosition
 import java.text.SimpleDateFormat
 import java.util.Locale
@@ -22,11 +25,17 @@ import mx.petmate.app.R
 import mx.petmate.app.domain.model.Message
 import mx.petmate.app.domain.model.MessageContent
 import mx.petmate.app.domain.model.MessageStatus
+import mx.petmate.app.ui.components.PetMateSmallButton
 import mx.petmate.app.ui.theme.petMateColors
 
 /** Un mensaje: los propios a la derecha, con su autor, hora y estado (spec 016, T-009). */
 @Composable
-fun MessageBubble(message: Message, modifier: Modifier = Modifier) {
+fun MessageBubble(
+    message: Message,
+    modifier: Modifier = Modifier,
+    photoUrl: String? = null,
+    onRetry: () -> Unit = {}
+) {
     val mine = message.isFrom(Message.AUTHOR_ME)
     val colors = MaterialTheme.petMateColors
     Column(
@@ -36,6 +45,14 @@ fun MessageBubble(message: Message, modifier: Modifier = Modifier) {
         val text = when (val content = message.content) {
             is MessageContent.Text -> content.text
             is MessageContent.Image -> content.caption ?: stringResource(R.string.chat_photo)
+        }
+        if (photoUrl != null) {
+            AsyncImage(
+                model = photoUrl,
+                contentDescription = stringResource(R.string.chat_photo),
+                contentScale = ContentScale.Fit,
+                modifier = Modifier.size(220.dp)
+            )
         }
         Text(
             text,
@@ -52,6 +69,9 @@ fun MessageBubble(message: Message, modifier: Modifier = Modifier) {
             style = MaterialTheme.typography.labelSmall,
             color = if (message.status == MessageStatus.Failed) colors.alert else colors.ink2
         )
+        if (message.status == MessageStatus.Failed) {
+            PetMateSmallButton(stringResource(R.string.chat_retry), onRetry)
+        }
     }
 }
 

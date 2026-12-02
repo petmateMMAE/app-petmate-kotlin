@@ -1,8 +1,18 @@
 package mx.petmate.app.data.repository
 
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
+import java.util.TimeZone
+import java.util.UUID
+import javax.inject.Inject
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import mx.petmate.app.core.coroutines.DispatcherProvider
 import mx.petmate.app.core.result.AppError
@@ -19,7 +29,6 @@ import mx.petmate.app.domain.model.Message
 import mx.petmate.app.domain.model.MessageContent
 import mx.petmate.app.domain.model.MessageStatus
 import mx.petmate.app.domain.repository.ChatRepository
-import javax.inject.Inject
 
 /**
  * Chat de seguimiento offline-first (spec 016, T-005; constitucion P4).
@@ -43,6 +52,8 @@ class ChatRepositoryImpl @Inject constructor(
     private val dispatchers: DispatcherProvider,
 ) : ChatRepository {
 
+    private val outbox = Mutex()
+
     // ---------------- Lecturas: solo Room ----------------
 
     override fun observeMessages(conversationId: String): Flow<List<Message>> {
@@ -51,7 +62,37 @@ class ChatRepositoryImpl @Inject constructor(
             .map { rows -> rows.map { it.toDomain() } }
     }
 
-    override fun observeUnreadCount(): Flow<Int> = emptyFlow()
+    /** El unico origen del contador, tal como lo dice el servidor, separado por cuenta. */
+    private val unread = MutableStateFlow(UnreadCounts(owner = null, byConversation = emptyMap()))
+
+    override fun observeUnreadCount(): Flow<Int> = unread.map { mine(it).values.sum() }
+
+    override fun observeUnread(conversationId: String): Flow<Int> = unread.map { mine(it)[conversationId] ?: 0 }
+
+    private fun mine(counts: UnreadCounts) =
+        if (counts.owner == currentUserId()) counts.byConversation else emptyMap()
+
+    // shortcut: solo la primera pagina (50 conversaciones); paginar si una cuenta llega a tener mas.
+    override suspend fun refreshUnread(): AppResult<Unit> = io { owner ->
+        when (val page = caller.call { api.getConversations(it, pageSize = CONVERSATIONS_PAGE).data!! }) {
+            is AppResult.Failure -> AppResult.Failure(page.error)
+            is AppResult.Success -> {
+                val counts = page.data.items.associate { it.id to it.toDomain().unreadCount }
+                unread.value = UnreadCounts(owner, counts)
+                AppResult.Success(Unit)
+            }
+        }
+    }
+
+    override suspend fun retry(conversationId: String, messageId: String): AppResult<Int> {
+        val owner = currentUserId() ?: return AppResult.Failure(AppError.Unauthorized)
+        withContext(dispatchers.io) {
+            messageDao.get(owner, messageId)
+                ?.takeIf { it.status == MessageStatus.Failed.name }
+                ?.let { messageDao.upsert(it.copy(status = MessageStatus.Pending.name)) }
+        }
+        return refresh(conversationId)
+    }
 
     // ---------------- Traer del servidor ----------------
 
@@ -66,6 +107,7 @@ class ChatRepositoryImpl @Inject constructor(
      * girando si el servidor devolviera `hasMore` siempre.
      */
     override suspend fun refresh(conversationId: String): AppResult<Int> = io { owner ->
+        sendPending(owner, conversationId)
         var cursor = messageDao.lastConfirmed(owner, conversationId)?.id
         var guardados = 0
         var paginas = 0
@@ -120,6 +162,53 @@ class ChatRepositoryImpl @Inject constructor(
         }
     }
 
+    override suspend fun queue(conversationId: String, text: String): AppResult<Message> = io { owner ->
+        val localId = UUID.randomUUID().toString()
+        val format = SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss'Z'", Locale.US)
+        format.timeZone = TimeZone.getTimeZone("UTC")
+        val row = MessageEntity(
+            ownerId = owner,
+            id = localId,
+            conversationId = conversationId,
+            seq = MessageEntity.PENDING_SEQ,
+            kind = MessageDto.KIND_TEXT,
+            isMine = true,
+            text = text,
+            createdAt = format.format(Date()),
+            hasPhoto = false,
+            status = MessageStatus.Pending.name,
+            localId = localId
+        )
+        messageDao.upsert(row)
+        AppResult.Success(row.toDomain())
+    }
+
+    /**
+     * Envia lo pendiente, en orden. Sin red se detiene; un rechazo del servidor deja el mensaje como fallido.
+     * El candado evita que dos refrescos manden el mismo mensaje.
+     *
+     * shortcut: el backend no usa `Idempotency-Key`; si una respuesta se pierde despues de guardar, el reenvio
+     * duplica. Se arregla en el backend.
+     */
+    private suspend fun sendPending(owner: String, conversationId: String) = outbox.withLock {
+        val pending = messageDao.byStatus(owner, MessageStatus.Pending.name)
+            .filter { it.conversationId == conversationId }
+        for (row in pending) {
+            val sent = caller.call { bearer ->
+                api.sendMessage(bearer, SendMessageRequestDto(conversationId, row.text)).data
+            }
+            val dto = (sent as? AppResult.Success)?.data
+            if (dto != null) {
+                messageDao.delete(owner, row.id)
+                messageDao.upsert(dto.toEntity(owner))
+                continue
+            }
+            val error = (sent as? AppResult.Failure)?.error
+            if (error !is AppError.Server || error.code >= SERVER_ERROR) break
+            messageDao.upsert(row.copy(status = MessageStatus.Failed.name))
+        }
+    }
+
     /**
      * Marca como leido hasta [upToMessageId] y devuelve el contador que quedo.
      *
@@ -132,8 +221,13 @@ class ChatRepositoryImpl @Inject constructor(
         }
         when (resumen) {
             is AppResult.Failure -> AppResult.Failure(resumen.error)
-            is AppResult.Success ->
-                AppResult.Success(resumen.data?.unreadCount?.trim()?.toIntOrNull()?.coerceAtLeast(0) ?: 0)
+            is AppResult.Success -> {
+                val count = resumen.data?.unreadCount?.trim()?.toIntOrNull()?.coerceAtLeast(0) ?: 0
+                currentUserId()?.let { owner ->
+                    unread.update { UnreadCounts(owner, mine(it) + (conversationId to count)) }
+                }
+                AppResult.Success(count)
+            }
         }
     }
 
@@ -149,8 +243,15 @@ class ChatRepositoryImpl @Inject constructor(
     private companion object {
         /** Tope de paginas por refresco: con 30 por pagina son 300 mensajes de una vez. */
         const val MAX_PAGES = 10
+
+        /** Desde aqui el fallo es del servidor y vale la pena reintentar. */
+        const val SERVER_ERROR = 500
+
+        const val CONVERSATIONS_PAGE = 50
     }
 }
+
+private data class UnreadCounts(val owner: String?, val byConversation: Map<String, Int>)
 
 // ---------------- Transporte <-> Room ----------------
 

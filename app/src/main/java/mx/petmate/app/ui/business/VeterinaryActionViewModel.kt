@@ -3,6 +3,7 @@ package mx.petmate.app.ui.business
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -16,8 +17,9 @@ import mx.petmate.app.domain.model.ConsultationDraft
 import mx.petmate.app.domain.model.DewormingType
 import mx.petmate.app.domain.model.MedicationDraft
 import mx.petmate.app.domain.repository.VeterinaryRepository
+import mx.petmate.app.domain.usecase.ConsultationFieldError
 import mx.petmate.app.domain.usecase.PetDates
-import javax.inject.Inject
+import mx.petmate.app.domain.usecase.ValidateConsultationUseCase
 
 data class VeterinaryActionUiState(
     val isSubmitting: Boolean = false,
@@ -47,34 +49,11 @@ class VeterinaryActionViewModel @Inject constructor(
         medications: List<MedicationDraft>,
         onSuccess: () -> Unit,
     ) {
-        val errors = mutableMapOf<String, UiText>()
+        val check = ValidateConsultationUseCase()(reason, diagnosis, weightKgText, medications)
+        val errors = check.errors.mapValues { (key, error) -> consultationError(key, error) }
         val trimmedReason = reason.trim()
         val trimmedDiagnosis = diagnosis.trim()
-
-        if (trimmedReason.isBlank()) errors["reason"] = res(R.string.veterinary_error_reason_required)
-        else if (trimmedReason.length > TEXT_MAX) errors["reason"] = res(R.string.veterinary_error_too_long, TEXT_MAX)
-
-        if (trimmedDiagnosis.isBlank()) errors["diagnosis"] = res(R.string.veterinary_error_diagnosis_required)
-        else if (trimmedDiagnosis.length > TEXT_MAX) errors["diagnosis"] = res(R.string.veterinary_error_too_long, TEXT_MAX)
-
-        val weightKg = if (weightKgText.isNotBlank()) {
-            val parsed = weightKgText.replace(",", ".").toDoubleOrNull()
-            if (parsed == null || parsed < WEIGHT_MIN || parsed > WEIGHT_MAX) {
-                errors["weightKg"] = res(R.string.veterinary_error_weight_range, WEIGHT_MIN.toString(), WEIGHT_MAX.toString())
-                null
-            } else parsed
-        } else null
-
-        if (medications.size > MEDICATIONS_MAX) {
-            errors["medications"] = res(R.string.veterinary_error_medications_max, MEDICATIONS_MAX)
-        }
-
-        medications.forEachIndexed { index, med ->
-            if (med.name.isBlank()) errors["med_${index}_name"] = res(R.string.veterinary_error_med_name)
-            if (med.dose.isBlank()) errors["med_${index}_dose"] = res(R.string.veterinary_error_med_dose)
-            if (med.frequency.isBlank()) errors["med_${index}_frequency"] = res(R.string.veterinary_error_med_frequency)
-            if (med.duration.isBlank()) errors["med_${index}_duration"] = res(R.string.veterinary_error_med_duration)
-        }
+        val weightKg = check.weightKg
 
         if (errors.isNotEmpty()) {
             _state.update { it.copy(fieldErrors = errors, error = res(R.string.veterinary_error_check_fields)) }
@@ -176,6 +155,23 @@ class VeterinaryActionViewModel @Inject constructor(
         }
     }
 
+    private fun consultationError(key: String, error: ConsultationFieldError): UiText = when (error) {
+        ConsultationFieldError.TooLong -> res(R.string.veterinary_error_too_long, TEXT_MAX)
+        ConsultationFieldError.WeightRange ->
+            res(R.string.veterinary_error_weight_range, WEIGHT_MIN.toString(), WEIGHT_MAX.toString())
+        ConsultationFieldError.TooManyMedications -> res(R.string.veterinary_error_medications_max, MEDICATIONS_MAX)
+        ConsultationFieldError.Required -> res(
+            when {
+                key == "reason" -> R.string.veterinary_error_reason_required
+                key == "diagnosis" -> R.string.veterinary_error_diagnosis_required
+                key.endsWith("_name") -> R.string.veterinary_error_med_name
+                key.endsWith("_dose") -> R.string.veterinary_error_med_dose
+                key.endsWith("_frequency") -> R.string.veterinary_error_med_frequency
+                else -> R.string.veterinary_error_med_duration
+            }
+        )
+    }
+
     private fun handleFailure(error: AppError) {
         val message = when (error) {
             is AppError.Server -> when (error.code) {
@@ -196,10 +192,10 @@ class VeterinaryActionViewModel @Inject constructor(
 
     private companion object {
         /** Limites del contrato del backend (pm-130 a pm-142). */
-        const val TEXT_MAX = 500
-        const val MEDICATIONS_MAX = 10
-        const val WEIGHT_MIN = 0.1
-        const val WEIGHT_MAX = 200.0
+        const val TEXT_MAX = ValidateConsultationUseCase.TEXT_MAX
+        const val MEDICATIONS_MAX = ValidateConsultationUseCase.MEDICATIONS_MAX
+        const val WEIGHT_MIN = ValidateConsultationUseCase.WEIGHT_MIN
+        const val WEIGHT_MAX = ValidateConsultationUseCase.WEIGHT_MAX
 
         /** Atajo para no repetir `UiText.Resource(...)` en cada regla. */
         fun res(id: Int, vararg args: Any): UiText = UiText.Resource(id, args.toList())

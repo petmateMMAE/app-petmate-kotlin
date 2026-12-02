@@ -16,7 +16,10 @@ import mx.petmate.app.core.result.AppError
 import mx.petmate.app.core.result.AppResult
 import mx.petmate.app.domain.model.Message
 import mx.petmate.app.domain.model.MessageContent
+import mx.petmate.app.domain.moderation.ContentGate
 import mx.petmate.app.domain.repository.ChatRepository
+import mx.petmate.app.domain.repository.PhotoRepository
+import mx.petmate.app.domain.usecase.SendMessageUseCase
 
 /** Estado del chat de un seguimiento (spec 016, T-008). Los mensajes van del mas viejo al mas nuevo. */
 data class ChatUiState(
@@ -26,17 +29,22 @@ data class ChatUiState(
     val isSending: Boolean = false,
     /** El seguimiento esta dado de alta o el backend rechazo escribir: solo lectura (T-013). */
     val isClosed: Boolean = false,
-    @param:StringRes val error: Int? = null
+    @param:StringRes val error: Int? = null,
+    /** URL temporal de cada mensaje con foto. */
+    val photos: Map<String, String> = emptyMap()
 ) {
     val canSend: Boolean get() = !isClosed && !isSending && draft.isNotBlank()
 }
 
-/**
- * La moderacion del texto la aplica el backend al enviar. Sin red el mensaje no se encola: el texto se
- * queda escrito para reintentar.
- */
+/** Chat de un seguimiento: sin red el texto queda pendiente y sale al siguiente refresco. */
 @HiltViewModel
-class ChatViewModel @Inject constructor(private val repository: ChatRepository) : ViewModel() {
+class ChatViewModel @Inject constructor(
+    private val repository: ChatRepository,
+    private val photoRepository: PhotoRepository
+) : ViewModel() {
+
+    private val sendMessage = SendMessageUseCase(repository)
+    private val askedPhotos = mutableSetOf<String>()
 
     private val _state = MutableStateFlow(ChatUiState())
     val state: StateFlow<ChatUiState> = _state.asStateFlow()
@@ -53,6 +61,7 @@ class ChatViewModel @Inject constructor(private val repository: ChatRepository) 
         observation = viewModelScope.launch {
             repository.observeMessages(id).collect { messages ->
                 _state.update { it.copy(messages = messages) }
+                loadPhotos(id, messages)
                 markRead(id, messages)
             }
         }
@@ -63,8 +72,20 @@ class ChatViewModel @Inject constructor(private val repository: ChatRepository) 
         val id = conversationId ?: return
         _state.update { it.copy(isLoading = true, error = null) }
         viewModelScope.launch {
+            // Las URL de foto vencen: se vuelven a pedir.
+            askedPhotos.clear()
             val failed = repository.refresh(id) is AppResult.Failure
+            loadPhotos(id, _state.value.messages)
             _state.update { it.copy(isLoading = false, error = if (failed) R.string.chat_error_refresh else null) }
+        }
+    }
+
+    fun retry(messageId: String) {
+        val id = conversationId ?: return
+        viewModelScope.launch {
+            if (repository.retry(id, messageId) is AppResult.Failure) {
+                _state.update { it.copy(error = R.string.chat_error_send) }
+            }
         }
     }
 
@@ -76,12 +97,34 @@ class ChatViewModel @Inject constructor(private val repository: ChatRepository) 
         if (!current.canSend) return
         _state.update { it.copy(isSending = true, error = null) }
         viewModelScope.launch {
-            when (val result = repository.send(id, MessageContent.Text(current.draft.trim()))) {
+            when (val result = sendMessage(id, current.draft)) {
                 // Solo se limpia si no se escribio otra cosa mientras salia.
                 is AppResult.Success -> _state.update {
                     it.copy(isSending = false, draft = if (it.draft == current.draft) "" else it.draft)
                 }
                 is AppResult.Failure -> fail(result.error)
+            }
+        }
+    }
+
+    /** La foto no se encola: sin red se avisa y hay que volver a elegirla. El texto escrito se conserva. */
+    fun sendPhoto(jpeg: ByteArray) {
+        val id = conversationId ?: return
+        if (_state.value.isSending || _state.value.isClosed) return
+        _state.update { it.copy(isSending = true, error = null) }
+        viewModelScope.launch {
+            when (val result = ContentGate.image(jpeg) { photoRepository.sendChatPhoto(id, it) }) {
+                is AppResult.Success -> _state.update { it.copy(isSending = false) }
+                is AppResult.Failure -> fail(result.error)
+            }
+        }
+    }
+
+    private fun loadPhotos(id: String, messages: List<Message>) {
+        messages.filter { it.content is MessageContent.Image && askedPhotos.add(it.id) }.forEach { message ->
+            viewModelScope.launch {
+                val url = (photoRepository.chatPhotoUrl(id, message.id) as? AppResult.Success)?.data
+                if (url != null) _state.update { it.copy(photos = it.photos + (message.id to url)) }
             }
         }
     }

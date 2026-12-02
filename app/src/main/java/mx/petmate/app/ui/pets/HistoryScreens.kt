@@ -44,6 +44,7 @@ import mx.petmate.app.domain.model.FollowUpStatus
 import mx.petmate.app.domain.model.HistoryItem
 import mx.petmate.app.domain.model.statusKind
 import mx.petmate.app.ui.chat.ChatScreen
+import mx.petmate.app.ui.chat.OpenChatButton
 import mx.petmate.app.ui.components.PetMateBadge
 import mx.petmate.app.ui.components.PetMateButton
 import mx.petmate.app.ui.theme.petMateColors
@@ -419,8 +420,8 @@ fun ConsultationDetailScreen(
 
                         if (followup.conversationId != null) {
                             Spacer(Modifier.height(12.dp))
-                            PetMateButton(
-                                stringResource(R.string.chat_open),
+                            OpenChatButton(
+                                followup.conversationId,
                                 { showChat = true },
                                 modifier = Modifier.fillMaxWidth()
                             )

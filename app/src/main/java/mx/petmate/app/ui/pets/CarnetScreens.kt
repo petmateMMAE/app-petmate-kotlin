@@ -50,6 +50,7 @@ import mx.petmate.app.ui.components.PetMateButton
 import mx.petmate.app.ui.components.PetMateButtonStyle
 import mx.petmate.app.ui.components.PetMateIconButton
 import mx.petmate.app.ui.components.dueColors
+import mx.petmate.app.ui.sharing.ShareCountdown
 import mx.petmate.app.ui.theme.petMateColors
 
 /** Muestra los avisos de una sola vez del ViewModel como Toast. */
@@ -357,6 +358,7 @@ fun QrScreen(
     onNeedAccount: () -> Unit,
     modifier: Modifier = Modifier,
     onShareClick: () -> Unit = {},
+    shareExpiresAt: String? = null,
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     LaunchedEffect(Unit) {
@@ -414,6 +416,8 @@ fun QrScreen(
                 modifier = Modifier.padding(top = 16.dp),
             )
             Text(stringResource(R.string.qr_code_hint), color = extra.ink2, fontSize = 14.sp, textAlign = TextAlign.Center)
+            // Cuanto le queda a la ultima comparticion (spec 009, T-008).
+            shareExpiresAt?.let { ShareCountdown(it, modifier = Modifier.padding(top = 10.dp)) }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(top = 10.dp, bottom = 18.dp)) {
                 PetMateBadge(stringResource(R.string.qr_brightness), extra.sunSoft, extra.sunInk, icon = R.drawable.ic_pm_info)
                 PetMateBadge(stringResource(R.string.qr_only_yours), extra.okSoft, extra.ok, icon = R.drawable.ic_pm_shield)

@@ -418,7 +418,24 @@ class ScanViewModel @Inject constructor(
     }
 }
 
-data class AttendedUiState(val period: String = "day", val loading: Boolean = true, val items: List<AttendedPet> = emptyList(), val error: String? = null)
+data class AttendedUiState(
+    val period: String = "day",
+    val loading: Boolean = true,
+    val items: List<AttendedPet> = emptyList(),
+    val error: String? = null,
+    /** Dia concreto (`yyyy-MM-dd`, hora local) dentro de la semana; null sin filtro por dia. */
+    val day: String? = null,
+) {
+    val visible: List<AttendedPet> get() = if (day == null) items else items.filter { localDay(it.scannedAt) == day }
+}
+
+/** Dia local de una marca ISO-8601 UTC. Sin `java.time` (minSdk 24). */
+private fun localDay(iso: String): String? {
+    val parser = java.text.SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss", java.util.Locale.US)
+    parser.timeZone = java.util.TimeZone.getTimeZone("UTC")
+    val date = parser.parse(iso, java.text.ParsePosition(0)) ?: return null
+    return java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US).format(date)
+}
 
 @HiltViewModel
 class AttendedViewModel @Inject constructor(private val repository: BusinessRepository) : ViewModel() {
@@ -429,8 +446,13 @@ class AttendedViewModel @Inject constructor(private val repository: BusinessRepo
         load("day")
     }
 
-    fun load(period: String) {
-        _state.update { it.copy(period = period, loading = true, error = null) }
+    fun load(period: String) = fetch(period, day = null)
+
+    /** El backend solo entrega "day" o "week": un dia concreto se recorta de la semana. */
+    fun showDay(day: String) = fetch("week", day)
+
+    private fun fetch(period: String, day: String?) {
+        _state.update { it.copy(period = period, day = day, loading = true, error = null) }
         viewModelScope.launch {
             when (val r = repository.getAttended(period)) {
                 is AppResult.Success -> _state.update { it.copy(loading = false, items = r.data) }
@@ -484,6 +506,12 @@ data class ShareUiState(
     val saving: Boolean = false,
     val error: String? = null,
     val sharedWith: String? = null,
+    /** No se pudo cargar el directorio: distinto de un directorio sin veterinarias. */
+    val vetsFailed: Boolean = false,
+    /** Fallo por falta de red: se ofrece mostrar el QR vigente (spec 009, T-008). */
+    val offline: Boolean = false,
+    /** Vencimiento que mando el servidor para la ultima autorizacion. */
+    val expiresAt: String? = null,
 )
 
 @HiltViewModel
@@ -498,8 +526,9 @@ class ShareViewModel @Inject constructor(
     fun loadVets(latitude: Double?, longitude: Double?) {
         val (lat, lng) = if (latitude != null && longitude != null) latitude to longitude else MapViewModel.DEFAULT_CENTER
         viewModelScope.launch {
-            val vets = (repository.getNearby(lat, lng) as? AppResult.Success)?.data.orEmpty().filter { it.kind == BusinessKind.Veterinary }
-            _state.update { it.copy(vets = vets, loadingVets = false) }
+            val result = repository.getNearby(lat, lng)
+            val vets = (result as? AppResult.Success)?.data.orEmpty().filter { it.kind == BusinessKind.Veterinary }
+            _state.update { it.copy(vets = vets, loadingVets = false, vetsFailed = result is AppResult.Failure) }
         }
     }
 
@@ -512,13 +541,19 @@ class ShareViewModel @Inject constructor(
     fun share() {
         val s = _state.value
         if (s.saving) return
-        _state.update { it.copy(saving = true, error = null) }
+        _state.update { it.copy(saving = true, error = null, offline = false) }
         viewModelScope.launch {
             when (val r = repository.shareAccess(petId, s.businessId, s.data, s.duration)) {
                 is AppResult.Success -> _state.update {
-                    it.copy(saving = false, sharedWith = s.vets.firstOrNull { v -> v.id == s.businessId }?.name ?: "Cualquier negocio que escanee")
+                    it.copy(
+                        saving = false,
+                        sharedWith = s.vets.firstOrNull { v -> v.id == s.businessId }?.name ?: "Cualquier negocio que escanee",
+                        expiresAt = r.data.expiresAt,
+                    )
                 }
-                is AppResult.Failure -> _state.update { it.copy(saving = false, error = r.error.businessMessage()) }
+                is AppResult.Failure -> _state.update {
+                    it.copy(saving = false, error = r.error.businessMessage(), offline = r.error == AppError.Network)
+                }
             }
         }
     }
