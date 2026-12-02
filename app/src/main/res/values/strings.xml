@@ -1,5 +1,6 @@
 <resources>
     <string name="app_name">PetMate</string>
+    <string name="notifications_channel_name">Avisos de PetMate</string>
 
     <!-- Acciones comunes -->
     <string name="action_back">Regresar</string>
@@ -627,4 +628,25 @@
     <string name="delete_error_empty">Escribe tu contraseña para continuar.</string>
     <string name="delete_error_generic">No se pudo eliminar la cuenta. Inténtalo de nuevo.</string>
     <string name="settings_delete_account">Eliminar mi cuenta</string>
+
+    <!-- Chat de seguimiento (spec 016) -->
+    <string name="chat_open">Abrir chat</string>
+    <string name="chat_title">Chat de seguimiento</string>
+    <string name="chat_disclaimer">Este chat no sustituye una consulta veterinaria. Ante una urgencia, acude a tu veterinaria. Toca para contraer.</string>
+    <string name="chat_disclaimer_short">El chat no sustituye una consulta. Toca para leer más.</string>
+    <string name="chat_empty">Todavía no hay mensajes.</string>
+    <string name="chat_message_label">Mensaje</string>
+    <string name="chat_send">Enviar</string>
+    <string name="chat_refresh">Actualizar</string>
+    <string name="chat_closed">El seguimiento está cerrado: el chat es de solo lectura.</string>
+    <string name="chat_photo">Foto</string>
+    <string name="chat_author_me">Tú</string>
+    <string name="chat_author_other">La otra persona</string>
+    <string name="chat_status_pending">Pendiente</string>
+    <string name="chat_status_sent">Enviado</string>
+    <string name="chat_status_delivered">Entregado</string>
+    <string name="chat_status_failed">No enviado</string>
+    <string name="chat_error_refresh">No se pudo actualizar. Ves lo guardado en tu teléfono.</string>
+    <string name="chat_error_send">No se pudo enviar. Revisa tu conexión e inténtalo de nuevo.</string>
+    <string name="chat_error_rejected">El mensaje no fue aceptado. Cámbialo e inténtalo de nuevo.</string>
 </resources>

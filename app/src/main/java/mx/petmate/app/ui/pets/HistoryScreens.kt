@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -25,20 +24,28 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import mx.petmate.app.R
+import mx.petmate.app.domain.model.FollowUpStatus
 import mx.petmate.app.domain.model.HistoryItem
+import mx.petmate.app.domain.model.statusKind
+import mx.petmate.app.ui.chat.ChatScreen
 import mx.petmate.app.ui.components.PetMateBadge
+import mx.petmate.app.ui.components.PetMateButton
 import mx.petmate.app.ui.theme.petMateColors
 
 @Composable
@@ -237,6 +244,19 @@ fun ConsultationDetailScreen(
     LaunchedEffect(consultationId) {
         viewModel.loadConsultation(consultationId)
     }
+    var showChat by rememberSaveable { mutableStateOf(false) }
+
+    val chatFollowup = state.followup
+    val conversationId = chatFollowup?.conversationId
+    if (showChat && conversationId != null) {
+        ChatScreen(
+            conversationId = conversationId,
+            isClosed = chatFollowup.statusKind == FollowUpStatus.Discharged,
+            onClose = { showChat = false },
+            modifier = modifier
+        )
+        return
+    }
 
     PetScaffoldColumn(
         modifier = modifier.fillMaxSize(),
@@ -395,6 +415,15 @@ fun ConsultationDetailScreen(
                                     Text("• ${n.text}", fontSize = 13.sp, color = extra.sunInk, modifier = Modifier.padding(top = 2.dp))
                                 }
                             }
+                        }
+
+                        if (followup.conversationId != null) {
+                            Spacer(Modifier.height(12.dp))
+                            PetMateButton(
+                                stringResource(R.string.chat_open),
+                                { showChat = true },
+                                modifier = Modifier.fillMaxWidth()
+                            )
                         }
                     }
 

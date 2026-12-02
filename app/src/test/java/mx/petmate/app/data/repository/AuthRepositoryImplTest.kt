@@ -220,7 +220,7 @@ class AuthRepositoryImplTest {
     }
 
     @Test
-    fun `si el access token expiro el logout renueva y reintenta una vez`() = runTest(dispatcher) {
+    fun `si el access token expiro el logout renueva, reintenta una vez y no guarda los tokens nuevos`() = runTest(dispatcher) {
         every { sessionStore.readAccessToken() } returns "acc-viejo"
         every { sessionStore.readRefreshToken() } returns "ref-viejo"
         server.enqueue(json(401, """{"statusCode":401,"message":"No autenticado.","data":null}"""))
@@ -236,8 +236,25 @@ class AuthRepositoryImplTest {
         val retry = server.takeRequest()
         assertEquals("Bearer acc-nuevo", retry.getHeader("Authorization"))
         assertEquals("""{"refreshToken":"ref-nuevo"}""", retry.body.readUtf8())
-        verify { sessionStore.updateTokens("acc-nuevo", "ref-nuevo") }
+        // Los tokens renovados solo sirven para revocar: guardarlos dejaria viva una sesion que se esta cerrando.
+        verify(exactly = 0) { sessionStore.updateTokens(any(), any()) }
         verify { sessionStore.clear() }
+    }
+
+    @Test
+    fun `el logout borra lo local ANTES de hablar con el servidor`() = runTest(dispatcher) {
+        every { sessionStore.readAccessToken() } returns "acc-1"
+        every { sessionStore.readRefreshToken() } returns "ref-1"
+        server.enqueue(json(200, """{"statusCode":200,"message":"Sesión cerrada.","data":null}"""))
+        // Cuantas peticiones habia al servidor en el instante exacto en que se borro la sesion local.
+        var peticionesAlBorrar = -1
+        every { sessionStore.clear() } answers { peticionesAlBorrar = server.requestCount }
+
+        repository().logout()
+
+        assertEquals("La sesion local debe borrarse sin esperar al servidor.", 0, peticionesAlBorrar)
+        assertEquals("Y despues si se revoca en el servidor.", 1, server.requestCount)
+        assertEquals("Bearer acc-1", server.takeRequest().getHeader("Authorization"))
     }
 
     @Test

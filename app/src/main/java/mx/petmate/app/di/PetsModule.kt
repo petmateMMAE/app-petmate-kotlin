@@ -24,6 +24,16 @@ import mx.petmate.app.domain.model.SessionState
 import mx.petmate.app.domain.repository.AuthRepository
 import mx.petmate.app.domain.repository.PetRepository
 import retrofit2.Retrofit
+import android.content.Context
+import dagger.hilt.android.qualifiers.ApplicationContext
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.withTimeoutOrNull
+import mx.petmate.app.core.log.Logger
+import mx.petmate.app.data.sync.OutboxSyncRunner
+import mx.petmate.app.data.sync.OutboxSyncWorker
+import mx.petmate.app.data.sync.PetSyncSender
+import mx.petmate.app.data.sync.SyncOperationDao
+import mx.petmate.app.data.sync.SyncScheduler
 import javax.inject.Singleton
 
 /**
@@ -49,6 +59,7 @@ object PetsModule {
         healthDao: HealthDao,
         syncOutbox: SyncOutbox,
         tombstoneStore: TombstoneStore,
+        @ApplicationContext context: Context,
     ): PetRepository {
         val sample = SamplePetRepository()
         if (BuildConfig.USE_FAKE_BACKEND) return sample
@@ -66,6 +77,7 @@ object PetsModule {
             dispatchers = dispatchers,
             outbox = syncOutbox,
             tombstones = tombstoneStore,
+            onQueued = { OutboxSyncWorker.kick(context) },
         )
         return PetRepositoryRouter(
             remote = offlineFirst,
@@ -73,4 +85,37 @@ object PetsModule {
             isGuest = { session.value == SessionState.Guest },
         )
     }
+
+    /** El motor que vacia la cola de cambios sin conexion (spec 005). Lo usa `OutboxSyncWorker`. */
+    @Provides
+    @Singleton
+    fun provideOutboxSyncRunner(
+        api: PetsApiService,
+        caller: AuthorizedCaller,
+        authRepository: AuthRepository,
+        dispatchers: DispatcherProvider,
+        petDao: PetDao,
+        healthDao: HealthDao,
+        syncOutbox: SyncOutbox,
+        tombstoneStore: TombstoneStore,
+        operations: SyncOperationDao,
+        logger: Logger,
+    ): OutboxSyncRunner = OutboxSyncRunner(
+        outbox = syncOutbox,
+        planner = SyncScheduler(),
+        tombstones = tombstoneStore,
+        sender = PetSyncSender(PetRepositoryImpl(api, caller, dispatchers)),
+        operations = operations,
+        petDao = petDao,
+        healthDao = healthDao,
+        currentUserId = {
+            val state = withTimeoutOrNull(SESSION_WAIT_MILLIS) {
+                authRepository.sessionState.first { it !is SessionState.Checking }
+            }
+            (state as? SessionState.SignedIn)?.user?.id
+        },
+        logger = logger,
+    )
+
+    private const val SESSION_WAIT_MILLIS = 5_000L
 }

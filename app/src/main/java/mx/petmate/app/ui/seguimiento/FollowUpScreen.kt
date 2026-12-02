@@ -15,6 +15,9 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
@@ -22,6 +25,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import mx.petmate.app.R
+import mx.petmate.app.ui.chat.ChatScreen
 import mx.petmate.app.ui.components.PetMateBackBar
 import mx.petmate.app.ui.components.PetMateButton
 import mx.petmate.app.ui.components.PetMateButtonStyle
@@ -46,6 +50,13 @@ fun FollowUpScreen(
     val state by viewModel.state.collectAsStateWithLifecycle()
     val colors = MaterialTheme.petMateColors
     LaunchedEffect(consultationId) { viewModel.load(consultationId) }
+    var showChat by rememberSaveable { mutableStateOf(false) }
+
+    val conversationId = state.followup?.conversationId
+    if (showChat && conversationId != null) {
+        ChatScreen(conversationId, state.isClosed, onClose = { showChat = false }, modifier = modifier)
+        return
+    }
 
     Column(modifier = modifier.fillMaxSize()) {
         PetMateBackBar(onBackClick = onClose)
@@ -101,6 +112,14 @@ fun FollowUpScreen(
                         )
                     }
                     StatusTimeline(followup.notes)
+                    if (followup.conversationId != null) {
+                        PetMateButton(
+                            stringResource(R.string.chat_open),
+                            { showChat = true },
+                            style = PetMateButtonStyle.Outline,
+                            modifier = Modifier.fillMaxWidth()
+                        )
+                    }
                     PetMateButton(stringResource(R.string.followup_done), onClose, modifier = Modifier.fillMaxWidth())
                 }
             }

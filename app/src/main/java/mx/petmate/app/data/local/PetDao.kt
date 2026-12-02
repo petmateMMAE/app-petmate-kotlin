@@ -38,6 +38,10 @@ abstract class PetDao {
     @Query("DELETE FROM pets WHERE ownerId = :ownerId AND id = :id")
     abstract suspend fun delete(ownerId: String, id: String)
 
+    /** Cambia el id local de una mascota por el que le dio el servidor (spec 005, sincronizacion de lo creado sin red). */
+    @Query("UPDATE pets SET id = :newId WHERE ownerId = :ownerId AND id = :oldId")
+    abstract suspend fun changeId(ownerId: String, oldId: String, newId: String)
+
     @Query("DELETE FROM pets WHERE ownerId = :ownerId")
     abstract suspend fun deleteAll(ownerId: String)
 

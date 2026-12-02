@@ -27,6 +27,16 @@ interface SyncOperationDao {
     @Query("UPDATE sync_operations SET state = :to WHERE state = :from")
     suspend fun moveAll(from: String, to: String): Int
 
+    /** Cuando el servidor le da id a algo creado sin red, las operaciones pendientes que lo nombran se actualizan. */
+    @Query("UPDATE sync_operations SET targetId = :newId WHERE targetType = :type AND targetId = :oldId")
+    suspend fun retarget(type: String, oldId: String, newId: String)
+
+    @Query("UPDATE sync_operations SET parentId = :newId WHERE parentType = :type AND parentId = :oldId")
+    suspend fun reparent(type: String, oldId: String, newId: String)
+
+    @Query("UPDATE sync_operations SET payload = REPLACE(payload, :oldFragment, :newFragment) WHERE payload LIKE '%' || :oldFragment || '%'")
+    suspend fun rewritePayload(oldFragment: String, newFragment: String)
+
     @Query("DELETE FROM sync_operations WHERE localId = :localId")
     suspend fun delete(localId: Long)
 }

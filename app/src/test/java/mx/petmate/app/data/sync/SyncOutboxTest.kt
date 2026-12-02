@@ -114,6 +114,18 @@ internal class InMemorySyncOperationDao : SyncOperationDao {
     private val rows = MutableStateFlow<List<SyncOperationEntity>>(emptyList())
     private var nextId = 1L
 
+    override suspend fun retarget(type: String, oldId: String, newId: String) {
+        rows.value = rows.value.map { if (it.targetType == type && it.targetId == oldId) it.copy(targetId = newId) else it }
+    }
+
+    override suspend fun reparent(type: String, oldId: String, newId: String) {
+        rows.value = rows.value.map { if (it.parentType == type && it.parentId == oldId) it.copy(parentId = newId) else it }
+    }
+
+    override suspend fun rewritePayload(oldFragment: String, newFragment: String) {
+        rows.value = rows.value.map { it.copy(payload = it.payload.replace(oldFragment, newFragment)) }
+    }
+
     private fun sorted(list: List<SyncOperationEntity>) =
         list.sortedWith(compareBy({ it.createdAtMillis }, { it.localId }))
 

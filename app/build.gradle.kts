@@ -13,6 +13,9 @@ plugins {
     alias(libs.plugins.detekt)
 }
 
+// google-services.json no se versiona (.gitignore): sin el archivo la app compila igual y el push queda apagado (D-19).
+if (file("google-services.json").exists()) apply(plugin = "com.google.gms.google-services")
+
 /*
  * Puerta de estilo (001/T-004). Autorizado por Adrian el 27/11/2026.
  *
@@ -363,6 +366,9 @@ dependencies {
     implementation(libs.androidx.lifecycle.viewmodel.compose)
 
     implementation(libs.hilt.android)
+    implementation(platform(libs.firebase.bom))
+    implementation(libs.firebase.messaging)
+    implementation(libs.androidx.work.runtime)
     ksp(libs.hilt.compiler)
     implementation(libs.androidx.hilt.navigation.compose)
 

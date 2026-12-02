@@ -21,4 +21,12 @@ data class Message(
     val status: MessageStatus,
 ) {
     fun isFrom(userId: String): Boolean = authorId == userId
+
+    companion object {
+        /** El contrato solo dice `isMine`: este es el autor de los mensajes propios. */
+        const val AUTHOR_ME = "me"
+
+        /** Largo maximo de un mensaje de texto en el backend. */
+        const val MAX_TEXT_LENGTH = 1000
+    }
 }

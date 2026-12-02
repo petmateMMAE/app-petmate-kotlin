@@ -63,6 +63,8 @@ class OfflineFirstPetRepository(
     private val outbox: SyncOutbox? = null,
     private val tombstones: TombstoneStore? = null,
     private val newId: () -> String = { "local-${UUID.randomUUID()}" },
+    /** Avisa que hay algo nuevo en la cola, para pedir una sincronizacion en cuanto haya red. */
+    private val onQueued: () -> Unit = {},
 ) : PetRepository {
 
     // ---------------- Lecturas: solo Room ----------------
@@ -511,6 +513,7 @@ class OfflineFirstPetRepository(
                 createdAtMillis = now(),
             ),
         )
+        onQueued()
     }
 
     private fun AppError.isOffline(): Boolean = this == AppError.Network || this == AppError.Timeout

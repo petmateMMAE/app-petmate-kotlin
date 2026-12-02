@@ -2,6 +2,7 @@ package mx.petmate.app.data.repository
 
 import kotlinx.coroutines.flow.Flow
 import mx.petmate.app.data.push.NotificationPreferencesStore
+import mx.petmate.app.data.push.PreferencesSync
 import mx.petmate.app.domain.push.NotificationCategory
 import mx.petmate.app.domain.push.NotificationPreferences
 import mx.petmate.app.domain.repository.SettingsRepository
@@ -14,15 +15,16 @@ import javax.inject.Inject
  * en DataStore, que persiste igual y no obliga a migrar el esquema de la base. La spec pedia lectura sin
  * conexion, no una tabla: DataStore lee del disco, asi que los ajustes se ven con o sin red.
  *
- * Sincronizar con el servidor espera a que Miguel defina el endpoint (Q-04); mientras, lo que el usuario
- * cambia aqui vive solo en su telefono y no se pierde.
+ * Escribir pasa por [PreferencesSync]: guarda primero en el telefono y despues manda al servidor, que el
+ * backend usa para decidir que push enviar. Si no hay red el cambio queda pendiente y no se pierde.
  */
 class SettingsRepositoryImpl @Inject constructor(
     private val store: NotificationPreferencesStore,
+    private val sync: PreferencesSync,
 ) : SettingsRepository {
 
     override fun observeNotificationPreferences(): Flow<NotificationPreferences> = store.observe()
 
     override suspend fun setNotification(category: NotificationCategory, on: Boolean): NotificationPreferences =
-        store.set(category, on)
+        sync.set(category, on)
 }

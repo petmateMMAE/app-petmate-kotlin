@@ -54,7 +54,7 @@ Puerta de calidad de toda tarea que toque código:
     `domain/health/WeightEntry.kt`,
     `test/.../domain/health/HealthEventTest.kt`
 
-- [ ] **T-002** — Entidades, DAOs y migración _(implementada, falta prueba instrumentada)_
+- [ ] **T-002** — Entidades, DAOs y migración _(DAO probado: HealthDaoTest 7/7 en emulador el 02/12. Falta SOLO la prueba de la migración de las tablas de salud: necesita el esquema exportado de esa versión (exportSchema = false hoy))_
   - Depende de: T-001, 001/T-011 · Requiere autorización de esquema
   - Aceptación: las seis secciones tienen entidad y DAO; los `Flow` filtran por
     mascota y por activo; la migración desde la versión anterior se prueba; el

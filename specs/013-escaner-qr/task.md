@@ -129,7 +129,7 @@ Progreso: **6 / 12 tareas** (6 implementadas, por verificar; 4 sin marcar: imple
 
 ## Fase F4 — Entrada manual
 
-- [ ] **T-009** — Código corto escrito a mano _(implementada, falta prueba instrumentada)_
+- [x] **T-009** — Código corto escrito a mano _(sin archivo propio: vive en `ScannerContent`; cubierta por `ScanScreensTest` (siempre disponible, error sin salir, no pide dos veces; 24/24 en emulador el 27/11) y `ScanViewModelTest` (longitud 8 o 43, mayúsculas, abre la ficha). Pendiente volver a correr ScanScreensTest en la corrida final)_
   - Depende de: T-008 · Bloqueada por: **Q-04** (formato del código)
   - Aceptación: campo de entrada con el formato del código corto y validación
     de longitud; un código válido abre la ficha igual que el escaneo; un

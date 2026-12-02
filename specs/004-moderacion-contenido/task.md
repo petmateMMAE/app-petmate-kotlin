@@ -229,7 +229,7 @@ Los componentes de 001 se citan como `001/K-xx` y los de 002 como `002/ID-xx`.
 ## Fase F5 — Cierre
 
   - 27/11/2026: `NoCloudKeysTest`, 5 pruebas sobre los archivos reales: BuildConfig, recursos, codigo fuente y build.gradle.kts. Verifica que no hay llaves de Azure, que la app no llama directo a los servicios de nube (si lo hiciera necesitaria la llave) y que BASE_URL sale de la configuracion por entorno. Una llave dentro de un APK es publica: basta descomprimirlo.
-- [ ] **T-011** — Matriz de pruebas de moderación
+- [x] **T-011** — Matriz de pruebas de moderación _(ModerationMatrixTest 9/9; video fuera: esta entrega no sube video)_
   - Depende de: T-005, T-007, T-008, T-009
   - Aceptación: una sola suite cubre texto en línea, texto diferido, imagen,
     video, rechazo, timeout y reintento; el doble cuenta las llamadas y

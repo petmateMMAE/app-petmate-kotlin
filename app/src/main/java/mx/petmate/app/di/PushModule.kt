@@ -15,13 +15,13 @@ import mx.petmate.app.data.account.DeviceDataWiper
 import mx.petmate.app.data.local.PetMateDatabase
 import mx.petmate.app.core.log.Logger
 import mx.petmate.app.data.push.NotificationActivation
+import mx.petmate.app.data.push.FirebasePushTokenProvider
 import mx.petmate.app.data.push.NotificationPreferencesStore
 import mx.petmate.app.data.push.PushMessageRouter
 import mx.petmate.app.data.push.PushRegistrar
 import mx.petmate.app.data.remote.AuthorizedCaller
 import mx.petmate.app.data.remote.DeviceApiService
 import mx.petmate.app.domain.push.DeviceRegistration
-import mx.petmate.app.domain.push.NoPushTokenProvider
 import mx.petmate.app.domain.push.PushTokenProvider
 import mx.petmate.app.data.session.SessionStore
 import mx.petmate.app.domain.permissions.PermissionGateway
@@ -59,18 +59,13 @@ object PushModule {
     fun provideWipeLocalDataUseCase(wiper: LocalDataWiper): WipeLocalDataUseCase = WipeLocalDataUseCase(wiper)
 
     /**
-     * De donde sale el token de push.
-     *
-     * `NoPushTokenProvider` mientras Q-08 siga abierta: que proyecto de Firebase se usa y quien
-     * administra `google-services.json`. Devuelve `null`, asi que `PushRegistrar` no llama al
-     * backend y la app arranca y funciona igual sin Firebase, que es lo que exige D-19.
-     *
-     * **Para enchufar Firebase se cambia solo esta linea** por el proveedor real; ni
-     * `PushRegistrar` ni `PushMessageRouter` se enteran.
+     * De donde sale el token de push: Firebase (proyecto petmate-616f4). Sin `google-services.json` en la
+     * compilacion devuelve `null` y la app funciona igual sin push (D-19).
      */
     @Provides
     @Singleton
-    fun providePushTokenProvider(): PushTokenProvider = NoPushTokenProvider
+    fun providePushTokenProvider(@ApplicationContext context: Context): PushTokenProvider =
+        FirebasePushTokenProvider(context)
 
     @Provides
     @Singleton

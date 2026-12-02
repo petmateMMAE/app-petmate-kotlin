@@ -505,6 +505,9 @@ jobs:
           - feature: compartir-regenerar-qr
             tests: 'mx.petmate.app.domain.sharing.RegenerateShareTest'
           # Ninguna migracion de Room sin registrar y sin migracion destructiva (007/T-002).
+          # Matriz de moderacion: texto en linea y diferido, imagen, rechazo, sin respuesta y reintento (004/T-011).
+          - feature: moderacion-matriz
+            tests: 'mx.petmate.app.data.moderation.ModerationMatrixTest'
           - feature: room-migraciones-registradas
             tests: 'mx.petmate.app.data.local.RoomMigrationsRegisteredTest'
           # La costura de compartir: alergias no desmarcables, el QR lleva una llave y no el historial (009/T-010).

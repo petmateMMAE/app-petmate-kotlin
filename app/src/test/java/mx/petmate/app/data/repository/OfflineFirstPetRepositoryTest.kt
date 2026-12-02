@@ -321,6 +321,13 @@ private class InMemorySyncOperationDao : SyncOperationDao {
 
     override fun observeAll(): Flow<List<SyncOperationEntity>> = items
 
+    // El remapeo de ids lo usa el ejecutor de la cola, no estas pruebas.
+    override suspend fun retarget(type: String, oldId: String, newId: String) = Unit
+
+    override suspend fun reparent(type: String, oldId: String, newId: String) = Unit
+
+    override suspend fun rewritePayload(oldFragment: String, newFragment: String) = Unit
+
     override suspend fun getByState(state: String): List<SyncOperationEntity> =
         items.value.filter { it.state == state }
 
@@ -379,6 +386,8 @@ private class InMemoryTombstoneDao : TombstoneDao {
 
 /** PetDao en memoria con los mismos filtros que las consultas de Room. */
 private class InMemoryPetDao : PetDao() {
+    override suspend fun changeId(ownerId: String, oldId: String, newId: String) = Unit
+
     private val rows = MutableStateFlow<List<PetEntity>>(emptyList())
     private fun active(owner: String) = rows.value.filter { it.ownerId == owner && it.active }
 
@@ -406,6 +415,16 @@ private class InMemoryPetDao : PetDao() {
 
 /** HealthDao en memoria con los mismos filtros que las consultas de Room. */
 private class InMemoryHealthDao : HealthDao() {
+    override suspend fun moveVaccines(ownerId: String, oldId: String, newId: String) = Unit
+    override suspend fun moveDewormings(ownerId: String, oldId: String, newId: String) = Unit
+    override suspend fun moveWeights(ownerId: String, oldId: String, newId: String) = Unit
+    override suspend fun moveAllergies(ownerId: String, oldId: String, newId: String) = Unit
+    override suspend fun moveSync(ownerId: String, oldId: String, newId: String) = Unit
+    override suspend fun changeVaccineId(ownerId: String, oldId: String, newId: String) = Unit
+    override suspend fun changeDewormingId(ownerId: String, oldId: String, newId: String) = Unit
+    override suspend fun changeWeightId(ownerId: String, oldId: String, newId: String) = Unit
+    override suspend fun changeAllergyId(ownerId: String, oldId: String, newId: String) = Unit
+
     private val vaccines = mutableListOf<VaccineEntity>()
     private val dewormings = mutableListOf<DewormingEntity>()
     private val weights = mutableListOf<WeightEntity>()

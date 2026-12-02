@@ -8,7 +8,25 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
+import com.jakewharton.retrofit2.converter.kotlinx.serialization.asConverterFactory
+import io.mockk.every
+import io.mockk.mockk
+import kotlinx.serialization.json.Json
+import mx.petmate.app.core.log.Logger
 import mx.petmate.app.data.push.NotificationPreferencesStore
+import mx.petmate.app.data.push.PreferencesSync
+import mx.petmate.app.data.remote.AuthApiService
+import mx.petmate.app.data.remote.AuthorizedCaller
+import mx.petmate.app.data.remote.NotificationSettingsApiService
+import mx.petmate.app.data.session.SessionStore
+import mx.petmate.app.domain.repository.AuthRepository
+import okhttp3.MediaType.Companion.toMediaType
+import okhttp3.mockwebserver.Dispatcher
+import okhttp3.mockwebserver.MockResponse
+import okhttp3.mockwebserver.MockWebServer
+import okhttp3.mockwebserver.RecordedRequest
+import org.junit.After
+import retrofit2.Retrofit
 import mx.petmate.app.domain.push.NotificationCategory
 import mx.petmate.app.domain.push.NotificationPreferences
 import org.junit.Assert.assertEquals
@@ -35,9 +53,30 @@ class SettingsRepositoryImplTest {
 
     private fun newFile() = folder.newFolder().resolve("prefs.preferences_pb")
 
-    private fun repository(scope: CoroutineScope, file: File) = SettingsRepositoryImpl(
-        NotificationPreferencesStore(PreferenceDataStoreFactory.create(scope = scope, produceFile = { file })),
-    )
+    private val server = MockWebServer().apply {
+        // Sin red util: todo responde 500, que es lo que ve el telefono cuando el servidor no contesta.
+        dispatcher = object : Dispatcher() {
+            override fun dispatch(request: RecordedRequest) = MockResponse().setResponseCode(500)
+        }
+        start()
+    }
+
+    @After
+    fun tearDown() = server.shutdown()
+
+    private fun repository(scope: CoroutineScope, file: File): SettingsRepositoryImpl {
+        val store = NotificationPreferencesStore(PreferenceDataStoreFactory.create(scope = scope, produceFile = { file }))
+        val retrofit = Retrofit.Builder()
+            .baseUrl(server.url("/api/v1/"))
+            .addConverterFactory(Json { ignoreUnknownKeys = true }.asConverterFactory("application/json".toMediaType()))
+            .build()
+        val session: SessionStore = mockk(relaxed = true)
+        every { session.readAccessToken() } returns "acc-1"
+        every { session.readRefreshToken() } returns "ref-1"
+        val caller = AuthorizedCaller(retrofit.create(AuthApiService::class.java), session, mockk<AuthRepository>(relaxed = true))
+        val sync = PreferencesSync(retrofit.create(NotificationSettingsApiService::class.java), caller, store, mockk<Logger>(relaxed = true))
+        return SettingsRepositoryImpl(store, sync)
+    }
 
     @Test
     fun `sin nada guardado devuelve los valores por defecto`() = runTest(UnconfinedTestDispatcher()) {
@@ -72,4 +111,16 @@ class SettingsRepositoryImplTest {
         val saved = repository.setNotification(NotificationCategory.Security, on = false)
         assertTrue(saved.isEnabled(NotificationCategory.Security))
     }
+
+    @Test
+    fun `apagar una categoria tambien se manda al servidor y, si falla, sigue guardada en el telefono`() =
+        runTest(UnconfinedTestDispatcher()) {
+            val repository = repository(backgroundScope, newFile())
+
+            val saved = repository.setNotification(NotificationCategory.Health, on = false)
+
+            assertEquals("Debe haber intentado enviarlo.", 1, server.requestCount)
+            assertFalse("El 500 no debe deshacer el cambio local.", saved.isEnabled(NotificationCategory.Health))
+            assertFalse(repository.observeNotificationPreferences().first().isEnabled(NotificationCategory.Health))
+        }
 }
