@@ -165,7 +165,7 @@ Progreso: **8 / 13 tareas** (6 verificadas; 2 implementadas, por verificar; 2 si
   - Archivos: `ui/panel/AlertList.kt`,
     `androidTest/.../ui/panel/AlertListTest.kt`
 
-- [ ] **T-012** — Mascotas atendidas con filtro por día _(implementada, falta prueba instrumentada)_
+- [x] **T-012** — Mascotas atendidas con filtro por día
   - Depende de: T-011 · _Q-03 resuelta el 01/12/2026_
   - Aceptación: lista paginada con filtro Hoy, Ayer, Semana y selección de
     fecha; tocar una mascota navega a su consulta o a un destino provisional
@@ -175,6 +175,7 @@ Progreso: **8 / 13 tareas** (6 verificadas; 2 implementadas, por verificar; 2 si
     prueba de refresco sin duplicados (C-08, C-09, C-10).
   - Archivos: `ui/panel/AttendedPetList.kt`,
     `androidTest/.../ui/panel/AttendedPetListTest.kt`
+  - Cierre (02/12/2026): `AttendedPetListTest` (8 pruebas, emulador): filtros Hoy/Ayer/Semana avisan su periodo o día, selector de fecha presente, lista de mascotas con toque que la entrega, vacío distinto para hoy / semana / día concreto, sin lista ni vacío mientras carga o con error. Límites: la lista no está paginada (el backend devuelve el periodo completo) y "refrescar no duplica" se cubre en `AttendedViewModelTest` (JVM) porque la lista se pinta del estado, que se reemplaza en cada carga; el selector de fecha nativo no se abre en prueba.
 
 > **Verificación F5:** los dos bloques funcionan y navegan; estados vacíos
 > correctos.

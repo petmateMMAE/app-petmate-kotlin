@@ -160,7 +160,8 @@ Puerta de calidad de toda tarea que toque código:
   - Archivos: `data/push/PreferencesSync.kt`,
     `test/.../data/push/PreferencesSyncTest.kt`
 
-- [ ] **T-009** — Permiso al activar una categoría _(implementada, falta prueba instrumentada)_
+- [x] **T-009** — Permiso al activar una categoría
+  - Cierre (02/12/2026): verificada A MANO por el responsable en el Samsung (Android 17), con el permiso revocado: la app no lo pide al arrancar, al encender una categoría sale el diálogo del sistema y, si se niega, la categoría queda activa con el aviso dentro de la app. No hay prueba automática de la parte del diálogo (Compose no maneja el diálogo del sistema y el emulador API 27 no lo tiene); la lógica de activación está en `NotificationPreferencesStoreTest` (JVM) y el aviso en `NotificationFallbackTest`.
   - Depende de: T-007, 003/T-004
   - Aceptación: al encender la primera categoría se usa el flujo de 003; si se
     niega, la categoría queda activa y la app avisa dentro de la interfaz; el
