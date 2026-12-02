@@ -37,6 +37,8 @@ import mx.petmate.app.ui.home.DeleteAccountScreen
 import mx.petmate.app.ui.home.HomeScreen
 import mx.petmate.app.ui.home.LegalScreen
 import mx.petmate.app.ui.home.ProfileActions
+import mx.petmate.app.ui.ia.AssistantConsentSettings
+import mx.petmate.app.ui.ia.AssistantScreen
 import mx.petmate.app.ui.map.MapScreen
 import mx.petmate.app.ui.pets.AllergiesScreen
 import mx.petmate.app.ui.pets.AllergyFormScreen
@@ -270,6 +272,7 @@ private fun MainGraph(
                 onLoggedOut = {},
                 onOpenLegal = { url -> uriHandler.openUri(url) },
                 onDeleteAccount = { navController.navigate(Route.DELETE_ACCOUNT) },
+                assistantSection = { if (!isGuest) AssistantConsentSettings() }
             )
         }
 
@@ -348,10 +351,17 @@ private fun NavGraphBuilder.petsGraph(
             onDeleted = { navController.popBackStack(Route.PETS, inclusive = false) },
         )
     }
+    composable(Route.ASSISTANT, arguments = petArg) { entry ->
+        val pets: PetCarnetViewModel = hiltViewModel(entry)
+        val petState by pets.uiState.collectAsStateWithLifecycle()
+        LaunchedEffect(Unit) { pets.refresh() }
+        AssistantScreen(petId = pets.petId, petName = petState.pet?.name.orEmpty(), onBackClick = back)
+    }
     composable(Route.CARNET, arguments = petArg) { entry ->
         val viewModel: PetCarnetViewModel = hiltViewModel(entry)
         val petId = viewModel.petId
         CarnetScreen(
+            onAskAssistant = if (isGuest) null else ({ navController.navigate(Route.assistant(petId)) }),
             syncStatus = { PetSyncStatus(it) },
             viewModel = viewModel,
             isGuest = isGuest,

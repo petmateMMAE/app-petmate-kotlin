@@ -48,6 +48,7 @@ fun SettingsScreen(
     modifier: Modifier = Modifier,
     onDeleteAccount: (() -> Unit)? = null,
     viewModel: SettingsViewModel = hiltViewModel(),
+    assistantSection: @Composable () -> Unit = {}
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     // El permiso se pide al encender una categoria, nunca al arrancar (spec 006, R-07).
@@ -112,6 +113,8 @@ fun SettingsScreen(
             HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp))
 
             if (notificationsDenied) NotificationFallback(onEnable = askNotifications)
+
+            assistantSection()
 
             SectionHeader(stringResource(R.string.settings_legal_header))
             LegalSection(links = state.legalLinks, onOpenLegal = onOpenLegal)
