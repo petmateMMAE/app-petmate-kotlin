@@ -273,6 +273,7 @@ tareas de esta unidad.
     (C-07).
   - Archivos: `ui/navigation/SessionGate.kt`, `ui/navigation/AppNavHost.kt`,
     `MainActivity.kt`, `androidTest/.../ui/navigation/SessionGateTest.kt`
+  - Avance (02/12/2026), **sigue abierta**: `SessionGateTest` (4 pruebas, emulador, `SessionViewModel` real + repositorio de prueba) cubre: restaura la sesión una sola vez al arrancar, mientras revisa solo se ve la carga (sin login ni botón de empezar), una sesión ausente pasa de la carga a la bienvenida sin mostrar el login antes, y la splash no regresa tras entrar. Falta: "sesión válida entra al grafo principal", "atrás no vuelve al login tras autenticarse" y muerte del proceso; esas ramas montan pantallas con `hiltViewModel()` y el proyecto no tiene `hilt-android-testing`/runner de Hilt (montarlo es una tarea aparte, decisión del responsable).
 
 > **Punto de verificación F5:** las cinco pantallas y las guardas funcionan
 > con dobles; la bienvenida no muestra demo; la carga aparece antes de 300 ms.
