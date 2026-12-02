@@ -728,4 +728,24 @@
     <string name="chat_open_unread">Abrir chat (%1$d sin leer)</string>
     <string name="mode_unread">%1$d sin leer</string>
     <string name="chat_retry">Reintentar</string>
+
+    <!-- Asistente de IA (spec 019, backend pm-170 a pm-173) -->
+    <string name="assistant_title">Preguntar sobre mi mascota</string>
+    <string name="assistant_consent_title">Asistente de PetMate: uso de los datos de tu mascota</string>
+    <string name="assistant_consent_body">Para responder tus preguntas, PetMate enviará a un proveedor de inteligencia artificial:\n\n• La ficha de la mascota: nombre, especie, raza, fecha de nacimiento y sexo.\n• Su carnet: vacunas, desparasitaciones, pesos, alergias y condiciones, consultas y recetas.\n• Tu pregunta y los últimos mensajes de la conversación.\n\nNo enviamos los datos de tu cuenta (nombre, correo o teléfono), el código QR ni las fotos. Los textos que tú o una veterinaria hayan escrito en el carnet, y lo que escribas en el chat, se envían tal cual y podrían contener datos personales.\n\nPetMate no guarda tus preguntas ni las respuestas. El proveedor no puede usar estos datos para entrenar sus modelos. Podría conservarlos temporalmente y permitir que personas los revisen, únicamente para investigar posibles abusos.\n\nLas respuestas pueden contener errores y no sustituyen la atención de un veterinario.\n\nPuedes retirar tu consentimiento en cualquier momento; desde entonces no se enviarán más datos.</string>
+    <string name="assistant_consent_check">Acepto el envío de estos datos para usar el asistente.</string>
+    <string name="assistant_consent_accept">Aceptar</string>
+    <string name="assistant_needs_consent">Para preguntar necesitas aceptar primero.</string>
+    <string name="assistant_question">Tu pregunta</string>
+    <string name="assistant_question_hint">Ej. ¿Cuándo le toca vacuna?</string>
+    <string name="assistant_ask">Preguntar</string>
+    <string name="assistant_retry">Reintentar</string>
+    <string name="assistant_generated">Generado por IA</string>
+    <string name="assistant_daily_limit">Llegaste al límite de preguntas de hoy. Vuelve mañana.</string>
+    <string name="assistant_unavailable">El asistente no está disponible en este momento.</string>
+    <string name="assistant_offline">Sin conexión. El asistente necesita internet.</string>
+    <string name="assistant_settings_title">Asistente de IA</string>
+    <string name="assistant_settings_on">Aceptaste enviar los datos de tus mascotas al asistente.</string>
+    <string name="assistant_settings_off">No has aceptado. Puedes hacerlo al preguntar desde el carnet de tu mascota.</string>
+    <string name="assistant_settings_withdraw">Retirar consentimiento</string>
 </resources>

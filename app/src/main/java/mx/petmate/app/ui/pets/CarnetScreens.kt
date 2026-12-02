@@ -98,7 +98,8 @@ fun CarnetScreen(
     onOpen: (CarnetSection) -> Unit,
     onNeedAccount: () -> Unit,
     modifier: Modifier = Modifier,
-    syncStatus: @Composable (petId: String) -> Unit = {}
+    syncStatus: @Composable (petId: String) -> Unit = {},
+    onAskAssistant: (() -> Unit)? = null
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     LaunchedEffect(Unit) { viewModel.refresh() }
@@ -112,7 +113,8 @@ fun CarnetScreen(
         onNeedAccount = onNeedAccount,
         onRetry = viewModel::refresh,
         modifier = modifier,
-        syncStatus = syncStatus
+        syncStatus = syncStatus,
+        onAskAssistant = onAskAssistant
     )
 }
 
@@ -133,7 +135,8 @@ internal fun CarnetContent(
     onNeedAccount: () -> Unit,
     onRetry: () -> Unit,
     modifier: Modifier = Modifier,
-    syncStatus: @Composable (petId: String) -> Unit = {}
+    syncStatus: @Composable (petId: String) -> Unit = {},
+    onAskAssistant: (() -> Unit)? = null
 ) {
     val extra = MaterialTheme.petMateColors
     val pet = state.pet
@@ -249,6 +252,14 @@ internal fun CarnetContent(
                                 onClick = { onOpen(CarnetSection.Allergies) },
                             )
                         }
+                    }
+                    onAskAssistant?.let {
+                        PetMateButton(
+                            text = stringResource(R.string.assistant_title),
+                            onClick = it,
+                            style = PetMateButtonStyle.Outline,
+                            modifier = Modifier.fillMaxWidth().padding(top = 12.dp)
+                        )
                     }
                     PetSectionTitle(stringResource(R.string.carnet_sections))
                     // .sections (Historial clinico llega con la consulta veterinaria, spec 014).

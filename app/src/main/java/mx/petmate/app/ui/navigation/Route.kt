@@ -54,6 +54,8 @@ object Route {
 
     const val ARG_CONSULTATION_ID = "consultationId"
     const val ARG_CONVERSATION_ID = "conversationId"
+    const val ASSISTANT = "assistant/{$ARG_PET_ID}"
+    fun assistant(petId: String) = "assistant/$petId"
     const val CHAT = "chat/{$ARG_CONVERSATION_ID}"
     fun chat(conversationId: String) = "chat/$conversationId"
     const val HISTORY = "history/{$ARG_PET_ID}"
