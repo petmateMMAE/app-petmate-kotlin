@@ -111,4 +111,16 @@ class PushMessageRouterTest {
         assertTrue(router.route(payload("chat")) is PushRoute.Show)
         assertTrue(router.route(payload("chat")) is PushRoute.Show)
     }
+
+    @Test
+    fun `dos eventos distintos con el mismo texto se muestran ambos`() = withRouter { router, _ ->
+        // Mismo aviso de chat, claves de evento distintas: son dos mensajes y los dos se ven.
+        val first = router.route(payload("chat", targetId = "c1", eventKey = "evt-1"))
+        val second = router.route(payload("chat", targetId = "c1", eventKey = "evt-2"))
+        val repeated = router.route(payload("chat", targetId = "c1", eventKey = "evt-2"))
+
+        assertTrue(first is PushRoute.Show)
+        assertTrue(second is PushRoute.Show)
+        assertEquals(PushRoute.Ignore(IgnoreReason.AlreadyShown), repeated)
+    }
 }

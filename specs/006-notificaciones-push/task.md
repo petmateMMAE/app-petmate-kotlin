@@ -50,8 +50,9 @@ Puerta de calidad de toda tarea que toque código:
     `domain/push/NotificationPreferences.kt`,
     `test/.../domain/push/NotificationPreferencesTest.kt`
 
-- [ ] **T-002** — Contrato y parser del payload
+- [x] **T-002** — Contrato y parser del payload
   - Depende de: T-001 · _Q-01 resuelta el 01/12/2026_
+  - Cierre (02/12/2026): el parser es `NotificationPresenter` (no `PushPayloadParser`): `NotificationPresenterTest`, 15 pruebas en verde con payload valido, incompleto (sin categoria), categoria desconocida, espacios, claves clinicas no permitidas y sin texto del servidor. Ninguno cierra la app.
   - Aceptación: existe un contrato de mensaje con categoría, destino y clave de
     evento; el parser descarta un payload inválido o con campos prohibidos y no
     cierra la app; hay pruebas con mensajes válidos, incompletos y malformados.
@@ -85,8 +86,9 @@ Puerta de calidad de toda tarea que toque código:
     `res/values/strings.xml`,
     `test/.../data/push/NotificationPresenterTest.kt`
 
-- [ ] **T-005** — Deduplicación por clave de evento
+- [x] **T-005** — Deduplicación por clave de evento
   - Depende de: T-003 · _Q-08 resuelta el 01/12/2026_
+  - Cierre (02/12/2026): la deduplicacion vive en `PushMessageRouter` (no `PushDeduplicator`): `PushMessageRouterTest`, 7 pruebas en verde, con entrega duplicada (mismo `eventKey` se ignora), sin clave no se deduplica y dos eventos distintos con el mismo texto se muestran ambos.
   - Aceptación: un mensaje con una clave ya mostrada se ignora; dos eventos
     distintos con el mismo texto se muestran ambos; hay prueba con entrega
     duplicada.

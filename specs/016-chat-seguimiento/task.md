@@ -82,8 +82,9 @@ Progreso: **3 / 13 tareas** (3 verificadas, al 27/11/2026)
 
 ## Fase F3 — Repositorio y casos de uso
 
-- [ ] **T-005** — `ChatRepositoryImpl` con lectura offline
+- [x] **T-005** — `ChatRepositoryImpl` con lectura offline
   - Depende de: T-003, T-004
+  - Cierre (02/12/2026): `ChatRepositoryImplTest`, 15 pruebas en verde (JVM): historial legible sin red, un error de red no borra lo local, cursor por id del ultimo confirmado, aislamiento entre cuentas.
   - Aceptación: la UI observa Room y la red lo refresca; sin conexión el
     historial se lee de lo guardado; un error de red no borra lo local.
   - Verificación: `./gradlew test` con red presente y ausente (C-10).
