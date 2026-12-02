@@ -78,7 +78,8 @@ Puerta de calidad de toda tarea que toque código:
     `data/sharing/remote/ShareRemoteDataSource.kt`,
     `test/.../data/sharing/remote/ShareContractTest.kt`
 
-- [ ] **T-004** — Directorio de negocios y opción "cualquier veterinaria" _(implementada, falta prueba instrumentada)_
+- [x] **T-004** — Directorio de negocios y opción "cualquier veterinaria"
+  - Cierre (02/12/2026): `ShareScreenTest` (emulador, 11 verdes): el selector muestra los negocios con nombre y tipo y la opción de cualquiera; elegir avisa con el id (o nulo); directorio vacío y error con reintento. No hay forma de crear ni editar negocios. DIFERENCIA: el directorio vive en `BusinessRepository` y el ViewModel en `ui/business`, no en `data/sharing/BusinessDirectory.kt`; el criterio no exige esa ruta.
   - Depende de: T-001, 001/T-012 · _Q-07 resuelta el 01/12/2026_
   - Aceptación: el selector muestra los negocios del directorio con nombre y
     tipo, más la opción "cualquier veterinaria"; no permite crear ni editar
@@ -127,7 +128,8 @@ Puerta de calidad de toda tarea que toque código:
   - Archivos: `domain/sharing/RegenerateShareUseCase.kt`,
     `test/.../domain/sharing/RegenerateShareTest.kt`
 
-- [ ] **T-008** — Pantalla de compartir _(implementada, falta prueba instrumentada)_
+- [x] **T-008** — Pantalla de compartir
+  - Cierre (02/12/2026): `ShareScreenTest`: elegir mascota (solo con dos o más), negocio, secciones y duración; el QR sale con su código corto y la cuenta regresiva; una autorización vencida deja de mostrar el QR; sin red muestra el error y "Ver el QR vigente"; sin QR cargado avisa. El ViewModel y la llamada real al backend no se ejercitaron aquí (prueba de interfaz sin Hilt).
   - Depende de: T-002, T-004, T-005, T-006
   - Aceptación: el flujo permite elegir mascota, negocio, secciones y duración;
     muestra el QR y la cuenta regresiva; sin red explica que no se puede emitir

@@ -151,7 +151,8 @@ Progreso: **9 / 14 tareas** (7 verificadas; 2 implementadas, por verificar; 4 si
     que usan otras dos pantallas: cambiarlo es otro trabajo (`scheduleSummary`, `todayText` y `priceText` tienen texto a
     mano tambien); (3) "uno o varios tipos" sigue siendo decision de producto, el backend da un tipo por negocio.
   - 01/12/2026: Los textos de `BusinessDataForm` ya salen de strings.xml (no queda ningun literal en espanol en el Composable; lo cubre `BusinessFormTextsTest`) y `BusinessDataFormTest` pasa 6/6 en emulador. DIFERENCIA CON EL CRITERIO, aceptada: pide "uno o varios tipos" y la pantalla ofrece UNO, igual que el backend (un tipo por negocio, `BusinessResponse.type`); el criterio es el desactualizado. "No avanza sin nombre ni tipo" lo cubre la validacion de 011/T-003.
-- [ ] **T-011** — Paso 2: servicios con precio _(implementada, falta prueba instrumentada)_
+- [x] **T-011** — Paso 2: servicios con precio
+  - Cierre (02/12/2026): `ServicesStepTest` (emulador, 6 verdes): el total suma solo los marcados, marcar y cambiar precio avisan con el índice, eliminar y agregar avisan, el error del estado se muestra. DIFERENCIA: se edita el precio, no el nombre de un servicio ya agregado. "Exige al menos uno" y "valida con Money" viven en el ViewModel y los cubre la prueba JVM de 011/T-003.
   - Depende de: T-010
   - Aceptación: agrega, edita y elimina servicios antes de confirmar; exige al
     menos uno; valida el precio con `Money`; muestra el total capturado.
