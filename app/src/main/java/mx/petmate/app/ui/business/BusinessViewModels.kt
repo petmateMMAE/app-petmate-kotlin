@@ -168,6 +168,10 @@ class AffiliateViewModel @Inject constructor(
         it.copy(newServiceName = name ?: it.newServiceName, newServicePrice = price ?: it.newServicePrice)
     }
 
+    fun removeService(index: Int) = _state.update {
+        it.copy(services = it.services.filterIndexed { i, _ -> i != index }, servicesError = null)
+    }
+
     fun addService() = _state.update {
         if (it.newServiceName.isBlank()) it else it.copy(
             services = it.services + DraftService(it.newServiceName.trim(), it.newServicePrice, true),
@@ -512,6 +516,8 @@ data class ShareUiState(
     val offline: Boolean = false,
     /** Vencimiento que mando el servidor para la ultima autorizacion. */
     val expiresAt: String? = null,
+    /** Otra mascota elegida en la pantalla; null es aquella desde la que se entro. */
+    val selectedPetId: String? = null,
 )
 
 @HiltViewModel
@@ -532,6 +538,8 @@ class ShareViewModel @Inject constructor(
         }
     }
 
+    fun selectPet(id: String) = _state.update { it.copy(selectedPetId = id, error = null) }
+
     fun selectBusiness(id: String?) = _state.update { it.copy(businessId = id) }
 
     fun toggle(item: SharedData) = _state.update { it.copy(data = if (item in it.data) it.data - item else it.data + item) }
@@ -543,7 +551,7 @@ class ShareViewModel @Inject constructor(
         if (s.saving) return
         _state.update { it.copy(saving = true, error = null, offline = false) }
         viewModelScope.launch {
-            when (val r = repository.shareAccess(petId, s.businessId, s.data, s.duration)) {
+            when (val r = repository.shareAccess(s.selectedPetId ?: petId, s.businessId, s.data, s.duration)) {
                 is AppResult.Success -> _state.update {
                     it.copy(
                         saving = false,

@@ -419,6 +419,22 @@ class OfflineFirstPetRepository(
         return AppResult.Success(saved)
     }
 
+    override suspend fun deleteAllergy(id: String): AppResult<Unit> {
+        val owner = currentUserId() ?: return AppResult.Failure(AppError.Unauthorized)
+        val result = remote.deleteAllergy(id)
+        if (result is AppResult.Success) {
+            // Con lo que ya ofrece el DAO: se reescriben las alergias de esa mascota sin la borrada.
+            withContext(dispatchers.io) {
+                val petId = healthDao.petOfAllergy(owner, id) ?: return@withContext
+                val kept = healthDao.allergies(owner, petId).filterNot { it.id == id }
+                healthDao.clearAllergies(owner, petId)
+                healthDao.upsertAllergies(kept)
+                if (healthDao.syncedAt(owner, petId) != null) healthDao.touch(owner, petId, now())
+            }
+        }
+        return result
+    }
+
     override suspend fun updateAllergy(id: String, draft: AllergyDraft): AppResult<Allergy> {
         val owner = currentUserId() ?: return AppResult.Failure(AppError.Unauthorized)
         val result = remote.updateAllergy(id, draft)

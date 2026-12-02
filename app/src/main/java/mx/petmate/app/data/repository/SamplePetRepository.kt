@@ -100,6 +100,14 @@ class SamplePetRepository : PetRepository {
         AppResult.Success(record)
     }
 
+    override suspend fun deleteAllergy(id: String): AppResult<Unit> = locked {
+        val entry = carnets.entries.firstOrNull { (_, c) -> c.allergies.any { it.id == id } } ?: return@locked notFound()
+        val record = entry.value.allergies.first { it.id == id }
+        if (record.origin.byBusiness) return@locked AppResult.Failure(AppError.Server(403))
+        carnets[entry.key] = entry.value.copy(allergies = entry.value.allergies.filterNot { it.id == id })
+        AppResult.Success(Unit)
+    }
+
     override suspend fun deleteDeworming(id: String): AppResult<Unit> = locked {
         val entry = carnets.entries.firstOrNull { (_, c) -> c.dewormings.any { it.id == id } } ?: return@locked notFound()
         val record = entry.value.dewormings.first { it.id == id }

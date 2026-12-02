@@ -111,6 +111,9 @@ interface PetsApiService {
         @Query("pageSize") pageSize: Int = MAX_PAGE_SIZE,
     ): ApiResponse<PagedDto<AllergyDto>>
 
+    @DELETE("allergies/delete/{id}")
+    suspend fun deleteAllergy(@Header("Authorization") bearer: String, @Path("id") id: String): ApiResponse<JsonElement?>
+
     @PUT("allergies/update/{id}")
     suspend fun updateAllergy(
         @Header("Authorization") bearer: String,

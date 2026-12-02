@@ -657,7 +657,7 @@
     <string name="share_step_who">¿Con quién?</string>
     <string name="share_step_what">¿Qué puede ver?</string>
     <string name="share_step_duration">¿Por cuánto tiempo?</string>
-    <string name="share_vet_subtitle">Veterinaria · a %1$s</string>
+    <string name="share_business_subtitle">%1$s · a %2$s</string>
     <string name="share_vet_open">" · abierta"</string>
     <string name="share_vets_error">No pudimos cargar las veterinarias.</string>
     <string name="share_vets_retry">Reintentar</string>
@@ -758,4 +758,24 @@
     <string name="photo_ready">La foto se sube al guardar la mascota.</string>
     <string name="photo_queued">Foto guardada. Se subirá cuando haya conexión.</string>
     <string name="consultation_maybe_saved">El servidor tardó en responder y la consulta pudo haberse guardado. Confírmalo antes de reintentar.</string>
+
+    <!-- Compartir: eleccion de mascota y resultado (spec 009) -->
+    <string name="share_step_pet">¿Qué mascota?</string>
+    <string name="share_done_close">Listo</string>
+    <string name="share_qr_unavailable">No pudimos cargar el QR. Ábrelo desde el carnet de tu mascota.</string>
+
+    <!-- Borrar alergia o condicion (spec 008, T-010) -->
+    <string name="allergy_delete_title">¿Borrar este registro?</string>
+    <string name="allergy_delete_text">Dejará de aparecer en el carnet. No se puede deshacer.</string>
+
+    <!-- Afiliacion, paso 2: servicios (spec 011, T-011) -->
+    <string name="affiliate_services_tip">Elige al menos uno. Así aparecen en tu perfil del mapa. Sin precio dirá «Pregunta el precio».</string>
+    <string name="affiliate_service_other">Agregar otro</string>
+    <string name="affiliate_service_name">Servicio</string>
+    <string name="affiliate_service_name_hint">Ej. Hotel canino</string>
+    <string name="affiliate_service_price">Precio</string>
+    <string name="affiliate_price_hint">$</string>
+    <string name="affiliate_service_add">Agregar servicio</string>
+    <string name="affiliate_service_remove">Eliminar %1$s</string>
+    <string name="affiliate_services_total">Total capturado: $%1$s</string>
 </resources>
