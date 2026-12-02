@@ -514,8 +514,10 @@ jobs:
           - feature: cola-ejecutor
             tests: 'mx.petmate.app.data.sync.OutboxSyncRunnerTest'
           # Asistente de IA desde la app: contrato, errores 403/429/503, sin red y limites (019 adaptada al backend).
-          - feature: ia-asistente
-            tests: 'mx.petmate.app.data.repository.AiRepositoryImplTest,mx.petmate.app.domain.usecase.AskAssistantUseCaseTest'
+          - feature: ia-repositorio
+            tests: 'mx.petmate.app.data.repository.AiRepositoryImplTest'
+          - feature: ia-caso-de-uso
+            tests: 'mx.petmate.app.domain.usecase.AskAssistantUseCaseTest'
           # La costura de compartir: alergias no desmarcables, el QR lleva una llave y no el historial (009/T-010).
           - feature: compartir-matriz
             tests: 'mx.petmate.app.sharing.ShareMatrixTest'
