@@ -263,7 +263,7 @@ tareas de esta unidad.
     `ui/identity/recovery/RecoveryViewModel.kt`,
     `test/.../ui/identity/RecoveryTest.kt`
 
-- [ ] **T-016** — Guardas de navegación y restauración de sesión _(implementada, falta prueba instrumentada)_
+- [x] **T-016** — Guardas de navegación y restauración de sesión
   - Depende de: T-007, T-011, T-014
   - Aceptación: al arrancar se restaura la sesión antes de pintar la primera
     pantalla; no se ve el login y luego un salto; una sesión válida entra al
@@ -273,7 +273,7 @@ tareas de esta unidad.
     (C-07).
   - Archivos: `ui/navigation/SessionGate.kt`, `ui/navigation/AppNavHost.kt`,
     `MainActivity.kt`, `androidTest/.../ui/navigation/SessionGateTest.kt`
-  - Avance (02/12/2026), **sigue abierta**: `SessionGateTest` (4 pruebas, emulador, `SessionViewModel` real + repositorio de prueba) cubre: restaura la sesión una sola vez al arrancar, mientras revisa solo se ve la carga (sin login ni botón de empezar), una sesión ausente pasa de la carga a la bienvenida sin mostrar el login antes, y la splash no regresa tras entrar. Falta: "sesión válida entra al grafo principal", "atrás no vuelve al login tras autenticarse" y muerte del proceso; esas ramas montan pantallas con `hiltViewModel()` y el proyecto no tiene `hilt-android-testing`/runner de Hilt (montarlo es una tarea aparte, decisión del responsable).
+  - Cierre (02/12/2026): se montó Hilt para pruebas (`HiltTestRunner`, `TestAuthModule` que cambia el repositorio por el de ejemplo, dependencia `hilt-android-testing`). `SessionGateHiltTest` (4, con `MainActivity` real y el almacenamiento cifrado real) cubre: sesión guardada entra al grafo principal sin pasar por bienvenida; sin sesión entra al de identidad; recrear la actividad conserva la sesión sin mostrar el login; tras autenticarse por la UI, atrás no vuelve al login. `SessionGateTest` (4) cubre la carga sin salto de login. Límite: la muerte real del proceso no se simula; se cubre con `recreate()` y con `SessionStoreTest` (la sesión persiste cifrada en disco). `OutboxSyncWorkerTest` pasó a `@HiltAndroidTest` por el nuevo runner; las 8 paquetes de pruebas instrumentadas siguen en verde.
 
 > **Punto de verificación F5:** las cinco pantallas y las guardas funcionan
 > con dobles; la bienvenida no muestra demo; la carga aparece antes de 300 ms.

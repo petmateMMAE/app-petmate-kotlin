@@ -134,7 +134,7 @@ android {
         versionCode = 3
         versionName = "0.2.0"
 
-        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+        testInstrumentationRunner = "mx.petmate.app.HiltTestRunner"
     }
 
     buildTypes {
@@ -371,6 +371,8 @@ dependencies {
     implementation(libs.androidx.work.runtime)
     androidTestImplementation(libs.androidx.work.testing)
     ksp(libs.hilt.compiler)
+    androidTestImplementation(libs.hilt.android.testing)
+    kspAndroidTest(libs.hilt.compiler)
     implementation(libs.androidx.hilt.navigation.compose)
 
     implementation(libs.androidx.navigation.compose)

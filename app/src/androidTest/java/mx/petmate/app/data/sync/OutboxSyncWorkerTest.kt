@@ -6,14 +6,25 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.work.ListenableWorker
 import androidx.work.WorkManager
 import androidx.work.testing.TestListenableWorkerBuilder
+import dagger.hilt.android.testing.HiltAndroidRule
+import dagger.hilt.android.testing.HiltAndroidTest
+import org.junit.Before
+import org.junit.Rule
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 
 /** El Worker real de la cola sin conexion, con la app y Hilt reales (spec 005, D-02). */
+@HiltAndroidTest
 @RunWith(AndroidJUnit4::class)
 class OutboxSyncWorkerTest {
+
+    @get:Rule
+    val hilt = HiltAndroidRule(this)
+
+    @Before
+    fun setUp() = hilt.inject()
 
     private val context: Context = ApplicationProvider.getApplicationContext()
 
