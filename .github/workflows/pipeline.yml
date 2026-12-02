@@ -510,6 +510,9 @@ jobs:
             tests: 'mx.petmate.app.data.moderation.ModerationMatrixTest'
           - feature: room-migraciones-registradas
             tests: 'mx.petmate.app.data.local.RoomMigrationsRegisteredTest'
+          # Ejecutor de la cola sin conexion: orden, remapeo de ids, fallos y borrados locales (005).
+          - feature: cola-ejecutor
+            tests: 'mx.petmate.app.data.sync.OutboxSyncRunnerTest'
           # La costura de compartir: alergias no desmarcables, el QR lleva una llave y no el historial (009/T-010).
           - feature: compartir-matriz
             tests: 'mx.petmate.app.sharing.ShareMatrixTest'

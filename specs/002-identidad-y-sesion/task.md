@@ -185,12 +185,12 @@ tareas de esta unidad.
     `data/identity/mapper/IdentityMapper.kt`, `di/IdentityModule.kt`,
     `test/.../data/identity/repository/IdentityRepositoryTest.kt`
 
-- [ ] **T-010** — Logout local-first e invalidación pendiente
+- [x] **T-010** — Logout local-first (sin cola de invalidación, Q-06)
   - Depende de: T-009, T-007 · _Q-06 resuelta el 01/12/2026_
   - Aceptación: el logout borra primero lo local y cambia el estado a sin
-    sesión; después intenta invalidar en el servidor; sin red, deja una marca
-    pendiente y la reintenta en el siguiente arranque con red; la interfaz no
-    espera al servidor.
+    sesión; después intenta invalidar en el servidor; sin red, no se encola
+    ninguna invalidación (Q-06: lo local ya se borró); la interfaz no espera al
+    servidor.
   - Verificación: `./gradlew test` con red simulada como ausente (C-10, C-11).
   - Archivos: `data/session/PendingLogoutStore.kt`,
     `data/session/LogoutCoordinator.kt`,

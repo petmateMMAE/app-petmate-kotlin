@@ -210,7 +210,7 @@ Puerta de calidad de toda tarea que toque código:
 
 ## Fase F4 — Visibilidad
 
-- [ ] **T-008** — Estado observable por elemento _(datos probados; falta el llamador del indicador)_
+- [x] **T-008** — Estado observable por elemento
   - Depende de: T-002, 001/T-020
   - Estado (01/12/2026): **lado de datos cerrado y probado**, lado de interfaz no.
     Datos: `SyncStatusRepositoryImpl` (5 pruebas JVM) y, nuevo, `D-17` en
@@ -227,6 +227,9 @@ Puerta de calidad de toda tarea que toque código:
     sincronizando y error") no se cumple en pantalla aunque el componente exista.
     Y las 4 pruebas de `androidTest` están escritas pero no consta que se
     hayan corrido. Para `ui/`: usarlo en el carnet y la lista de mascotas.
+    Cierre (02/12/2026): `PetSyncStatus` ya se usa en la lista de mascotas y el
+    carnet (`PetMateNavHost`), y `SyncStatusIndicatorTest` corrió en emulador
+    API 27: 4/4 en verde (pendiente, sincronizando, error con reintento, sincronizado).
     Riesgo menor anotado: `retryManually` conserva `attempts`, así que tras un
     reintento manual un solo fallo vuelve a dar `GaveUp` de inmediato.
   - Aceptación: el outbox expone `Flow<SyncStatus>` por operación; existe un
