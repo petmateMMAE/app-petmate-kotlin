@@ -94,7 +94,8 @@ fun PetsScreen(
     modifier: Modifier = Modifier,
     viewModel: PetsViewModel = hiltViewModel(),
     syncStatus: @Composable (petId: String) -> Unit = {},
-    uploadedPhoto: @Composable (petId: String) -> String? = { null }
+    uploadedPhoto: @Composable (petId: String) -> String? = { null },
+    remindersCount: Int = 0
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     LaunchedEffect(Unit) { viewModel.refresh() }
@@ -109,7 +110,8 @@ fun PetsScreen(
         onRetry = viewModel::refresh,
         modifier = modifier,
         syncStatus = syncStatus,
-        uploadedPhoto = uploadedPhoto
+        uploadedPhoto = uploadedPhoto,
+        remindersCount = remindersCount
     )
 }
 
@@ -132,7 +134,8 @@ internal fun PetsContent(
     onRetry: () -> Unit,
     modifier: Modifier = Modifier,
     syncStatus: @Composable (petId: String) -> Unit = {},
-    uploadedPhoto: @Composable (petId: String) -> String? = { null }
+    uploadedPhoto: @Composable (petId: String) -> String? = { null },
+    remindersCount: Int = 0
 ) {
     val firstName = userName.trim().substringBefore(' ')
 
@@ -146,7 +149,9 @@ internal fun PetsContent(
                 onBackClick = null,
             )
         },
-        bottom = { PetMateBottomBar(selected = OwnerTab.Pets, onTabSelected = onTabSelected) },
+        bottom = {
+            PetMateBottomBar(selected = OwnerTab.Pets, onTabSelected = onTabSelected, remindersCount = remindersCount)
+        },
     ) {
         when {
             state.isLoading -> Box(Modifier.testTag(PetsTags.LOADING)) { PetLoading() }

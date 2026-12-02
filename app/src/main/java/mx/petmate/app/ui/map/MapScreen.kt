@@ -96,6 +96,7 @@ fun MapScreen(
     onBusinessDetailsClick: (String) -> Unit,
     modifier: Modifier = Modifier,
     viewModel: MapViewModel = hiltViewModel(),
+    remindersCount: Int = 0
 ) {
     val uiState by viewModel.state.collectAsStateWithLifecycle()
     val center by viewModel.center.collectAsStateWithLifecycle()
@@ -105,7 +106,7 @@ fun MapScreen(
     LaunchedEffect(Unit) { requestLocation(false) }
 
     MapContent(
-        uiState = uiState,
+        uiState = uiState.copy(remindersCount = remindersCount),
         onQueryChange = viewModel::onQueryChange,
         onTypeToggle = viewModel::onTypeToggle,
         onBusinessClick = viewModel::onBusinessClick,

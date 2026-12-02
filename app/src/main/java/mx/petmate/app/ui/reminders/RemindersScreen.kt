@@ -48,7 +48,13 @@ fun RemindersScreen(
     PetScaffoldColumn(
         modifier = modifier.fillMaxSize(),
         top = { PetTopBar(title = stringResource(R.string.reminders_title), onBackClick = null) },
-        bottom = { PetMateBottomBar(selected = OwnerTab.Reminders, onTabSelected = onTabSelected) }
+        bottom = {
+            PetMateBottomBar(
+                selected = OwnerTab.Reminders,
+                onTabSelected = onTabSelected,
+                remindersCount = state.count
+            )
+        }
     ) {
         val error = state.error
         when {

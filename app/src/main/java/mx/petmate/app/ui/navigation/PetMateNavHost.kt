@@ -18,6 +18,7 @@ import androidx.navigation.NavHostController
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
+import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import mx.petmate.app.domain.model.SessionState
@@ -31,6 +32,7 @@ import mx.petmate.app.ui.business.BizProfileScreen
 import mx.petmate.app.ui.chat.ChatScreen
 import mx.petmate.app.ui.components.DemoStrip
 import mx.petmate.app.ui.components.OwnerTab
+import mx.petmate.app.ui.components.PetMateBottomBar
 import mx.petmate.app.ui.components.sync.PetSyncStatus
 import mx.petmate.app.ui.home.DeleteAccountScreen
 import mx.petmate.app.ui.home.HomeScreen
@@ -60,6 +62,7 @@ import mx.petmate.app.ui.pets.VaccinesScreen
 import mx.petmate.app.ui.pets.WeightScreen
 import mx.petmate.app.ui.pets.uploadedPetPhotoUrl
 import mx.petmate.app.ui.reminders.RemindersScreen
+import mx.petmate.app.ui.reminders.RemindersViewModel
 import mx.petmate.app.ui.sharing.ShareScreen
 import mx.petmate.app.ui.sharing.ShareablePet
 import mx.petmate.app.ui.splash.SplashScreen
@@ -207,6 +210,11 @@ private fun MainGraph(
     val isGuest = user == null
     val navController = rememberNavController()
     val createAccount = { onLeaveDemo(Route.REGISTER) }
+    // Una sola instancia para todo el grafo: la pantalla de Avisos y el numero de la pestana salen de lo mismo.
+    val reminders: RemindersViewModel = hiltViewModel(key = "reminders-${user?.id}")
+    val remindersState by reminders.state.collectAsStateWithLifecycle()
+    val entry by navController.currentBackStackEntryAsState()
+    LaunchedEffect(entry?.destination?.route) { reminders.reloadSaved() }
 
     NavHost(
         navController = navController,
@@ -222,6 +230,7 @@ private fun MainGraph(
                     MapScreen(
                         onTabSelected = { navController.openTab(it) },
                         onBusinessDetailsClick = { createAccount() },
+                        remindersCount = remindersState.count,
                         modifier = Modifier.weight(1f),
                     )
                 }
@@ -229,12 +238,20 @@ private fun MainGraph(
                 MapScreen(
                     onTabSelected = { navController.openTab(it) },
                     onBusinessDetailsClick = { navController.navigate(Route.bizProfile(it)) },
+                    remindersCount = remindersState.count,
                 )
             }
         }
         composable(Route.HOME) {
             HomeScreen(
                 isGuest = isGuest,
+                bottomBar = {
+                    PetMateBottomBar(
+                        selected = OwnerTab.Profile,
+                        onTabSelected = { navController.openTab(it) },
+                        remindersCount = remindersState.count
+                    )
+                },
                 userName = user?.name.orEmpty(),
                 userEmail = user?.email.orEmpty(),
                 isAffiliate = user?.isAffiliate ?: false,
@@ -281,7 +298,13 @@ private fun MainGraph(
             )
         }
 
-        petsGraph(navController = navController, user = user, isGuest = isGuest, onNeedAccount = createAccount)
+        petsGraph(
+            navController = navController,
+            user = user,
+            isGuest = isGuest,
+            onNeedAccount = createAccount,
+            reminders = reminders
+        )
 
         composable(Route.AFFILIATE) {
             AffiliateScreen(viewModel = hiltViewModel(), onBackClick = { navController.popBackStack() })
@@ -325,6 +348,7 @@ private fun NavGraphBuilder.petsGraph(
     user: User?,
     isGuest: Boolean,
     onNeedAccount: () -> Unit,
+    reminders: RemindersViewModel
 ) {
     val petArg = listOf(navArgument(Route.ARG_PET_ID) { type = NavType.StringType })
     val back: () -> Unit = { navController.popBackStack() }
@@ -336,6 +360,7 @@ private fun NavGraphBuilder.petsGraph(
             onTabSelected = { navController.openTab(it) },
             onPetClick = { navController.navigate(Route.carnet(it)) },
             onAddPet = { navController.navigate(Route.petForm()) },
+            remindersCount = reminders.state.collectAsStateWithLifecycle().value.count,
             onNeedAccount = onNeedAccount,
             syncStatus = { PetSyncStatus(it) },
             uploadedPhoto = { uploadedPetPhotoUrl(it) }
@@ -370,6 +395,7 @@ private fun NavGraphBuilder.petsGraph(
     }
     composable(Route.REMINDERS) {
         RemindersScreen(
+            viewModel = reminders,
             onTabSelected = { navController.openTab(it) },
             onPetClick = { navController.navigate(Route.carnet(it)) }
         )

@@ -27,7 +27,10 @@ data class RemindersUiState(
     val isLoading: Boolean = true,
     val pets: List<PetReminders> = emptyList(),
     val error: UiText? = null
-)
+) {
+    /** Avisos pendientes: el numero rojo de la pestana. */
+    val count: Int get() = pets.sumOf { it.items.size }
+}
 
 /** Proximas vacunas y desparasitaciones, de hoy en adelante. */
 fun Carnet.upcoming(today: String): List<Reminder> {
@@ -59,6 +62,12 @@ class RemindersViewModel @Inject constructor(private val repository: PetReposito
             pets.forEach { repository.refreshCarnet(it.id) }
             show(pets)
         }
+    }
+
+    /** Recalcula con lo guardado en el telefono, para el contador de las otras pestanas. */
+    fun reloadSaved() {
+        if (loading?.isActive == true) return
+        loading = viewModelScope.launch { repository.getPets().getOrNull()?.let { show(it) } }
     }
 
     private suspend fun show(pets: List<Pet>) {
