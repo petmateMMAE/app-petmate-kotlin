@@ -217,7 +217,8 @@ tareas de esta unidad.
     `ui/navigation/IdentityNavGraph.kt`, `ui/navigation/AppNavHost.kt`,
     `test/.../ui/identity/WelcomeTest.kt`
 
-- [ ] **T-012** — Pantalla de alta _(implementada, falta prueba instrumentada)_
+- [x] **T-012** — Pantalla de alta
+  - Cierre (02/12/2026): `RegisterScreenTest` (emulador, 6 verdes, ViewModel y caso de uso reales con repositorio de prueba): el aviso de privacidad se muestra; con datos y aceptación crea la cuenta con el correo sin espacios; sin aceptar no continúa ni llama al servidor; correo repetido (409) y sin red muestran su mensaje; con servidor lento pasa a cargando y no manda dos veces. NO medido: los 300 ms exactos (el estado cambia en el mismo cuadro). El enlace del aviso se comprueba como texto visible, no que abra una URL (la URL de política sigue pendiente de decisión).
   - Depende de: T-003, T-006, T-011 · Bloqueada por: **Q-02**
   - Aceptación: pide correo y contraseña, exige aceptar el aviso de privacidad
     y muestra su enlace; no continúa sin aceptación; con un servidor lento
