@@ -1,40 +1,44 @@
 package mx.petmate.app.di
 
+import android.content.Context
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
+import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
+import javax.inject.Singleton
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.withTimeoutOrNull
 import mx.petmate.app.BuildConfig
 import mx.petmate.app.core.coroutines.DispatcherProvider
+import mx.petmate.app.core.log.Logger
 import mx.petmate.app.data.local.HealthDao
 import mx.petmate.app.data.local.PetDao
+import mx.petmate.app.data.local.dao.MessageDao
 import mx.petmate.app.data.remote.AuthorizedCaller
+import mx.petmate.app.data.remote.ChatApiService
 import mx.petmate.app.data.remote.PetsApiService
 import mx.petmate.app.data.repository.OfflineFirstPetRepository
 import mx.petmate.app.data.repository.PetRepositoryImpl
 import mx.petmate.app.data.repository.PetRepositoryRouter
 import mx.petmate.app.data.repository.SamplePetRepository
-import mx.petmate.app.data.sync.SyncOutbox
-import mx.petmate.app.data.sync.TombstoneStore
-import mx.petmate.app.domain.model.SessionState
-import mx.petmate.app.domain.repository.AuthRepository
-import mx.petmate.app.domain.repository.PetRepository
-import retrofit2.Retrofit
-import android.content.Context
-import dagger.hilt.android.qualifiers.ApplicationContext
-import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.withTimeoutOrNull
-import mx.petmate.app.core.log.Logger
+import mx.petmate.app.data.sync.AttachmentSender
 import mx.petmate.app.data.sync.OutboxSyncRunner
 import mx.petmate.app.data.sync.OutboxSyncWorker
 import mx.petmate.app.data.sync.PetSyncSender
 import mx.petmate.app.data.sync.SyncOperationDao
+import mx.petmate.app.data.sync.SyncOutbox
 import mx.petmate.app.data.sync.SyncScheduler
-import javax.inject.Singleton
+import mx.petmate.app.data.sync.TombstoneStore
+import mx.petmate.app.domain.model.SessionState
+import mx.petmate.app.domain.repository.AuthRepository
+import mx.petmate.app.domain.repository.PetRepository
+import mx.petmate.app.domain.repository.PhotoRepository
+import retrofit2.Retrofit
 
 /**
  * Mascotas, QR y carnet: Room con el backend detras (offline-first), o datos de ejemplo en el modo demo y con el
@@ -100,6 +104,9 @@ object PetsModule {
         tombstoneStore: TombstoneStore,
         operations: SyncOperationDao,
         logger: Logger,
+        chatApi: ChatApiService,
+        messageDao: MessageDao,
+        photos: PhotoRepository,
     ): OutboxSyncRunner = OutboxSyncRunner(
         outbox = syncOutbox,
         planner = SyncScheduler(),
@@ -115,6 +122,9 @@ object PetsModule {
             (state as? SessionState.SignedIn)?.user?.id
         },
         logger = logger,
+        attachments = AttachmentSender(chatApi, caller, messageDao, photos) {
+            (authRepository.sessionState.first { it !is SessionState.Checking } as? SessionState.SignedIn)?.user?.id
+        },
     )
 
     private const val SESSION_WAIT_MILLIS = 5_000L

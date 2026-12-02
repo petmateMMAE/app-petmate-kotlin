@@ -34,6 +34,7 @@ interface VeterinaryApiService {
     @POST("consultations/create")
     suspend fun createConsultation(
         @Header("Authorization") bearer: String,
+        @Header(IDEMPOTENCY_HEADER) retryKey: String,
         @Body body: CreateConsultationRequestDto,
     ): ApiResponse<ConsultationResponseDto>
 

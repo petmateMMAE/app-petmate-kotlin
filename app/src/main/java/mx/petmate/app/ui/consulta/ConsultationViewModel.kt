@@ -179,7 +179,7 @@ class ConsultationViewModel @Inject constructor(
             else -> UiText.Resource(R.string.veterinary_error_server, listOf(code))
         }
         AppError.Network -> UiText.Resource(R.string.veterinary_error_network)
-        AppError.Timeout -> UiText.Resource(R.string.veterinary_error_timeout)
+        AppError.Timeout -> UiText.Resource(R.string.consultation_maybe_saved)
         AppError.Unauthorized -> UiText.Resource(R.string.veterinary_error_session)
         is AppError.Validation -> UiText.Resource(R.string.veterinary_error_field, listOf(field))
         is AppError.Unknown -> UiText.Resource(R.string.veterinary_error_unknown)

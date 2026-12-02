@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
@@ -103,6 +104,8 @@ fun PetMateBackBar(onBackClick: () -> Unit, modifier: Modifier = Modifier) {
         verticalAlignment = Alignment.CenterVertically,
         modifier = modifier
             .fillMaxWidth()
+            // Respeta la hora y la camara; si quien la usa ya aplico el margen, aqui no suma nada.
+            .statusBarsPadding()
             .defaultMinSize(minHeight = 56.dp)
             .padding(start = 10.dp, end = 12.dp, top = 6.dp, bottom = 10.dp),
     ) {

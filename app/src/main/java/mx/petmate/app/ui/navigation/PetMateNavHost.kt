@@ -47,16 +47,19 @@ import mx.petmate.app.ui.pets.CarnetSection
 import mx.petmate.app.ui.pets.ConsultationDetailScreen
 import mx.petmate.app.ui.pets.DewormFormScreen
 import mx.petmate.app.ui.pets.DewormScreen
+import mx.petmate.app.ui.pets.NewPetPhoto
 import mx.petmate.app.ui.pets.PetCarnetViewModel
 import mx.petmate.app.ui.pets.PetFormScreen
 import mx.petmate.app.ui.pets.PetHistoryScreen
 import mx.petmate.app.ui.pets.PetPhotoUpload
+import mx.petmate.app.ui.pets.PetPhotoViewModel
 import mx.petmate.app.ui.pets.PetsScreen
 import mx.petmate.app.ui.pets.QrScreen
 import mx.petmate.app.ui.pets.VaccineFormScreen
 import mx.petmate.app.ui.pets.VaccinesScreen
 import mx.petmate.app.ui.pets.WeightScreen
 import mx.petmate.app.ui.pets.uploadedPetPhotoUrl
+import mx.petmate.app.ui.reminders.RemindersScreen
 import mx.petmate.app.ui.splash.SplashScreen
 
 /**
@@ -334,21 +337,33 @@ private fun NavGraphBuilder.petsGraph(
         Route.PET_FORM,
         arguments = listOf(navArgument(Route.ARG_PET_ID) { type = NavType.StringType; nullable = true; defaultValue = null }),
     ) {
-        // La foto se sube a una mascota que ya existe: en el alta todavia no hay id.
         val editedId = it.arguments?.getString(Route.ARG_PET_ID)
+        val photos: PetPhotoViewModel = hiltViewModel(it)
         PetFormScreen(
-            photoSection = { if (editedId != null && !isGuest) PetPhotoUpload(editedId) },
-            uploadedPhotoUrl = if (editedId != null && !isGuest) uploadedPetPhotoUrl(editedId) else null,
+            photoSection = {
+                if (!isGuest) {
+                    if (editedId != null) PetPhotoUpload(editedId, photos) else NewPetPhoto(photos)
+                }
+            },
+            uploadedPhotoUrl = if (editedId != null && !isGuest) uploadedPetPhotoUrl(editedId, photos) else null,
             onBackClick = back,
             onSaved = { petId, isNew ->
                 if (isNew) {
                     // Recien creada: directo a su carnet (petSaved de la maqueta), sin regresar al formulario.
-                    navController.navigate(Route.carnet(petId)) { popUpTo(Route.PET_FORM) { inclusive = true } }
+                    photos.attachToNewPet(petId) {
+                        navController.navigate(Route.carnet(petId)) { popUpTo(Route.PET_FORM) { inclusive = true } }
+                    }
                 } else {
                     navController.popBackStack()
                 }
             },
             onDeleted = { navController.popBackStack(Route.PETS, inclusive = false) },
+        )
+    }
+    composable(Route.REMINDERS) {
+        RemindersScreen(
+            onTabSelected = { navController.openTab(it) },
+            onPetClick = { navController.navigate(Route.carnet(it)) }
         )
     }
     composable(Route.ASSISTANT, arguments = petArg) { entry ->
@@ -363,6 +378,8 @@ private fun NavGraphBuilder.petsGraph(
         CarnetScreen(
             onAskAssistant = if (isGuest) null else ({ navController.navigate(Route.assistant(petId)) }),
             syncStatus = { PetSyncStatus(it) },
+            uploadedPhoto = { if (isGuest) null else uploadedPetPhotoUrl(it) },
+            photoSection = { if (!isGuest) PetPhotoUpload(it) },
             viewModel = viewModel,
             isGuest = isGuest,
             onBackClick = back,
@@ -464,6 +481,11 @@ private fun NavHostController.openTab(tab: OwnerTab) {
                 launchSingleTop = true
             }
         }
-        else -> Unit
+        OwnerTab.Reminders -> if (currentDestination?.route != Route.REMINDERS) {
+            navigate(Route.REMINDERS) {
+                popUpTo(Route.MAP)
+                launchSingleTop = true
+            }
+        }
     }
 }

@@ -52,6 +52,14 @@ object SyncPolicy {
         SyncEntityType.Weight to clinicalChild(true, false, false),
         SyncEntityType.Allergy to clinicalChild(true, true, false),
         SyncEntityType.Condition to clinicalChild(true, true, false),
+        SyncEntityType.PetPhoto to clinicalChild(true, false, false),
+        SyncEntityType.ChatMessage to EntitySyncRules(
+            canCreate = true,
+            canUpdate = false,
+            canDelete = false,
+            conflict = ConflictRule.ServerWins,
+            parentType = null,
+        ),
     )
 
     /** Reglas de [type]. Toda entidad de [SyncEntityType] tiene reglas declaradas. */

@@ -746,6 +746,16 @@
     <string name="assistant_offline">Sin conexión. El asistente necesita internet.</string>
     <string name="assistant_settings_title">Asistente de IA</string>
     <string name="assistant_settings_on">Aceptaste enviar los datos de tus mascotas al asistente.</string>
-    <string name="assistant_settings_off">No has aceptado. Puedes hacerlo al preguntar desde el carnet de tu mascota.</string>
     <string name="assistant_settings_withdraw">Retirar consentimiento</string>
+
+    <!-- Avisos, fotos pendientes y consulta -->
+    <string name="reminders_title">Avisos</string>
+    <string name="reminders_vaccine">Vacuna: %1$s</string>
+    <string name="reminders_deworming">Desparasitación: %1$s</string>
+    <string name="reminders_empty_title">Nada pendiente</string>
+    <string name="reminders_empty_text">Aquí verás las próximas vacunas y desparasitaciones de tus mascotas.</string>
+    <string name="reminders_error">No pudimos cargar tus avisos.</string>
+    <string name="photo_ready">La foto se sube al guardar la mascota.</string>
+    <string name="photo_queued">Foto guardada. Se subirá cuando haya conexión.</string>
+    <string name="consultation_maybe_saved">El servidor tardó en responder y la consulta pudo haberse guardado. Confírmalo antes de reintentar.</string>
 </resources>

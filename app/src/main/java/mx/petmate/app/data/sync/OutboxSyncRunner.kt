@@ -30,6 +30,7 @@ class OutboxSyncRunner(
     private val currentUserId: suspend () -> String?,
     private val logger: Logger,
     private val policy: SyncRetryPolicy = SyncRetryPolicy(),
+    private val attachments: AttachmentSender? = null,
 ) {
 
     /** @return cuantas operaciones se enviaron bien en esta pasada. */
@@ -50,7 +51,8 @@ class OutboxSyncRunner(
             tried += queued.localId
             val item = outbox.markSending(queued)
             // Un cuerpo ilegible o una operacion que no existe en el contrato no mejora reintentando: error permanente.
-            val response = runCatching { sender.send(item) }
+            val extra = attachments?.takeIf { it.handles(item.operation.target.type) }
+            val response = runCatching { extra?.send(item) ?: sender.send(item) }
                 .getOrElse { AppResult.Failure(AppError.Server(PERMANENT_CODE)) }
             when (val result = response) {
                 is AppResult.Success -> {
@@ -63,7 +65,12 @@ class OutboxSyncRunner(
                 is AppResult.Failure -> {
                     logger.error(TAG, "No se pudo enviar ${item.operation.target.type}: ${result.error}")
                     failed += item.operation.target
-                    when (val decision = policy.decide(result.error, item.attempts)) {
+                    val decision = policy.decide(result.error, item.attempts)
+                    if (decision !is SyncRetryDecision.Retry && extra?.abandon(item) == true) {
+                        outbox.markDone(item)
+                        continue
+                    }
+                    when (decision) {
                         is SyncRetryDecision.Retry -> outbox.markRetry(item, "reintento")
                         is SyncRetryDecision.GaveUp -> outbox.markPermanentError(item, decision.reason)
                         is SyncRetryDecision.Permanent -> outbox.markPermanentError(item, decision.reason)
@@ -92,6 +99,8 @@ class OutboxSyncRunner(
             SyncEntityType.Deworming -> healthDao.changeDewormingId(owner, localId, serverId)
             SyncEntityType.Weight -> healthDao.changeWeightId(owner, localId, serverId)
             SyncEntityType.Allergy, SyncEntityType.Condition -> healthDao.changeAllergyId(owner, localId, serverId)
+            // No crean registros con id propio.
+            SyncEntityType.PetPhoto, SyncEntityType.ChatMessage -> Unit
         }
         // Operaciones posteriores sobre lo mismo (una edicion antes de sincronizar) apuntan ya al id real.
         operations.retarget(type.name, localId, serverId)

@@ -8,6 +8,9 @@ import mx.petmate.app.core.result.AppResult
 interface PhotoRepository {
     suspend fun uploadPetPhoto(petId: String, jpeg: ByteArray): AppResult<String>
 
+    /** Guarda la foto en el telefono y la sube por la cola cuando haya red. */
+    suspend fun queuePetPhoto(petId: String, jpeg: ByteArray): AppResult<Unit>
+
     /** URL temporal de la foto subida de la mascota. */
     suspend fun petPhotoUrl(petId: String): AppResult<String>
 

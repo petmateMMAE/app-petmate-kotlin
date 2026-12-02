@@ -8,6 +8,12 @@ enum class SyncEntityType {
     Weight,
     Allergy,
     Condition,
+
+    /** Foto de mascota elegida sin red; el cuerpo apunta al archivo. */
+    PetPhoto,
+
+    /** Mensaje de texto del chat guardado sin red. */
+    ChatMessage,
 }
 
 /** Lo que se le pide al servidor con una operacion encolada. */
