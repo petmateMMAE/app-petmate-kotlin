@@ -44,6 +44,7 @@ zxingEmbedded = "4.3.0"
 # Push (006): FCM con el proyecto de Firebase petmate-616f4. Autorizado por Adrian el 02/12/2026.
 # Sincronizacion en segundo plano (005). Autorizado por Adrian el 02/12/2026.
 androidx-work-runtime = { group = "androidx.work", name = "work-runtime-ktx", version = "2.9.1" }
+androidx-work-testing = { group = "androidx.work", name = "work-testing", version = "2.9.1" }
 firebase-bom = { group = "com.google.firebase", name = "firebase-bom", version = "33.7.0" }
 firebase-messaging = { group = "com.google.firebase", name = "firebase-messaging-ktx" }
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
