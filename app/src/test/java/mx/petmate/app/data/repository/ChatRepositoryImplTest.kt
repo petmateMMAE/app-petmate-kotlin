@@ -68,7 +68,10 @@ class ChatRepositoryImplTest {
         coEvery { caller.call<Any>(any()) } coAnswers {
             val bloque = firstArg<suspend (String) -> Any>()
             runCatching { bloque("Bearer de-prueba") }
-                .fold({ AppResult.Success(it) }, { AppResult.Failure(AppError.Network) })
+                .fold(
+                    { AppResult.Success(it) },
+                    { AppResult.Failure(if (it is Rechazo) AppError.Server(it.codigo) else AppError.Network) },
+                )
         }
     }
 
@@ -231,6 +234,97 @@ class ChatRepositoryImplTest {
         assertEquals(MarkReadRequestDto("c1", "m9"), api.ultimoLeido)
     }
 
+    private fun resumenDe(id: String, sinLeer: Int) = ConversationSummaryDto(
+        id = id, followupId = "f-$id", unreadCount = sinLeer.toString(), updatedAt = "2026-11-27T10:00:00Z",
+    )
+
+    /** Spec 016, T-006: sin red el texto queda pendiente en el telefono y sale una sola vez al volver la red. */
+    @Test
+    fun `un mensaje sin red queda pendiente y al refrescar con red sale una sola vez`() = runTest {
+        val local = (repository.queue("c1", "hola vet") as AppResult.Success).data
+        assertEquals(1, dao.byStatus("ana", "Pending").size)
+
+        api.enviado = dto("m1", 1, text = "hola vet", mine = true)
+        repository.refresh("c1")
+        repository.refresh("c1")
+
+        assertEquals("sale una sola vez", 1, api.enviados.size)
+        assertEquals("hola vet", api.enviados.single().text)
+        assertTrue("ya no hay pendientes", dao.byStatus("ana", "Pending").isEmpty())
+        assertTrue("el confirmado reemplaza al local", dao.filas.none { it.id == local.id } && dao.filas.any { it.id == "m1" })
+    }
+
+    @Test
+    fun `sin red el pendiente se queda y no se pierde`() = runTest {
+        repository.queue("c1", "uno")
+        api.falla = IOException("sin red")
+
+        repository.refresh("c1")
+
+        assertEquals(1, dao.byStatus("ana", "Pending").size)
+        assertTrue(api.enviados.isEmpty())
+    }
+
+    /** Un 4xx deja el mensaje como "No enviado"; Reintentar lo devuelve a la cola y sale. */
+    @Test
+    fun `un mensaje rechazado queda fallido y reintentar lo vuelve a mandar`() = runTest {
+        val local = (repository.queue("c1", "malo") as AppResult.Success).data
+        api.rechazoEnvio = Rechazo(400)
+
+        repository.refresh("c1")
+
+        assertEquals("Failed", dao.get("ana", local.id)!!.status)
+        assertTrue(dao.byStatus("ana", "Pending").isEmpty())
+
+        api.rechazoEnvio = null
+        api.enviado = dto("m7", 7, text = "malo", mine = true)
+        repository.retry("c1", local.id)
+
+        assertEquals(listOf("malo"), api.enviados.map { it.text })
+        assertTrue(dao.byStatus("ana", "Failed").isEmpty())
+    }
+
+    @Test
+    fun `un error del servidor 5xx detiene el envio y el mensaje sigue pendiente`() = runTest {
+        repository.queue("c1", "uno")
+        api.rechazoEnvio = Rechazo(503)
+
+        repository.refresh("c1")
+
+        assertEquals(1, dao.byStatus("ana", "Pending").size)
+        assertTrue(dao.byStatus("ana", "Failed").isEmpty())
+    }
+
+    /** Spec 016: el contador de no leidos viene del servidor y no se hereda al cambiar de cuenta. */
+    @Test
+    fun `el contador suma los no leidos y no lo hereda otra cuenta`() = runTest {
+        api.conversaciones = listOf(resumenDe("c1", 2), resumenDe("c2", 3))
+
+        repository.refreshUnread()
+
+        assertEquals(5, repository.observeUnreadCount().first())
+        assertEquals(2, repository.observeUnread("c1").first())
+
+        user = "beto"
+        assertEquals("otra cuenta no hereda el contador", 0, repository.observeUnreadCount().first())
+
+        user = "ana"
+        assertEquals(5, repository.observeUnreadCount().first())
+    }
+
+    @Test
+    fun `al abrir el chat y marcar leido el contador de esa conversacion baja a cero`() = runTest {
+        api.conversaciones = listOf(resumenDe("c1", 4))
+        repository.refreshUnread()
+        assertEquals(4, repository.observeUnread("c1").first())
+
+        api.resumen = resumenDe("c1", 0)
+        repository.markAsRead("c1", "m9")
+
+        assertEquals(0, repository.observeUnread("c1").first())
+        assertEquals(0, repository.observeUnreadCount().first())
+    }
+
     /** Una foto no se envia por `messages/send`: eso es T-011 y va por otro endpoint. */
     @Test
     fun `enviar una foto por el endpoint de texto no se intenta`() = runTest {
@@ -241,12 +335,18 @@ class ChatRepositoryImplTest {
     }
 }
 
+/** Un rechazo del servidor con su codigo; el doble del `caller` lo traduce a [AppError.Server]. */
+private class Rechazo(val codigo: Int) : RuntimeException("rechazo $codigo")
+
 /** [ChatApiService] falso: guarda lo que se le pidio y devuelve lo que la prueba programe. */
 private class FakeChatApi : ChatApiService {
     var paginas: List<MessageListDto> = emptyList()
     var falla: Throwable? = null
     var enviado: MessageDto? = null
     var resumen: ConversationSummaryDto? = null
+    var rechazoEnvio: Rechazo? = null
+    var conversaciones: List<ConversationSummaryDto> = emptyList()
+    val enviados = mutableListOf<SendMessageRequestDto>()
 
     val cursoresPedidos = mutableListOf<String?>()
     var ultimoEnviado: SendMessageRequestDto? = null
@@ -268,7 +368,9 @@ private class FakeChatApi : ChatApiService {
 
     override suspend fun sendMessage(bearer: String, body: SendMessageRequestDto): ApiResponse<MessageDto> {
         falla?.let { throw it }
+        rechazoEnvio?.let { throw it }
         ultimoEnviado = body
+        enviados += body
         return ApiResponse(200, "ok", enviado)
     }
 
@@ -288,7 +390,10 @@ private class FakeChatApi : ChatApiService {
         bearer: String,
         page: Int,
         pageSize: Int,
-    ): ApiResponse<PagedDto<ConversationSummaryDto>> = ApiResponse(200, "ok", PagedDto())
+    ): ApiResponse<PagedDto<ConversationSummaryDto>> {
+        falla?.let { throw it }
+        return ApiResponse(200, "ok", PagedDto(items = conversaciones))
+    }
 
     override suspend fun reopen(bearer: String, body: ReopenConversationRequestDto): ApiResponse<Unit> =
         ApiResponse(200, "ok", Unit)
