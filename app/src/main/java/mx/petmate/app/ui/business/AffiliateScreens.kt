@@ -43,17 +43,19 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import mx.petmate.app.R
 import mx.petmate.app.core.ui.UiText
 import mx.petmate.app.domain.model.BusinessKind
+import mx.petmate.app.domain.model.Money
 import mx.petmate.app.ui.components.ErrorNotice
 import mx.petmate.app.ui.components.PetMateButton
 import mx.petmate.app.ui.components.PetMateButtonStyle
+import mx.petmate.app.ui.components.PetMateIconButton
 import mx.petmate.app.ui.components.PetMateTextField
 import mx.petmate.app.ui.map.MapCamera
-import mx.petmate.app.ui.map.MapSurfaceState
-import mx.petmate.app.ui.map.MapSurface
-import mx.petmate.app.ui.map.OsmMapSurface
 import mx.petmate.app.ui.map.MapCommands
-import mx.petmate.app.ui.map.rememberMapCommands
+import mx.petmate.app.ui.map.MapSurface
+import mx.petmate.app.ui.map.MapSurfaceState
+import mx.petmate.app.ui.map.OsmMapSurface
 import mx.petmate.app.ui.map.rememberLocationRequest
+import mx.petmate.app.ui.map.rememberMapCommands
 import mx.petmate.app.ui.pets.PetBottomAction
 import mx.petmate.app.ui.pets.PetFieldLabel
 import mx.petmate.app.ui.pets.PetScaffoldColumn
@@ -116,7 +118,17 @@ fun AffiliateScreen(
                 onToggleDay = viewModel::toggleDay,
                 editing = false,
             )
-            2 -> ServicesStep(state, viewModel)
+            2 -> ServicesStep(
+                state,
+                ServicesCallbacks(
+                    onToggle = viewModel::toggleService,
+                    onPrice = viewModel::onServicePrice,
+                    onNewName = { viewModel.onNewService(name = it) },
+                    onNewPrice = { viewModel.onNewService(price = it) },
+                    onAdd = viewModel::addService,
+                    onRemove = viewModel::removeService
+                )
+            )
             else -> PinPicker(
                 latitude = state.latitude,
                 longitude = state.longitude,
@@ -223,13 +235,29 @@ private fun KindOption(kind: BusinessKind, selected: Boolean, onClick: () -> Uni
     }
 }
 
+/** Lo que el paso de servicios le pide a quien lo usa. */
+data class ServicesCallbacks(
+    val onToggle: (Int) -> Unit = {},
+    val onPrice: (Int, String) -> Unit = { _, _ -> },
+    val onNewName: (String) -> Unit = {},
+    val onNewPrice: (String) -> Unit = {},
+    val onAdd: () -> Unit = {},
+    val onRemove: (Int) -> Unit = {}
+)
+
+/** Suma de los precios capturados en los servicios elegidos (spec 011, T-011). */
+private fun capturedTotal(services: List<DraftService>): Money =
+    Money.sum(services.filter { it.selected }.mapNotNull { Money.parse(it.price) })
+
+/** Paso 2 de la afiliacion: servicios con precio, sin ViewModel (spec 011, T-011). */
 @Composable
-private fun ServicesStep(state: AffiliateUiState, viewModel: AffiliateViewModel) {
+internal fun ServicesStep(state: AffiliateUiState, callbacks: ServicesCallbacks, modifier: Modifier = Modifier) {
     val extra = MaterialTheme.petMateColors
-    Column(modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 18.dp)) {
-        TipBox("Elige al menos uno. Así aparecen en tu perfil del mapa. Sin precio dirá «Pregunta el precio».")
+    val primary = MaterialTheme.colorScheme.primary
+    Column(modifier = modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 18.dp)) {
+        TipBox(stringResource(R.string.affiliate_services_tip))
         state.form.kind?.let { PetSectionTitle(stringResource(it.style().nameRes)) }
-        state.services.forEachIndexed { index, s ->
+        state.services.forEachIndexed { index, service ->
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 modifier = Modifier
@@ -237,36 +265,75 @@ private fun ServicesStep(state: AffiliateUiState, viewModel: AffiliateViewModel)
                     .padding(bottom = 8.dp)
                     .clip(RoundedCornerShape(16.dp))
                     .background(MaterialTheme.colorScheme.surface)
-                    .border(2.dp, if (s.selected) MaterialTheme.colorScheme.primary else extra.line, RoundedCornerShape(16.dp))
-                    .clickable { viewModel.toggleService(index) }
-                    .padding(horizontal = 12.dp, vertical = 6.dp),
+                    .border(2.dp, if (service.selected) primary else extra.line, RoundedCornerShape(16.dp))
+                    .clickable { callbacks.onToggle(index) }
+                    .padding(horizontal = 12.dp, vertical = 6.dp)
             ) {
                 Box(
-                    Modifier.size(26.dp).background(if (s.selected) MaterialTheme.colorScheme.primary else extra.surface2, RoundedCornerShape(8.dp)),
-                    contentAlignment = Alignment.Center,
+                    Modifier.size(26.dp).background(if (service.selected) primary else extra.surface2, RoundedCornerShape(8.dp)),
+                    contentAlignment = Alignment.Center
                 ) {
-                    if (s.selected) Icon(painterResource(R.drawable.ic_pm_check), contentDescription = null, tint = MaterialTheme.colorScheme.onPrimary, modifier = Modifier.size(16.dp))
+                    if (service.selected) {
+                        Icon(
+                            painterResource(R.drawable.ic_pm_check),
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.onPrimary,
+                            modifier = Modifier.size(16.dp)
+                        )
+                    }
                 }
                 Spacer(Modifier.width(10.dp))
-                Text(s.name, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+                Text(service.name, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
                 PetMateTextField(
-                    s.price,
-                    { viewModel.onServicePrice(index, it.take(10)) },
+                    service.price,
+                    { callbacks.onPrice(index, it.take(10)) },
                     label = "",
-                    placeholder = "$",
+                    placeholder = stringResource(R.string.affiliate_price_hint),
                     keyboardType = KeyboardType.Decimal,
-                    modifier = Modifier.width(110.dp),
-                    bottomSpacing = 0.dp,
+                    modifier = Modifier.width(96.dp),
+                    bottomSpacing = 0.dp
+                )
+                Spacer(Modifier.width(8.dp))
+                PetMateIconButton(
+                    icon = R.drawable.ic_pm_trash,
+                    contentDescription = stringResource(R.string.affiliate_service_remove, service.name),
+                    onClick = { callbacks.onRemove(index) }
                 )
             }
         }
-        state.servicesError?.let { Text(stringResource(it), color = extra.alert, fontSize = 13.sp, fontWeight = FontWeight.SemiBold) }
-        PetSectionTitle("Agregar otro")
-        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            PetMateTextField(state.newServiceName, { viewModel.onNewService(name = it.take(80)) }, "Servicio", placeholder = "Ej. Hotel canino", modifier = Modifier.weight(1f))
-            PetMateTextField(state.newServicePrice, { viewModel.onNewService(price = it.take(10)) }, "Precio", placeholder = "$", keyboardType = KeyboardType.Decimal, modifier = Modifier.width(110.dp))
+        Text(
+            stringResource(R.string.affiliate_services_total, capturedTotal(state.services).format()),
+            fontWeight = FontWeight.Bold,
+            modifier = Modifier.padding(vertical = 6.dp)
+        )
+        state.servicesError?.let {
+            Text(stringResource(it), color = extra.alert, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
         }
-        PetMateButton("Agregar servicio", viewModel::addService, style = PetMateButtonStyle.Soft, icon = R.drawable.ic_pm_plus, modifier = Modifier.fillMaxWidth().padding(bottom = 24.dp))
+        PetSectionTitle(stringResource(R.string.affiliate_service_other))
+        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            PetMateTextField(
+                state.newServiceName,
+                { callbacks.onNewName(it.take(80)) },
+                stringResource(R.string.affiliate_service_name),
+                placeholder = stringResource(R.string.affiliate_service_name_hint),
+                modifier = Modifier.weight(1f)
+            )
+            PetMateTextField(
+                state.newServicePrice,
+                { callbacks.onNewPrice(it.take(10)) },
+                stringResource(R.string.affiliate_service_price),
+                placeholder = stringResource(R.string.affiliate_price_hint),
+                keyboardType = KeyboardType.Decimal,
+                modifier = Modifier.width(110.dp)
+            )
+        }
+        PetMateButton(
+            stringResource(R.string.affiliate_service_add),
+            callbacks.onAdd,
+            style = PetMateButtonStyle.Soft,
+            icon = R.drawable.ic_pm_plus,
+            modifier = Modifier.fillMaxWidth().padding(bottom = 24.dp)
+        )
     }
 }
 

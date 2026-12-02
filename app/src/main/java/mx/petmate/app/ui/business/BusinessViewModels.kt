@@ -168,6 +168,10 @@ class AffiliateViewModel @Inject constructor(
         it.copy(newServiceName = name ?: it.newServiceName, newServicePrice = price ?: it.newServicePrice)
     }
 
+    fun removeService(index: Int) = _state.update {
+        it.copy(services = it.services.filterIndexed { i, _ -> i != index }, servicesError = null)
+    }
+
     fun addService() = _state.update {
         if (it.newServiceName.isBlank()) it else it.copy(
             services = it.services + DraftService(it.newServiceName.trim(), it.newServicePrice, true),
