@@ -157,7 +157,8 @@ class PetFormViewModel @Inject constructor(
 
     fun save() {
         val s = _uiState.value
-        if (s.isSaving) return
+        // Un alta ya guardada no se repite mientras se sube su foto.
+        if (s.isSaving || (petId == null && s.savedPetId != null)) return
         val draft = PetDraft(s.name, s.species, s.breed, s.birthDate, s.sex)
         val issues = PetRules.validatePet(draft, PetDates.today())
         if (issues.isNotEmpty()) {

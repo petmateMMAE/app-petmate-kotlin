@@ -37,7 +37,7 @@ fun AssistantConsentSettings(modifier: Modifier = Modifier, viewModel: Assistant
                     modifier = Modifier.fillMaxWidth()
                 )
             }
-            false -> Text(stringResource(R.string.assistant_settings_off), color = colors.ink2)
+            false -> AssistantConsentContent(state.isLoading, onAccept = { viewModel.changeConsent(true) })
             null -> Unit
         }
         state.problem?.let { Text(stringResource(it), color = colors.alert) }

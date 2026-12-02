@@ -99,7 +99,9 @@ fun CarnetScreen(
     onNeedAccount: () -> Unit,
     modifier: Modifier = Modifier,
     syncStatus: @Composable (petId: String) -> Unit = {},
-    onAskAssistant: (() -> Unit)? = null
+    onAskAssistant: (() -> Unit)? = null,
+    uploadedPhoto: @Composable (petId: String) -> String? = { null },
+    photoSection: @Composable (petId: String) -> Unit = {}
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     LaunchedEffect(Unit) { viewModel.refresh() }
@@ -114,7 +116,9 @@ fun CarnetScreen(
         onRetry = viewModel::refresh,
         modifier = modifier,
         syncStatus = syncStatus,
-        onAskAssistant = onAskAssistant
+        onAskAssistant = onAskAssistant,
+        uploadedPhoto = uploadedPhoto,
+        photoSection = photoSection
     )
 }
 
@@ -136,7 +140,9 @@ internal fun CarnetContent(
     onRetry: () -> Unit,
     modifier: Modifier = Modifier,
     syncStatus: @Composable (petId: String) -> Unit = {},
-    onAskAssistant: (() -> Unit)? = null
+    onAskAssistant: (() -> Unit)? = null,
+    uploadedPhoto: @Composable (petId: String) -> String? = { null },
+    photoSection: @Composable (petId: String) -> Unit = {}
 ) {
     val extra = MaterialTheme.petMateColors
     val pet = state.pet
@@ -173,7 +179,7 @@ internal fun CarnetContent(
                         name = pet.name,
                         species = pet.species,
                         petId = pet.id,
-                        photoUrl = pet.photoUrl,
+                        photoUrl = uploadedPhoto(pet.id) ?: pet.photoUrl,
                         size = 120.dp,
                         radius = 34.dp,
                         modifier = Modifier.border(4.dp, Color.White, RoundedCornerShape(34.dp)),
@@ -192,6 +198,7 @@ internal fun CarnetContent(
                         pet.birthDate?.let { HeroChip(formatDate(it), R.drawable.ic_pm_calendar) }
                     }
                     syncStatus(pet.id)
+                    photoSection(pet.id)
                 }
                 Column(modifier = Modifier.padding(horizontal = 18.dp)) {
                     // "Mostrar QR" montado sobre el borde del encabezado.

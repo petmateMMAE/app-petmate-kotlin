@@ -38,7 +38,10 @@ class RetryInterceptor(
         val request = chain.request()
         var ultimaFalla: IOException? = null
 
-        for (intento in 0 until maxAttempts) {
+        // El backend no descarta repetidos: reintentar solo una consulta la podria duplicar.
+        val intentos = if (request.url.encodedPath.endsWith(SIN_REINTENTO)) 1 else maxAttempts
+
+        for (intento in 0 until intentos) {
             if (intento > 0) sleeper(esperaPara(intento))
 
             val respuesta = try {
@@ -49,7 +52,7 @@ class RetryInterceptor(
             }
 
             if (respuesta != null) {
-                val esElUltimoIntento = intento == maxAttempts - 1
+                val esElUltimoIntento = intento == intentos - 1
                 if (!seReintenta(respuesta.code) || esElUltimoIntento) return respuesta
                 // Hay que cerrar el cuerpo antes de reintentar: si no, la conexion se queda
                 // tomada y OkHttp acaba agotando el pool.
@@ -70,6 +73,7 @@ class RetryInterceptor(
     private fun seReintenta(codigo: Int): Boolean = codigo in 500..599
 
     companion object {
+        private const val SIN_REINTENTO = "/consultations/create"
         const val DEFAULT_MAX_ATTEMPTS = 3
         const val DEFAULT_BASE_DELAY_MILLIS = 500L
         const val DEFAULT_MAX_DELAY_MILLIS = 4_000L

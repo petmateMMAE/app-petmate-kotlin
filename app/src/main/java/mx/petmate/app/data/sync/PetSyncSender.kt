@@ -68,6 +68,9 @@ class PetSyncSender(private val remote: PetRepository, private val json: Json = 
                 SyncAction.Update -> remote.updateAllergy(id, body.allergyDraft()).map { null }
                 SyncAction.Delete -> unsupported()
             }
+
+            // Las envia AttachmentSender.
+            SyncEntityType.PetPhoto, SyncEntityType.ChatMessage -> unsupported()
         }
     }
 

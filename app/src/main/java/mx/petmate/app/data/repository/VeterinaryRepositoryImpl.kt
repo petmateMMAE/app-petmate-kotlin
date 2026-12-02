@@ -1,5 +1,8 @@
 package mx.petmate.app.data.repository
 
+import java.util.UUID
+import javax.inject.Inject
+import javax.inject.Singleton
 import kotlinx.coroutines.withContext
 import mx.petmate.app.core.coroutines.DispatcherProvider
 import mx.petmate.app.core.result.AppResult
@@ -35,8 +38,16 @@ import mx.petmate.app.domain.model.MedicationDraft
 import mx.petmate.app.domain.model.RecordOrigin
 import mx.petmate.app.domain.model.Vaccine
 import mx.petmate.app.domain.repository.VeterinaryRepository
-import javax.inject.Inject
-import javax.inject.Singleton
+import mx.petmate.app.domain.usecase.PetDates
+
+/**
+ * La clave sale del contenido y del dia, no de un sorteo: reintentar la misma consulta, aun despues de cerrar la
+ * app y recuperar el borrador, manda la misma. Cambiar cualquier dato la cambia.
+ */
+private fun consultationKey(draft: ConsultationDraft, day: String): String {
+    val content = listOf(draft.petId, day, draft.reason.trim(), draft.diagnosis.trim(), draft.weightKg, draft.medications)
+    return UUID.nameUUIDFromBytes(content.joinToString("|").toByteArray()).toString()
+}
 
 @Singleton
 class VeterinaryRepositoryImpl @Inject constructor(
@@ -64,7 +75,8 @@ class VeterinaryRepositoryImpl @Inject constructor(
                 )
             },
         )
-        caller.call { api.createConsultation(it, body).data!!.toDomain() }
+        val key = consultationKey(draft, PetDates.today())
+        caller.call { api.createConsultation(it, key, body).data!!.toDomain() }
     }
 
     override suspend fun addMedication(consultationId: String, medication: MedicationDraft): AppResult<Consultation> = io {

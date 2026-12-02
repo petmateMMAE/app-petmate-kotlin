@@ -5,7 +5,6 @@ import java.util.Date
 import java.util.Locale
 import java.util.TimeZone
 import java.util.UUID
-import javax.inject.Inject
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.emptyFlow
@@ -25,10 +24,16 @@ import mx.petmate.app.data.remote.dto.MarkReadRequestDto
 import mx.petmate.app.data.remote.dto.MessageDto
 import mx.petmate.app.data.remote.dto.SendMessageRequestDto
 import mx.petmate.app.data.remote.toDomain
+import mx.petmate.app.data.sync.AttachmentPayload
+import mx.petmate.app.data.sync.SyncOutbox
 import mx.petmate.app.domain.model.Message
 import mx.petmate.app.domain.model.MessageContent
 import mx.petmate.app.domain.model.MessageStatus
 import mx.petmate.app.domain.repository.ChatRepository
+import mx.petmate.app.domain.sync.SyncAction
+import mx.petmate.app.domain.sync.SyncEntityRef
+import mx.petmate.app.domain.sync.SyncEntityType
+import mx.petmate.app.domain.sync.SyncOperation
 
 /**
  * Chat de seguimiento offline-first (spec 016, T-005; constitucion P4).
@@ -44,12 +49,15 @@ import mx.petmate.app.domain.repository.ChatRepository
  *   mensaje **confirmado** que hay en Room, mandando su `id` (no su `seq`). Ver [ChatRepository],
  *   donde esta escrito por que el contrato decia lo contrario.
  */
-class ChatRepositoryImpl @Inject constructor(
+class ChatRepositoryImpl(
     private val api: ChatApiService,
     private val caller: AuthorizedCaller,
     private val messageDao: MessageDao,
     private val currentUserId: () -> String?,
     private val dispatchers: DispatcherProvider,
+    /** La cola de la spec 005. Sin ella (pruebas) los pendientes salen en [refresh]. */
+    private val syncQueue: SyncOutbox? = null,
+    private val onQueued: () -> Unit = {}
 ) : ChatRepository {
 
     private val outbox = Mutex()
@@ -89,7 +97,10 @@ class ChatRepositoryImpl @Inject constructor(
         withContext(dispatchers.io) {
             messageDao.get(owner, messageId)
                 ?.takeIf { it.status == MessageStatus.Failed.name }
-                ?.let { messageDao.upsert(it.copy(status = MessageStatus.Pending.name)) }
+                ?.let {
+                    messageDao.upsert(it.copy(status = MessageStatus.Pending.name))
+                    enqueue(owner, conversationId, messageId)
+                }
         }
         return refresh(conversationId)
     }
@@ -107,7 +118,11 @@ class ChatRepositoryImpl @Inject constructor(
      * girando si el servidor devolviera `hasMore` siempre.
      */
     override suspend fun refresh(conversationId: String): AppResult<Int> = io { owner ->
-        sendPending(owner, conversationId)
+        if (syncQueue == null) {
+            sendPending(owner, conversationId)
+        } else {
+            onQueued()
+        }
         var cursor = messageDao.lastConfirmed(owner, conversationId)?.id
         var guardados = 0
         var paginas = 0
@@ -180,6 +195,7 @@ class ChatRepositoryImpl @Inject constructor(
             localId = localId
         )
         messageDao.upsert(row)
+        enqueue(owner, conversationId, localId)
         AppResult.Success(row.toDomain())
     }
 
@@ -229,6 +245,20 @@ class ChatRepositoryImpl @Inject constructor(
                 AppResult.Success(count)
             }
         }
+    }
+
+    private suspend fun enqueue(owner: String, conversationId: String, messageId: String) {
+        val queue = syncQueue ?: return
+        queue.enqueue(
+            SyncOperation(
+                target = SyncEntityRef(SyncEntityType.ChatMessage, messageId),
+                action = SyncAction.Create,
+                payload = AttachmentPayload.chat(owner, conversationId, messageId),
+                dependsOn = null,
+                createdAtMillis = System.currentTimeMillis()
+            )
+        )
+        onQueued()
     }
 
     // ---------------- Plomeria ----------------

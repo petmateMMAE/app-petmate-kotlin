@@ -1,15 +1,19 @@
 package mx.petmate.app.ui.pets
 
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
+import coil.compose.AsyncImage
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -18,6 +22,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import mx.petmate.app.R
+import mx.petmate.app.core.result.AppError
 import mx.petmate.app.core.result.AppResult
 import mx.petmate.app.domain.moderation.ContentGate
 import mx.petmate.app.domain.repository.PhotoRepository
@@ -26,7 +31,11 @@ import mx.petmate.app.ui.components.PhotoPicker
 data class PetPhotoUiState(
     val urls: Map<String, String> = emptyMap(),
     val isUploading: Boolean = false,
-    val failed: Boolean = false
+    val failed: Boolean = false,
+    /** Sin red: quedo guardada y se sube sola. */
+    val queued: Boolean = false,
+    /** Foto elegida en el alta, antes de que la mascota exista. */
+    val forNewPet: ByteArray? = null
 )
 
 /** Fotos subidas de las mascotas: se sube directo y la URL firmada se pide cada vez que se muestra. */
@@ -45,16 +54,37 @@ class PetPhotoViewModel @Inject constructor(private val repository: PhotoReposit
 
     fun upload(petId: String, jpeg: ByteArray) {
         if (_state.value.isUploading) return
-        _state.update { it.copy(isUploading = true, failed = false) }
+        viewModelScope.launch { send(petId, jpeg) }
+    }
+
+    fun chooseForNewPet(jpeg: ByteArray) = _state.update { it.copy(forNewPet = jpeg) }
+
+    /** La mascota ya existe: sube la foto elegida en el alta y despues sigue con [then]. */
+    fun attachToNewPet(petId: String, then: () -> Unit) {
+        val jpeg = _state.value.forNewPet ?: return then()
         viewModelScope.launch {
-            val result = ContentGate.image(jpeg) { repository.uploadPetPhoto(petId, it) }
-            _state.update {
-                when (result) {
-                    is AppResult.Success -> it.copy(isUploading = false, urls = it.urls + (petId to result.data))
-                    is AppResult.Failure -> it.copy(isUploading = false, failed = true)
-                }
-            }
+            send(petId, jpeg)
+            _state.update { it.copy(forNewPet = null) }
+            then()
         }
+    }
+
+    private suspend fun send(petId: String, jpeg: ByteArray) {
+        _state.update { it.copy(isUploading = true, failed = false, queued = false) }
+        val result = ContentGate.image(jpeg) { repository.uploadPetPhoto(petId, it) }
+        if (result is AppResult.Success) {
+            _state.update { it.copy(isUploading = false, urls = it.urls + (petId to result.data)) }
+            return
+        }
+        val error = (result as AppResult.Failure).error
+        // Sin red, o mascota que todavia no llega al servidor: a la cola.
+        val canWait = error == AppError.Network || error == AppError.Timeout || petId.startsWith(LOCAL_ID_PREFIX)
+        val queued = canWait && repository.queuePetPhoto(petId, jpeg) is AppResult.Success
+        _state.update { it.copy(isUploading = false, queued = queued, failed = !queued) }
+    }
+
+    private companion object {
+        const val LOCAL_ID_PREFIX = "local-"
     }
 }
 
@@ -74,5 +104,20 @@ fun PetPhotoUpload(petId: String, viewModel: PetPhotoViewModel = hiltViewModel()
         PhotoPicker(PhotoRepository.PET_MAX_BYTES, { viewModel.upload(petId, it) }, enabled = !state.isUploading)
         if (state.isUploading) Text(stringResource(R.string.photo_uploading))
         if (state.failed) Text(stringResource(R.string.photo_upload_failed))
+        if (state.queued) Text(stringResource(R.string.photo_queued))
+    }
+}
+
+/** En el alta la foto se elige antes de guardar y se sube cuando la mascota ya tiene id. */
+@Composable
+fun NewPetPhoto(viewModel: PetPhotoViewModel) {
+    val state by viewModel.state.collectAsStateWithLifecycle()
+    Column {
+        state.forNewPet?.let {
+            AsyncImage(model = it, contentDescription = null, modifier = Modifier.size(96.dp))
+            Text(stringResource(R.string.photo_ready))
+        }
+        PhotoPicker(PhotoRepository.PET_MAX_BYTES, viewModel::chooseForNewPet, enabled = !state.isUploading)
+        if (state.isUploading) Text(stringResource(R.string.photo_uploading))
     }
 }
