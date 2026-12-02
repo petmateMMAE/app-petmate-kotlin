@@ -135,7 +135,8 @@ Puerta de calidad de toda tarea que toque código:
     `ui/health/CarnetUiState.kt`, `ui/health/HealthEventCard.kt`,
     `test/.../ui/health/CarnetScreenTest.kt`
 
-- [ ] **T-008** — Formulario de vacuna _(implementada, falta prueba instrumentada)_
+- [x] **T-008** — Formulario de vacuna
+  - Cierre (02/12/2026): `HealthFormsTest` (emulador, 8 verdes, ViewModel real y repositorio de prueba): la vacuna elegida se guarda con su fecha y avisa, sin elegir no guarda, "Otra" pide el nombre. La cola offline la cubre `OutboxSyncRunnerTest`.
   - Depende de: T-001, T-007 · _Q-02/Q-06/Q-08/Q-10 resueltas el 01/12/2026_
   - Aceptación: registra nombre, fecha, dosis, próxima dosis y lugar; valida lo
     mínimo; guarda la próxima dosis como fecha; funciona sin conexión según
@@ -145,7 +146,8 @@ Puerta de calidad de toda tarea que toque código:
     `ui/health/VaccineFormViewModel.kt`,
     `test/.../ui/health/VaccineFormTest.kt`
 
-- [ ] **T-009** — Formularios de desparasitación y peso _(implementada, falta prueba instrumentada)_
+- [x] **T-009** — Formularios de desparasitación y peso
+  - Cierre (02/12/2026): `HealthFormsTest`: la desparasitación distingue interna/externa y exige producto; el peso arranca en el último registro y guarda lo que marca el selector.
   - Depende de: T-001, T-007 · _Q-03 resuelta el 01/12/2026_
   - Aceptación: la desparasitación distingue interna y externa con producto y
     fecha; el peso se registra en kilogramos con fecha y se muestra en orden
@@ -155,7 +157,8 @@ Puerta de calidad de toda tarea que toque código:
     `ui/health/WeightFormScreen.kt`,
     `test/.../ui/health/HealthFormsTest.kt`
 
-- [ ] **T-010** — Formularios de alergia y condición _(implementada, falta prueba instrumentada)_
+- [x] **T-010** — Formularios de alergia y condición
+  - Cierre (02/12/2026): `HealthFormsTest`: alta con tipo condición y edición que carga y actualiza la misma alergia. Borrado y banner crítico: ver `AllergyBannerTest`.
   - Depende de: T-001, T-007 · _Q-05 resuelta el 01/12/2026_
   - Aceptación: la alergia se marca como crítica y se muestra siempre; la
     condición indica si es crónica y desde cuándo; ambas se pueden editar y
