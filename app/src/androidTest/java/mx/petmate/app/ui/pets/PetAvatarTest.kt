@@ -95,6 +95,6 @@ class PetAvatarTest {
             }
         }
 
-        compose.onNodeWithTag(PetAvatarTags.REMOTE).assertIsDisplayed()
+        compose.onNodeWithTag(PetAvatarTags.REMOTE, useUnmergedTree = true).assertIsDisplayed()
     }
 }
