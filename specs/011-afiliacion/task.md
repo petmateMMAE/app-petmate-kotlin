@@ -167,7 +167,7 @@ Progreso: **9 / 14 tareas** (7 verificadas; 2 implementadas, por verificar; 4 si
 
 ## Fase F5 — Paso 3
 
-- [ ] **T-012** — Paso 3: pin en el mapa _(implementada, falta prueba instrumentada)_
+- [x] **T-012** — Paso 3: pin en el mapa
   - Depende de: T-011 · Bloqueada por: **010 Q-07** (proveedor de mapas)
   - Aceptación: monta el componente de mapa de 010 en modo selección; pide el
     permiso de ubicación según 003 y funciona sin él con centro por defecto;
@@ -175,6 +175,7 @@ Progreso: **9 / 14 tareas** (7 verificadas; 2 implementadas, por verificar; 4 si
   - Verificación: `./gradlew connectedAndroidTest` (C-07).
   - Archivos: `ui/afiliacion/AffiliationStep3Screen.kt`,
     `androidTest/.../ui/afiliacion/AffiliationStep3Test.kt`
+  - Cierre (02/12/2026): `PinPickerTest` (3 pruebas, emulador, mapa falso inyectado): monta el mapa en modo selección (sin negocios, sin punto del usuario, cámara en el punto recibido, con los comandos), muestra la indicación y la dirección para verificarla, y sin dirección no pinta la fila y el mapa sigue usable. Límites: el diálogo de permiso de ubicación es del sistema y no se automatiza (revisado a mano en 003; sin permiso el centro por defecto sale de `state.latitude/longitude`); "no confirma sin pin" es estructural (el pin es fijo al centro y `finish` cae al punto del estado si el mapa no responde), cubierto en `BusinessViewModels` por JVM, no por una prueba de pantalla.
 
 > **Verificación F5:** el pin se coloca y se confirma; sin permiso no se
 > bloquea la pantalla.
