@@ -239,7 +239,8 @@ tareas de esta unidad.
     `ui/identity/verification/VerificationViewModel.kt`,
     `test/.../ui/identity/VerificationTest.kt`
 
-- [ ] **T-014** — Pantalla de login _(implementada, falta prueba instrumentada)_
+- [x] **T-014** — Pantalla de login
+  - Cierre (02/12/2026): `LoginScreenTest` (emulador, 5 verdes, ViewModel y caso de uso reales con repositorio de prueba): credenciales válidas entran con el correo sin espacios; vacío no llama al servidor; Unauthorized y sin red muestran su mensaje y la pantalla sigue usable; con servidor lento el botón pasa a cargando de inmediato y no se manda dos veces. NO medido: los 300 ms exactos (el estado cambia en el mismo cuadro) ni que correo inexistente y clave mala den el mismo mensaje (eso lo decide el repositorio, cubierto en JVM).
   - Depende de: T-004, T-006, T-011 · Bloqueada por: **Q-10**
   - Aceptación: autentica con correo y contraseña; credenciales inválidas y
     correo inexistente muestran el mismo mensaje; con servidor lento muestra
