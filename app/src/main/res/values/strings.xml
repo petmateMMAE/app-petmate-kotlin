@@ -657,7 +657,7 @@
     <string name="share_step_who">¿Con quién?</string>
     <string name="share_step_what">¿Qué puede ver?</string>
     <string name="share_step_duration">¿Por cuánto tiempo?</string>
-    <string name="share_vet_subtitle">Veterinaria · a %1$s</string>
+    <string name="share_business_subtitle">%1$s · a %2$s</string>
     <string name="share_vet_open">" · abierta"</string>
     <string name="share_vets_error">No pudimos cargar las veterinarias.</string>
     <string name="share_vets_retry">Reintentar</string>
@@ -758,4 +758,9 @@
     <string name="photo_ready">La foto se sube al guardar la mascota.</string>
     <string name="photo_queued">Foto guardada. Se subirá cuando haya conexión.</string>
     <string name="consultation_maybe_saved">El servidor tardó en responder y la consulta pudo haberse guardado. Confírmalo antes de reintentar.</string>
+
+    <!-- Compartir: eleccion de mascota y resultado (spec 009) -->
+    <string name="share_step_pet">¿Qué mascota?</string>
+    <string name="share_done_close">Listo</string>
+    <string name="share_qr_unavailable">No pudimos cargar el QR. Ábrelo desde el carnet de tu mascota.</string>
 </resources>

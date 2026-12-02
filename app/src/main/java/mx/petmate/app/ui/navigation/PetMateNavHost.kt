@@ -28,7 +28,6 @@ import mx.petmate.app.ui.auth.RegisterScreen
 import mx.petmate.app.ui.auth.WelcomeScreen
 import mx.petmate.app.ui.business.AffiliateScreen
 import mx.petmate.app.ui.business.BizProfileScreen
-import mx.petmate.app.ui.business.ShareScreen
 import mx.petmate.app.ui.chat.ChatScreen
 import mx.petmate.app.ui.components.DemoStrip
 import mx.petmate.app.ui.components.OwnerTab
@@ -54,12 +53,15 @@ import mx.petmate.app.ui.pets.PetHistoryScreen
 import mx.petmate.app.ui.pets.PetPhotoUpload
 import mx.petmate.app.ui.pets.PetPhotoViewModel
 import mx.petmate.app.ui.pets.PetsScreen
+import mx.petmate.app.ui.pets.PetsViewModel
 import mx.petmate.app.ui.pets.QrScreen
 import mx.petmate.app.ui.pets.VaccineFormScreen
 import mx.petmate.app.ui.pets.VaccinesScreen
 import mx.petmate.app.ui.pets.WeightScreen
 import mx.petmate.app.ui.pets.uploadedPetPhotoUrl
 import mx.petmate.app.ui.reminders.RemindersScreen
+import mx.petmate.app.ui.sharing.ShareScreen
+import mx.petmate.app.ui.sharing.ShareablePet
 import mx.petmate.app.ui.splash.SplashScreen
 
 /**
@@ -288,14 +290,20 @@ private fun MainGraph(
             BizProfileScreen(viewModel = hiltViewModel(), onBackClick = { navController.popBackStack() })
         }
         composable(Route.SHARE, arguments = listOf(navArgument(Route.ARG_PET_ID) { type = NavType.StringType })) { entry ->
-            val pets: PetCarnetViewModel = hiltViewModel(entry)
-            val petState by pets.uiState.collectAsStateWithLifecycle()
+            val pets: PetsViewModel = hiltViewModel(entry)
+            val petsState by pets.uiState.collectAsStateWithLifecycle()
             LaunchedEffect(Unit) { pets.refresh() }
+            val originPet = entry.arguments?.getString(Route.ARG_PET_ID)
             ShareScreen(
                 viewModel = hiltViewModel(entry),
-                petName = petState.pet?.name.orEmpty(),
+                pets = petsState.pets.map { ShareablePet(it.pet.id, it.pet.name) },
                 onBackClick = { navController.popBackStack() },
-                onShared = { navController.previousBackStackEntry?.savedStateHandle?.set(SHARE_EXPIRES_AT, it) },
+                onShared = { petId, expiresAt ->
+                    // La cuenta regresiva del QR anterior solo aplica a su misma mascota.
+                    if (petId == originPet) {
+                        navController.previousBackStackEntry?.savedStateHandle?.set(SHARE_EXPIRES_AT, expiresAt)
+                    }
+                }
             )
         }
     }
