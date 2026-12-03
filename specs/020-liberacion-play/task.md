@@ -85,7 +85,7 @@ llega a la evaluación del 02/12/2026 con la app publicada.
   - Nota: una declaración incompleta sobre datos de salud puede suspender la
     cuenta, no solo rechazar la app (G-04).
 
-- [ ] **T-006** — Clasificación de contenido y política de privacidad
+- [x] **T-006** — Clasificación de contenido y política de privacidad _(02/12/2026: Play aceptó la URL según Eduardo; la página responde 200 y la app usa la misma URL por BuildConfig; el cuestionario de clasificación lo respondió Eduardo en la consola y no lo pude ver)_
   - Depende de: T-005 · _Q-04 resuelta el 01/12/2026_
   - Aceptación: cuestionario de clasificación respondido; la URL de la
     política de privacidad está capturada y **la página existe y abre**; la
