@@ -6,6 +6,7 @@ import io.mockk.mockk
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
@@ -23,6 +24,7 @@ import mx.petmate.app.domain.model.DateRange
 import mx.petmate.app.domain.model.OwnBusiness
 import mx.petmate.app.domain.model.User
 import mx.petmate.app.domain.repository.BusinessRepository
+import mx.petmate.app.domain.repository.ChatRepository
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
@@ -134,7 +136,12 @@ class DashboardRepositoryImplTest {
     private val sessionStore: SessionStore = mockk()
     private val dao = FakeDashboardDao()
 
-    private val repository = DashboardRepositoryImpl(businesses, dao, sessionStore, dispatchers)
+    private val chat: ChatRepository = mockk {
+        coEvery { refreshUnread() } returns AppResult.Success(Unit)
+        every { observeUnreadCount() } returns flowOf(0)
+    }
+
+    private val repository = DashboardRepositoryImpl(businesses, dao, sessionStore, dispatchers, chat)
 
     private val ana = User(id = "u1", name = "Ana", email = "ana@petmate.mx")
     private val beto = User(id = "u2", name = "Beto", email = "beto@petmate.mx")
@@ -180,6 +187,18 @@ class DashboardRepositoryImplTest {
         assertNotNull(dashboard)
         assertEquals("Veterinaria Centro", dashboard?.businessName)
         assertEquals(listOf("Nube", "Rocco"), dashboard?.attended?.map(AttendedPet::name))
+    }
+
+    @Test
+    fun `los mensajes sin leer salen del chat`() = runTest {
+        signedInAs(ana)
+        hasBusiness()
+        coEvery { businesses.getAttended(any()) } returns AppResult.Success(attendedFromServer)
+        every { chat.observeUnreadCount() } returns flowOf(4)
+
+        repository.refreshDashboard()
+
+        assertEquals(4, repository.observeDashboard().first()?.summary?.unreadMessages)
     }
 
     @Test
