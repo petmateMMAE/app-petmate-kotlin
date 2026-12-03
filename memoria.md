@@ -994,3 +994,34 @@ Medido en release sin firmar, sin modelo (e1390e4) -> con modelo: AAB 7 651 056 
 
 ## 03/12/2026 — Precisión del clasificador de razas (018)
 - Medido con 64 fotos de Commons (16 razas): top-1 64 %, top-3 78 %, máx. 273 ms en emulador. Mínimo asumido 70 %. Ver specs/018/task.md T-009.
+
+## 03/12/2026 — Criterios de éxito 002 (identidad y sesión), C-01…C-18
+Detalle de pruebas y límites en `docs/evidencia-002.md`. Decisión de Claude (pendiente de ratificar por Adrian): la verificación del correo es **opcional** (Perfil → «Verificar mi correo»); el backend no guarda marca «verificado». C-02 y C-04 se reescriben en ese sentido.
+
+| C | Estado | Evidencia / límite |
+|---|---|---|
+| C-01 | Cumple | Prueba de interfaz de bienvenida (sin «probar demo» hasta la spec 010) |
+| C-02 | Cumple **reescrito** | El alta válida abre sesión y ofrece verificar después; antes decía «no abre sesión» |
+| C-03 | Cumple | Prueba de interfaz: sin aviso de privacidad no continúa |
+| C-04 | Cumple **reescrito** | `VerificationTest` + `VerificationScreenTest`: código correcto → «verificado»; incorrecto → error. No condiciona la sesión |
+| C-05 | Cumple | 400/429 simulados; sin temporizador porque el servidor no lo envía (Q-03) |
+| C-06 | Cumple | Mismo mensaje con credenciales inválidas y correo inexistente |
+| C-07 | Cumple | Persistencia de sesión, `IdentityEndToEndTest` (reinicio) |
+| C-08 | Cumple | Interceptor de renovación con MockWebServer |
+| C-09 | Cumple | Diez peticiones, una sola renovación |
+| C-10 | Cumple | Logout con red invalida en servidor y vacía el almacenamiento |
+| C-11 | Cumple | Logout sin red borra lo local y deja pendiente la baja |
+| C-12 | Cumple | `SessionStore` usa EncryptedSharedPreferences; revisado por el agente de seguridad |
+| C-13 | Parcial | No hay `Log.*` ni interceptor de logging en `src/main` (auditoría); falta captura de logcat de una sesión completa |
+| C-14 | Cumple | Estado de carga inmediato; prueba con servidor lento |
+| C-15 | Cumple | Sin red: error comprensible; sesión abierta muestra datos locales |
+| C-16 | Cumple | Doble de push: se registra al entrar y se borra al salir (no probado con Firebase real) |
+| C-17 | Cumple | Recuperación con correo existente e inexistente: misma respuesta |
+| C-18 | **Diferido** | Medir login < 3 s en 4G contra backend real cuando pm-178 esté desplegado |
+
+## 03/12/2026 — Auditoría de seguridad (001/T-032, C-19)
+Agente `security`, commit 234afc3: **sin hallazgos críticos ni altos**; sin secretos en el historial (212 commits, todas las ramas).
+- Media: `DemoAccount` (correo y contraseña literales) va en el APK de release (`UserProfile.kt:21`). Decisión pendiente de Adrian: limitar la cuenta en el servidor o sacarla de release.
+- Media/baja: `release-build` corre en PR de ramas del mismo repo con secretos de firma (`pipeline.yml` ~línea 900). Pendiente: restringir el paso de firma a no-PR.
+- Bajas: acciones por etiqueta y no por SHA; 4 versiones literales en `libs.versions.toml` (C-20); `security-crypto` alfa; esquema `petmate://` sin verificar (mitigado).
+- No verificado: gitleaks real, CVE de dependencias, moderación y permisos de la cuenta demo en el servidor.

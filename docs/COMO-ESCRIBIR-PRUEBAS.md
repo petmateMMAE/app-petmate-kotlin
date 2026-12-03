@@ -110,7 +110,7 @@ vivo). Usa:
 1. Emulador cerrado → `./gradlew :app:assembleDebug :app:assembleDebugAndroidTest`
 2. Lanza el emulador
 3. `adb install -r -t` los dos APK
-4. `adb shell am instrument -w -r -e class <clase> mx.petmate.app.test/androidx.test.runner.AndroidJUnitRunner`
+4. `adb shell am instrument -w -r -e class <clase> mx.petmate.app.test/mx.petmate.app.HiltTestRunner`
 
 Corre cada clase en su propia invocación, o el teclado abierto de una arrastra falsos fallos a la
 siguiente.

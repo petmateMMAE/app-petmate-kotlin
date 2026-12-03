@@ -150,6 +150,9 @@ class SessionStoreTest {
         store.save(usuario, acceso, refresco)
 
         val archivo = File(context.filesDir.parentFile, "shared_prefs/$FILE_NAME.xml")
+        // `apply()` escribe en segundo plano: en un telefono real el archivo tarda en aparecer.
+        val limite = System.currentTimeMillis() + 5_000
+        while (!archivo.exists() && System.currentTimeMillis() < limite) Thread.sleep(50)
         assertTrue("No se encontro el archivo de preferencias en ${archivo.absolutePath}", archivo.exists())
 
         val contenido = archivo.readText()

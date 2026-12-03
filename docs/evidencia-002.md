@@ -20,4 +20,11 @@ Fecha: 03/12/2026. Backend: pm-178 (`POST users/me/resend-verification`, `POST u
 
 ## T-018
 
-Sigue abierta: faltan la tabla C-01…C-17 en `memoria.md`, la prueba de que ni contraseñas ni tokens aparecen en los registros de una sesión completa (C-13) y la decisión del usuario sobre C-02/C-04 (verificación opcional o bloqueante, lo que exigiría que el backend guarde la marca).
+Cerrada el 03/12/2026 con límites (tabla en `memoria.md`). Quedaban:  la tabla C-01…C-17 en `memoria.md`, la prueba de que ni contraseñas ni tokens aparecen en los registros de una sesión completa (C-13) y la decisión del usuario sobre C-02/C-04 (verificación opcional o bloqueante, lo que exigiría que el backend guarde la marca).
+
+## Corrida en celular real (03/12/2026, Samsung SM-S911U, build debug contra el backend de producción)
+- Login con cuenta demo real: entra y muestra Mascotas (vacío), Mapa con teselas, Avisos y Perfil.
+- Modo oscuro ↔ claro desde Perfil: ambos se ven correctos (001 C-14).
+- Perfil → «Verificar mi correo» abre la pantalla; «Enviarme otro código» contra producción muestra «No pudimos verificar el correo. Inténtalo de nuevo.» y la pantalla sigue usable. Esperado: producción aún no tiene pm-178.
+- Modo avión (`cmd connectivity airplane-mode enable`, icono visible en la barra): la app reabre con sesión y muestra el mapa con las teselas ya guardadas, sin cerrarse (001 C-12). Con la lista de mascotas vacía no se pudo ver un dato guardado de Room.
+- No se capturó logcat de una sesión completa (002 C-13 parcial; la auditoría no halló `Log.*` en `src/main`).

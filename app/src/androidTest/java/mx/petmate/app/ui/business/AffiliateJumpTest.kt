@@ -63,6 +63,8 @@ class AffiliateJumpTest {
         val business = double<BusinessRepository> { name ->
             when (name) {
                 "createBusiness" -> AppResult.Success(created)
+                "readAffiliationDraft" -> AppResult.Success(null)
+                "saveAffiliationDraft", "clearAffiliationDraft" -> AppResult.Success(Unit)
                 else -> error("llamada inesperada: $name")
             }
         }
@@ -80,6 +82,9 @@ class AffiliateJumpTest {
         viewModel.finish(19.43, -99.13)
         compose.waitUntil(5_000) { "setBusinessMode" in calls }
 
-        assertEquals(listOf("createBusiness", "refreshSession", "setBusinessMode"), calls.toList())
+        assertEquals(
+            listOf("createBusiness", "refreshSession", "setBusinessMode"),
+            calls.filterNot { it.endsWith("AffiliationDraft") }
+        )
     }
 }

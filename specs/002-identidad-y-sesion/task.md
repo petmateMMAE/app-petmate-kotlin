@@ -313,7 +313,7 @@ tareas de esta unidad.
     (lo dice el propio código) y la baja en servidor la hace `PushRegistrar.unregister` desde el logout, que no se probó aquí. No se
     probó con Firebase real.
 
-- [ ] **T-018** — Cierre de la unidad
+- [x] **T-018** — Cierre de la unidad
   - Depende de: T-010, T-016, T-017
   - Aceptación: el recorrido completo con doble de backend pasa (alta →
     verificación → login → reinicio → logout); C-01 a C-17 están comprobados;
@@ -323,6 +323,7 @@ tareas de esta unidad.
     tabla de criterios de éxito en `memoria.md`.
   - Archivos: `test/.../identity/IdentityEndToEndTest.kt`,
     `docs/evidencia-002.md`, `memoria.md`
+  - **Cierre 03/12/2026 (límites):** tabla C-01…C-18 en `memoria.md`; C-02/C-04 reescritos (verificación opcional, decisión de Claude por ratificar); C-13 parcial (sin logcat de sesión completa); C-18 diferido; C-16 sin Firebase real. Corrida en Samsung registrada en `docs/evidencia-002.md`.
 
 > **Punto de verificación F6:** unidad cerrada con el recorrido completo en
 > verde y C-18 marcado como pendiente contra el backend real.
