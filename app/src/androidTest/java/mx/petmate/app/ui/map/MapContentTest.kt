@@ -1,5 +1,6 @@
 package mx.petmate.app.ui.map
 
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -139,6 +140,56 @@ class MapContentTest {
             "la maqueta debe traer negocios de otros tipos",
             onlySpas.visibleBusinesses.size < state.businesses.size
         )
+    }
+
+    // ---- T-008, A-02: icono y color de cada tipo, los de la maqueta (PetMate_App.html, TYPE) ----
+
+    @Test
+    fun cada_tipo_tiene_el_icono_y_el_color_de_la_maqueta() {
+        val estilos = mutableMapOf<BusinessType, BusinessStyle>()
+        compose.setContent {
+            PetMateEdelTheme { BusinessType.entries.forEach { estilos[it] = it.style() } }
+        }
+        compose.waitForIdle()
+
+        // Veterinary = cruz verde, Store = bolsa azul, Grooming = tijeras rosa.
+        assertEquals(R.drawable.ic_pm_cross, estilos.getValue(BusinessType.Vet).icon)
+        assertEquals(Color(0xFF1A8F5A), estilos.getValue(BusinessType.Vet).pin)
+        assertEquals(R.drawable.ic_pm_bag, estilos.getValue(BusinessType.Shop).icon)
+        assertEquals(Color(0xFF2F74E0), estilos.getValue(BusinessType.Shop).pin)
+        assertEquals(R.drawable.ic_pm_scissors, estilos.getValue(BusinessType.Spa).icon)
+        assertEquals(Color(0xFFD63E93), estilos.getValue(BusinessType.Spa).pin)
+        assertEquals("tres tipos, tres iconos distintos", 3, estilos.values.map { it.icon }.toSet().size)
+        assertEquals("tres tipos, tres colores distintos", 3, estilos.values.map { it.pin }.toSet().size)
+    }
+
+    @Test
+    fun los_tipos_del_backend_llegan_al_marcador_de_su_tipo() {
+        assertEquals(BusinessType.Vet, mx.petmate.app.domain.model.BusinessKind.Veterinary.toMapType())
+        assertEquals(BusinessType.Shop, mx.petmate.app.domain.model.BusinessKind.Store.toMapType())
+        assertEquals(BusinessType.Spa, mx.petmate.app.domain.model.BusinessKind.Grooming.toMapType())
+    }
+
+    // ---- T-008, C-10: directorio desactualizado ----
+
+    @Test
+    fun con_la_copia_guardada_se_avisa_que_puede_estar_desactualizada_y_se_conservan_los_marcadores() {
+        val clicks = show(state.copy(isStale = true))
+
+        compose.onNodeWithTag(MapScreenTags.STALE).assertIsDisplayed()
+        compose.onNodeWithText(context.getString(R.string.map_stale_title), substring = true).assertIsDisplayed()
+        state.visibleBusinesses.forEach {
+            compose.onNodeWithTag(FakeMapViewTags.marker(it.id)).assertExists()
+        }
+        compose.onNodeWithText(context.getString(R.string.action_retry)).performClick()
+        assertEquals(1, clicks.retries)
+    }
+
+    @Test
+    fun con_datos_al_dia_no_hay_aviso_de_desactualizado() {
+        show(state)
+
+        compose.onNodeWithTag(MapScreenTags.STALE).assertDoesNotExist()
     }
 
     // ---- T-008, C-11: estados vacío, error y sin ubicación ----

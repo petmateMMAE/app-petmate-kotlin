@@ -11,6 +11,8 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import mx.petmate.app.ui.theme.petMateColors
 
@@ -124,6 +126,7 @@ fun FakeMapView(
                 color = if (marker.isSelected) colors.brandText else colors.ink2,
                 modifier = Modifier
                     .testTag(FakeMapViewTags.marker(marker.id))
+                    .semantics { selected = marker.isSelected }
                     .clickable(enabled = marker.kind.isSelectable) {
                         callbacks.onMarkerClick(marker.id)
                     }

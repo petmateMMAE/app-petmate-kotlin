@@ -1,12 +1,16 @@
 package mx.petmate.app.domain.repository
 
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.flow
 import mx.petmate.app.core.result.AppResult
+import mx.petmate.app.core.result.map
 import mx.petmate.app.domain.model.AccessGrant
 import mx.petmate.app.domain.model.AffiliationDraft
 import mx.petmate.app.domain.model.AttendedPet
 import mx.petmate.app.domain.model.BusinessDraft
 import mx.petmate.app.domain.model.BusinessService
 import mx.petmate.app.domain.model.NearbyBusiness
+import mx.petmate.app.domain.model.NearbyDirectory
 import mx.petmate.app.domain.model.OwnBusiness
 import mx.petmate.app.domain.model.PublicBusiness
 import mx.petmate.app.domain.model.ScanFicha
@@ -17,6 +21,16 @@ import mx.petmate.app.domain.model.SharedData
 interface BusinessRepository {
     // Mapa publico: funciona sin cuenta.
     suspend fun getNearby(latitude: Double, longitude: Double): AppResult<List<NearbyBusiness>>
+
+    /**
+     * El directorio con caché de 5 minutos (spec 010, T-004). Vigente: una emisión. Vencido: primero la
+     * copia guardada y luego la nueva, o la guardada marcada `isStale` si la red falla. Por omisión no
+     * hay caché: una sola emisión de [getNearby].
+     */
+    fun observeNearby(latitude: Double, longitude: Double): Flow<AppResult<NearbyDirectory>> = flow {
+        emit(getNearby(latitude, longitude).map { NearbyDirectory(it) })
+    }
+
     suspend fun getPublicBusiness(id: String): AppResult<PublicBusiness>
 
     // Negocio propio.

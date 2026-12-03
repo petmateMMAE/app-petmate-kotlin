@@ -6,12 +6,16 @@ import io.mockk.mockk
 import io.mockk.slot
 import io.mockk.verify
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.Json
 import mx.petmate.app.core.coroutines.DispatcherProvider
 import mx.petmate.app.core.result.AppError
 import mx.petmate.app.core.result.AppResult
+import mx.petmate.app.core.time.Clock
+import mx.petmate.app.data.business.BusinessCache
+import mx.petmate.app.data.cache.CachePolicy
 import mx.petmate.app.data.remote.AuthApiService
 import mx.petmate.app.data.remote.AuthorizedCaller
 import mx.petmate.app.data.remote.BusinessApiService
@@ -49,6 +53,8 @@ class BusinessRepositoryImplTest {
         override val default = dispatcher
         override val main = dispatcher
     }
+    private var ahora = 1_000_000L
+    private val clock = Clock { ahora }
     private val json = Json {
         ignoreUnknownKeys = true
         explicitNulls = false
@@ -71,7 +77,8 @@ class BusinessRepositoryImplTest {
                 sessionStore,
                 BusinessRepositoryDraftTest.FakeAffiliationDraftDao(),
                 json,
-                dispatchers
+                dispatchers,
+                BusinessCache(CachePolicy(clock), clock)
             )
     }
 
@@ -175,6 +182,78 @@ class BusinessRepositoryImplTest {
         assertEquals(20.05, list.first().latitude!!, 0.0001)
         assertEquals("7719998888", list.first().whatsApp)
         assertNull(server.takeRequest().getHeader("Authorization"))
+    }
+
+    private fun directorioConUnNegocio(nombre: String) = object : Dispatcher() {
+        override fun dispatch(request: RecordedRequest): MockResponse = when {
+            request.path!!.startsWith("/api/v1/businesses/get-nearby") -> response(
+                200,
+                """{"items":[{"id":"b-1","name":"$nombre","type":"Veterinary","photoUrl":null,"isOpenNow":true,
+                   "todayHours":[],"distanceMeters":10.0}],"page":1,"pageSize":50,"totalCount":1,"totalPages":1}"""
+            )
+            request.path == "/api/v1/businesses/get-by-id/b-1" -> response(
+                200,
+                """{"id":"b-1","name":"$nombre","type":"Veterinary","isOpenNow":true,"todayHours":[],"schedule":{},
+                   "latitude":20.05,"longitude":-99.34,"address":"Centro","phone":"7711234567","services":[]}"""
+            )
+            else -> MockResponse().setResponseCode(404)
+        }
+    }
+
+    private fun nombres(emisiones: List<AppResult<mx.petmate.app.domain.model.NearbyDirectory>>) =
+        emisiones.map { e -> (e as AppResult.Success).data.businesses.map { it.name } }
+
+    @Test
+    fun `dentro de 5 minutos el directorio se usa tal cual y no toca la red`() = runTest(dispatcher) {
+        server.dispatcher = directorioConUnNegocio("Vet viejo")
+        repository.observeNearby(20.0, -99.0).toList()
+        val peticiones = server.requestCount
+
+        ahora += 4 * 60_000L + 59_000L
+        val emisiones = repository.observeNearby(20.0, -99.0).toList()
+
+        assertEquals(listOf(listOf("Vet viejo")), nombres(emisiones))
+        assertEquals(peticiones, server.requestCount)
+    }
+
+    @Test
+    fun `pasados 5 minutos se muestra lo guardado de inmediato y luego lo refrescado`() = runTest(dispatcher) {
+        server.dispatcher = directorioConUnNegocio("Vet viejo")
+        repository.observeNearby(20.0, -99.0).toList()
+
+        ahora += 5 * 60_000L
+        server.dispatcher = directorioConUnNegocio("Vet nuevo")
+        val emisiones = repository.observeNearby(20.0, -99.0).toList()
+
+        assertEquals(listOf(listOf("Vet viejo"), listOf("Vet nuevo")), nombres(emisiones))
+        assertTrue(emisiones.none { (it as AppResult.Success).data.isStale })
+    }
+
+    @Test
+    fun `si el refresco falla se conserva lo guardado marcado como desactualizado`() = runTest(dispatcher) {
+        server.dispatcher = directorioConUnNegocio("Vet viejo")
+        repository.observeNearby(20.0, -99.0).toList()
+
+        ahora += 5 * 60_000L
+        server.dispatcher = object : Dispatcher() {
+            override fun dispatch(request: RecordedRequest) = MockResponse().setResponseCode(503)
+        }
+        val emisiones = repository.observeNearby(20.0, -99.0).toList()
+
+        assertEquals(listOf(listOf("Vet viejo"), listOf("Vet viejo")), nombres(emisiones))
+        assertTrue((emisiones.last() as AppResult.Success).data.isStale)
+    }
+
+    @Test
+    fun `sin cache y sin red llega el error, no una lista vacia`() = runTest(dispatcher) {
+        server.dispatcher = object : Dispatcher() {
+            override fun dispatch(request: RecordedRequest) = MockResponse().setResponseCode(503)
+        }
+
+        val emisiones = repository.observeNearby(20.0, -99.0).toList()
+
+        assertEquals(1, emisiones.size)
+        assertTrue(emisiones.single() is AppResult.Failure)
     }
 
     @Test

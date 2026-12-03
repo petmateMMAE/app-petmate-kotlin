@@ -7,7 +7,6 @@ import mx.petmate.app.core.time.Clock
 // inicializacion que conviene no tentar. Son `const`, asi que se compilan en linea.
 private const val MINUTO = 60 * 1_000L
 private const val CINCO_MINUTOS = 5 * MINUTO
-private const val DIEZ_MINUTOS = 10 * MINUTO
 private const val QUINCE_MINUTOS = 15 * MINUTO
 private const val UNA_HORA = 60 * MINUTO
 
@@ -44,11 +43,11 @@ enum class CachedData(val vigenciaMillis: Long) {
     FollowUps(CINCO_MINUTOS),
 
     /**
-     * Negocios cercanos del mapa (spec 010). Cambia al moverse, no con el tiempo.
-     * Diez minutos: el disparador de verdad es que el usuario se mueva, y de eso se encarga
-     * `MapViewModel` volviendo a consultar cuando cambia el centro.
+     * Negocios cercanos del mapa (spec 010, T-004). Cambia al moverse y con el tiempo.
+     * Cinco minutos, igual que la caché del servidor (decisión del 02/12/2026): `MapViewModel`
+     * además vuelve a consultar cuando cambia el centro.
      */
-    NearbyBusinesses(DIEZ_MINUTOS),
+    NearbyBusinesses(CINCO_MINUTOS),
 
     /**
      * Perfil público de un negocio: horario, teléfono, servicios.

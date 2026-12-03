@@ -109,6 +109,8 @@
     <string name="map_empty_title">No encontramos negocios aquí.</string>
     <string name="map_empty_body">Prueba con otros filtros o busca con otro nombre.</string>
     <string name="map_error">No pudimos cargar los negocios.</string>
+    <string name="map_stale_title">Puede estar desactualizado.</string>
+    <string name="map_stale_body">Sin conexión: mostramos los negocios de tu última consulta.</string>
     <string name="map_open_now">Abierto ahora</string>
     <string name="map_closed">Cerrado</string>
     <string name="map_closes_at">Cierra a las %1$s</string>
@@ -121,6 +123,22 @@
     <string name="map_action_no_whatsapp">Sin WhatsApp</string>
     <string name="map_action_directions">Cómo llegar</string>
     <string name="map_action_details">Ver horario y servicios</string>
+    <string name="map_detail_loading">Cargando dirección y horario…</string>
+    <string name="map_detail_failed">No pudimos cargar los detalles.</string>
+    <string name="map_detail_address">Dirección: %1$s</string>
+    <string name="map_detail_phone">Teléfono: %1$s</string>
+    <string name="map_detail_schedule">Horario</string>
+    <string name="map_detail_services">Servicios: %1$s</string>
+    <string name="map_detail_line">%1$s · %2$s</string>
+    <string-array name="map_week_days">
+        <item>Lunes</item>
+        <item>Martes</item>
+        <item>Miércoles</item>
+        <item>Jueves</item>
+        <item>Viernes</item>
+        <item>Sábado</item>
+        <item>Domingo</item>
+    </string-array>
 
     <!-- Mapa ilustrado: nombres de calles de la maqueta -->
     <string name="map_street_insurgentes">Av. Insurgentes</string>

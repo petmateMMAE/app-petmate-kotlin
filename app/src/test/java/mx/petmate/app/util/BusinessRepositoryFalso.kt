@@ -1,13 +1,17 @@
 package mx.petmate.app.util
 
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.flow
 import mx.petmate.app.core.result.AppError
 import mx.petmate.app.core.result.AppResult
+import mx.petmate.app.core.result.map
 import mx.petmate.app.domain.model.AccessGrant
 import mx.petmate.app.domain.model.AffiliationDraft
 import mx.petmate.app.domain.model.AttendedPet
 import mx.petmate.app.domain.model.BusinessDraft
 import mx.petmate.app.domain.model.BusinessService
 import mx.petmate.app.domain.model.NearbyBusiness
+import mx.petmate.app.domain.model.NearbyDirectory
 import mx.petmate.app.domain.model.OwnBusiness
 import mx.petmate.app.domain.model.PublicBusiness
 import mx.petmate.app.domain.model.ScanFicha
@@ -33,6 +37,9 @@ class BusinessRepositoryFalso : BusinessRepository {
     // ---- Respuestas que la prueba prepara ----
 
     var cercanos: AppResult<List<NearbyBusiness>> = AppResult.Success(emptyList())
+
+    /** true: el directorio llega como copia guardada tras fallar el refresco (spec 010, T-004). */
+    var desactualizado = false
     var perfilPublico: AppResult<PublicBusiness> = sinConfigurar()
     var atendidas: AppResult<List<AttendedPet>> = AppResult.Success(emptyList())
     var comparticion: AppResult<AccessGrant> = sinConfigurar()
@@ -101,6 +108,10 @@ class BusinessRepositoryFalso : BusinessRepository {
         llamadas += "getNearby"
         ultimasCoordenadas = latitude to longitude
         return cercanos
+    }
+
+    override fun observeNearby(latitude: Double, longitude: Double): Flow<AppResult<NearbyDirectory>> = flow {
+        emit(getNearby(latitude, longitude).map { NearbyDirectory(it, isStale = desactualizado) })
     }
 
     override suspend fun getPublicBusiness(id: String): AppResult<PublicBusiness> {

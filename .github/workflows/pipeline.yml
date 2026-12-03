@@ -323,6 +323,10 @@ jobs:
             tests: 'mx.petmate.app.data.repository.SamplePetRepositoryTest'
           - feature: conexion-backend-negocios-mapa-escaneo
             tests: 'mx.petmate.app.data.repository.BusinessRepositoryImplTest'
+          - feature: cache-directorio-negocios
+            tests: 'mx.petmate.app.data.business.BusinessCacheTest'
+          - feature: matriz-mapa-e-inicio
+            tests: 'mx.petmate.app.ui.home.HomeMatrixTest'
           - feature: formulario-negocio
             tests: 'mx.petmate.app.ui.business.BusinessFormTest'
           - feature: escaneo-negocio
