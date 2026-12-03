@@ -85,7 +85,7 @@ tareas de esta unidad.
     `domain/identity/usecase/VerifyEmailUseCase.kt`,
     `domain/identity/usecase/ResendCodeUseCase.kt`
 
-- [ ] **T-004** — Casos de uso de login, recuperación y logout
+- [x] **T-004** — Casos de uso de login, recuperación y logout
   - PARCIALMENTE BLOQUEADA DE HECHO (27/11/2026): `LoginUseCase` y
     `LogoutUseCase` ya existen en `domain/usecase/`. `RecoverAccessUseCase` **no
     se puede hacer**: no hay endpoint de recuperacion de acceso en el backend
@@ -101,6 +101,7 @@ tareas de esta unidad.
     `domain/identity/usecase/RecoverAccessUseCase.kt`,
     `domain/identity/usecase/LogoutUseCase.kt`,
     `domain/identity/usecase/RestoreSessionUseCase.kt`
+  - 03/12/2026: `RecoverAccessUseCase` (`auth/forgot-password`, pm-089, visto en `developer` del backend) y `RestoreSessionUseCase`, con `RecoverAccessUseCaseTest`; `LoginUseCase` y `LogoutUseCase` ya estaban probados. Viven en `domain/usecase`, no en `domain/identity`.
 
 > **Punto de verificación F1:** dominio puro, contratos completos y casos de
 > uso probados. `grep` de `android.`, `retrofit`, `okhttp` y `compose` en

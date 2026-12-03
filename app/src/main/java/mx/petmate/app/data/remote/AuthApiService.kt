@@ -3,6 +3,7 @@ package mx.petmate.app.data.remote
 import kotlinx.serialization.json.JsonElement
 import mx.petmate.app.data.remote.dto.ApiResponse
 import mx.petmate.app.data.remote.dto.AuthDataDto
+import mx.petmate.app.data.remote.dto.ForgotPasswordRequestDto
 import mx.petmate.app.data.remote.dto.LoginRequestDto
 import mx.petmate.app.data.remote.dto.LogoutRequestDto
 import mx.petmate.app.data.remote.dto.ProfileDto
@@ -40,6 +41,10 @@ interface AuthApiService {
         @Header("Authorization") authorization: String,
         @Body body: LogoutRequestDto
     ): ApiResponse<JsonElement>
+
+    /** Pide el enlace de recuperacion (pm-089): 200 exista o no el correo; 400; 429; 503. */
+    @POST("auth/forgot-password")
+    suspend fun forgotPassword(@Body body: ForgotPasswordRequestDto): ApiResponse<JsonElement?>
 
     /** Perfil propio (pm-037): 200; 401 si el token expiro; 404 si la cuenta ya no existe. */
     @GET("users/me/get")

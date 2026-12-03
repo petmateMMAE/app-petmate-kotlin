@@ -13,6 +13,7 @@ import mx.petmate.app.core.result.AppError
 import mx.petmate.app.core.result.AppResult
 import mx.petmate.app.data.remote.AuthApiService
 import mx.petmate.app.data.remote.dto.AuthDataDto
+import mx.petmate.app.data.remote.dto.ForgotPasswordRequestDto
 import mx.petmate.app.data.remote.dto.LoginRequestDto
 import mx.petmate.app.data.remote.dto.LogoutRequestDto
 import mx.petmate.app.data.remote.dto.ProfileDto
@@ -98,6 +99,13 @@ class AuthRepositoryImpl @Inject constructor(
             logger.error(TAG, "No se pudo invalidar la sesion en el servidor", it)
         }
         AppResult.Success(Unit)
+    }
+
+    override suspend fun requestPasswordReset(email: String): AppResult<Unit> = withContext(dispatchers.io) {
+        runCatching { api.forgotPassword(ForgotPasswordRequestDto(email)) }.fold(
+            onSuccess = { AppResult.Success(Unit) },
+            onFailure = { AppResult.Failure(it.toAppError()) }
+        )
     }
 
     override fun enterGuestMode() {

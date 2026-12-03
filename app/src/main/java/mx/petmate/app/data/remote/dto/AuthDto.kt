@@ -69,3 +69,6 @@ data class UserDto(
 /** `user.business` de la sesion (pm-087). */
 @Serializable
 data class BusinessSummaryDto(val type: String)
+
+@Serializable
+data class ForgotPasswordRequestDto(val email: String)

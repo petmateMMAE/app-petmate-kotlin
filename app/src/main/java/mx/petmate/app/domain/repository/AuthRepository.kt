@@ -1,6 +1,7 @@
 package mx.petmate.app.domain.repository
 
 import kotlinx.coroutines.flow.Flow
+import mx.petmate.app.core.result.AppError
 import mx.petmate.app.core.result.AppResult
 import mx.petmate.app.domain.model.LoginCredentials
 import mx.petmate.app.domain.model.RegisterData
@@ -32,6 +33,9 @@ interface AuthRepository {
      * (spec 002, C-11).
      */
     suspend fun logout(): AppResult<Unit>
+
+    /** Pide el enlace para recuperar el acceso. El servidor contesta igual exista o no la cuenta. */
+    suspend fun requestPasswordReset(email: String): AppResult<Unit> = AppResult.Failure(AppError.Unknown())
 
     /** Entra al modo demo ("Probar sin cuenta"). Solo valido sin sesion iniciada. */
     fun enterGuestMode()
