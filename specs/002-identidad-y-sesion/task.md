@@ -263,6 +263,7 @@ tareas de esta unidad.
   - Archivos: `ui/identity/recovery/RecoveryScreen.kt`,
     `ui/identity/recovery/RecoveryViewModel.kt`,
     `test/.../ui/identity/RecoveryTest.kt`
+  - 03/12/2026: pantalla y ViewModel con la misma respuesta exista o no la cuenta (`RecoveryViewModelTest`). Sin marcar: falta la prueba de interfaz. Solo pide el enlace; cambiar la contraseña (`reset-password`) ocurre con el enlace del correo.
 
 - [x] **T-016** — Guardas de navegación y restauración de sesión
   - Depende de: T-007, T-011, T-014

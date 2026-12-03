@@ -328,6 +328,8 @@ jobs:
             tests: 'mx.petmate.app.domain.health.ConditionSinceTest'
           - feature: recuperar-acceso
             tests: 'mx.petmate.app.domain.usecase.RecoverAccessUseCaseTest'
+          - feature: pantalla-recuperacion
+            tests: 'mx.petmate.app.ui.auth.RecoveryViewModelTest'
           - feature: politica-sincronizacion
             tests: 'mx.petmate.app.domain.sync.SyncPolicyTest'
           - feature: cola-offline

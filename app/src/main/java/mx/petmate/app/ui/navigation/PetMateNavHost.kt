@@ -25,6 +25,7 @@ import mx.petmate.app.domain.model.SessionState
 import mx.petmate.app.domain.model.User
 import mx.petmate.app.ui.ajustes.SettingsScreen
 import mx.petmate.app.ui.auth.LoginScreen
+import mx.petmate.app.ui.auth.RecoveryScreen
 import mx.petmate.app.ui.auth.RegisterScreen
 import mx.petmate.app.ui.auth.WelcomeScreen
 import mx.petmate.app.ui.business.AffiliateScreen
@@ -162,6 +163,7 @@ private fun AuthGraph(
         composable(Route.LEGAL) { LegalScreen(onBackClick = { navController.popBackStack() }) }
         composable(Route.LOGIN) {
             LoginScreen(
+                onForgotPasswordClick = { navController.navigate(Route.RECOVERY) },
                 // Al autenticarse cambia el estado de sesion y el grafo entero
                 // se sustituye: esta pantalla no navega por su cuenta.
                 onSignedIn = {},
@@ -173,6 +175,7 @@ private fun AuthGraph(
                 onBackClick = { navController.popBackStack() }
             )
         }
+        composable(Route.RECOVERY) { RecoveryScreen(onBackClick = { navController.popBackStack() }) }
         composable(Route.REGISTER) {
             RegisterScreen(
                 onSignedIn = {},

@@ -780,4 +780,14 @@
     <string name="condition_since">Desde cuándo</string>
     <string name="condition_since_value">Desde: %1$s</string>
     <string name="condition_since_future">La fecha no puede ser futura.</string>
+
+    <!-- Recuperar el acceso (spec 002, T-015) -->
+    <string name="recovery_title">Recuperar tu acceso</string>
+    <string name="recovery_lead">Escribe tu correo y te mandaremos un enlace para cambiar la contraseña.</string>
+    <string name="recovery_email">Correo</string>
+    <string name="recovery_send">Enviar enlace</string>
+    <string name="recovery_sent">Si el correo está registrado, recibirás un enlace. Vence en 1 hora.</string>
+    <string name="recovery_invalid_email">Escribe un correo válido.</string>
+    <string name="recovery_too_many">Demasiados intentos. Espera unos minutos.</string>
+    <string name="recovery_failed">No pudimos enviarlo. Revisa tu conexión e inténtalo de nuevo.</string>
 </resources>
