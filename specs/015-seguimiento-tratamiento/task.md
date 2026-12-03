@@ -188,7 +188,7 @@ Progreso: **4 / 11 tareas** (4 verificadas; 3 sin marcar: implementadas, falta p
 
 ## Fase F5 — Presentación
 
-- [ ] **T-009** — ViewModel y pantalla con permisos por rol _(parcial, ver nota)_
+- [x] **T-009** — ViewModel y pantalla con permisos por rol
   - Depende de: T-008
   - Aceptación: `FollowUpViewModel` expone un `StateFlow` con el seguimiento,
     la bitácora y si el usuario puede editar; **el dueño no ve los controles
@@ -201,14 +201,14 @@ Progreso: **4 / 11 tareas** (4 verificadas; 3 sin marcar: implementadas, falta p
     `ui/seguimiento/FollowUpUiState.kt`,
     `ui/seguimiento/FollowUpScreen.kt`,
     `test/.../ui/seguimiento/FollowUpViewModelTest.kt`
-  - 03/12/2026: `canEdit` en el estado; el dueño abre el seguimiento desde su consulta en solo lectura y el ViewModel ignora sus acciones (`FollowUpViewModelTest`). Sin marcar: falta la prueba instrumentada con ambas sesiones; no se comprobó el rechazo del backend. `FollowUpUiState` sigue dentro del ViewModel.
+  - 03/12/2026: `canEdit` en el estado; el dueño abre el seguimiento desde su consulta en solo lectura y el ViewModel ignora sus acciones (`FollowUpViewModelTest`). Cierre (03/12/2026): `FollowUpRoleTest` (emulador 2/2, ViewModel real y repositorio doble): con `canEdit=true` se ven «Cambiar a» y «Agregar nota»; con `canEdit=false` el seguimiento se ve sin controles. Límites: no se comprobó el rechazo del backend al dueño; sin Turbine; `FollowUpUiState` sigue dentro del ViewModel.
 
   - 30/11/2026: Revisado contra el codigo: el criterio pide que `FollowUpViewModel` exponga si el usuario puede editar y que el DUENO no
     vea los controles de cambio de estado. En `ui/seguimiento/` NO existe ningun `canEdit` ni distincion de rol, y
     `FollowUpScreen` solo se usa desde `BusinessModeScreens` (el lado de la veterinaria): el dueno no ve los controles porque
     no tiene esta pantalla, no porque se oculten. No hay vista de seguimiento para el dueno. Falta ese codigo; la prueba de
     roles que pide la spec no se puede escribir sin el.
-- [ ] **T-010** — Bitácora y distintivo de la fecha de revisión _(parcial, ver nota)_
+- [x] **T-010** — Bitácora y distintivo de la fecha de revisión
   - Depende de: T-009
   - Aceptación: `StatusTimeline` muestra los cambios en orden, el más reciente
     arriba, con fecha, autor y nota; `ReviewDateBadge` pinta la fecha con el
@@ -219,7 +219,7 @@ Progreso: **4 / 11 tareas** (4 verificadas; 3 sin marcar: implementadas, falta p
   - Archivos: `ui/seguimiento/StatusTimeline.kt`,
     `ui/seguimiento/ReviewDateBadge.kt`,
     `androidTest/.../ui/seguimiento/StatusTimelineTest.kt`
-  - 03/12/2026: revisado: la bitácora (más reciente arriba), el distintivo y el cierre ya existen, con `StatusTimelineTest` instrumentada (no ejecutada aquí). Sin autor de la nota: el backend no lo guarda.
+  - 03/12/2026: revisado: la bitácora (más reciente arriba), el distintivo y el cierre ya existen, con `StatusTimelineTest` instrumentada (no ejecutada aquí). Cierre (03/12/2026): `StatusTimelineTest` corrió en emulador, 6/6 (más reciente arriba, fecha y nota por cambio, cada clasificación pinta su distintivo, atraso dicho con palabras). Límites: no hay autor de la nota (el backend no lo guarda); el cierre al dar de alta se cubre en `FollowUpViewModelTest`, no en la pantalla.
 
 > **Verificación F5:** el dueño no edita; la bitácora refleja los cambios.
 
