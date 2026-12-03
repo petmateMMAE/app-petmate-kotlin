@@ -62,7 +62,7 @@ Progreso: **2 / 12 tareas** (2 verificadas, al 27/11/2026)
 
 ## Fase F2 — Datos
 
-- [ ] **T-004** — DTOs, servicio remoto y mappers
+- [x] **T-004** — DTOs, servicio remoto y mappers
   - Depende de: T-002 · _Q-01/Q-04 resueltas el 01/12/2026_
   - Aceptación: DTOs de ajustes y perfil; `SettingsApiService` declara leer y
     actualizar ajustes, consultar perfil y eliminar cuenta; mappers en ambos
@@ -71,6 +71,7 @@ Progreso: **2 / 12 tareas** (2 verificadas, al 27/11/2026)
   - Archivos: `data/remote/dto/SettingsDto.kt`,
     `data/remote/SettingsApiService.kt`, `data/mapper/SettingsMapper.kt`,
     `test/.../data/mapper/SettingsMapperTest.kt`
+  - 03/12/2026: no se creó un `SettingsApiService`: leer y actualizar ajustes ya están en `NotificationSettingsApiService`, el perfil en `AuthApiService` y el borrado en `AccountApiService`, con `SettingsRepositoryImplTest`, `AccountRepositoryImplTest` y `AuthRepositoryImplTest` sobre dobles o MockWebServer.
 
 - [x] **T-005** — Ajustes con lectura sin conexión
   - Depende de: T-004
