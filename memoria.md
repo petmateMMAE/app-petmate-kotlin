@@ -978,3 +978,8 @@ Medido en release sin firmar, sin modelo (e1390e4) -> con modelo: AAB 7 651 056 
 ## 03/12/2026 — Cobro y chat (rama feature/grupo-cobro-chat-seguimiento)
 - 014/T-013 y T-014 cerradas con pruebas (JVM y emulador-5554); 016/T-006 cerrada. Detalle y límites en `docs/evidencia-grupo-cobro-chat.md`.
 - `RetryInterceptorTest` es sensible a la carga de la PC: si falla con timeout, repetirlo solo.
+
+## 03/12/2026 — Carnet, afiliación y mis mascotas (rama feature/grupo3-carnet-afiliacion)
+- 008/T-010 y T-013 y 007/T-013 cerradas; 011/T-013 parcial (salto probado, mascotas al alternar no). Ver `docs/evidencia-grupo-carnet-afiliacion.md`.
+- Para probar pantallas con permisos de ubicación sin mapa: `pm grant` por `uiAutomation.executeShellCommand` y `@HiltAndroidTest` (el pedido de permiso busca el componente de Hilt).
+- 012/T-013 necesita código nuevo (aviso de datos desactualizados en el panel) antes de poder cerrarse.

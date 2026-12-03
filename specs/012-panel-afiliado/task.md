@@ -198,6 +198,7 @@ Progreso: **8 / 13 tareas** (6 verificadas; 2 implementadas, por verificar; 2 si
     escáner (C-14).
   - Archivos: `memoria.md`
   - Revisada 03/12/2026, **sigue abierta**: no se escribieron las pruebas de panel sin conexión (C-11), servidor lento (C-12) ni navegación al escáner (C-14). `ScanScreensTest` cubre las pantallas del escáner, pero no el botón central del panel. Tampoco se corrió `revisar-capas` específica del panel ni se actualizó su `memoria.md`.
+  - Revisada de nuevo 03/12/2026, **sigue abierta** y por una razón de código, no solo de pruebas: el panel de negocio (`BusinessPanelScreen`) no usa `GetDashboardUseCase` ni muestra el aviso de "datos desactualizados"; arma su resumen en el teléfono con el contador de no leídos. Sin ese aviso no hay qué probar en C-11, y C-12 (servidor lento) tampoco tiene contenido local propio del panel. Lo único probable hoy es C-14 (el botón de escanear llama a `onScanClick`), que no escribí porque no cerraría la tarea.
 
 > **Verificación F6:** panel completo, sin conexión y con capas limpias.
 
