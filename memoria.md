@@ -1037,3 +1037,41 @@ Agente `security`, commit 234afc3: **sin hallazgos críticos ni altos**; sin sec
 **Hallazgo de revisión:** `ChatRepositoryImpl.sendPending` enviaba mensajes pendientes sin moderarlos (fail-open). Corregido por el otro equipo y con prueba.
 
 **Deuda abierta:** cliente Android del cobro y de la moderación de imagen, moderación de todas las cajas de texto (inventario en `docs/campos-de-texto.md` por hacer), modelo de razas con licencia para 018/T-004, y las pruebas instrumentales que nadie ha corrido en emulador.
+
+## 03/12/2026 — Criterios de éxito 001 (arquitectura base), C-01…C-30
+Corte: rama `integra-pr`. «Cumple» = hay prueba o evidencia verificable; «Parcial» y «No» llevan el límite.
+
+| C | Estado | Evidencia / límite |
+|---|---|---|
+| C-01 | Cumple | `docs/matriz-versionamiento.md` y `versionName` del build |
+| C-02 | Cumple | `ArchitectureLayersTest` (T-026) |
+| C-03 | Cumple | `ArchitectureLayersTest`: `domain/` sin Android, Room, Retrofit ni Compose |
+| C-04 | Cumple | Hilt en toda la app; pruebas con `HiltAndroidRule` |
+| C-05 | Cumple | Pruebas de Room en memoria (emulador y Samsung, 407 OK) |
+| C-06 | Cumple | MockWebServer contra el cliente de red |
+| C-07 | Cumple | Pruebas de ViewModel con doble de red fallando |
+| C-08 | Cumple | Prueba del interceptor de renovación |
+| C-09 | Cumple | Prueba del repositorio de sesión |
+| C-10 | Cumple | `SessionStoreTest` en el Samsung: tokens no aparecen en texto claro; auditoría de seguridad |
+| C-11 | Cumple | Pruebas de la política de caché (T-018) |
+| C-12 | Parcial | Samsung en modo avión: reabre con sesión y perfil (03/12); sin una lista de Room con datos reales |
+| C-13 | Cumple | `NavigationTest` instrumentada (suite del Samsung) |
+| C-14 | Cumple | Capturas claro/oscuro en el Samsung (`docs/evidencia-002.md`) |
+| C-15 | Cumple | `ktlintCheck detekt test` en CI verde |
+| C-16 | Cumple | Corrida 47203136564 (`d721f1c`): 156/158 jobs en verde, 2 omitidos |
+| C-17 | **No** | Falta la corrida en rojo a propósito (T-030) |
+| C-18 | Cumple | `release-build`: minificado, sin depuración, verificado con apkanalyzer |
+| C-19 | Cumple | Auditoría `security` 03/12: 0 críticos, 0 altos; sin secretos en 212 commits |
+| C-20 | Cumple | 4 versiones literales pasadas a `version.ref` el 03/12 (confirmar en CI) |
+| C-21 | Parcial | La pantalla desechable se retiró a propósito; el recorrido pantalla→VM→caso de uso→repo→red se probó con la pantalla real «Verificar mi correo» (`VerificationTest`, Samsung). Sin Room en ese flujo |
+| C-22 | Cumple | `:app:verificarCoberturaPorCapa` en CI (ViewModels 100 %) |
+| C-23 | **No** | Falta la llave de subida; el AAB sale sin firmar y no se sube a Play (T-031, 020) |
+| C-24 | Cumple | `usesCleartextTraffic=false`, `ManifestSecurityTest`; no hay `network_security_config` (el valor por defecto con targetSdk 36 ya bloquea HTTP) |
+| C-25 | Cumple | `ModerationFlow` falla cerrado; pruebas con doble que rechaza. Moderación activa en producción desde el 03/12 |
+| C-26 | Cumple | `PermissionFlowTest` |
+| C-27 | Cumple | Permisos al usar la función; `ManifestSecurityTest` |
+| C-28 | Cumple | Pruebas del outbox con conectividad simulada |
+| C-29 | Parcial | Registro y baja del token con doble; no con Firebase real |
+| C-30 | Cumple | `RetryInterceptorTest` (sensible a la carga de la PC; repetir si da timeout) |
+
+**Resumen:** 25 cumplen, 3 parciales (C-12, C-21, C-29), 2 no (C-17, C-23). T-032 sigue abierta hasta cerrar C-17 y C-23; no se marca `[x]` para no afirmar lo que no se comprobó.
