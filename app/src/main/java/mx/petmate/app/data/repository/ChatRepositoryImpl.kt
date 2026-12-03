@@ -164,7 +164,7 @@ class ChatRepositoryImpl(
             is MessageContent.Image -> return@io AppResult.Failure(AppError.Unknown())
         }
         val enviado = caller.call { bearer ->
-            api.sendMessage(bearer, SendMessageRequestDto(conversationId, texto)).data
+            api.sendMessage(bearer, SendMessageRequestDto(conversationId, texto), null).data
         }
         when (enviado) {
             is AppResult.Failure -> AppResult.Failure(enviado.error)
@@ -210,7 +210,7 @@ class ChatRepositoryImpl(
             .filter { it.conversationId == conversationId }
         for (row in pending) {
             val sent = caller.call { bearer ->
-                api.sendMessage(bearer, SendMessageRequestDto(conversationId, row.text)).data
+                api.sendMessage(bearer, SendMessageRequestDto(conversationId, row.text), row.localId).data
             }
             val dto = (sent as? AppResult.Success)?.data
             if (dto != null) {

@@ -12,6 +12,9 @@ import mx.petmate.app.core.result.AppResult
 import mx.petmate.app.domain.model.Message
 import mx.petmate.app.domain.model.MessageContent
 import mx.petmate.app.domain.model.MessageStatus
+import mx.petmate.app.domain.moderation.ModerationGateway
+import mx.petmate.app.domain.moderation.ModerationRejection
+import mx.petmate.app.domain.moderation.ModerationVerdict
 import mx.petmate.app.domain.repository.ChatRepository
 import mx.petmate.app.domain.repository.PhotoRepository
 import mx.petmate.app.util.MainDispatcherRule
@@ -30,6 +33,7 @@ class ChatViewModelTest {
     private val messages = MutableStateFlow<List<Message>>(emptyList())
     private val chat = mockk<ChatRepository>(relaxed = true)
     private val photos = mockk<PhotoRepository>(relaxed = true)
+    private val moderation = mockk<ModerationGateway>()
 
     private fun message(id: String, author: String, content: MessageContent = MessageContent.Text("hola")) =
         Message(id, "c1", author, content, "2026-12-01T10:00:00Z", MessageStatus.Sent)
@@ -38,7 +42,8 @@ class ChatViewModelTest {
         every { chat.observeMessages("c1") } returns messages
         coEvery { chat.refresh("c1") } returns AppResult.Success(0)
         coEvery { chat.markAsRead(any(), any()) } returns AppResult.Success(0)
-        return ChatViewModel(chat, photos)
+        coEvery { moderation.moderateText(any()) } returns ModerationVerdict.Approved
+        return ChatViewModel(chat, photos, moderation)
     }
 
     @Test
@@ -75,6 +80,22 @@ class ChatViewModelTest {
 
         assertEquals("", vm.state.value.draft)
         assertFalse(vm.state.value.isSending)
+    }
+
+    @Test
+    fun `un mensaje rechazado no se envia ni se encola y se explica`() = runTest {
+        val vm = vm()
+        coEvery { moderation.moderateText(any()) } returns
+            ModerationVerdict.Rejected(ModerationRejection.ContentNotAllowed)
+        vm.open("c1", closed = false)
+        vm.onDraft("texto")
+
+        vm.send()
+
+        assertEquals(R.string.moderation_content_not_allowed, vm.state.value.error)
+        assertEquals("texto", vm.state.value.draft)
+        coVerify(exactly = 0) { chat.send(any(), any()) }
+        coVerify(exactly = 0) { chat.queue(any(), any()) }
     }
 
     @Test

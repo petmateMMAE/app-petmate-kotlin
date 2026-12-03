@@ -375,7 +375,11 @@ private class FakeChatApi : ChatApiService {
         return ApiResponse(200, "ok", datos)
     }
 
-    override suspend fun sendMessage(bearer: String, body: SendMessageRequestDto): ApiResponse<MessageDto> {
+    override suspend fun sendMessage(
+        bearer: String,
+        body: SendMessageRequestDto,
+        key: String?
+    ): ApiResponse<MessageDto> {
         falla?.let { throw it }
         rechazoEnvio?.let { throw it }
         ultimoEnviado = body

@@ -101,6 +101,7 @@ Progreso: **3 / 13 tareas** (3 verificadas, al 27/11/2026)
     rechazando, sin red y reintento (C-04, C-11, C-12).
   - Archivos: `domain/usecase/SendMessageUseCase.kt`,
     `test/.../domain/usecase/SendMessageUseCaseTest.kt`
+  - 03/12/2026: `SendMessageUseCase` modera; rechazado no se envía ni se encola. Decisión del usuario: si no se puede revisar (sin red o moderador caído) queda pendiente y la cola lo modera justo antes de publicarlo. La cola reenvía con la misma `Idempotency-Key`. Sigue sin marcar: el backend no usa esa cabecera, así que "sin duplicarse" no se garantiza si se pierde la respuesta.
 
 - [x] **T-007** — Leídos y contador _(reescrita al diseño real, 02/12/2026)_
   - Depende de: T-005

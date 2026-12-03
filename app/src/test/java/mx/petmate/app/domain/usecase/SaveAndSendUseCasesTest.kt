@@ -10,10 +10,14 @@ import mx.petmate.app.domain.model.Consultation
 import mx.petmate.app.domain.model.ConsultationDraft
 import mx.petmate.app.domain.model.Message
 import mx.petmate.app.domain.model.MessageContent
+import mx.petmate.app.domain.moderation.ModerationGateway
+import mx.petmate.app.domain.moderation.ModerationRejection
+import mx.petmate.app.domain.moderation.ModerationVerdict
 import mx.petmate.app.domain.repository.ChatRepository
 import mx.petmate.app.domain.repository.ConsultationDraftRepository
 import mx.petmate.app.domain.repository.VeterinaryRepository
 import org.junit.Assert.assertSame
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /** Borrador de consulta y mensajes sin red (spec 014/T-005 y 016/T-006). */
@@ -42,7 +46,9 @@ class SaveAndSendUseCasesTest {
         val chat = mockk<ChatRepository>()
         val sent = mockk<Message>()
         val queued = mockk<Message>()
-        val useCase = SendMessageUseCase(chat)
+        val moderation = mockk<ModerationGateway>()
+        coEvery { moderation.moderateText(any()) } returns ModerationVerdict.Approved
+        val useCase = SendMessageUseCase(chat, moderation)
 
         coEvery { chat.send("c1", MessageContent.Text("hola")) } returns AppResult.Success(sent)
         assertSame(sent, (useCase("c1", "  hola ") as AppResult.Success).data)
@@ -54,5 +60,23 @@ class SaveAndSendUseCasesTest {
         coEvery { chat.send("c1", MessageContent.Text("hola")) } returns AppResult.Failure(AppError.Server(400))
         useCase("c1", "hola")
         coVerify(exactly = 1) { chat.queue(any(), any()) }
+    }
+
+    @Test
+    fun `rechazado no se envia ni se encola y sin revisar solo se encola`() = runBlocking {
+        val chat = mockk<ChatRepository>()
+        val moderation = mockk<ModerationGateway>()
+        val queued = mockk<Message>()
+        val useCase = SendMessageUseCase(chat, moderation)
+
+        coEvery { moderation.moderateText(any()) } returns
+            ModerationVerdict.Rejected(ModerationRejection.ContentNotAllowed)
+        assertTrue(useCase("c1", "texto") is AppResult.Failure)
+        coVerify(exactly = 0) { chat.queue(any(), any()) }
+
+        coEvery { moderation.moderateText(any()) } returns ModerationVerdict.NotValidated
+        coEvery { chat.queue("c1", "texto") } returns AppResult.Success(queued)
+        assertSame(queued, (useCase("c1", "texto") as AppResult.Success).data)
+        coVerify(exactly = 0) { chat.send(any(), any()) }
     }
 }

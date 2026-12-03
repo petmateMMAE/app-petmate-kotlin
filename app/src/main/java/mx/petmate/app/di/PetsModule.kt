@@ -35,6 +35,7 @@ import mx.petmate.app.data.sync.SyncOutbox
 import mx.petmate.app.data.sync.SyncScheduler
 import mx.petmate.app.data.sync.TombstoneStore
 import mx.petmate.app.domain.model.SessionState
+import mx.petmate.app.domain.moderation.ModerationGateway
 import mx.petmate.app.domain.repository.AuthRepository
 import mx.petmate.app.domain.repository.PetRepository
 import mx.petmate.app.domain.repository.PhotoRepository
@@ -106,7 +107,8 @@ object PetsModule {
         logger: Logger,
         chatApi: ChatApiService,
         messageDao: MessageDao,
-        photos: PhotoRepository
+        photos: PhotoRepository,
+        moderation: ModerationGateway
     ): OutboxSyncRunner = OutboxSyncRunner(
         outbox = syncOutbox,
         planner = SyncScheduler(),
@@ -122,7 +124,7 @@ object PetsModule {
             (state as? SessionState.SignedIn)?.user?.id
         },
         logger = logger,
-        attachments = AttachmentSender(chatApi, caller, messageDao, photos) {
+        attachments = AttachmentSender(chatApi, caller, messageDao, photos, moderation) {
             (authRepository.sessionState.first { it !is SessionState.Checking } as? SessionState.SignedIn)?.user?.id
         }
     )

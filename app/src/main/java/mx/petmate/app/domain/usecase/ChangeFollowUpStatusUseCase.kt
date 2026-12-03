@@ -5,6 +5,8 @@ import mx.petmate.app.core.result.AppResult
 import mx.petmate.app.domain.model.FollowUpStatus
 import mx.petmate.app.domain.model.Followup
 import mx.petmate.app.domain.model.statusKind
+import mx.petmate.app.domain.moderation.ModerationGateway
+import mx.petmate.app.domain.moderation.ModerationVerdict
 import mx.petmate.app.domain.repository.VeterinaryRepository
 
 /** Resultado de cambiar el estado de un seguimiento. */
@@ -18,6 +20,9 @@ sealed interface FollowUpChange {
     data object InvalidReviewDays : FollowUpChange
 
     data class Failed(val error: AppError) : FollowUpChange
+
+    /** El moderador rechazo la nota o no pudo revisarla: no se envio (spec 015, C-13). */
+    data class NoteNotPublished(val verdict: ModerationVerdict) : FollowUpChange
 }
 
 /**
@@ -25,9 +30,22 @@ sealed interface FollowUpChange {
  *
  * El contrato del repositorio (T-004) ya existia en `VeterinaryRepository` (unidad 014) y se reutiliza en vez
  * de declarar otro igual. Q-03: la fecha de revision es opcional (el backend acepta `null`).
- * La moderacion de notas (R-09) depende de la unidad 004, que aun no existe.
+ * Las notas se moderan antes de enviarlas (R-09).
  */
-class ChangeFollowUpStatusUseCase(private val repository: VeterinaryRepository) {
+class ChangeFollowUpStatusUseCase(
+    private val repository: VeterinaryRepository,
+    private val moderation: ModerationGateway
+) {
+
+    /** Agrega una nota solo si el moderador la aprueba; no hay cola: sin revision no sale. */
+    suspend fun addNote(followupId: String, text: String): FollowUpChange {
+        val verdict = moderation.moderateText(text)
+        if (!verdict.isPublishable) return FollowUpChange.NoteNotPublished(verdict)
+        return when (val result = repository.addFollowupNote(followupId, text)) {
+            is AppResult.Success -> FollowUpChange.Done(result.data)
+            is AppResult.Failure -> FollowUpChange.Failed(result.error)
+        }
+    }
 
     suspend operator fun invoke(followup: Followup, to: FollowUpStatus, nextReviewInDays: Int?): FollowUpChange {
         val from = followup.statusKind

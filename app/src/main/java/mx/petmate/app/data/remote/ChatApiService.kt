@@ -48,7 +48,9 @@ interface ChatApiService {
     @POST("messages/send")
     suspend fun sendMessage(
         @Header("Authorization") bearer: String,
-        @Body body: SendMessageRequestDto
+        @Body body: SendMessageRequestDto,
+        /** La cola manda la misma en cada reintento; null deja que la ponga el interceptor. */
+        @Header(IDEMPOTENCY_HEADER) key: String?
     ): ApiResponse<MessageDto>
 
     /**

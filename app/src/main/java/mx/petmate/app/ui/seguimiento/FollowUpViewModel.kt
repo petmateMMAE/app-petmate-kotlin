@@ -15,7 +15,8 @@ import mx.petmate.app.core.result.AppResult
 import mx.petmate.app.domain.model.FollowUpStatus
 import mx.petmate.app.domain.model.Followup
 import mx.petmate.app.domain.model.statusKind
-import mx.petmate.app.domain.moderation.ContentGate
+import mx.petmate.app.domain.moderation.ModerationGateway
+import mx.petmate.app.domain.moderation.ModerationVerdict
 import mx.petmate.app.domain.repository.VeterinaryRepository
 import mx.petmate.app.domain.usecase.ChangeFollowUpStatusUseCase
 import mx.petmate.app.domain.usecase.ClassifyReviewDateUseCase
@@ -45,9 +46,12 @@ data class FollowUpUiState(
  * Toda la E/S va por el repositorio, que ya corre en `Dispatchers.IO` (R-13).
  */
 @HiltViewModel
-class FollowUpViewModel @Inject constructor(private val repository: VeterinaryRepository) : ViewModel() {
+class FollowUpViewModel @Inject constructor(
+    private val repository: VeterinaryRepository,
+    moderation: ModerationGateway
+) : ViewModel() {
 
-    private val changeStatus = ChangeFollowUpStatusUseCase(repository)
+    private val changeStatus = ChangeFollowUpStatusUseCase(repository, moderation)
     private val classify = ClassifyReviewDateUseCase()
 
     private val _state = MutableStateFlow(FollowUpUiState())
@@ -84,12 +88,7 @@ class FollowUpViewModel @Inject constructor(private val repository: VeterinaryRe
         val days = parsedDays() ?: return
         _state.update { it.copy(isSaving = true, error = null) }
         viewModelScope.launch {
-            when (val change = changeStatus(followup, target, days.value)) {
-                is FollowUpChange.Done -> show(change.followup, keepInputs = false)
-                is FollowUpChange.InvalidTransition -> fail(R.string.followup_error_transition)
-                FollowUpChange.InvalidReviewDays -> fail(R.string.followup_error_days)
-                is FollowUpChange.Failed -> fail(R.string.followup_error_network)
-            }
+            handle(changeStatus(followup, target, days.value))
         }
     }
 
@@ -99,7 +98,24 @@ class FollowUpViewModel @Inject constructor(private val repository: VeterinaryRe
         if (text.isEmpty() || text.length > MAX_NOTE) {
             return _state.update { it.copy(error = R.string.followup_error_note) }
         }
-        save { ContentGate.text(text) { repository.addFollowupNote(followup.id, it) } }
+        _state.update { it.copy(isSaving = true, error = null) }
+        viewModelScope.launch { handle(changeStatus.addNote(followup.id, text)) }
+    }
+
+    private fun handle(change: FollowUpChange) {
+        when (change) {
+            is FollowUpChange.Done -> show(change.followup, keepInputs = false)
+            is FollowUpChange.InvalidTransition -> fail(R.string.followup_error_transition)
+            FollowUpChange.InvalidReviewDays -> fail(R.string.followup_error_days)
+            is FollowUpChange.Failed -> fail(R.string.followup_error_network)
+            is FollowUpChange.NoteNotPublished -> fail(
+                if (change.verdict is ModerationVerdict.Rejected) {
+                    R.string.moderation_content_not_allowed
+                } else {
+                    R.string.moderation_not_validated
+                }
+            )
+        }
     }
 
     private fun save(call: suspend () -> AppResult<Followup>) {

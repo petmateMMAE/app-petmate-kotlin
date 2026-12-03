@@ -62,7 +62,7 @@ Progreso: **4 / 11 tareas** (4 verificadas; 3 sin marcar: implementadas, falta p
   - Verificación: `./gradlew test` con doble del contrato.
   - Archivos: `domain/repository/FollowUpRepository.kt`
 
-- [ ] **T-005** — Cambio de estado con validación y moderación
+- [x] **T-005** — Cambio de estado con validación y moderación
   - Depende de: T-004, T-002 · _Q-03 resuelta el 01/12/2026_
   - Aceptación: `ChangeFollowUpStatusUseCase` rechaza transiciones inválidas
     antes de llamar a la red; modera la nota por el punto de 004; una nota
@@ -71,6 +71,7 @@ Progreso: **4 / 11 tareas** (4 verificadas; 3 sin marcar: implementadas, falta p
     nota rechazada (C-05, C-13).
   - Archivos: `domain/usecase/ChangeFollowUpStatusUseCase.kt`,
     `test/.../domain/usecase/ChangeFollowUpStatusUseCaseTest.kt`
+  - 03/12/2026: la nota se modera en `ChangeFollowUpStatusUseCase.addNote` con `ModerationGateway`; rechazada o sin revisar no se envía y la pantalla lo explica. `./gradlew testDebugUnitTest` en verde con transición inválida, nota aprobada, rechazada y sin revisar.
 
 > **Verificación F2:** transiciones inválidas no llegan a la red; notas
 > moderadas.
