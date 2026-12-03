@@ -329,6 +329,8 @@ jobs:
             tests: 'mx.petmate.app.ui.auth.RecoveryViewModelTest'
           - feature: recuperacion-de-acceso-backend
             tests: 'mx.petmate.app.data.repository.RecoveryRepositoryImplTest'
+          - feature: sin-endpoint-de-resumen-del-panel
+            tests: 'mx.petmate.app.data.remote.NoDashboardEndpointTest'
           - feature: matriz-mapa-e-inicio
             tests: 'mx.petmate.app.ui.home.HomeMatrixTest'
           - feature: formulario-negocio
