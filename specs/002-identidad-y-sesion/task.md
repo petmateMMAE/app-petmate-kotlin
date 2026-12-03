@@ -244,6 +244,7 @@ tareas de esta unidad.
   - Archivos: `ui/identity/verification/VerificationScreen.kt`,
     `ui/identity/verification/VerificationViewModel.kt`,
     `test/.../ui/identity/VerificationTest.kt`
+  - Revisada 03/12/2026, **sigue abierta y bloqueada**: depende de T-003, y el backend no tiene endpoints de verificación de correo ni de reenvío (el temporizador "del servidor" no existe). No se creó la pantalla ni se inventó el contrato.
 
 - [x] **T-014** — Pantalla de login
   - Cierre (02/12/2026): `LoginScreenTest` (emulador, 5 verdes, ViewModel y caso de uso reales con repositorio de prueba): credenciales válidas entran con el correo sin espacios; vacío no llama al servidor; Unauthorized y sin red muestran su mensaje y la pantalla sigue usable; con servidor lento el botón pasa a cargando de inmediato y no se manda dos veces. NO medido: los 300 ms exactos (el estado cambia en el mismo cuadro) ni que correo inexistente y clave mala den el mismo mensaje (eso lo decide el repositorio, cubierto en JVM).
