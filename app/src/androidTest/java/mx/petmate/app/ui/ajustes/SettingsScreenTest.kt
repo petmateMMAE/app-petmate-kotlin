@@ -7,6 +7,8 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import dagger.hilt.android.testing.HiltAndroidRule
+import dagger.hilt.android.testing.HiltAndroidTest
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flowOf
 import mx.petmate.app.R
@@ -27,6 +29,7 @@ import mx.petmate.app.ui.theme.PetMateEdelTheme
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
+import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -41,11 +44,18 @@ import org.junit.runner.RunWith
  * Lo de los dobles dentro de la prueba y no en una clase compartida es a proposito: `src/androidTest` no ve
  * `src/test/.../util`, y mockk no esta en el classpath instrumentado.
  */
+@HiltAndroidTest
 @RunWith(AndroidJUnit4::class)
 class SettingsScreenTest {
 
-    @get:Rule
+    @get:Rule(order = 0)
+    val hilt = HiltAndroidRule(this)
+
+    @get:Rule(order = 1)
     val compose = createComposeRule()
+
+    @Before
+    fun injectHilt() = hilt.inject()
 
     private val context = InstrumentationRegistry.getInstrumentation().targetContext
 

@@ -169,6 +169,9 @@ class SessionStoreTest {
         store.save(usuario, acceso, refresco)
 
         val archivo = File(context.filesDir.parentFile, "shared_prefs/$FILE_NAME.xml")
+        // SharedPreferences escribe a disco en segundo plano: se espera a que el archivo aparezca.
+        val limite = System.currentTimeMillis() + 3_000
+        while (archivo.length() <= 100 && System.currentTimeMillis() < limite) Thread.sleep(50)
         assertTrue("El archivo deberia tener datos cifrados dentro.", archivo.length() > 100)
         assertEquals("Y lo guardado debe poder recuperarse.", acceso, store.readAccessToken())
     }

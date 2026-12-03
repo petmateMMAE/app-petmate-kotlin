@@ -9,6 +9,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.runBlocking
 import mx.petmate.app.domain.push.NotificationCategory
 import mx.petmate.app.domain.push.NotificationPreferences
@@ -49,7 +50,8 @@ class NotificationPreferencesStoreDeviceTest {
     }
 
     private fun closeApp() {
-        scopes.forEach { it.cancel() }
+        // DataStore libera el archivo cuando su corrutina termina: hay que esperar el cierre, no solo pedirlo.
+        runBlocking { scopes.forEach { it.coroutineContext[Job]?.cancelAndJoin() } }
         scopes.clear()
     }
 
