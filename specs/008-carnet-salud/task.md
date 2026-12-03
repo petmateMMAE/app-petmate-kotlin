@@ -157,7 +157,7 @@ Puerta de calidad de toda tarea que toque código:
     `ui/health/WeightFormScreen.kt`,
     `test/.../ui/health/HealthFormsTest.kt`
 
-- [ ] **T-010** — Formularios de alergia y condición _(parcial: alta y edición probadas en `HealthFormsTest` el 02/12/2026; falta borrar, el repositorio no tiene `deleteAllergy`, y "desde cuándo" de la condición)_
+- [ ] **T-010** — Formularios de alergia y condición _(parcial: alta y edición probadas en `HealthFormsTest` el 02/12/2026; borrar verificado en vivo el 02/12/2026 contra el servidor desplegado (DELETE `allergies/delete/{id}`: 200 y luego 404; cliente, ViewModel y repositorio ya existían, con prueba en `PetCarnetViewModelTest`); falta solo "desde cuándo" de la condición)_
   - Depende de: T-001, T-007 · _Q-05 resuelta el 01/12/2026_
   - Aceptación: la alergia se marca como crítica y se muestra siempre; la
     condición indica si es crónica y desde cuándo; ambas se pueden editar y

@@ -410,6 +410,8 @@ jobs:
             tests: 'mx.petmate.app.ui.home.NextHealthCardTest'
           - feature: moderacion-sin-operacion
             tests: 'mx.petmate.app.data.moderation.NoOpModerationGatewayTest'
+          - feature: moderacion-remota-texto
+            tests: 'mx.petmate.app.data.moderation.RemoteModerationGatewayTest'
           - feature: presentador-notificaciones
             tests: 'mx.petmate.app.data.push.NotificationPresenterTest'
           - feature: conexion-backend-ajustes

@@ -102,15 +102,24 @@ Progreso: **3 / 13 tareas** (3 verificadas, al 27/11/2026)
   - Archivos: `domain/usecase/SendMessageUseCase.kt`,
     `test/.../domain/usecase/SendMessageUseCaseTest.kt`
 
-- [ ] **T-007** — Leídos y contador
+- [x] **T-007** — Leídos y contador _(reescrita al diseño real, 02/12/2026)_
   - Depende de: T-005
-  - Aceptación: `MarkAsReadUseCase` marca leídos al abrir la conversación y
-    actualiza el contador; **el contador tiene un solo origen**, consumido
-    también por el panel de 012 (RT-04).
-  - Verificación: `./gradlew test` comprobando el contador antes y después
-    (C-06) y una prueba comparativa con el valor que lee 012 (C-07).
-  - Archivos: `domain/usecase/MarkAsReadUseCase.kt`,
-    `domain/usecase/ObserveConversationUseCase.kt`, `test/.../domain/usecase/`
+  - Aceptación: al abrir la conversación `ChatViewModel` llama a
+    `ChatRepository.markAsRead(conversationId, hastaElUltimoAjeno)` una sola vez
+    por mensaje nuevo y el contador baja con la respuesta del servidor; **el
+    contador de la app tiene un solo origen**: `ChatRepository`
+    (`observeUnread`, `observeUnreadCount`), que consumen `UnreadViewModel` y la
+    insignia. No existen `MarkAsReadUseCase` ni `ObserveConversationUseCase`: se
+    descartaron porque solo envolvían una llamada del repositorio (YAGNI).
+  - Verificación: `./gradlew test` (`ChatViewModelTest`, `UnreadViewModelTest`,
+    `ChatRepositoryImplTest`).
+  - Archivos: `ui/chat/ChatViewModel.kt`, `ui/chat/UnreadBadge.kt`,
+    `data/repository/ChatRepositoryImpl.kt`
+  - Hecho (02/12/2026): marcar leído y contador cubiertos por las pruebas de
+    arriba. **Límite honesto:** el panel de 012 todavía NO lee este contador:
+    `DashboardRepositoryImpl` guarda `unreadMessages = 0` mientras Q-01/Q-05 de
+    012 sigan abiertas. La parte "consumido también por el panel" (C-07) pasa a
+    la tarea de 012 que conecte las alertas de seguimiento; no se da por cerrada aquí.
 
 > **Verificación F3:** envío con y sin red, sin duplicados; contador único.
 

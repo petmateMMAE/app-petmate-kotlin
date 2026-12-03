@@ -40,14 +40,21 @@ Progreso: **2 / 12 tareas** (2 verificadas, al 27/11/2026)
   - Archivos: `domain/repository/SettingsRepository.kt`,
     `domain/repository/AccountRepository.kt`
 
-- [ ] **T-003** — Caso de uso de preferencia
+- [x] **T-003** — Cambio de preferencia _(reescrita al diseño real, 02/12/2026)_
   - Depende de: T-002 · _Q-04 resuelta el 01/12/2026_
-  - Aceptación: `UpdateNotificationPreferenceUseCase` cambia una categoría y
-    **rechaza apagar la de seguridad**; el estado refleja la respuesta del
-    servidor, no el toque del usuario (D-07).
-  - Verificación: `./gradlew test` con intento de apagar seguridad (C-03).
-  - Archivos: `domain/usecase/UpdateNotificationPreferenceUseCase.kt`,
-    `test/.../domain/usecase/`
+  - Aceptación: `SettingsRepository.setNotification` cambia una categoría
+    (guarda en el teléfono y lo manda al servidor con `PreferencesSync`);
+    **apagar seguridad se ignora** en `SettingsViewModel.toggle` y el
+    repositorio la mantiene encendida; la pantalla muestra lo que emite el
+    `Flow` guardado, no el toque del usuario (D-07). No existe
+    `UpdateNotificationPreferenceUseCase`: se descartó por ser un envoltorio de
+    una línea sobre el repositorio (YAGNI).
+  - Verificación: `./gradlew test` (`SettingsViewModelTest`,
+    `SettingsRepositoryImplTest`: «seguridad sigue encendida aunque se pida
+    apagarla», «si falla el servidor sigue guardada en el teléfono»).
+  - Archivos: `data/repository/SettingsRepositoryImpl.kt`,
+    `ui/ajustes/SettingsViewModel.kt`
+  - Hecho (02/12/2026): criterio reescrito al código existente y cubierto por las pruebas citadas.
 
 > **Verificación F1:** categorías importadas; seguridad no se apaga.
 

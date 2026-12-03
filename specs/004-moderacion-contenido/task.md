@@ -68,6 +68,13 @@ Los componentes de 001 se citan como `001/K-xx` y los de 002 como `002/ID-xx`.
     `test/.../data/moderation/remote/ModerationContractTest.kt`
   - Nota: **no se inventan rutas ni campos**. Si Q-01 sigue abierta, la tarea
     no se ejecuta.
+  - Avance (02/12/2026): **texto hecho y verificado**. Backend: `POST /api/v1/moderation/check-text`
+    (Azure AI Content Safety, desplegado; responde solo `{ "approved": bool }`, 503 si está apagada).
+    App: `ModerationApiService` + `RemoteModerationGateway` (reemplaza a `NoOpModerationGateway` en
+    `ModerationModule`), 4 pruebas con servidor local en `RemoteModerationGatewayTest`; sin llaves de Azure
+    en la app. Verificado en vivo: texto inocuo → `approved: true`, amenaza → `false`. **Falta** imagen y
+    video: el backend no tiene ruta (el cuerpo máximo es 16 KB y hay que definir tamaño y formato, Q-03);
+    mientras, `moderateImage`/`moderateVideo` devuelven `NotValidated` (fail-closed). Por eso sigue abierta.
 
 - [x] **T-003** — Veredicto, errores y mensaje único _(27/11/2026)_
   - Depende de: T-002, 001/T-008, 001/T-013
