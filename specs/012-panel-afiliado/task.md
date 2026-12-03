@@ -34,7 +34,7 @@ Progreso: **8 / 13 tareas** (6 verificadas; 2 implementadas, por verificar; 2 si
   - Verificación: `./gradlew test` con doble del contrato.
   - Archivos: `domain/repository/DashboardRepository.kt`
 
-- [ ] **T-003** — Clasificación de alertas por fecha
+- [x] **T-003** — Clasificación de alertas por fecha
   - Depende de: T-001
   - ~~Bloqueada por: **Q-02** (umbral configurable)~~ · **Q-02 resuelta el 01/12/2026**: fijo en
     14 días, el mismo umbral que 010, no configurable. Una sola constante compartida.
@@ -47,6 +47,7 @@ Progreso: **8 / 13 tareas** (6 verificadas; 2 implementadas, por verificar; 2 si
     (C-03, C-04, C-05).
   - Archivos: `domain/usecase/ClassifyAlertUseCase.kt`,
     `test/.../domain/usecase/ClassifyAlertUseCaseTest.kt`
+  - 03/12/2026: cumplido por `ClassifyReviewDateUseCase` y `DueThresholds`, compartidos con 008 y 010; `ClassifyReviewDateUseCaseTest` cubre vencida, 3, 4, 14 y 15 días con reloj inyectado. No se creó un `ClassifyAlertUseCase` duplicado.
 
 - [x] **T-004** — Casos de uso del panel y del filtro por día
   - Depende de: T-002, T-003
