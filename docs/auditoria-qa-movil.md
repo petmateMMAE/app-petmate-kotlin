@@ -1,7 +1,7 @@
 # Auditoría QA — App móvil PetMate (Android)
 
 > Respuestas a la sección 2 y 3 del documento **Prompts de evaluación v2 (18/nov/2026)**.
-> Medido el 03/12/2026 sobre el commit 234afc3 (CI verde en `d721f1c`). La parte del backend está en `docs/quality/auditoria-qa-backend.md` del repositorio del backend.
+> Medido el 03/12/2026 sobre la rama `integra-pr` (CI verde en `d721f1c`; el de los commits posteriores se confirma en GitHub Actions). La parte del backend está en `docs/quality/auditoria-qa-backend.md` del repositorio del backend.
 > Donde el dato es una estimación o no se comprobó, se dice.
 
 ## 1. Seguridad
@@ -10,7 +10,7 @@
 |---|---|
 | Porcentaje de seguridad (DevSecOps) | **Estimación: 80–85 %.** Es un juicio, no una medición. Sube por pipeline con secretos, SAST, dependencias, SBOM y Trivy bloqueantes; baja por lo que sigue abajo |
 | OWASP Top 10 / Mobile Top 10 | **Cumple en lo revisado, sin certificación.** Auditoría de seguridad del 03/12/2026: **0 críticos, 0 altos**, 1 media, 1 media/baja y 4 bajas (ver abajo) |
-| Vulnerabilidades críticas | **Ninguna abierta.** Sin secretos en el historial (212 commits, todas las ramas; gitleaks en CI). Hallazgos abiertos: cuenta demo con correo y contraseña literales dentro del APK de release (media); el job `release-build` corre en PR de ramas del mismo repo con acceso a los secretos de firma (media/baja); acciones de CI fijadas por etiqueta y no por SHA; 4 versiones literales en el catálogo; `security-crypto` en alfa; esquema `petmate://` sin verificar |
+| Vulnerabilidades críticas | **Ninguna abierta.** Sin secretos en el historial (212 commits, todas las ramas; gitleaks en CI). **Cerrados el 03/12/2026:** el job `release-build` ya no recibe los secretos de firma en pull requests; las 4 versiones literales del catálogo pasaron a `version.ref`. **Abiertos:** cuenta demo con correo y contraseña literales dentro del APK de release (media; la pantalla que la ofrece está apagada por defecto en release con `SHOW_DEMO_ACCOUNT=false`, pero las constantes siguen en el código; pendiente decidir si se mueve a `src/debug`); acciones de CI fijadas por etiqueta y no por SHA; `security-crypto` en alfa; esquema `petmate://` sin verificar (mitigado por validación estricta) |
 | ¿Nivel banca / fintech? | **No.** Sin certificación, sin certificate pinning (decisión documentada), sin detección de root, sin segundo factor, sin auditoría externa de penetración |
 | Herramientas en CI | gitleaks, CodeQL, mobsfscan (SAST móvil), análisis de dependencias, SBOM, Trivy, ktlint, detekt, Kover (cobertura por capa), `check-quality-gate`, `check-test-matrix`; un job de pruebas por clase (158 jobs en la corrida de referencia) |
 | Herramientas en CD | Compilación `release` minificada (`isMinifyEnabled`, `isShrinkResources`, sin depuración), verificación con apkanalyzer, firma con secretos del repositorio, entrega a GitHub Release, prueba de humo. **Subida a Google Play: pendiente** (falta la llave de subida) |

@@ -896,14 +896,15 @@ jobs:
           esac
 
       # La llave de subida sale de secretos del repositorio; nunca se versiona (constitution.md P6).
+      # En pull_request los secretos llegan vacios: el codigo de una rama no debe poder leer la llave de firma.
       # Sin esos secretos el APK y el AAB salen sin firmar (sirven para revisar, no para Play).
       - name: Llave de firma
         id: signing
         env:
-          KEYSTORE_B64: ${{ secrets.PETMATE_KEYSTORE_BASE64 }}
-          STORE_PASSWORD: ${{ secrets.PETMATE_STORE_PASSWORD }}
-          KEY_ALIAS: ${{ secrets.PETMATE_KEY_ALIAS }}
-          KEY_PASSWORD: ${{ secrets.PETMATE_KEY_PASSWORD }}
+          KEYSTORE_B64: ${{ github.event_name != 'pull_request' && secrets.PETMATE_KEYSTORE_BASE64 || '' }}
+          STORE_PASSWORD: ${{ github.event_name != 'pull_request' && secrets.PETMATE_STORE_PASSWORD || '' }}
+          KEY_ALIAS: ${{ github.event_name != 'pull_request' && secrets.PETMATE_KEY_ALIAS || '' }}
+          KEY_PASSWORD: ${{ github.event_name != 'pull_request' && secrets.PETMATE_KEY_PASSWORD || '' }}
         run: |
           if [ -n "$KEYSTORE_B64" ] && [ -n "$STORE_PASSWORD" ] && [ -n "$KEY_ALIAS" ] && [ -n "$KEY_PASSWORD" ]; then
             echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/upload.jks"
