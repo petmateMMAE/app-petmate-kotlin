@@ -571,6 +571,32 @@ jobs:
             tests: 'mx.petmate.app.domain.usecase.ValidateConsultationUseCaseTest'
           - feature: enlaces-profundos-push
             tests: 'mx.petmate.app.ui.navigation.PushDeepLinksTest'
+          - feature: enrutador-de-mascotas
+            tests: 'mx.petmate.app.data.repository.PetRepositoryRouterTest'
+          - feature: repositorio-de-fotos
+            tests: 'mx.petmate.app.data.repository.PhotoRepositoryImplTest'
+          - feature: vm-chat-view-model
+            tests: 'mx.petmate.app.ui.chat.ChatViewModelTest'
+          - feature: vm-unread-view-model
+            tests: 'mx.petmate.app.ui.chat.UnreadViewModelTest'
+          - feature: vm-photo-picker-view-model
+            tests: 'mx.petmate.app.ui.components.PhotoPickerViewModelTest'
+          - feature: vm-push-notice-view-model
+            tests: 'mx.petmate.app.ui.components.PushNoticeViewModelTest'
+          - feature: vm-sync-status-view-model
+            tests: 'mx.petmate.app.ui.components.SyncStatusViewModelTest'
+          - feature: vm-consultation-view-model-errors
+            tests: 'mx.petmate.app.ui.consulta.ConsultationViewModelErrorsTest'
+          - feature: vm-delete-account-view-model-errors
+            tests: 'mx.petmate.app.ui.home.DeleteAccountViewModelErrorsTest'
+          - feature: vm-assistant-view-model
+            tests: 'mx.petmate.app.ui.ia.AssistantViewModelTest'
+          - feature: vm-pet-photo-view-model
+            tests: 'mx.petmate.app.ui.pets.PetPhotoViewModelTest'
+          - feature: vm-reminders-view-model
+            tests: 'mx.petmate.app.ui.reminders.RemindersViewModelTest'
+          - feature: vm-share-qr-view-model
+            tests: 'mx.petmate.app.ui.sharing.ShareQrViewModelTest'
           # Textos del formulario de negocio en strings.xml, no escritos a mano (011/T-010).
           - feature: textos-formulario-negocio
             tests: 'mx.petmate.app.ui.business.BusinessFormTextsTest'
