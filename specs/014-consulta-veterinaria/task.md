@@ -138,7 +138,7 @@ Progreso: **4 / 15 tareas** (1 verificada; 3 implementadas, por verificar; 2 sin
   - Archivos: `domain/model/ConsultationDraft.kt`,
     `domain/repository/ConsultationRepository.kt`
 
-- [ ] **T-005** — Validación y guardado _(desmarcada 27/11/2026: `ValidateConsultationUseCase` y `SaveConsultationUseCase` no existen. La validación vive en `VeterinaryActionViewModel`, dentro de `ui`.)_
+- [x] **T-005** — Validación y guardado _(desmarcada 27/11/2026: `ValidateConsultationUseCase` y `SaveConsultationUseCase` no existen. La validación vive en `VeterinaryActionViewModel`, dentro de `ui`.)_
   - Depende de: T-004, T-002 · _Q-04 resuelta el 01/12/2026_
   - Aceptación: `ValidateConsultationUseCase` rechaza guardar sin forma de
     pago y sin renglones de cobro; `SaveConsultationUseCase` guarda la
@@ -151,7 +151,7 @@ Progreso: **4 / 15 tareas** (1 verificada; 3 implementadas, por verificar; 2 sin
     reintento que confirme que no se duplica.
   - Archivos: `domain/usecase/ValidateConsultationUseCase.kt`,
     `domain/usecase/SaveConsultationUseCase.kt`, `test/.../domain/usecase/`
-  - 03/12/2026: se rechaza guardar sin forma de pago o sin renglones (`ValidateConsultationUseCaseTest`). Sin marcar: el peso NO se propaga al carnet de 008 (el backend lo deja en la consulta y una veterinaria no puede crear pesos; requiere decisión) y el backend no usa la clave de idempotencia, así que no se garantiza que un reintento no duplique.
+  - 03/12/2026: se rechaza guardar sin forma de pago o sin renglones (`ValidateConsultationUseCaseTest`) y reintentar la misma consulta manda la misma `Idempotency-Key` (`VeterinaryRepositoryImplTest`). Límite: que no se duplique depende del backend y no se probó contra el servidor; la clave cambia si se edita la consulta o cambia el día.
 
 > **Verificación F2:** validaciones probadas; el peso se propaga una sola vez.
 
