@@ -83,6 +83,7 @@ object MapScreenTags {
     const val ERROR = "map_state_error"
     const val EMPTY = "map_state_empty"
     const val NO_LOCATION = "map_state_no_location"
+    const val STALE = "map_state_stale"
     const val BUSINESS_SHEET = "map_business_sheet"
 
     /** Filtro de un tipo de negocio. */
@@ -243,6 +244,16 @@ internal fun MapContent(
                         iconTint = MaterialTheme.petMateColors.brandText,
                         title = stringResource(R.string.map_empty_title),
                         body = stringResource(R.string.map_empty_body)
+                    )
+                    uiState.isStale -> MessageBanner(
+                        modifier = Modifier.testTag(MapScreenTags.STALE),
+                        icon = R.drawable.ic_pm_alert,
+                        iconBackground = MaterialTheme.petMateColors.sunSoft,
+                        iconTint = MaterialTheme.petMateColors.sunInk,
+                        title = stringResource(R.string.map_stale_title),
+                        body = stringResource(R.string.map_stale_body),
+                        action = stringResource(R.string.action_retry),
+                        onActionClick = onRetryClick
                     )
                     !uiState.isLocationAvailable -> MessageBanner(
                         modifier = Modifier.testTag(MapScreenTags.NO_LOCATION),

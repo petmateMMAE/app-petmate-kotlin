@@ -55,6 +55,7 @@ data class MapBusiness(
  * - Cargando: [isLoading] con el mapa de fondo y los marcadores ocultos.
  * - Vacio: sin error, sin carga y sin negocios visibles (A-10).
  * - Error: [error] distinto de null, con opcion de reintentar (A-10).
+ * - Desactualizado: [isStale], con los negocios de la ultima consulta buena y opcion de reintentar.
  */
 data class MapUiState(
     val isLoading: Boolean = false,
@@ -66,7 +67,9 @@ data class MapUiState(
     val isLocationAvailable: Boolean = true,
     val isHelpVisible: Boolean = false,
     val remindersCount: Int = 0,
-    val error: UiText? = null
+    val error: UiText? = null,
+    /** true si la red falló y se muestra la copia guardada del directorio (T-004 y T-008, C-10). */
+    val isStale: Boolean = false
 ) {
     val visibleBusinesses: List<MapBusiness> =
         businesses.filter { business ->

@@ -109,6 +109,8 @@
     <string name="map_empty_title">No encontramos negocios aquí.</string>
     <string name="map_empty_body">Prueba con otros filtros o busca con otro nombre.</string>
     <string name="map_error">No pudimos cargar los negocios.</string>
+    <string name="map_stale_title">Puede estar desactualizado.</string>
+    <string name="map_stale_body">Sin conexión: mostramos los negocios de tu última consulta.</string>
     <string name="map_open_now">Abierto ahora</string>
     <string name="map_closed">Cerrado</string>
     <string name="map_closes_at">Cierra a las %1$s</string>

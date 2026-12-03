@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import java.util.Locale
 import javax.inject.Inject
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -36,6 +37,7 @@ class MapViewModel @Inject constructor(private val businesses: BusinessRepositor
     val center: StateFlow<Pair<Double, Double>> = _center.asStateFlow()
 
     private var isGuest = false
+    private var loadJob: Job? = null
 
     init {
         viewModelScope.launch {
@@ -92,14 +94,22 @@ class MapViewModel @Inject constructor(private val businesses: BusinessRepositor
     private fun load() {
         if (isGuest) return
         val (lat, lng) = _center.value
-        _state.update { it.copy(isLoading = true, error = null) }
-        viewModelScope.launch {
-            when (val result = businesses.getNearby(lat, lng)) {
-                is AppResult.Success -> _state.update {
-                    it.copy(isLoading = false, businesses = result.data.mapNotNull { b -> b.toMapBusiness() })
-                }
-                is AppResult.Failure -> _state.update {
-                    it.copy(isLoading = false, error = UiText.Resource(R.string.map_error))
+        _state.update { it.copy(isLoading = true, error = null, isStale = false) }
+        // Una consulta nueva (otro centro, reintento) cancela la anterior: no se pisan los resultados.
+        loadJob?.cancel()
+        loadJob = viewModelScope.launch {
+            businesses.observeNearby(lat, lng).collect { result ->
+                when (result) {
+                    is AppResult.Success -> _state.update {
+                        it.copy(
+                            isLoading = false,
+                            isStale = result.data.isStale,
+                            businesses = result.data.businesses.mapNotNull { b -> b.toMapBusiness() }
+                        )
+                    }
+                    is AppResult.Failure -> _state.update {
+                        it.copy(isLoading = false, error = UiText.Resource(R.string.map_error))
+                    }
                 }
             }
         }

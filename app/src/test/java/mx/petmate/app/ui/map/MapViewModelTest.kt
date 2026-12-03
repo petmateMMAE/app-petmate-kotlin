@@ -124,6 +124,33 @@ class MapViewModelTest {
     }
 
     @Test
+    fun `con la copia guardada por falla de red el mapa marca desactualizado y conserva los negocios`() =
+        runTest(mainDispatcher.dispatcher) {
+            businesses.cercanos = AppResult.Success(listOf(conNegocio()))
+            businesses.desactualizado = true
+            val vm = conSesion()
+            advanceUntilIdle()
+
+            assertTrue(vm.state.value.isStale)
+            assertEquals(1, vm.state.value.businesses.size)
+            assertNull(vm.state.value.error)
+        }
+
+    @Test
+    fun `reintentar con red vuelve a quitar la marca de desactualizado`() = runTest(mainDispatcher.dispatcher) {
+        businesses.cercanos = AppResult.Success(listOf(conNegocio()))
+        businesses.desactualizado = true
+        val vm = conSesion()
+        advanceUntilIdle()
+
+        businesses.desactualizado = false
+        vm.retry()
+        advanceUntilIdle()
+
+        assertFalse(vm.state.value.isStale)
+    }
+
+    @Test
     fun `un negocio sin coordenadas se descarta en lugar de pintarse en el centro`() =
         runTest(mainDispatcher.dispatcher) {
             // get-nearby no siempre trae lat y lng (pm-111). Pintarlo en 0,0 lo mandaria al golfo

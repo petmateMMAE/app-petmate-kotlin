@@ -165,7 +165,7 @@ Puerta de calidad de toda tarea que toque código:
 
 ## Fase F4 — Pantalla de inicio
 
-- [ ] **T-008** — Pantalla de inicio con mapa y filtros _(implementada, falta prueba instrumentada)_
+- [x] **T-008** — Pantalla de inicio con mapa y filtros _(verificada 03/12/2026: `MapContentTest` 23/23 en emulador `Medium_Phone` y `MapViewModelTest` en JVM)_
   - Depende de: T-005, T-006, 001/T-020 · Bloqueada por: **Q-03**
   - Aceptación: tras el login la pantalla de inicio es el mapa; cada negocio
     aparece con el icono de su tipo; los filtros por tipo muestran solo los
@@ -182,6 +182,16 @@ Puerta de calidad de toda tarea que toque código:
     desactualizado» no existe.** No hay ni `stale` ni `desactualizado` en
     `ui/map/` ni en el modelo, así que no es un hueco de pruebas sino de
     alcance. Marcar esta tarea requiere implementarlo primero.
+  - **Cerrada el 03/12/2026.** `MapViewModel` consume `observeNearby` (T-004) y `MapUiState.isStale`
+    pinta el aviso `MapScreenTags.STALE` («Puede estar desactualizado», con Reintentar) **sin quitar
+    los marcadores**. Icono y color por tipo, contra `PetMate_App.html` (`TYPE`): Veterinary = cruz
+    `#1A8F5A`, Store = bolsa `#2F74E0`, Grooming = tijeras `#D63E93`; ya estaban en `style()` y
+    ahora una prueba instrumentada los fija. Una consulta nueva cancela la anterior (`loadJob`).
+  - **Límite honesto:** la prueba de icono/color compara los valores de `style()` dentro de una
+    composición con el tema; **no** captura píxeles del marcador. El aviso «desactualizado» llega a
+    la pantalla vía el doble del repositorio; el vencimiento real y el fallo de red se prueban
+    aparte, en `BusinessRepositoryImplTest` (T-004). Prioridad de banners: error > tarjeta >
+    vacío > desactualizado > sin ubicación; solo se ve uno a la vez.
 
 - [ ] **T-009** — Carrusel y tarjeta resumida del negocio _(implementada, falta prueba instrumentada)_
   - Depende de: T-008 · Bloqueada por: **Q-04**
