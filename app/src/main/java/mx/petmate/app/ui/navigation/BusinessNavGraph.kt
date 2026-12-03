@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavHostController
@@ -29,6 +30,7 @@ import mx.petmate.app.ui.home.DeleteAccountScreen
 import mx.petmate.app.ui.home.HomeScreen
 import mx.petmate.app.ui.home.LegalScreen
 import mx.petmate.app.ui.home.ProfileActions
+import mx.petmate.app.ui.panel.LocalUnreadMessages
 
 /**
  * Modo negocio (el vendedor): Panel, Escanear, Atendidas y Perfil.
@@ -66,14 +68,16 @@ private fun BusinessHost(
 ) {
     NavHost(navController = navController, startDestination = Route.BIZ_PANEL, modifier = modifier) {
         composable(Route.BIZ_PANEL) {
-            BusinessPanelScreen(
-                viewModel = hiltViewModel(),
-                onEditClick = { navController.navigate(Route.BIZ_EDIT) },
-                onServicesClick = { navController.navigate(Route.BIZ_SERVICES) },
-                onScanClick = { navController.openBusinessTab(BusinessTab.Scanner) },
-                onAttendedClick = { navController.openBusinessTab(BusinessTab.Attended) },
-                bottomBar = { bar(BusinessTab.Panel) }
-            )
+            CompositionLocalProvider(LocalUnreadMessages provides unreadTotal()) {
+                BusinessPanelScreen(
+                    viewModel = hiltViewModel(),
+                    onEditClick = { navController.navigate(Route.BIZ_EDIT) },
+                    onServicesClick = { navController.navigate(Route.BIZ_SERVICES) },
+                    onScanClick = { navController.openBusinessTab(BusinessTab.Scanner) },
+                    onAttendedClick = { navController.openBusinessTab(BusinessTab.Attended) },
+                    bottomBar = { bar(BusinessTab.Panel) }
+                )
+            }
         }
         composable(Route.BIZ_SCANNER) {
             ScannerScreen(viewModel = hiltViewModel(), bottomBar = { bar(BusinessTab.Scanner) })
