@@ -83,6 +83,7 @@ Progreso: **1 / 9 tareas** (1 verificada, al 26/11/2026)
     comparación de tamaños (C-13).
   - Archivos: `memoria.md`, `app/build.gradle.kts`
   - 03/12/2026: release sin firmar, sin modelo (e1390e4) -> con modelo: AAB 7 651 056 -> 18 236 120 bytes (+10,6 MB, cuatro ABI); APK universal 4 121 258 -> 24 256 117 bytes (+20,1 MB). Por telefono arm64 desde Play: modelo (4,4 MB) y libreria (1,4 MB) comprimidos, unos 5,8 MB de descarga y 8,8 MB instalados. Cumple el tope de 15 MB distribuyendo AAB; no se implementa descarga bajo demanda. Un APK universal si lo excede.
+  - 03/12/2026: con LiteRT 1.4.2 (reemplaza la medida anterior), release sin firmar, sin modelo -> con modelo: AAB 7 651 056 -> 20 328 816 bytes (+12,7 MB, cuatro ABI); APK universal 4 121 258 -> 29 607 493 bytes (+25,5 MB). Por telefono arm64 desde Play: unos 6,3 MB de descarga y 9,9 MB instalados (modelo y libreria). Cumple el tope de 15 MB distribuyendo AAB; un APK universal lo excede.
 
 > **Verificación F2:** el modelo responde, no usa red y cabe en el presupuesto
 > de tamaño.

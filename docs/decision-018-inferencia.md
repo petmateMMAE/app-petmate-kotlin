@@ -35,7 +35,8 @@ Agregar `org.tensorflow:tensorflow-lite` (y `tensorflow-lite-support` solo si ha
 | Entrenamiento | ImageNet-1K. **Riesgo abierto:** las condiciones de acceso a ImageNet son de investigación no comercial; validar antes de un uso comercial |
 | Razas | 118 de perro y 3 de gato (persa, siamés, mau egipcio). Con otros gatos el resultado esperado es "no identificada" |
 | Etiquetas | `labels.txt` del mismo repositorio, traducidas en `res/values/breeds.xml` (traducción propia, sin revisar) |
-| Librería | `org.tensorflow:tensorflow-lite:2.16.1` |
+| Librería | `com.google.ai.edge.litert:litert:1.4.2` (Apache 2.0) |
 
-**Bloqueo para Google Play:** `libtensorflowlite_jni.so` de 2.16.1 está alineada a 4 KB y Play exige páginas
-de 16 KB. La sucesora `com.google.ai.edge.litert:litert` usa la misma API, pero cambiarla requiere autorización.
+**Cambio de librería (03/12/2026, autorizado por el responsable):** `org.tensorflow:tensorflow-lite:2.16.1` traía
+la librería nativa alineada a 4 KB y Play exige 16 KB. Con LiteRT 1.4.2, su sucesora, las librerías de arm64-v8a
+y x86_64 del APK release quedan alineadas a 16 KB. La API sigue siendo `org.tensorflow.lite`; no cambió el código.
