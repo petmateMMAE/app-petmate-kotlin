@@ -59,6 +59,7 @@ import mx.petmate.app.ui.ficha.AllergyLine
 import mx.petmate.app.ui.map.rememberMapCommands
 import mx.petmate.app.ui.panel.AttendedPetList
 import mx.petmate.app.ui.panel.BusinessHeader
+import mx.petmate.app.ui.panel.LocalUnreadMessages
 import mx.petmate.app.ui.pets.PetBottomAction
 import mx.petmate.app.ui.pets.PetConfirmDialog
 import mx.petmate.app.ui.pets.PetEmptyState
@@ -98,7 +99,7 @@ fun BusinessPanelScreen(
                 name = b?.name ?: stringResource(R.string.dashboard_header_business_fallback),
                 kinds = listOf(kind),
                 photoUrl = null,
-                summary = DashboardSummary(),
+                summary = DashboardSummary(unreadMessages = LocalUnreadMessages.current),
                 subtitle = b?.let { scheduleSummary(it.schedule) }
             )
             Column(modifier = Modifier.padding(horizontal = 18.dp)) {
