@@ -299,13 +299,24 @@ Puerta de calidad de toda tarea que toque código:
   - Archivos: `data/demo/DemoDataProvider.kt`, `di/DemoModule.kt`,
     `test/.../data/demo/DemoModeTest.kt`
 
-- [ ] **T-013** — Matriz de pruebas del mapa e inicio
+- [x] **T-013** — Matriz de pruebas del mapa e inicio _(verificada 03/12/2026: 9 pruebas JVM en `HomeMatrixTest`, registrada en la matriz del pipeline)_
   - Depende de: T-009, T-010, T-011, T-012
   - Aceptación: una suite cubre arranque en el mapa, marcadores por tipo,
     filtros, carrusel sincronizado, tarjeta de salud con tres fechas, ubicación
     denegada, caché sin red, caché vacía y demo sin escrituras.
   - Verificación: `./gradlew test` (C-01…C-14).
-  - Archivos: `test/.../home/HomeMatrixTest.kt`
+  - Archivos: `test/.../ui/home/HomeMatrixTest.kt` (la ruta real es `ui/home`), `.github/workflows/pipeline.yml`
+  - **Hecho (03/12/2026):** nueve escenarios, uno por prueba, con `MapViewModel` + `BusinessRepositoryImpl`
+    + `BusinessCache` reales y solo la API simulada (mockk): arranque (C-01), marcadores por tipo
+    (C-02), filtros (C-03), selección única (C-04/C-05), tarjeta de salud con tres fechas (C-06/C-07),
+    ubicación denegada (C-08), caché sin red (C-10), caché vacía con reintento (C-11) y demo con
+    cero peticiones (C-12). C-09 y C-13 ya los cubren `NoPermissionsAtStartupTest` y `NextHealthCardUiTest`.
+  - **Límites honestos:** (1) C-01 se comprueba **leyendo el grafo** (`startDestination = Route.MAP`),
+    como `NoPermissionsAtStartupTest`; la prueba de navegación real con sesión es `SessionGateTest`
+    (instrumentada) y no se corrió en esta tarea. (2) «Carrusel sincronizado» aquí es la selección única
+    del `ViewModel`; el deslizar de verdad es `MapCarouselTest` (emulador). (3) «Demo sin escrituras»
+    del mapa es **cero peticiones** al directorio; las mascotas del demo las cubre `PetRepositoryRouterTest`.
+    No existe el `DemoModeTest` que cita T-012: el demo se verifica con esas dos pruebas.
 
 - [ ] **T-014** — Cierre de la unidad
   - Depende de: T-007, T-013
