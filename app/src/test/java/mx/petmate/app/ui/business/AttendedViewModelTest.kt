@@ -110,4 +110,16 @@ class AttendedViewModelTest {
         assertEquals("month", vm.state.value.period)
         assertTrue(vm.state.value.loading)
     }
+
+    @Test
+    fun `elegir un dia pide la semana y deja el dia elegido`() = runTest(mainDispatcher.dispatcher) {
+        val vm = AttendedViewModel(repository)
+        advanceUntilIdle()
+
+        vm.showDay("2026-12-01")
+        advanceUntilIdle()
+
+        assertEquals("week", repository.ultimoPeriodo)
+        assertEquals("2026-12-01", vm.state.value.day)
+    }
 }

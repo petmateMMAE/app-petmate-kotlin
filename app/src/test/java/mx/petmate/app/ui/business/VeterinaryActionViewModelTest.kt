@@ -363,4 +363,11 @@ class VeterinaryActionViewModelTest {
         assertNull(viewModel.state.value.error)
         assertTrue(viewModel.state.value.fieldErrors.isEmpty())
     }
+
+    @Test
+    fun `una desparasitacion con fecha futura no se aplica`() {
+        viewModel.createDeworming("p-1", "Pipeta", "2099-01-01", DewormingType.External, null) {}
+
+        assertEquals(R.string.veterinary_error_applied_future, fieldRes("appliedOn"))
+    }
 }

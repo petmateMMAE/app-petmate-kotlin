@@ -369,4 +369,16 @@ class AffiliateViewModelTest {
         assertEquals("199", vm.state.value.services[1].price)
         assertEquals("350", vm.state.value.services[0].price)
     }
+
+    @Test
+    fun `quitar un servicio lo saca de la lista`() {
+        val vm = viewModel()
+        vm.onKind(BusinessKind.Veterinary)
+        val antes = vm.state.value.services.size
+
+        vm.removeService(0)
+
+        assertEquals(antes - 1, vm.state.value.services.size)
+        assertNull(vm.state.value.servicesError)
+    }
 }

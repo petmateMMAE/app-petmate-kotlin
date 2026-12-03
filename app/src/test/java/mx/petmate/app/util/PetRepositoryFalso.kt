@@ -162,6 +162,13 @@ class PetRepositoryFalso : PetRepository {
         return altaDeDesparasitacion
     }
 
+    var bajaDeAlergia: AppResult<Unit> = AppResult.Failure(AppError.Server(405))
+
+    override suspend fun deleteAllergy(id: String): AppResult<Unit> {
+        llamadas += "deleteAllergy"
+        return bajaDeAlergia
+    }
+
     override suspend fun deleteDeworming(id: String): AppResult<Unit> {
         llamadas += "deleteDeworming"
         desparasitacionesBorradas += id

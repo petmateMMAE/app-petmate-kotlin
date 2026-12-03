@@ -449,4 +449,21 @@ class PetCarnetViewModelTest {
     private companion object {
         const val PET_ID = "p-1"
     }
+
+    @Test
+    fun `borrar una alergia recarga el carnet y si falla avisa`() = runTest(mainDispatcher.dispatcher) {
+        conMascota()
+        repository.bajaDeAlergia = AppResult.Success(Unit)
+        val vm = viewModel()
+        val antes = repository.vecesQueSeLlamo("getCarnet")
+
+        vm.deleteAllergy("a-1")
+        advanceUntilIdle()
+        assertTrue(repository.vecesQueSeLlamo("getCarnet") > antes)
+
+        repository.bajaDeAlergia = AppResult.Failure(AppError.Server(405))
+        vm.deleteAllergy("a-1")
+        advanceUntilIdle()
+        assertNotNull(vm.uiState.value.message)
+    }
 }

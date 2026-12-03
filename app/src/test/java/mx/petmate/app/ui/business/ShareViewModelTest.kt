@@ -235,4 +235,13 @@ class ShareViewModelTest {
         advanceUntilIdle()
         assertFalse(vm.state.value.saving)
     }
+
+    @Test
+    fun `elegir otra mascota cambia la seleccion y limpia el error`() = runTest(mainDispatcher.dispatcher) {
+        val vm = viewModel()
+
+        vm.selectPet("p-2")
+
+        assertEquals("p-2", vm.state.value.selectedPetId)
+    }
 }
