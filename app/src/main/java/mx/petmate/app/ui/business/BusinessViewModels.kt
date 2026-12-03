@@ -474,18 +474,26 @@ class ScanViewModel @Inject constructor(private val repository: BusinessReposito
                     }
                 }
                 is AppResult.Failure -> _state.update {
-                    it.copy(
-                        resolving = false,
-                        error = when ((r.error as? AppError.Server)?.code) {
-                            403 ->
-                                "El dueño no ha compartido el historial con tu negocio, o ya venció. " +
-                                    "Pídele que genere el QR para compartir."
-                            404 ->
-                                "No encontramos ese código. Revisa que esté bien escrito o que el QR " +
-                                    "no se haya cambiado."
-                            else -> r.error.businessMessage()
-                        }
-                    )
+                    val code = (r.error as? AppError.Server)?.code
+                    val message = when (code) {
+                        403 ->
+                            "El dueño no ha compartido el historial con tu negocio, o ya venció. " +
+                                "Pídele que genere el QR para compartir."
+                        404 ->
+                            "No encontramos ese código. Revisa que esté bien escrito o que el QR " +
+                                "no se haya cambiado."
+                        else -> r.error.businessMessage()
+                    }
+                    // Si el servidor ya no autoriza (403/404) al refrescar, la ficha vieja se cierra (spec 013, G-07).
+                    if (it.ficha != null && (code == 403 || code == 404)) {
+                        ScanUiState(error = message)
+                    } else {
+                        it.copy(
+                            resolving = false,
+                            error = message,
+                            lastCode = if (it.ficha == null) null else it.lastCode
+                        )
+                    }
                 }
             }
         }

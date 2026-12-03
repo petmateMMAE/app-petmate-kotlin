@@ -174,7 +174,8 @@ Progreso: **6 / 12 tareas** (6 implementadas, por verificar; 4 sin marcar: imple
 
 ## Fase F6 — Cierre
 
-- [ ] **T-012** — Verificación de privacidad y cierre
+- [ ] **T-012** — Verificación de privacidad y cierre _(03/12/2026: revisión de seguridad hecha, 0 críticos/altos; falta la inspección en dispositivo)_
+  - **Avance (03/12/2026), sigue abierta:** revisión del agente `security` en `docs/revision-seguridad-013.md` (0 críticos, 0 altos). Corregidos `FLAG_SECURE` en la ficha y el cierre de la ficha si el refresco devuelve 403/404 (prueba en `ScanViewModelTest`). **Falta** lo que pide la verificación: inspeccionar el almacenamiento en un dispositivo tras cerrar la ficha (C-12) y buscar el token en el logcat de un escaneo completo (C-13).
   - Depende de: T-011
   - Aceptación: tras cerrar la ficha, **no queda contenido clínico en el
     almacenamiento del dispositivo**; el token no aparece en los registros de

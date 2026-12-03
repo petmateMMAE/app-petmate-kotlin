@@ -31,6 +31,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -636,6 +637,16 @@ internal fun ScannerContent(
 
 enum class FichaAction { None, Consult, Vaccine, Deworm }
 
+/** La ficha clinica no sale en capturas ni en la miniatura de "Recientes" (spec 013, revision de seguridad). */
+@Composable
+private fun SecureWindow() {
+    val window = (LocalContext.current as? android.app.Activity)?.window
+    androidx.compose.runtime.DisposableEffect(window) {
+        window?.addFlags(android.view.WindowManager.LayoutParams.FLAG_SECURE)
+        onDispose { window?.clearFlags(android.view.WindowManager.LayoutParams.FLAG_SECURE) }
+    }
+}
+
 @Composable
 fun FichaScreen(
     ficha: ScanFicha,
@@ -644,6 +655,7 @@ fun FichaScreen(
     onRefresh: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
+    SecureWindow()
     var action by rememberSaveable { mutableStateOf(FichaAction.None) }
     // Consulta recien guardada cuyo seguimiento se ofrece abrir (spec 015, R-01).
     var followUpFor by rememberSaveable { mutableStateOf<String?>(null) }

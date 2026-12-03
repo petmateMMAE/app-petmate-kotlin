@@ -209,6 +209,22 @@ class ScanViewModelTest {
     }
 
     @Test
+    fun `si al refrescar el servidor ya no autoriza, la ficha vieja se cierra y se avisa`() =
+        runTest(mainDispatcher.dispatcher) {
+            repository.ficha = AppResult.Success(fichaFalsa())
+            val vm = viewModel()
+            vm.resolve("ABCD1234")
+            advanceUntilIdle()
+            repository.ficha = AppResult.Failure(AppError.Server(403))
+
+            vm.refreshFicha()
+            advanceUntilIdle()
+
+            assertNull(vm.state.value.ficha)
+            assertNotNull(vm.state.value.error)
+        }
+
+    @Test
     fun `refrescar sin haber escaneado nada no hace nada`() = runTest(mainDispatcher.dispatcher) {
         val vm = viewModel()
 
