@@ -110,6 +110,21 @@ class VeterinaryRepositoryImplTest {
     }
 
     @Test
+    fun `reintentar la misma consulta manda la misma clave y cambiarla manda otra`() = runTest(dispatcher) {
+        repeat(3) { server.enqueue(response(201, consultationJson)) }
+        val draft = ConsultationDraft(petId = "p-1", reason = "Revision", diagnosis = "Sano")
+
+        repository.createConsultation(draft)
+        repository.createConsultation(draft.copy())
+        repository.createConsultation(draft.copy(diagnosis = "Otitis"))
+
+        val keys = List(3) { server.takeRequest().getHeader("Idempotency-Key") }
+        assertTrue(!keys[0].isNullOrBlank())
+        assertEquals(keys[0], keys[1])
+        assertTrue(keys[0] != keys[2])
+    }
+
+    @Test
     fun `una consulta sin peso ni receta no manda esos campos`() = runTest(dispatcher) {
         server.enqueue(response(201, consultationJson))
 

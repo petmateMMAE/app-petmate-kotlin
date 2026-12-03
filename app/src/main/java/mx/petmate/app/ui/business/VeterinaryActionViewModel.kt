@@ -174,6 +174,9 @@ class VeterinaryActionViewModel @Inject constructor(private val repository: Vete
         ConsultationFieldError.WeightRange ->
             res(R.string.veterinary_error_weight_range, WEIGHT_MIN.toString(), WEIGHT_MAX.toString())
         ConsultationFieldError.TooManyMedications -> res(R.string.veterinary_error_medications_max, MEDICATIONS_MAX)
+        // Este formulario ya no tiene pantalla y no captura cobro.
+        ConsultationFieldError.NoCharge, ConsultationFieldError.NoPayment, ConsultationFieldError.TooManyLines ->
+            res(R.string.veterinary_error_check_fields)
         ConsultationFieldError.Required -> res(
             when {
                 key == "reason" -> R.string.veterinary_error_reason_required

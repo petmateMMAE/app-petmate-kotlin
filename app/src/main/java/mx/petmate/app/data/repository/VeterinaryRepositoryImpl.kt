@@ -22,6 +22,8 @@ import mx.petmate.app.data.remote.dto.MedicationRequestDto
 import mx.petmate.app.data.remote.dto.MedicationResponseDto
 import mx.petmate.app.data.remote.dto.UpdateFollowupRequestDto
 import mx.petmate.app.data.remote.dto.VaccineByBusinessRequestDto
+import mx.petmate.app.data.remote.toDomain
+import mx.petmate.app.data.remote.toDto
 import mx.petmate.app.domain.model.Consultation
 import mx.petmate.app.domain.model.ConsultationDraft
 import mx.petmate.app.domain.model.ConsultationSummary
@@ -41,8 +43,8 @@ import mx.petmate.app.domain.usecase.PetDates
  * app y recuperar el borrador, manda la misma. Cambiar cualquier dato la cambia.
  */
 private fun consultationKey(draft: ConsultationDraft, day: String): String {
-    val content =
-        listOf(draft.petId, day, draft.reason.trim(), draft.diagnosis.trim(), draft.weightKg, draft.medications)
+    val clinical = listOf(draft.petId, day, draft.reason.trim(), draft.diagnosis.trim())
+    val content = clinical + listOf(draft.weightKg, draft.medications, draft.charge)
     return UUID.nameUUIDFromBytes(content.joinToString("|").toByteArray()).toString()
 }
 
@@ -70,7 +72,8 @@ class VeterinaryRepositoryImpl @Inject constructor(
                     duration = m.duration.trim(),
                     instructions = m.instructions?.trim()?.ifEmpty { null }
                 )
-            }
+            },
+            charge = draft.charge?.toDto()
         )
         val key = consultationKey(draft, PetDates.today())
         caller.call { api.createConsultation(it, key, body).data!!.toDomain() }
@@ -195,7 +198,8 @@ internal fun ConsultationResponseDto.toDomain() = Consultation(
     diagnosis = diagnosis,
     weightKg = weightKg,
     medications = medications.map(MedicationResponseDto::toDomain),
-    createdAt = createdAt
+    createdAt = createdAt,
+    charge = charge?.toDomain()
 )
 
 internal fun ConsultationSummaryResponseDto.toDomain() = ConsultationSummary(

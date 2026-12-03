@@ -38,7 +38,7 @@ class RetryInterceptor(
         val request = chain.request()
         var ultimaFalla: IOException? = null
 
-        // El backend no descarta repetidos: reintentar solo una consulta la podria duplicar.
+        // Una consulta no se reintenta sola: la repite quien la capturo, con la misma Idempotency-Key.
         val intentos = if (request.url.encodedPath.endsWith(SIN_REINTENTO)) 1 else maxAttempts
 
         for (intento in 0 until intentos) {

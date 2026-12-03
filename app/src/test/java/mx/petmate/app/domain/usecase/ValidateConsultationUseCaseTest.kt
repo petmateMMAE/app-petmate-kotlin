@@ -1,6 +1,12 @@
 package mx.petmate.app.domain.usecase
 
+import mx.petmate.app.domain.model.ChargeCapture
+import mx.petmate.app.domain.model.ChargeLine
+import mx.petmate.app.domain.model.ChargeType
 import mx.petmate.app.domain.model.MedicationDraft
+import mx.petmate.app.domain.model.Money
+import mx.petmate.app.domain.model.PaymentMethod
+import mx.petmate.app.domain.model.TaxRate
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -41,5 +47,16 @@ class ValidateConsultationUseCaseTest {
         val empty = validate("a", "b", "", listOf(med(), med(name = "")))
         assertEquals(ConsultationFieldError.Required, empty.errors["med_1_name"])
         assertNull(empty.errors["med_0_name"])
+    }
+
+    @Test
+    fun `con cobro exige renglones y forma de pago`() {
+        val empty = validate("a", "b", "", emptyList(), ChargeCapture())
+        assertEquals(ConsultationFieldError.NoCharge, empty.errors["charge"])
+        assertEquals(ConsultationFieldError.NoPayment, empty.errors["payment"])
+
+        val line = ChargeLine("Consulta", ChargeType.Service, Money(100))
+        val ok = validate("a", "b", "", emptyList(), ChargeCapture(listOf(line), TaxRate.Exempt, PaymentMethod.Cash))
+        assertTrue(ok.isValid)
     }
 }

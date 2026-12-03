@@ -12,6 +12,9 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -40,6 +43,7 @@ fun ConsultationFormScreen(
     val state by viewModel.state.collectAsStateWithLifecycle()
     val colors = MaterialTheme.petMateColors
     LaunchedEffect(petId) { viewModel.open(petId) }
+    var newService by rememberSaveable { mutableStateOf(false) }
     LaunchedEffect(state.savedId) {
         state.savedId?.let {
             viewModel.consumeSaved()
@@ -87,6 +91,28 @@ fun ConsultationFormScreen(
             }
             ClinicalSection(state, viewModel::onReason, viewModel::onDiagnosis, viewModel::onWeight)
             PrescriptionSection(state, viewModel::addMedication, viewModel::onMedication, viewModel::removeMedication)
+            ChargeSection(
+                state,
+                ChargeCallbacks(
+                    onAdd = viewModel::addLine,
+                    onRemove = viewModel::removeLine,
+                    onTax = viewModel::onTax,
+                    onPayment = viewModel::onPayment,
+                    onNewService = {
+                        viewModel.clearServiceError()
+                        newService = true
+                    }
+                )
+            )
         }
+    }
+
+    if (newService) {
+        NewServiceDialog(
+            isSaving = state.isCreatingService,
+            error = state.serviceError,
+            onCreate = { name, price -> viewModel.createService(name, price) { newService = false } },
+            onDismiss = { newService = false }
+        )
     }
 }

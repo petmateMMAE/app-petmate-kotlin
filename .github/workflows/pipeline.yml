@@ -335,6 +335,9 @@ jobs:
             tests: 'mx.petmate.app.data.sync.AttachmentSenderTest'
           - feature: condicion-desde-cuando
             tests: 'mx.petmate.app.domain.health.ConditionSinceTest'
+
+          - feature: cobro-dto
+            tests: 'mx.petmate.app.data.remote.ChargeMapperTest'
           - feature: politica-sincronizacion
             tests: 'mx.petmate.app.domain.sync.SyncPolicyTest'
           - feature: cola-offline
