@@ -72,6 +72,7 @@ Progreso: **1 / 9 tareas** (1 verificada, al 26/11/2026)
   - Archivos: `data/classifier/BreedClassifierImpl.kt`,
     `data/classifier/ModelAvailability.kt`, `di/ClassifierModule.kt`,
     `androidTest/.../data/classifier/BreedClassifierImplTest.kt`
+  - 03/12/2026: implementada con EfficientNet-Lite0 int8 (`BreedClassifierImpl`, `ModelAvailability`, `ClassifierModule`); `BreedOutputsTest` cubre razas, especie y cuantizacion. Sin marcar: `BreedClassifierImplTest` compila pero no se corrio (sin emulador) y no usa foto real.
 
 - [ ] **T-005** — Medir el impacto en el tamaño de la app
   - Depende de: T-004 · Bloqueada por: **Q-03**
