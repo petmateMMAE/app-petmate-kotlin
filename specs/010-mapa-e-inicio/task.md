@@ -83,15 +83,22 @@ Puerta de calidad de toda tarea que toque código:
     `data/business/remote/BusinessRemoteDataSource.kt`,
     `test/.../data/business/remote/BusinessContractTest.kt`
 
-- [ ] **T-004** — Caché del directorio con expiración
+- [x] **T-004** — Caché del directorio con expiración _(verificada 03/12/2026: 5 pruebas de `BusinessCacheTest` + 4 de flujo en `BusinessRepositoryImplTest`, reloj inyectado)_
   - Depende de: T-001, 001/T-017 · Bloqueada por: **Q-05**
   - Aceptación: el directorio se guarda en caché con marca de tiempo; se
     devuelve de inmediato y se refresca en segundo plano; si el refresco falla
     se conserva la caché marcada como desactualizada; hay prueba de expiración.
   - Verificación: `./gradlew test` (C-10).
   - Archivos: `data/business/BusinessCache.kt`,
-    `data/business/CachedBusiness.kt`,
+    `data/business/CachedBusinesses.kt` (el nombre sigue a la clase, regla de ktlint),
     `test/.../data/business/BusinessCacheTest.kt`
+  - **Hecho (03/12/2026):** vigencia de 5 minutos (`CachedData.NearbyBusinesses`, antes 10).
+    `BusinessRepository.observeNearby` emite: vigente → una vez; vencido → la copia y luego la
+    nueva; refresco fallido → la copia con `isStale = true`; sin copia y sin red → el error.
+  - **Límite honesto:** la caché vive **en memoria**; sobrevive a la navegación y a perder la red
+    en la sesión, **no** a que Android mate el proceso (persistirla pide tabla Room y migración,
+    no pedidas). La llave es el centro redondeado a 3 decimales (~110 m). Esta tarea cierra la
+    capa de datos: la pantalla empieza a consumir `observeNearby` y a pintar «desactualizado» en T-008.
 
 - [x] **T-005** — Repositorio del directorio _(implementada, por verificar · 17/11/2026)_
   - Depende de: T-003, T-004

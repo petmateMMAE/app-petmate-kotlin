@@ -5,6 +5,8 @@ import javax.inject.Singleton
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
@@ -15,6 +17,7 @@ import kotlinx.serialization.json.Json
 import mx.petmate.app.core.coroutines.DispatcherProvider
 import mx.petmate.app.core.result.AppError
 import mx.petmate.app.core.result.AppResult
+import mx.petmate.app.data.business.BusinessCache
 import mx.petmate.app.data.local.dao.AffiliationDraftDao
 import mx.petmate.app.data.local.entity.AffiliationDraftEntity
 import mx.petmate.app.data.local.entity.DraftServiceJson
@@ -50,6 +53,7 @@ import mx.petmate.app.domain.model.DraftedService
 import mx.petmate.app.domain.model.FichaConsultation
 import mx.petmate.app.domain.model.Medication
 import mx.petmate.app.domain.model.NearbyBusiness
+import mx.petmate.app.domain.model.NearbyDirectory
 import mx.petmate.app.domain.model.OwnBusiness
 import mx.petmate.app.domain.model.PublicBusiness
 import mx.petmate.app.domain.model.RecordOrigin
@@ -69,7 +73,8 @@ class BusinessRepositoryImpl @Inject constructor(
     private val sessionStore: SessionStore,
     private val draftDao: AffiliationDraftDao,
     private val json: Json,
-    private val dispatchers: DispatcherProvider
+    private val dispatchers: DispatcherProvider,
+    private val cache: BusinessCache
 ) : BusinessRepository {
 
     override suspend fun getNearby(latitude: Double, longitude: Double): AppResult<List<NearbyBusiness>> = io {
@@ -90,6 +95,22 @@ class BusinessRepositoryImpl @Inject constructor(
                     }
                 }.awaitAll().filterNotNull()
             }
+        }
+    }
+
+    override fun observeNearby(latitude: Double, longitude: Double): Flow<AppResult<NearbyDirectory>> = flow {
+        val cached = cache.get(latitude, longitude)
+        if (cached != null) emit(AppResult.Success(NearbyDirectory(cached.businesses)))
+        if (cached != null && cache.isFresh(cached)) return@flow
+        when (val fresh = getNearby(latitude, longitude)) {
+            is AppResult.Success -> {
+                cache.put(latitude, longitude, fresh.data)
+                emit(AppResult.Success(NearbyDirectory(fresh.data)))
+            }
+            // Con red caída se conserva lo guardado, marcado; sin nada guardado el error llega a la pantalla.
+            is AppResult.Failure -> emit(
+                if (cached != null) AppResult.Success(NearbyDirectory(cached.businesses, isStale = true)) else fresh
+            )
         }
     }
 

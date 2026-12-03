@@ -10,6 +10,9 @@ import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.Json
 import mx.petmate.app.core.result.AppError
 import mx.petmate.app.core.result.AppResult
+import mx.petmate.app.core.time.Clock
+import mx.petmate.app.data.business.BusinessCache
+import mx.petmate.app.data.cache.CachePolicy
 import mx.petmate.app.data.local.dao.AffiliationDraftDao
 import mx.petmate.app.data.local.entity.AffiliationDraftEntity
 import mx.petmate.app.data.remote.AuthorizedCaller
@@ -77,7 +80,8 @@ class BusinessRepositoryDraftTest {
         sessionStore = sessionStore,
         draftDao = draftDao,
         json = Json { ignoreUnknownKeys = true },
-        dispatchers = dispatchers
+        dispatchers = dispatchers,
+        cache = BusinessCache(CachePolicy(Clock.SYSTEM), Clock.SYSTEM)
     )
 
     private val ana = User(id = "u1", name = "Ana", email = "ana@petmate.mx")

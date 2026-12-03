@@ -68,6 +68,9 @@ data class NearbyBusiness(
     val whatsApp: String? = null
 )
 
+/** El directorio cercano; [isStale] es true si la red falló y se muestra la copia guardada (spec 010, T-004). */
+data class NearbyDirectory(val businesses: List<NearbyBusiness>, val isStale: Boolean = false)
+
 /** Perfil publico del negocio (nunca trae la cedula). */
 data class PublicBusiness(
     val id: String,
