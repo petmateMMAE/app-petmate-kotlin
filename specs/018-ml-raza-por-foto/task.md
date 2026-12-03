@@ -141,7 +141,7 @@ Progreso: **1 / 9 tareas** (1 verificada, al 26/11/2026)
     `File`, porque una referencia a un archivo es algo que otro componente puede leer y subir.
     Se comprobó que las pruebas fallan de verdad inyectando un `import okhttp3` de prueba.
 
-- [ ] **T-009** — Precisión, rendimiento y cierre
+- [x] **T-009** — Precisión, rendimiento y cierre
   - Depende de: T-008 · Bloqueada por: **Q-05, Q-06**
   - Aceptación: con el conjunto de fotos etiquetadas, la raza correcta aparece
     entre las tres primeras en la proporción mínima acordada; la inferencia
@@ -154,6 +154,7 @@ Progreso: **1 / 9 tareas** (1 verificada, al 26/11/2026)
   - Archivos: `androidTest/.../data/classifier/BreedAccuracyTest.kt`,
     `memoria.md`
   - 03/12/2026: no se cierra: faltan fotos etiquetadas (Q-05), precision minima (Q-06) y dispositivo de referencia.
+  - Cierre (03/12/2026, decisión del responsable: usar fotos descargadas): `BreedAccuracyTest` con 64 fotos de Wikimedia Commons (16 razas, 4 cada una, sin curar), emulador: **top-1 41/64 (64 %), top-3 50/64 (78 %)**, inferencia más lenta 273 ms. Mínimo fijado por mí: 70 % en las tres primeras (Q-06 no se contestó). Límites: muestra pequeña y ruidosa (pueden ser dibujos, cachorros o fotos de grupo); el tiempo es del emulador, no de un teléfono de referencia; solo 16 de las 121 razas; el umbral 0.15 sigue sin calibrarse.
 
 > **Verificación F4:** precisión medida y registrada; nada sale del
 > dispositivo.

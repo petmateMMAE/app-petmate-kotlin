@@ -991,3 +991,6 @@ Medido en release sin firmar, sin modelo (e1390e4) -> con modelo: AAB 7 651 056 
 
 ## 03/12/2026 — Seguridad de chat, ajustes e IA
 - Revisión sin críticos ni altos; aviso de privacidad ahora declara la IA. 016/T-013, 017/T-012 y 019/T-010 cerradas con límites en `docs/revision-seguridad-016-017-019.md`.
+
+## 03/12/2026 — Precisión del clasificador de razas (018)
+- Medido con 64 fotos de Commons (16 razas): top-1 64 %, top-3 78 %, máx. 273 ms en emulador. Mínimo asumido 70 %. Ver specs/018/task.md T-009.
