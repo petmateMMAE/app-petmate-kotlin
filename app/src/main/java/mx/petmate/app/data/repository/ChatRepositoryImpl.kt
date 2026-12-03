@@ -73,6 +73,11 @@ class ChatRepositoryImpl(
             .map { rows -> rows.map { it.toDomain() } }
     }
 
+    override fun observeMessages(conversationId: String, limit: Int): Flow<List<Message>> {
+        val owner = currentUserId() ?: return emptyFlow()
+        return messageDao.observeLatest(owner, conversationId, limit).map { rows -> rows.map { it.toDomain() } }
+    }
+
     /** El unico origen del contador, tal como lo dice el servidor, separado por cuenta. */
     private val unread = MutableStateFlow(UnreadCounts(owner = null, byConversation = emptyMap()))
 

@@ -67,6 +67,10 @@ fun ChatScreen(
             items(state.messages.asReversed(), key = { it.id }) {
                 MessageBubble(it, photoUrl = state.photos[it.id], onRetry = { viewModel.retry(it.id) })
             }
+            // En orden invertido el final de la lista es lo mas viejo: al llegar ahi se pide otra pagina.
+            if (state.hasOlder) {
+                item(key = "older") { LaunchedEffect(state.messages.size) { viewModel.loadOlder() } }
+            }
         }
         Column(
             verticalArrangement = Arrangement.spacedBy(8.dp),

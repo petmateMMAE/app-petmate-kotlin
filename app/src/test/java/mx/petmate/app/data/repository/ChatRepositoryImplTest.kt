@@ -161,6 +161,16 @@ class ChatRepositoryImplTest {
      * consulta filtra por `ownerId` y al cambiar de sesion la otra cuenta no hereda nada.
      */
     @Test
+    fun `el historial paginado entrega solo los mas recientes, en orden`() = runTest {
+        api.paginas = listOf(MessageListDto((1..5).map { dto("m$it", it.toLong()) }, hasMore = false))
+        repository.refresh("c1")
+
+        val latest = repository.observeMessages("c1", 2).first()
+
+        assertEquals(listOf("m4", "m5"), latest.map { it.id })
+    }
+
+    @Test
     fun `dos cuentas en el mismo telefono no se ven los mensajes`() = runTest {
         api.paginas = listOf(MessageListDto(listOf(dto("m1", 1, text = "secreto de ana")), hasMore = false))
         repository.refresh("c1")
@@ -446,6 +456,10 @@ private class FakeChatApi : ChatApiService {
  * las filas tal cual, la prueba del orden de los pendientes no probaria nada.
  */
 private class InMemoryMessageDao : MessageDao {
+
+    override fun observeLatest(ownerId: String, conversationId: String, limit: Int) =
+        observeConversation(ownerId, conversationId).map { it.takeLast(limit) }
+
     val filas = mutableListOf<MessageEntity>()
     private val cambios = MutableStateFlow(0)
 

@@ -31,6 +31,17 @@ interface MessageDao {
     )
     fun observeConversation(ownerId: String, conversationId: String): Flow<List<MessageEntity>>
 
+    /**
+     * Los [limit] mensajes mas recientes, en el mismo orden de lectura (spec 016, T-004). Pedir mas trae los
+     * anteriores. Solo filas de texto y la marca de foto: la imagen nunca esta en la base.
+     */
+    @Query(
+        "SELECT * FROM (SELECT * FROM messages WHERE ownerId = :ownerId AND conversationId = :conversationId " +
+            "ORDER BY seq = 0 DESC, seq DESC, createdAt DESC LIMIT :limit) " +
+            "ORDER BY seq = 0, seq ASC, createdAt ASC"
+    )
+    fun observeLatest(ownerId: String, conversationId: String, limit: Int): Flow<List<MessageEntity>>
+
     /** La misma consulta, de una sola vez. */
     @Query(
         "SELECT * FROM messages WHERE ownerId = :ownerId AND conversationId = :conversationId " +

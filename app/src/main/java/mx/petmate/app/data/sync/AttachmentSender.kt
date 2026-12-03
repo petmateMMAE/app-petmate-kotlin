@@ -73,7 +73,17 @@ class AttachmentSender(
 
     private suspend fun sendPhoto(petId: String, file: File): AppResult<String?> {
         if (!file.exists()) return AppResult.Success(null)
-        return when (val sent = photos.uploadPetPhoto(petId, file.readBytes())) {
+        val jpeg = file.readBytes()
+        when (moderation.moderateImage(jpeg, "image/jpeg")) {
+            ModerationVerdict.Approved -> Unit
+            ModerationVerdict.NotValidated -> return AppResult.Failure(AppError.Network)
+            // Rechazada: no se publica ni se conserva.
+            is ModerationVerdict.Rejected -> {
+                file.delete()
+                return AppResult.Success(null)
+            }
+        }
+        return when (val sent = photos.uploadPetPhoto(petId, jpeg)) {
             is AppResult.Failure -> AppResult.Failure(sent.error)
             is AppResult.Success -> {
                 file.delete()

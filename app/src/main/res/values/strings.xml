@@ -844,4 +844,7 @@
     <string name="service_new_create">Crear</string>
     <string name="service_new_invalid">Escribe el nombre y un costo válido.</string>
     <string name="service_new_failed">No se pudo crear el servicio. Tu consulta sigue como estaba.</string>
+
+<!-- Seguimiento del lado del dueno (spec 015, T-009) -->
+<string name="followup_view">Ver el seguimiento</string>
 </resources>

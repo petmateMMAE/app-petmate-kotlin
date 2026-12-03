@@ -5,10 +5,13 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import mx.petmate.app.R
@@ -32,6 +35,8 @@ data class ChatUiState(
     /** El seguimiento esta dado de alta o el backend rechazo escribir: solo lectura (T-013). */
     val isClosed: Boolean = false,
     @param:StringRes val error: Int? = null,
+    /** Puede haber mensajes anteriores a los que se ven. */
+    val hasOlder: Boolean = false,
     /** URL temporal de cada mensaje con foto. */
     val photos: Map<String, String> = emptyMap()
 ) {
@@ -39,11 +44,12 @@ data class ChatUiState(
 }
 
 /** Chat de un seguimiento: sin red el texto queda pendiente y sale al siguiente refresco. */
+@OptIn(ExperimentalCoroutinesApi::class)
 @HiltViewModel
 class ChatViewModel @Inject constructor(
     private val repository: ChatRepository,
     private val photoRepository: PhotoRepository,
-    moderation: ModerationGateway
+    private val moderation: ModerationGateway
 ) : ViewModel() {
 
     private val sendMessage = SendMessageUseCase(repository, moderation)
@@ -54,6 +60,7 @@ class ChatViewModel @Inject constructor(
 
     private var conversationId: String? = null
     private var observation: Job? = null
+    private val limit = MutableStateFlow(ChatRepository.PAGE_SIZE)
     private var lastReadId: String? = null
 
     fun open(id: String, closed: Boolean) {
@@ -61,14 +68,21 @@ class ChatViewModel @Inject constructor(
         if (conversationId == id) return refresh()
         conversationId = id
         observation?.cancel()
+        limit.value = ChatRepository.PAGE_SIZE
         observation = viewModelScope.launch {
-            repository.observeMessages(id).collect { messages ->
-                _state.update { it.copy(messages = messages) }
-                loadPhotos(id, messages)
-                markRead(id, messages)
-            }
+            limit.flatMapLatest { size -> repository.observeMessages(id, size).map { it to size } }
+                .collect { (messages, size) ->
+                    _state.update { it.copy(messages = messages, hasOlder = messages.size >= size) }
+                    loadPhotos(id, messages)
+                    markRead(id, messages)
+                }
         }
         refresh()
+    }
+
+    /** Muestra una pagina mas hacia atras de lo que ya esta guardado. */
+    fun loadOlder() {
+        if (_state.value.hasOlder) limit.update { it + ChatRepository.PAGE_SIZE }
     }
 
     fun refresh() {
@@ -116,7 +130,7 @@ class ChatViewModel @Inject constructor(
         if (_state.value.isSending || _state.value.isClosed) return
         _state.update { it.copy(isSending = true, error = null) }
         viewModelScope.launch {
-            when (val result = ContentGate.image(jpeg) { photoRepository.sendChatPhoto(id, it) }) {
+            when (val result = ContentGate.image(moderation, jpeg) { photoRepository.sendChatPhoto(id, it) }) {
                 is AppResult.Success -> _state.update { it.copy(isSending = false) }
                 is AppResult.Failure -> fail(result.error)
             }
@@ -134,9 +148,10 @@ class ChatViewModel @Inject constructor(
 
     private fun fail(error: AppError) {
         val code = (error as? AppError.Server)?.code
-        val rejected = (error as? AppError.Unknown)?.cause is ModerationRejected
+        val cause = (error as? AppError.Unknown)?.cause
         val message = when {
-            rejected -> R.string.moderation_content_not_allowed
+            cause is ModerationRejected.NotAllowed -> R.string.moderation_content_not_allowed
+            cause == ModerationRejected.CouldNotValidate -> R.string.moderation_not_validated
             code == HTTP_CONFLICT -> R.string.chat_closed
             code == HTTP_BAD_REQUEST -> R.string.chat_error_rejected
             else -> R.string.chat_error_send

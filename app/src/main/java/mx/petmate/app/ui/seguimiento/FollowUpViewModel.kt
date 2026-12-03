@@ -33,6 +33,8 @@ data class FollowUpUiState(
     /** Estados a los que se puede pasar; vacio si esta cerrado. La pantalla solo ofrece estos. */
     val nextOptions: List<FollowUpStatus> = emptyList(),
     val isClosed: Boolean = false,
+    /** Solo la veterinaria cambia estado, revision y notas; el dueno solo lee (D-04). */
+    val canEdit: Boolean = true,
     val reviewClass: ReviewDateClass = ReviewDateClass.None,
     val reviewDays: String = "",
     val note: String = "",
@@ -58,7 +60,8 @@ class FollowUpViewModel @Inject constructor(
     val state: StateFlow<FollowUpUiState> = _state.asStateFlow()
 
     /** Carga el seguimiento de [consultationId]. Si ya se cargo esa consulta, no repite la llamada. */
-    fun load(consultationId: String) {
+    fun load(consultationId: String, canEdit: Boolean = true) {
+        _state.update { it.copy(canEdit = canEdit) }
         if (_state.value.consultationId == consultationId && !_state.value.isLoading) return
         _state.update { it.copy(isLoading = true, consultationId = consultationId, error = null) }
         viewModelScope.launch {
@@ -78,12 +81,14 @@ class FollowUpViewModel @Inject constructor(
 
     /** Abre el seguimiento de la consulta; arranca "En tratamiento" (R-01). */
     fun open() {
+        if (!_state.value.canEdit) return
         val consultationId = _state.value.consultationId ?: return
         val days = parsedDays() ?: return
         save { repository.createFollowup(consultationId, days.value) }
     }
 
     fun changeTo(target: FollowUpStatus) {
+        if (!_state.value.canEdit) return
         val followup = _state.value.followup ?: return
         val days = parsedDays() ?: return
         _state.update { it.copy(isSaving = true, error = null) }
@@ -93,6 +98,7 @@ class FollowUpViewModel @Inject constructor(
     }
 
     fun addNote() {
+        if (!_state.value.canEdit) return
         val followup = _state.value.followup ?: return
         val text = _state.value.note.trim()
         if (text.isEmpty() || text.length > MAX_NOTE) {

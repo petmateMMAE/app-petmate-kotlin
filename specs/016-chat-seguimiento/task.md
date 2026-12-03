@@ -80,6 +80,7 @@ Progreso: **3 / 13 tareas** (3 verificadas, al 27/11/2026)
     seq)` y que la tabla **no** guarda la imagen ni su URL (D-05). **Falta lo que dice el título:** el DAO entrega la conversación
     completa (`observeConversation`), no una ventana de N mensajes; la paginación hoy es solo contra el servidor. Añadirla toca
     `ChatRepositoryImpl` y `ChatViewModel` (de otra tarea) y no se hizo por no inventar un tamaño de página (Q-02 sigue abierta).
+  - 03/12/2026: `MessageDao.observeLatest` entrega el historial paginado como `Flow`; la fila solo guarda `hasPhoto`. Sin marcar: el índice sigue siendo (ownerId, conversationId, seq); indexar por fecha cambia el esquema de Room y requiere autorización. `MessageDaoTest` instrumentada escrita, SIN ejecutar.
 
 > **Verificación F2:** historial paginado; sin imágenes embebidas en la base.
 
@@ -145,6 +146,7 @@ Progreso: **3 / 13 tareas** (3 verificadas, al 27/11/2026)
   - Archivos: `ui/chat/ChatViewModel.kt`, `ui/chat/ChatUiState.kt`,
     `ui/chat/ChatScreen.kt`, `test/.../ui/chat/ChatViewModelTest.kt`
   - Revisada 03/12/2026, **sigue abierta**: el envío depende de moderación y cola (T-006), que otra sesión tiene a su cargo y no se tocó; sin eso no se escribió `ChatViewModelTest` del envío. Lo que sí tiene prueba es la persistencia local (`MessageDaoTest`, 5/5 en emulador).
+  - 03/12/2026: `ChatViewModel` expone los mensajes paginados y `hasOlder`; `ChatScreen` usa lista invertida (lo reciente abajo) y pide otra página al llegar arriba. Probado en `ChatViewModelTest` sin Turbine. Sin marcar: falta la prueba instrumentada de la pantalla. El estado sigue en `ChatViewModel.kt`.
 
 - [x] **T-009** — Burbuja con estado del mensaje
   - Depende de: T-008

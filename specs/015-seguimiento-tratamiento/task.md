@@ -80,7 +80,7 @@ Progreso: **4 / 11 tareas** (4 verificadas; 3 sin marcar: implementadas, falta p
 
 ## Fase F3 — Datos
 
-- [ ] **T-006** — DTOs, servicio remoto y mappers
+- [x] **T-006** — DTOs, servicio remoto y mappers
   - Depende de: T-004 · Bloqueada por: **Q-01**
   - Aceptación: DTOs del seguimiento y de la bitácora con su serialización;
     `FollowUpApiService` declara crear, consultar y cambiar estado; mappers en
@@ -91,6 +91,7 @@ Progreso: **4 / 11 tareas** (4 verificadas; 3 sin marcar: implementadas, falta p
     `data/remote/FollowUpApiService.kt`, `data/mapper/FollowUpMapper.kt`,
     `test/.../data/mapper/FollowUpMapperTest.kt`
   - Revisada 03/12/2026, **sigue abierta**: no existe `FollowUpApiService` ni `FollowUpDto` en `data/remote` y la tarea sigue bloqueada por Q-01 (contrato del seguimiento: sin autor en la bitácora). No se inventó el contrato; sin él no hay `MockWebServer` que escribir.
+  - 03/12/2026: no se crearon `FollowUpApiService` ni `FollowUpDto`: las rutas, DTOs y mappers ya viven en `VeterinaryApiService`/`VeterinaryDto`; duplicarlos no aporta. La bitácora se ordena por la fecha del servidor, con prueba MockWebServer en `VeterinaryRepositoryImplTest`.
 
 - [x] **T-007** — Persistencia para lectura sin conexión _(30/11/2026)_
   - Depende de: T-001
@@ -200,6 +201,7 @@ Progreso: **4 / 11 tareas** (4 verificadas; 3 sin marcar: implementadas, falta p
     `ui/seguimiento/FollowUpUiState.kt`,
     `ui/seguimiento/FollowUpScreen.kt`,
     `test/.../ui/seguimiento/FollowUpViewModelTest.kt`
+  - 03/12/2026: `canEdit` en el estado; el dueño abre el seguimiento desde su consulta en solo lectura y el ViewModel ignora sus acciones (`FollowUpViewModelTest`). Sin marcar: falta la prueba instrumentada con ambas sesiones; no se comprobó el rechazo del backend. `FollowUpUiState` sigue dentro del ViewModel.
 
   - 30/11/2026: Revisado contra el codigo: el criterio pide que `FollowUpViewModel` exponga si el usuario puede editar y que el DUENO no
     vea los controles de cambio de estado. En `ui/seguimiento/` NO existe ningun `canEdit` ni distincion de rol, y
@@ -217,6 +219,7 @@ Progreso: **4 / 11 tareas** (4 verificadas; 3 sin marcar: implementadas, falta p
   - Archivos: `ui/seguimiento/StatusTimeline.kt`,
     `ui/seguimiento/ReviewDateBadge.kt`,
     `androidTest/.../ui/seguimiento/StatusTimelineTest.kt`
+  - 03/12/2026: revisado: la bitácora (más reciente arriba), el distintivo y el cierre ya existen, con `StatusTimelineTest` instrumentada (no ejecutada aquí). Sin autor de la nota: el backend no lo guarda.
 
 > **Verificación F5:** el dueño no edita; la bitácora refleja los cambios.
 

@@ -1,6 +1,10 @@
 package mx.petmate.app.ui.navigation
 
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -11,6 +15,8 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavGraphBuilder
@@ -21,6 +27,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
+import mx.petmate.app.R
 import mx.petmate.app.domain.model.SessionState
 import mx.petmate.app.domain.model.User
 import mx.petmate.app.ui.ajustes.SettingsScreen
@@ -35,6 +42,8 @@ import mx.petmate.app.ui.chat.ChatScreen
 import mx.petmate.app.ui.components.DemoStrip
 import mx.petmate.app.ui.components.OwnerTab
 import mx.petmate.app.ui.components.PetMateBottomBar
+import mx.petmate.app.ui.components.PetMateButton
+import mx.petmate.app.ui.components.PetMateButtonStyle
 import mx.petmate.app.ui.components.sync.PetSyncStatus
 import mx.petmate.app.ui.home.DeleteAccountScreen
 import mx.petmate.app.ui.home.HomeScreen
@@ -65,6 +74,7 @@ import mx.petmate.app.ui.pets.WeightScreen
 import mx.petmate.app.ui.pets.uploadedPetPhotoUrl
 import mx.petmate.app.ui.reminders.RemindersScreen
 import mx.petmate.app.ui.reminders.RemindersViewModel
+import mx.petmate.app.ui.seguimiento.FollowUpScreen
 import mx.petmate.app.ui.sharing.ShareScreen
 import mx.petmate.app.ui.sharing.ShareablePet
 import mx.petmate.app.ui.splash.SplashScreen
@@ -490,9 +500,31 @@ private fun NavGraphBuilder.petsGraph(
             }
         )
     ) { entry ->
-        ConsultationDetailScreen(
+        val consultationId = entry.arguments?.getString(Route.ARG_CONSULTATION_ID).orEmpty()
+        Column(modifier = Modifier.fillMaxSize()) {
+            ConsultationDetailScreen(
+                consultationId = consultationId,
+                onBackClick = back,
+                modifier = Modifier.weight(1f)
+            )
+            // El dueno abre el seguimiento en solo lectura (spec 015, T-009).
+            PetMateButton(
+                stringResource(R.string.followup_view),
+                { navController.navigate(Route.followUp(consultationId)) },
+                style = PetMateButtonStyle.Outline,
+                modifier = Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 18.dp, vertical = 8.dp)
+            )
+        }
+    }
+    composable(
+        Route.FOLLOW_UP,
+        arguments = listOf(navArgument(Route.ARG_CONSULTATION_ID) { type = NavType.StringType })
+    ) { entry ->
+        FollowUpScreen(
             consultationId = entry.arguments?.getString(Route.ARG_CONSULTATION_ID).orEmpty(),
-            onBackClick = back
+            petName = "",
+            onClose = back,
+            canEdit = false
         )
     }
     composable(Route.QR, arguments = petArg) { entry ->

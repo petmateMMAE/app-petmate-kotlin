@@ -25,6 +25,8 @@ import mx.petmate.app.R
 import mx.petmate.app.core.result.AppError
 import mx.petmate.app.core.result.AppResult
 import mx.petmate.app.domain.moderation.ContentGate
+import mx.petmate.app.domain.moderation.ModerationGateway
+import mx.petmate.app.domain.moderation.ModerationRejected
 import mx.petmate.app.domain.repository.PhotoRepository
 import mx.petmate.app.ui.components.PhotoPicker
 
@@ -34,13 +36,18 @@ data class PetPhotoUiState(
     val failed: Boolean = false,
     /** Sin red: quedo guardada y se sube sola. */
     val queued: Boolean = false,
+    /** El moderador no la acepto. */
+    val rejected: Boolean = false,
     /** Foto elegida en el alta, antes de que la mascota exista. */
     val forNewPet: ByteArray? = null
 )
 
 /** Fotos subidas de las mascotas: se sube directo y la URL firmada se pide cada vez que se muestra. */
 @HiltViewModel
-class PetPhotoViewModel @Inject constructor(private val repository: PhotoRepository) : ViewModel() {
+class PetPhotoViewModel @Inject constructor(
+    private val repository: PhotoRepository,
+    private val moderation: ModerationGateway
+) : ViewModel() {
 
     private val _state = MutableStateFlow(PetPhotoUiState())
     val state: StateFlow<PetPhotoUiState> = _state.asStateFlow()
@@ -70,15 +77,23 @@ class PetPhotoViewModel @Inject constructor(private val repository: PhotoReposit
     }
 
     private suspend fun send(petId: String, jpeg: ByteArray) {
-        _state.update { it.copy(isUploading = true, failed = false, queued = false) }
-        val result = ContentGate.image(jpeg) { repository.uploadPetPhoto(petId, it) }
+        _state.update { it.copy(isUploading = true, failed = false, queued = false, rejected = false) }
+        val result = ContentGate.image(moderation, jpeg) { repository.uploadPetPhoto(petId, it) }
         if (result is AppResult.Success) {
             _state.update { it.copy(isUploading = false, urls = it.urls + (petId to result.data)) }
             return
         }
         val error = (result as AppResult.Failure).error
-        // Sin red, o mascota que todavia no llega al servidor: a la cola.
-        val canWait = error == AppError.Network || error == AppError.Timeout || petId.startsWith(LOCAL_ID_PREFIX)
+        val cause = (error as? AppError.Unknown)?.cause
+        if (cause is ModerationRejected.NotAllowed) {
+            _state.update { it.copy(isUploading = false, rejected = true) }
+            return
+        }
+        // Sin red, sin poder revisarla o mascota que aun no llega al servidor: a la cola, que la revisa al enviar.
+        val canWait = error == AppError.Network ||
+            error == AppError.Timeout ||
+            cause == ModerationRejected.CouldNotValidate ||
+            petId.startsWith(LOCAL_ID_PREFIX)
         val queued = canWait && repository.queuePetPhoto(petId, jpeg) is AppResult.Success
         _state.update { it.copy(isUploading = false, queued = queued, failed = !queued) }
     }
@@ -105,6 +120,7 @@ fun PetPhotoUpload(petId: String, viewModel: PetPhotoViewModel = hiltViewModel()
         if (state.isUploading) Text(stringResource(R.string.photo_uploading))
         if (state.failed) Text(stringResource(R.string.photo_upload_failed))
         if (state.queued) Text(stringResource(R.string.photo_queued))
+        if (state.rejected) Text(stringResource(R.string.moderation_content_not_allowed))
     }
 }
 

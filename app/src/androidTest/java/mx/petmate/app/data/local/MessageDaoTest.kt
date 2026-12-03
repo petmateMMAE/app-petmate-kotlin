@@ -112,4 +112,21 @@ class MessageDaoTest {
         // D-05: se guarda la referencia (hasPhoto), jamas la URL firmada ni los bytes.
         assertFalse(columnas.any { "url" in it || "blob" in it || "image" in it || "bytes" in it })
     }
+
+    private fun row(seq: Long) = MessageEntity(
+        ownerId = "ana", id = "m$seq", conversationId = "c1", seq = seq, kind = "Text", isMine = false,
+        text = "hola $seq", createdAt = "2026-12-03T10:00:00Z", hasPhoto = false, status = "Sent", localId = null
+    )
+
+    @Test
+    fun entregaLaPaginaMasRecienteEnOrden() = runBlocking {
+        val dao = database.messageDao()
+        dao.upsert((1L..200L).map { row(it) })
+
+        val page = dao.observeLatest("ana", "c1", 30).first()
+
+        assertEquals(30, page.size)
+        assertEquals("m171", page.first().id)
+        assertEquals("m200", page.last().id)
+    }
 }
