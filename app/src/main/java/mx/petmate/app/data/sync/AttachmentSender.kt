@@ -9,13 +9,17 @@ import kotlinx.serialization.json.put
 import mx.petmate.app.core.result.AppError
 import mx.petmate.app.core.result.AppResult
 import mx.petmate.app.data.local.dao.MessageDao
+import mx.petmate.app.data.moderation.ModeratedContent
 import mx.petmate.app.data.remote.AuthorizedCaller
 import mx.petmate.app.data.remote.ChatApiService
 import mx.petmate.app.data.remote.dto.SendMessageRequestDto
 import mx.petmate.app.data.repository.toEntity
 import mx.petmate.app.domain.model.MessageStatus
+import mx.petmate.app.domain.moderation.ContentGate
+import mx.petmate.app.domain.moderation.ModerationApproval
 import mx.petmate.app.domain.moderation.ModerationGateway
-import mx.petmate.app.domain.moderation.ModerationVerdict
+import mx.petmate.app.domain.moderation.ModerationRejected
+import mx.petmate.app.domain.moderation.ModerationRequest
 import mx.petmate.app.domain.repository.PhotoRepository
 import mx.petmate.app.domain.sync.SyncEntityType
 
@@ -73,21 +77,23 @@ class AttachmentSender(
 
     private suspend fun sendPhoto(petId: String, file: File): AppResult<String?> {
         if (!file.exists()) return AppResult.Success(null)
-        val jpeg = file.readBytes()
-        when (moderation.moderateImage(jpeg, "image/jpeg")) {
-            ModerationVerdict.Approved -> Unit
-            ModerationVerdict.NotValidated -> return AppResult.Failure(AppError.Network)
-            // Rechazada: no se publica ni se conserva.
-            is ModerationVerdict.Rejected -> {
-                file.delete()
-                return AppResult.Success(null)
-            }
+        val sent = ContentGate.image(moderation, file.readBytes()) { jpeg, ok ->
+            photos.uploadPetPhoto(petId, jpeg, ok)
         }
-        return when (val sent = photos.uploadPetPhoto(petId, jpeg)) {
-            is AppResult.Failure -> AppResult.Failure(sent.error)
+        return when (sent) {
             is AppResult.Success -> {
                 file.delete()
                 AppResult.Success(null)
+            }
+            is AppResult.Failure -> when ((sent.error as? AppError.Unknown)?.cause) {
+                // Sin revision no se publica: se reintenta mas tarde.
+                ModerationRejected.CouldNotValidate -> AppResult.Failure(AppError.Network)
+                // Rechazada: no se publica ni se conserva.
+                is ModerationRejected.NotAllowed -> {
+                    file.delete()
+                    AppResult.Success(null)
+                }
+                else -> AppResult.Failure(sent.error)
             }
         }
     }
@@ -100,16 +106,32 @@ class AttachmentSender(
     ): AppResult<String?> {
         val row = messages.get(owner, messageId)?.takeIf { it.status == MessageStatus.Pending.name }
             ?: return AppResult.Success(null)
-        when (moderation.moderateText(row.text)) {
-            ModerationVerdict.Approved -> Unit
-            // Sin revision no se publica: se reintenta mas tarde.
-            ModerationVerdict.NotValidated -> return AppResult.Failure(AppError.Network)
-            is ModerationVerdict.Rejected -> {
-                messages.upsert(row.copy(status = MessageStatus.Failed.name))
-                return AppResult.Success(null)
+        val sent = ModeratedContent(moderation).publish(ModerationRequest.Text(row.text)) { ok ->
+            ok.deliver(owner, conversationId, row.text, messageId, key)
+        }
+        return when (sent) {
+            is AppResult.Success -> sent
+            is AppResult.Failure -> when ((sent.error as? AppError.Unknown)?.cause) {
+                // Sin revision no se publica: se reintenta mas tarde.
+                ModerationRejected.CouldNotValidate -> AppResult.Failure(AppError.Network)
+                is ModerationRejected.NotAllowed -> {
+                    messages.upsert(row.copy(status = MessageStatus.Failed.name))
+                    AppResult.Success(null)
+                }
+                else -> sent
             }
         }
-        val request = SendMessageRequestDto(conversationId, row.text)
+    }
+
+    /** Solo se llama con el comprobante de moderacion como receptor: no hay otra forma de mandar el texto. */
+    private suspend fun ModerationApproval.deliver(
+        owner: String,
+        conversationId: String,
+        text: String,
+        messageId: String,
+        key: String
+    ): AppResult<String?> {
+        val request = SendMessageRequestDto(conversationId, text)
         return when (val sent = caller.call { chat.sendMessage(it, request, key).data!! }) {
             is AppResult.Failure -> AppResult.Failure(sent.error)
             is AppResult.Success -> {

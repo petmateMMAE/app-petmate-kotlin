@@ -378,6 +378,7 @@ Puerta de calidad de toda tarea que toque código:
     texto, sin reintento, y no hay componente de carga ni de vacio reutilizable; cada pantalla pinta el suyo.
   - 01/12/2026: Ahora SI existen los estados de carga (`LoadingState`), vacio (`EmptyState`) y error con REINTENTO (`RetryErrorState`) en `ui/components/StateComponents.kt`, con 3 @Preview. `BaseComponentsTest`, 9 casos en emulador: OK (9 tests): boton (toque, deshabilitado no dispara, area tactil >= 48 dp), campo de texto, y los tres estados incluyendo que el boton de reintento DISPARE el reintento y cumpla el area tactil. El estado de carga anuncia su contenido para accesibilidad.
 - [ ] **T-022** — Navegación con rutas tipadas _(parcial, ver nota)_
+  - **03/12/2026, sigue abierta:** `NavigationTest` (emulador, 1/1) prueba lo de C-13: bienvenida → login, `recreate()` de la actividad y la pila sigue igual; atrás regresa a la bienvenida. Lo que NO se cumple: sigue habiendo tres `NavHost` (identidad, principal y negocio, por sesión) y las rutas son cadenas (`"carnet/{petId}"`), no rutas tipadas. Migrar ~60 rutas a `@Serializable` toca toda la app; se deja para después de la entrega por el riesgo de regresión.
   - Depende de: T-021
   - Aceptación: un solo `NavHost`; rutas tipadas (sin cadenas concatenadas);
     ningún Composable recibe el `NavController`, la navegación sube como
@@ -592,7 +593,8 @@ Puerta de calidad de toda tarea que toque código:
 
 ## Fase F8 — Entrega
 
-- [ ] **T-028** — Flujo de CI para cambios propuestos
+- [x] **T-028** — Flujo de CI para cambios propuestos _(03/12/2026: ejecución en verde, run 47203136564)_
+  - **Cierre (03/12/2026):** `pipeline.yml` corrió en verde sobre una propuesta de cambio (`pull_request`, rama `feature/eduardo-008-011-012`, commit `d721f1c`, https://github.com/petmateMMAE/app-petmate-kotlin/actions/runs/47203136564): 156 de 158 jobs en `success` y 2 `skipped` (7 · Entrega y 8 · Prueba de humo, que no corren en una PR). Incluye `4 · Estilo (ktlint + detekt)`, la matriz de pruebas (un job por clase), `2 · Compilación y Android Lint`, la cobertura por capa y `5 · Puerta de calidad`. **Límite:** `main` y `develop` siguen sin protección de rama (T-030, suspendida para el final), así que nada impide integrar con la puerta en rojo.
   - Depende de: T-027
   - **Desmarcada el 27/11/2026** (autorizado por Adrián). Estaba como
     `[x] (implementada, por verificar · 17/11/2026)` y es la sexta marca falsa
@@ -721,6 +723,7 @@ Puerta de calidad de toda tarea que toque código:
   - Archivos: — (prueba temporal, se revierte)
 
 - [ ] **T-031** — Flujo de generación del artefacto
+  - **03/12/2026, sigue abierta:** el job `6 · APK y AAB de release` pasó en verde en el run 47203136564 (T-001 ya está aprobada). Falta lo que la aceptación llama «firmados»: los secretos de firma (`PETMATE_KEYSTORE_BASE64` y compañía) todavía no están en el repositorio (020/T-002), así que el APK y el AAB salen sin firmar con el aviso del flujo. Se cierra al guardar la llave de subida en los secretos y repetir el run.
   - Depende de: T-030 · **y de T-001, que sigue abierta** (ver abajo)
   - **Desmarcada y reescrita el 27/11/2026** (autorizado por Adrián). Estaba como
     `[x] (implementada, por verificar · 17/11/2026)` apuntando a `release.yml`,
@@ -891,7 +894,8 @@ Puerta de calidad de toda tarea que toque código:
     aparenta validar, que es peor que no tener moderación. Hoy nadie inyecta el
     gateway, así que no bloquea ninguna pantalla.
 
-- [ ] **T-038** — Punto único de intercepción de subidas
+- [x] **T-038** — Punto único de intercepción de subidas _(03/12/2026: aplicado a fotos y mensajes de chat; `ModeratedContentTest` con 2 pruebas nuevas de `ContentGate`)_
+  - **Cierre (03/12/2026):** `domain/moderation/ModerationFlow.kt` es el único lugar que modera y fabrica el `ModerationApproval`; `ModeratedContent` (texto) y `ContentGate` (fotos) son fachadas suyas. `PhotoRepository.uploadPetPhoto` y `sendChatPhoto` exigen el comprobante (no compilan sin él) y los envíos de texto del chat (`ChatRepositoryImpl`, `AttachmentSender`) solo existen como extensión de `ModerationApproval`. Un rechazo o un «no se pudo validar» no llega al servidor (pruebas de `ContentGate` y de los senders). **Límites:** (1) el servicio Retrofit del chat no puede llevar el comprobante, así que ahí la garantía es la extensión privada; (2) `ModerationApproval()` sigue siendo alcanzable dentro del módulo; (3) NO se aplicó a texto de mascotas, negocio ni consultas porque hoy no se modera y la moderación del backend está apagada en producción sin `MODERATION_API_URL`: exigirla bloquearía todo guardado, es decisión de producto.
   - Depende de: T-037, T-012
   - Estado (27/11/2026): el camino existe y esta probado; falta aplicarlo. Hecho:
     `data/moderation/ModeratedContent.kt` con un solo metodo `publish`, que

@@ -67,8 +67,9 @@ tareas de esta unidad.
     `domain/identity/repository/SessionRepository.kt`,
     `domain/identity/repository/TokenRefresher.kt`
 
-- [ ] **T-003** — Casos de uso de alta y verificación
-  - BLOQUEADA DE HECHO (27/11/2026), aunque la tarea no lo diga: el backend **no
+- [x] **T-003** — Casos de uso de alta y verificación _(03/12/2026: `VerifyEmailUseCase` y `ResendCodeUseCase`; `VerificationTest` 11/11 en JVM)_
+  - **Cierre (03/12/2026):** el backend ya tiene los endpoints (pm-178, PR abierto): `users/me/resend-verification` y `users/me/verify-email {code}`. `SignUpUseCase` es `RegisterUseCase` (T-004). Archivos reales: `domain/usecase/`, `domain/repository/VerificationRepository.kt`, `data/repository/VerificationRepositoryImpl.kt`. NO medido: entrega real del correo ni el backend desplegado.
+  - ~~BLOQUEADA DE HECHO~~ (histórico) (27/11/2026), aunque la tarea no lo diga: el backend **no
     tiene** endpoints de verificacion de correo ni de reenvio de codigo.
     `AuthApiService` solo expone `auth/register`, `auth/login`, `auth/refresh`,
     `auth/logout`, `users/me/get` y `users/me/update`. Escribir
@@ -229,7 +230,8 @@ tareas de esta unidad.
     `test/.../ui/identity/SignUpTest.kt`
   - Nota: los datos del alta y la URL del aviso dependen de Q-02, Q-07 y Q-09.
 
-- [ ] **T-013** — Pantalla de verificación
+- [x] **T-013** — Pantalla de verificación _(03/12/2026: `VerificationScreenTest` 3/3 en emulador, `VerificationTest` 11/11 en JVM)_
+  - **Cierre (03/12/2026):** acepta 6 dígitos, reenvía, muestra el 429 del servidor y un código incorrecto o vencido no verifica. Sin temporizador (Q-03: el servidor no lo devuelve). NO cumple C-02/C-04 literales: la verificación es opcional y vive en Perfil → «Verificar mi correo», ver `docs/evidencia-002.md`.
   - Depende de: T-003, T-012 · _Q-03 resuelta el 01/12/2026_
   - Aceptación: acepta un código de 6 dígitos, permite reenviar y muestra el
     estado y el temporizador que devuelve el servidor; un código incorrecto o
@@ -238,7 +240,7 @@ tareas de esta unidad.
   - Archivos: `ui/identity/verification/VerificationScreen.kt`,
     `ui/identity/verification/VerificationViewModel.kt`,
     `test/.../ui/identity/VerificationTest.kt`
-  - Revisada 03/12/2026, **sigue abierta y bloqueada**: depende de T-003, y el backend no tiene endpoints de verificación de correo ni de reenvío (el temporizador "del servidor" no existe). No se creó la pantalla ni se inventó el contrato.
+  - (histórico) Revisada 03/12/2026, estaba bloqueada: depende de T-003, y el backend no tiene endpoints de verificación de correo ni de reenvío (el temporizador "del servidor" no existe). No se creó la pantalla ni se inventó el contrato.
 
 - [x] **T-014** — Pantalla de login
   - Cierre (02/12/2026): `LoginScreenTest` (emulador, 5 verdes, ViewModel y caso de uso reales con repositorio de prueba): credenciales válidas entran con el correo sin espacios; vacío no llama al servidor; Unauthorized y sin red muestran su mensaje y la pantalla sigue usable; con servidor lento el botón pasa a cargando de inmediato y no se manda dos veces. NO medido: los 300 ms exactos (el estado cambia en el mismo cuadro) ni que correo inexistente y clave mala den el mismo mensaje (eso lo decide el repositorio, cubierto en JVM).

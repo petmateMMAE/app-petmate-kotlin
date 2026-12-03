@@ -18,6 +18,7 @@ import mx.petmate.app.core.result.AppError
 import mx.petmate.app.core.result.AppResult
 import mx.petmate.app.data.local.dao.MessageDao
 import mx.petmate.app.data.local.entity.MessageEntity
+import mx.petmate.app.data.moderation.ModeratedContent
 import mx.petmate.app.data.remote.AuthorizedCaller
 import mx.petmate.app.data.remote.ChatApiService
 import mx.petmate.app.data.remote.dto.MarkReadRequestDto
@@ -29,8 +30,10 @@ import mx.petmate.app.data.sync.SyncOutbox
 import mx.petmate.app.domain.model.Message
 import mx.petmate.app.domain.model.MessageContent
 import mx.petmate.app.domain.model.MessageStatus
+import mx.petmate.app.domain.moderation.ModerationApproval
 import mx.petmate.app.domain.moderation.ModerationGateway
-import mx.petmate.app.domain.moderation.ModerationVerdict
+import mx.petmate.app.domain.moderation.ModerationRejected
+import mx.petmate.app.domain.moderation.ModerationRequest
 import mx.petmate.app.domain.repository.ChatRepository
 import mx.petmate.app.domain.sync.SyncAction
 import mx.petmate.app.domain.sync.SyncEntityRef
@@ -222,12 +225,21 @@ class ChatRepositoryImpl(
 
     /** @return false si hay que dejar de enviar: no se pudo revisar, no hay red o el servidor fallo. */
     private suspend fun sendOne(owner: String, row: MessageEntity): Boolean {
-        val verdict = moderation.moderateText(row.text)
-        if (verdict == ModerationVerdict.NotValidated) return false
-        if (verdict is ModerationVerdict.Rejected) {
-            messageDao.upsert(row.copy(status = MessageStatus.Failed.name))
-            return true
+        val moderated = ModeratedContent(moderation).publish(ModerationRequest.Text(row.text)) { ok ->
+            AppResult.Success(ok.deliver(owner, row))
         }
+        return when ((moderated as? AppResult.Failure)?.error.let { (it as? AppError.Unknown)?.cause }) {
+            ModerationRejected.CouldNotValidate -> false
+            is ModerationRejected.NotAllowed -> {
+                messageDao.upsert(row.copy(status = MessageStatus.Failed.name))
+                true
+            }
+            else -> (moderated as AppResult.Success).data
+        }
+    }
+
+    /** Solo se llega aqui con el comprobante de moderacion (001/T-038). */
+    private suspend fun ModerationApproval.deliver(owner: String, row: MessageEntity): Boolean {
         val sent = caller.call { bearer ->
             api.sendMessage(bearer, SendMessageRequestDto(row.conversationId, row.text), row.localId).data
         }

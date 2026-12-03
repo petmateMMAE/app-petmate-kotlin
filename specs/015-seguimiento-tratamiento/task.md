@@ -234,6 +234,7 @@ Progreso: **4 / 11 tareas** (4 verificadas; 3 sin marcar: implementadas, falta p
     los controles" vive en la pantalla, no en estos componentes; (2) el criterio pide mostrar el AUTOR de cada cambio y
     el backend guarda fecha y texto pero no autor, asi que no se puede mostrar. Es pregunta de contrato, no defecto de UI.
 - [ ] **T-011** — Integración y cierre de la unidad
+  - **03/12/2026, sigue abierta (sin cambios de código):** reviso las dos entradas. Existen: el dueño llega desde consulta del carnet → `ConsultationDetailScreen` → «Ver seguimiento» (`Route.followUp`, solo lectura) y la veterinaria abre `FollowUpScreen` desde la ficha al guardar una consulta (`BusinessModeScreens`). Ninguna de las dos tiene prueba de navegación (requiere sembrar una consulta con repositorios reales) y el disparo de la alerta del dueño (C-07) es del backend: no se puede comprobar desde la app.
   - Depende de: T-010
   - Aceptación: el seguimiento se abre desde una consulta de 014; el dueño
     llega desde el carnet de 008; cada cambio dispara la alerta del dueño; el

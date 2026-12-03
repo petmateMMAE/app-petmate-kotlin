@@ -154,11 +154,11 @@ class ChatViewModelTest {
     fun `una foto sale por el repositorio de fotos y un fallo se explica`() = runTest {
         val vm = vm()
         vm.open("c1", closed = false)
-        coEvery { photos.sendChatPhoto("c1", any()) } returns AppResult.Success(Unit)
+        coEvery { photos.sendChatPhoto("c1", any(), any()) } returns AppResult.Success(Unit)
         vm.sendPhoto(byteArrayOf(1, 2))
         assertFalse(vm.state.value.isSending)
 
-        coEvery { photos.sendChatPhoto("c1", any()) } returns AppResult.Failure(AppError.Network)
+        coEvery { photos.sendChatPhoto("c1", any(), any()) } returns AppResult.Failure(AppError.Network)
         vm.sendPhoto(byteArrayOf(1, 2))
         assertEquals(R.string.chat_error_send, vm.state.value.error)
     }
@@ -184,7 +184,7 @@ class ChatViewModelTest {
         vm.sendPhoto(byteArrayOf(1))
 
         assertEquals(R.string.moderation_content_not_allowed, vm.state.value.error)
-        coVerify(exactly = 0) { photos.sendChatPhoto(any(), any()) }
+        coVerify(exactly = 0) { photos.sendChatPhoto(any(), any(), any()) }
     }
 
     @Test

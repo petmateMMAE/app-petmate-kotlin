@@ -16,6 +16,7 @@ import mx.petmate.app.data.session.SessionStore
 import mx.petmate.app.data.sync.AttachmentPayload
 import mx.petmate.app.data.sync.OutboxSyncWorker
 import mx.petmate.app.data.sync.SyncOutbox
+import mx.petmate.app.domain.moderation.ModerationApproval
 import mx.petmate.app.domain.repository.PhotoRepository
 import mx.petmate.app.domain.sync.SyncAction
 import mx.petmate.app.domain.sync.SyncEntityRef
@@ -61,7 +62,11 @@ class PhotoRepositoryImpl @Inject constructor(
         )
     }
 
-    override suspend fun uploadPetPhoto(petId: String, jpeg: ByteArray): AppResult<String> = signedIn {
+    override suspend fun uploadPetPhoto(
+        petId: String,
+        jpeg: ByteArray,
+        approval: ModerationApproval
+    ): AppResult<String> = signedIn {
         caller.call { api.uploadPetPhoto(it, petId, part(jpeg)).data!!.url }
     }
 
@@ -69,7 +74,11 @@ class PhotoRepositoryImpl @Inject constructor(
         caller.call { api.getPetPhotoUrl(it, petId).data!!.url }
     }
 
-    override suspend fun sendChatPhoto(conversationId: String, jpeg: ByteArray): AppResult<Unit> = signedIn { owner ->
+    override suspend fun sendChatPhoto(
+        conversationId: String,
+        jpeg: ByteArray,
+        approval: ModerationApproval
+    ): AppResult<Unit> = signedIn { owner ->
         when (val sent = caller.call { api.sendChatPhoto(it, conversationId, part(jpeg)).data!! }) {
             is AppResult.Failure -> AppResult.Failure(sent.error)
             is AppResult.Success -> {

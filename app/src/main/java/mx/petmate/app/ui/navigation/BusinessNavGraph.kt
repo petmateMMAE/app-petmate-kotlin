@@ -34,6 +34,7 @@ import mx.petmate.app.ui.home.DeleteAccountScreen
 import mx.petmate.app.ui.home.HomeScreen
 import mx.petmate.app.ui.home.LegalScreen
 import mx.petmate.app.ui.home.ProfileActions
+import mx.petmate.app.ui.identity.verification.VerificationScreen
 import mx.petmate.app.ui.panel.LocalUnreadMessages
 
 /**
@@ -61,6 +62,15 @@ fun BusinessGraph(user: User, onSwitchToOwner: () -> Unit, modifier: Modifier = 
     }
 }
 
+/** Refresca el tablero al abrir el panel y dice si lo que se ve es una copia desactualizada (spec 012). */
+@Composable
+private fun dashboardIsStale(): Boolean {
+    val freshness: DashboardFreshnessViewModel = hiltViewModel()
+    val stale by freshness.stale.collectAsStateWithLifecycle()
+    LaunchedEffect(Unit) { freshness.refresh() }
+    return stale
+}
+
 @Composable
 private fun BusinessHost(
     navController: NavHostController,
@@ -72,12 +82,9 @@ private fun BusinessHost(
 ) {
     NavHost(navController = navController, startDestination = Route.BIZ_PANEL, modifier = modifier) {
         composable(Route.BIZ_PANEL) {
-            val freshness: DashboardFreshnessViewModel = hiltViewModel()
-            val stale by freshness.stale.collectAsStateWithLifecycle()
-            LaunchedEffect(Unit) { freshness.refresh() }
             CompositionLocalProvider(LocalUnreadMessages provides unreadTotal()) {
                 BusinessPanelScreen(
-                    stale = stale,
+                    stale = dashboardIsStale(),
                     viewModel = hiltViewModel(),
                     onEditClick = { navController.navigate(Route.BIZ_EDIT) },
                     onServicesClick = { navController.navigate(Route.BIZ_SERVICES) },
@@ -108,12 +115,14 @@ private fun BusinessHost(
                 actions = ProfileActions(
                     onPrivacyClick = { navController.navigate(Route.LEGAL) },
                     onDeleteAccountClick = { navController.navigate(Route.DELETE_ACCOUNT) },
+                    onVerifyEmailClick = { navController.navigate(Route.EMAIL_CODE) },
                     onSwitchModeClick = onSwitchToOwner
                 )
             )
         }
         composable(Route.LEGAL) { LegalScreen(onBackClick = back, isGuest = false, onCreateAccountClick = {}) }
         composable(Route.DELETE_ACCOUNT) { DeleteAccountScreen(onBackClick = back) }
+        composable(Route.EMAIL_CODE) { VerificationScreen(onBackClick = back) }
         composable(Route.BIZ_EDIT) {
             BizEditScreen(viewModel = hiltViewModel(), onBackClick = back, onEditLocationClick = {
                 navController.navigate(Route.BIZ_LOCATION)

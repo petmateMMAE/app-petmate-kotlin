@@ -4,6 +4,7 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.test.runTest
 import mx.petmate.app.core.result.AppError
 import mx.petmate.app.core.result.AppResult
+import mx.petmate.app.domain.moderation.ContentGate
 import mx.petmate.app.domain.moderation.ModerationGateway
 import mx.petmate.app.domain.moderation.ModerationRejected
 import mx.petmate.app.domain.moderation.ModerationRejection
@@ -217,5 +218,38 @@ class ModeratedContentTest {
         }
 
         assertTrue(almacen.guardado.isEmpty())
+    }
+
+    // ---- Fotos: ContentGate usa el mismo camino y pasa el comprobante ----
+
+    @Test
+    fun `una foto aprobada llega al envio con el comprobante`() = runTest {
+        var comprobante: Any? = null
+
+        val resultado = ContentGate.image(GatewayFijo(ModerationVerdict.Approved), ByteArray(3)) { _, ok ->
+            comprobante = ok
+            AppResult.Success("url")
+        }
+
+        assertEquals(AppResult.Success("url"), resultado)
+        assertTrue(comprobante != null)
+    }
+
+    @Test
+    fun `una foto rechazada o sin revisar no llega al envio`() = runTest {
+        listOf(
+            ModerationVerdict.Rejected(ModerationRejection.ContentNotAllowed) to ModerationRejected.NotAllowed::class,
+            ModerationVerdict.NotValidated to ModerationRejected.CouldNotValidate::class
+        ).forEach { (veredicto, causa) ->
+            var enviada = false
+
+            val resultado = ContentGate.image(GatewayFijo(veredicto), ByteArray(3)) { _, _ ->
+                enviada = true
+                AppResult.Success("url")
+            }
+
+            assertFalse(enviada)
+            assertTrue(causa.isInstance(causaDe(resultado)))
+        }
     }
 }

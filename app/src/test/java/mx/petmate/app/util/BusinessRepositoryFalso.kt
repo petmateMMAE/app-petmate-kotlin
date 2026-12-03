@@ -211,18 +211,23 @@ class BusinessRepositoryFalso : BusinessRepository {
 
     // ---- Borrador de afiliacion ----
 
+    /** Lo ultimo que se guardo; `null` si no hay o se borro. */
+    var borrador: AffiliationDraft? = null
+
     override suspend fun saveAffiliationDraft(draft: AffiliationDraft): AppResult<Unit> {
         llamadas += "saveAffiliationDraft"
+        borrador = draft
         return AppResult.Success(Unit)
     }
 
     override suspend fun readAffiliationDraft(): AppResult<AffiliationDraft?> {
         llamadas += "readAffiliationDraft"
-        return AppResult.Success(null)
+        return AppResult.Success(borrador)
     }
 
     override suspend fun clearAffiliationDraft(): AppResult<Unit> {
         llamadas += "clearAffiliationDraft"
+        borrador = null
         return AppResult.Success(Unit)
     }
 

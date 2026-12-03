@@ -130,7 +130,11 @@ class ChatViewModel @Inject constructor(
         if (_state.value.isSending || _state.value.isClosed) return
         _state.update { it.copy(isSending = true, error = null) }
         viewModelScope.launch {
-            when (val result = ContentGate.image(moderation, jpeg) { photoRepository.sendChatPhoto(id, it) }) {
+            when (
+                val result = ContentGate.image(moderation, jpeg) { bytes, ok ->
+                    photoRepository.sendChatPhoto(id, bytes, ok)
+                }
+            ) {
                 is AppResult.Success -> _state.update { it.copy(isSending = false) }
                 is AppResult.Failure -> fail(result.error)
             }

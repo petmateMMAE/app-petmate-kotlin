@@ -381,4 +381,76 @@ class AffiliateViewModelTest {
         assertEquals(antes - 1, vm.state.value.services.size)
         assertNull(vm.state.value.servicesError)
     }
+
+    // ---- Recorrido completo y borrador (spec 011, T-014; C-08, C-09, C-12, C-13) ----
+
+    @Test
+    fun `recorrido completo de los tres pasos termina en modo negocio y borra el borrador`() =
+        runTest(mainDispatcher.dispatcher) {
+            repository.altaDeNegocio = AppResult.Success(negocioPropioFalso())
+            repository.altaDeServicio = AppResult.Success(servicioFalso())
+            val vm = viewModel()
+            vm.llenaDatosBuenos()
+            vm.next()
+            assertEquals(2, vm.state.value.step)
+            vm.next()
+            assertEquals(3, vm.state.value.step)
+            advanceUntilIdle()
+            assertNotNull("El avance quedo guardado", repository.borrador)
+
+            vm.finish(20.11, -98.74)
+            advanceUntilIdle()
+            vm.enterBusinessMode()
+
+            assertTrue(vm.state.value.done)
+            assertTrue(auth.seLlamo("setBusinessMode"))
+            assertNull("Al terminar no queda borrador", repository.borrador)
+        }
+
+    @Test
+    fun `quien sale en el paso 2 y vuelve encuentra lo capturado`() = runTest(mainDispatcher.dispatcher) {
+        val primero = viewModel()
+        primero.llenaDatosBuenos()
+        primero.next()
+        primero.toggleService(1)
+        advanceUntilIdle()
+
+        // Otra instancia: la pantalla se cerro y se volvio a abrir.
+        val vm = viewModel()
+        advanceUntilIdle()
+
+        assertEquals(2, vm.state.value.step)
+        assertEquals("Veterinaria San Jorge", vm.state.value.form.name)
+        assertEquals(BusinessKind.Veterinary, vm.state.value.form.kind)
+        assertEquals(2, vm.state.value.services.count { it.selected })
+    }
+
+    @Test
+    fun `sin borrador la afiliacion empieza vacia`() = runTest(mainDispatcher.dispatcher) {
+        val vm = viewModel()
+        advanceUntilIdle()
+
+        assertEquals(1, vm.state.value.step)
+        assertEquals("", vm.state.value.form.name)
+    }
+
+    @Test
+    fun `un error del servidor conserva lo capturado y reintentar funciona`() = runTest(mainDispatcher.dispatcher) {
+        repository.altaDeNegocio = AppResult.Failure(AppError.Network)
+        val vm = viewModel()
+        vm.llenaDatosBuenos()
+        vm.finish(20.0, -98.0)
+        advanceUntilIdle()
+
+        assertFalse(vm.state.value.done)
+        assertEquals("Veterinaria San Jorge", vm.state.value.form.name)
+        assertNotNull("El borrador sigue guardado", repository.borrador)
+
+        repository.altaDeNegocio = AppResult.Success(negocioPropioFalso())
+        repository.altaDeServicio = AppResult.Success(servicioFalso())
+        vm.finish(20.0, -98.0)
+        advanceUntilIdle()
+
+        assertTrue(vm.state.value.done)
+    }
 }

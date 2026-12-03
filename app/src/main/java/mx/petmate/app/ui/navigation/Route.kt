@@ -18,6 +18,7 @@ object Route {
 
     /** Eliminar mi cuenta, desde Perfil. */
     const val DELETE_ACCOUNT = "delete_account"
+    const val EMAIL_CODE = "email_code"
 
     /** Ajustes: categorias de notificacion, enlaces legales y cerrar sesion (spec 017, T-008). Desde Perfil. */
     const val SETTINGS = "settings"

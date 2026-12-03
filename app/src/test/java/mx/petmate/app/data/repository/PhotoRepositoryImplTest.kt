@@ -22,6 +22,7 @@ import mx.petmate.app.data.remote.dto.MessagePhotoDto
 import mx.petmate.app.data.session.SessionStore
 import mx.petmate.app.data.sync.OutboxSyncWorker
 import mx.petmate.app.data.sync.SyncOutbox
+import mx.petmate.app.domain.moderation.ModerationApproval
 import mx.petmate.app.util.testDispatcherProvider
 import mx.petmate.app.util.usuarioFalso
 import org.junit.After
@@ -79,7 +80,10 @@ class PhotoRepositoryImplTest {
         coEvery { api.uploadPetPhoto(any(), "p1", any()) } returns
             ApiResponse(200, "ok", SignedPetPhotoDto("https://f/p1"))
 
-        assertEquals("https://f/p1", (repository.uploadPetPhoto("p1", jpeg) as AppResult.Success).data)
+        assertEquals(
+            "https://f/p1",
+            (repository.uploadPetPhoto("p1", jpeg, ModerationApproval()) as AppResult.Success).data
+        )
     }
 
     @Test
@@ -94,7 +98,7 @@ class PhotoRepositoryImplTest {
         val dto = MessageDto("m1", "c1", "5", "Photo", true, "", "2026-12-01T10:00:00Z", hasPhoto = true)
         coEvery { api.sendChatPhoto(any(), "c1", any()) } returns ApiResponse(200, "ok", dto)
 
-        assertTrue(repository.sendChatPhoto("c1", jpeg) is AppResult.Success)
+        assertTrue(repository.sendChatPhoto("c1", jpeg, ModerationApproval()) is AppResult.Success)
         coVerify(exactly = 1) { messageDao.upsert(any<mx.petmate.app.data.local.entity.MessageEntity>()) }
     }
 
@@ -118,7 +122,10 @@ class PhotoRepositoryImplTest {
         every { store.readUser() } returns null
 
         assertEquals(AppError.Unauthorized, (repository.petPhotoUrl("p1") as AppResult.Failure).error)
-        assertEquals(AppError.Unauthorized, (repository.uploadPetPhoto("p1", jpeg) as AppResult.Failure).error)
+        assertEquals(
+            AppError.Unauthorized,
+            (repository.uploadPetPhoto("p1", jpeg, ModerationApproval()) as AppResult.Failure).error
+        )
         assertEquals(AppError.Unauthorized, (repository.queuePetPhoto("p1", jpeg) as AppResult.Failure).error)
     }
 

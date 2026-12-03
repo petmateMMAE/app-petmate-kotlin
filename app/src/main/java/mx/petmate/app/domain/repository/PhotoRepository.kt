@@ -1,12 +1,14 @@
 package mx.petmate.app.domain.repository
 
 import mx.petmate.app.core.result.AppResult
+import mx.petmate.app.domain.moderation.ModerationApproval
 
 /**
  * Fotos privadas de mascota y de chat. Las URL vienen firmadas y vencen: se piden al mostrar y no se guardan.
  */
 interface PhotoRepository {
-    suspend fun uploadPetPhoto(petId: String, jpeg: ByteArray): AppResult<String>
+    /** Exige el comprobante de moderacion (001/T-038): no se sube una foto que no paso por `ContentGate`. */
+    suspend fun uploadPetPhoto(petId: String, jpeg: ByteArray, approval: ModerationApproval): AppResult<String>
 
     /** Guarda la foto en el telefono y la sube por la cola cuando haya red. */
     suspend fun queuePetPhoto(petId: String, jpeg: ByteArray): AppResult<Unit>
@@ -14,7 +16,7 @@ interface PhotoRepository {
     /** URL temporal de la foto subida de la mascota. */
     suspend fun petPhotoUrl(petId: String): AppResult<String>
 
-    suspend fun sendChatPhoto(conversationId: String, jpeg: ByteArray): AppResult<Unit>
+    suspend fun sendChatPhoto(conversationId: String, jpeg: ByteArray, approval: ModerationApproval): AppResult<Unit>
 
     suspend fun chatPhotoUrl(conversationId: String, messageId: String): AppResult<String>
 

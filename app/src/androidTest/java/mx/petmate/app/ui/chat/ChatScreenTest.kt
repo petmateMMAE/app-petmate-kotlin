@@ -18,6 +18,7 @@ import mx.petmate.app.core.result.AppResult
 import mx.petmate.app.domain.model.Message
 import mx.petmate.app.domain.model.MessageContent
 import mx.petmate.app.domain.model.MessageStatus
+import mx.petmate.app.domain.moderation.ModerationApproval
 import mx.petmate.app.domain.moderation.ModerationGateway
 import mx.petmate.app.domain.moderation.ModerationVerdict
 import mx.petmate.app.domain.repository.ChatRepository
@@ -58,10 +59,18 @@ class ChatScreenTest {
     }
 
     private class FakePhotos : PhotoRepository {
-        override suspend fun uploadPetPhoto(petId: String, jpeg: ByteArray): AppResult<String> = error("no")
+        override suspend fun uploadPetPhoto(
+            petId: String,
+            jpeg: ByteArray,
+            approval: ModerationApproval
+        ): AppResult<String> = error("no")
         override suspend fun queuePetPhoto(petId: String, jpeg: ByteArray): AppResult<Unit> = error("no")
         override suspend fun petPhotoUrl(petId: String): AppResult<String> = error("no")
-        override suspend fun sendChatPhoto(conversationId: String, jpeg: ByteArray): AppResult<Unit> = error("no")
+        override suspend fun sendChatPhoto(
+            conversationId: String,
+            jpeg: ByteArray,
+            approval: ModerationApproval
+        ): AppResult<Unit> = error("no")
         override suspend fun chatPhotoUrl(conversationId: String, messageId: String): AppResult<String> = error("no")
     }
 

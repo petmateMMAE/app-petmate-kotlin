@@ -46,7 +46,7 @@ class PetPhotoViewModelTest {
 
     @Test
     fun `una subida correcta deja la URL y apaga el estado de subiendo`() = runTest {
-        coEvery { repo.uploadPetPhoto("p1", any()) } returns AppResult.Success("https://f/nueva")
+        coEvery { repo.uploadPetPhoto("p1", any(), any()) } returns AppResult.Success("https://f/nueva")
         val vm = PetPhotoViewModel(repo, moderation)
 
         vm.upload("p1", jpeg)
@@ -57,14 +57,14 @@ class PetPhotoViewModelTest {
 
     @Test
     fun `sin red la foto queda en cola y con otro error se marca fallida`() = runTest {
-        coEvery { repo.uploadPetPhoto(any(), any()) } returns AppResult.Failure(AppError.Network)
+        coEvery { repo.uploadPetPhoto(any(), any(), any()) } returns AppResult.Failure(AppError.Network)
         coEvery { repo.queuePetPhoto("p1", any()) } returns AppResult.Success(Unit)
         val vm = PetPhotoViewModel(repo, moderation)
         vm.upload("p1", jpeg)
         assertTrue(vm.state.value.queued)
         assertFalse(vm.state.value.failed)
 
-        coEvery { repo.uploadPetPhoto(any(), any()) } returns AppResult.Failure(AppError.Server(400))
+        coEvery { repo.uploadPetPhoto(any(), any(), any()) } returns AppResult.Failure(AppError.Server(400))
         vm.upload("p1", jpeg)
         assertTrue(vm.state.value.failed)
         assertFalse(vm.state.value.queued)
@@ -72,7 +72,7 @@ class PetPhotoViewModelTest {
 
     @Test
     fun `una mascota que aun no llega al servidor siempre va a la cola`() = runTest {
-        coEvery { repo.uploadPetPhoto(any(), any()) } returns AppResult.Failure(AppError.Server(404))
+        coEvery { repo.uploadPetPhoto(any(), any(), any()) } returns AppResult.Failure(AppError.Server(404))
         coEvery { repo.queuePetPhoto("local-1", any()) } returns AppResult.Success(Unit)
         val vm = PetPhotoViewModel(repo, moderation)
 
@@ -83,7 +83,7 @@ class PetPhotoViewModelTest {
 
     @Test
     fun `la foto del alta espera a que la mascota exista y luego sigue`() = runTest {
-        coEvery { repo.uploadPetPhoto("p9", any()) } returns AppResult.Success("https://f/9")
+        coEvery { repo.uploadPetPhoto("p9", any(), any()) } returns AppResult.Success("https://f/9")
         val vm = PetPhotoViewModel(repo, moderation)
         vm.chooseForNewPet(jpeg)
         assertArrayEquals(jpeg, vm.state.value.forNewPet)
@@ -93,7 +93,7 @@ class PetPhotoViewModelTest {
 
         assertEquals(1, next)
         assertNull(vm.state.value.forNewPet)
-        coVerify(exactly = 1) { repo.uploadPetPhoto("p9", any()) }
+        coVerify(exactly = 1) { repo.uploadPetPhoto("p9", any(), any()) }
     }
 
     @Test
@@ -104,7 +104,7 @@ class PetPhotoViewModelTest {
         vm.attachToNewPet("p9") { next++ }
 
         assertEquals(1, next)
-        coVerify(exactly = 0) { repo.uploadPetPhoto(any(), any()) }
+        coVerify(exactly = 0) { repo.uploadPetPhoto(any(), any(), any()) }
     }
 
     @Test
@@ -117,7 +117,7 @@ class PetPhotoViewModelTest {
         vm.upload("p1", byteArrayOf(1))
 
         assertTrue(vm.state.value.rejected)
-        coVerify(exactly = 0) { repo.uploadPetPhoto(any(), any()) }
+        coVerify(exactly = 0) { repo.uploadPetPhoto(any(), any(), any()) }
         coVerify(exactly = 0) { repo.queuePetPhoto(any(), any()) }
     }
 
@@ -131,6 +131,6 @@ class PetPhotoViewModelTest {
         vm.upload("p1", byteArrayOf(1))
 
         assertTrue(vm.state.value.queued)
-        coVerify(exactly = 0) { repo.uploadPetPhoto(any(), any()) }
+        coVerify(exactly = 0) { repo.uploadPetPhoto(any(), any(), any()) }
     }
 }

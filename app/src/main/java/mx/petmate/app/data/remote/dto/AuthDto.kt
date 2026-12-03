@@ -17,6 +17,10 @@ data class LoginRequestDto(val email: String, val password: String)
 @Serializable
 data class ForgotPasswordRequestDto(val email: String)
 
+/** `POST users/me/verify-email`: codigo de 6 digitos del correo (nombre del contrato: `code`). */
+@Serializable
+data class VerifyEmailRequestDto(val code: String)
+
 /** `POST auth/reset-password`: token del correo y contrasena nueva (nombres del contrato: `token`, `newPassword`). */
 @Serializable
 data class ResetPasswordRequestDto(val token: String, val newPassword: String)

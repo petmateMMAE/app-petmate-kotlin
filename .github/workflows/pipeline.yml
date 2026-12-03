@@ -327,6 +327,10 @@ jobs:
             tests: 'mx.petmate.app.data.business.BusinessCacheTest'
           - feature: recuperacion-de-acceso-pantalla
             tests: 'mx.petmate.app.ui.auth.RecoveryViewModelTest'
+          - feature: verificacion-de-correo
+            tests: 'mx.petmate.app.ui.identity.VerificationTest'
+          - feature: identidad-extremo-a-extremo
+            tests: 'mx.petmate.app.ui.identity.IdentityEndToEndTest'
           - feature: panel-aviso-desactualizado
             tests: 'mx.petmate.app.ui.business.DashboardFreshnessViewModelTest'
           - feature: matriz-notificaciones

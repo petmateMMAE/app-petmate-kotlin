@@ -78,7 +78,7 @@ class PetPhotoViewModel @Inject constructor(
 
     private suspend fun send(petId: String, jpeg: ByteArray) {
         _state.update { it.copy(isUploading = true, failed = false, queued = false, rejected = false) }
-        val result = ContentGate.image(moderation, jpeg) { repository.uploadPetPhoto(petId, it) }
+        val result = ContentGate.image(moderation, jpeg) { bytes, ok -> repository.uploadPetPhoto(petId, bytes, ok) }
         if (result is AppResult.Success) {
             _state.update { it.copy(isUploading = false, urls = it.urls + (petId to result.data)) }
             return

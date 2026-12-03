@@ -2,14 +2,11 @@ package mx.petmate.app.data.moderation
 
 import javax.inject.Inject
 import javax.inject.Singleton
-import kotlinx.coroutines.CancellationException
-import mx.petmate.app.core.result.AppError
 import mx.petmate.app.core.result.AppResult
 import mx.petmate.app.domain.moderation.ModerationApproval
 import mx.petmate.app.domain.moderation.ModerationGateway
-import mx.petmate.app.domain.moderation.ModerationRejected
 import mx.petmate.app.domain.moderation.ModerationRequest
-import mx.petmate.app.domain.moderation.ModerationVerdict
+import mx.petmate.app.domain.moderation.moderated
 
 /**
  * Camino unico por el que pasa todo el contenido que sube el usuario (001/T-038, C-25;
@@ -43,31 +40,5 @@ class ModeratedContent @Inject constructor(private val gateway: ModerationGatewa
     suspend fun <T> publish(
         request: ModerationRequest,
         onApproved: suspend (ModerationApproval) -> AppResult<T>
-    ): AppResult<T> {
-        val veredicto = moderar(request)
-
-        return when (veredicto) {
-            is ModerationVerdict.Approved -> onApproved(ModerationApproval())
-
-            is ModerationVerdict.Rejected -> rechazo(ModerationRejected.NotAllowed(veredicto.reason))
-
-            is ModerationVerdict.NotValidated -> rechazo(ModerationRejected.CouldNotValidate)
-        }
-    }
-
-    /**
-     * El contrato de [ModerationGateway] dice que no lanza excepciones, pero esto no se apoya en
-     * esa promesa: si una implementacion futura lanza, se trata como "no se pudo validar" y no se
-     * publica (R-08). Lo que no se atrapa es la cancelacion, porque esa tiene que seguir subiendo
-     * o se rompe la corrutina que la pidio.
-     */
-    private suspend fun moderar(request: ModerationRequest): ModerationVerdict = try {
-        gateway.moderate(request)
-    } catch (e: CancellationException) {
-        throw e
-    } catch (_: Exception) {
-        ModerationVerdict.NotValidated
-    }
-
-    private fun rechazo(causa: ModerationRejected): AppResult<Nothing> = AppResult.Failure(AppError.Unknown(causa))
+    ): AppResult<T> = moderated(gateway, request, onApproved)
 }

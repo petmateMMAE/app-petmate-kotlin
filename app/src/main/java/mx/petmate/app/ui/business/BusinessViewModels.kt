@@ -6,15 +6,19 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
+import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import mx.petmate.app.core.result.AppError
 import mx.petmate.app.core.result.AppResult
+import mx.petmate.app.domain.model.AffiliationDraft
 import mx.petmate.app.domain.model.AffiliationRules
+import mx.petmate.app.domain.model.AffiliationStep
 import mx.petmate.app.domain.model.AttendedPet
 import mx.petmate.app.domain.model.BusinessDraft
 import mx.petmate.app.domain.model.BusinessKind
@@ -100,6 +104,23 @@ data class BusinessForm(
     companion object {
         fun cleanPhone(value: String) = value.filter { it.isDigit() || it == '+' }
 
+        /** Un borrador de afiliacion vuelve a ser formulario (spec 011, T-004). */
+        fun fromDraft(d: BusinessDraft): BusinessForm {
+            val first = d.schedule.values.firstOrNull { it.isNotEmpty() }?.first()
+            return BusinessForm(
+                kind = d.kind,
+                name = d.name,
+                phone = d.phone,
+                whatsApp = d.whatsApp,
+                address = d.address,
+                description = d.description,
+                licenseNumber = d.licenseNumber,
+                days = d.schedule.filterValues { it.isNotEmpty() }.keys.ifEmpty { BusinessForm().days },
+                open = first?.open ?: "09:00",
+                close = first?.close ?: "18:00"
+            )
+        }
+
         fun from(b: OwnBusiness): BusinessForm {
             val withHours = b.schedule.filterValues { it.isNotEmpty() }
             val first = withHours.values.firstOrNull()?.firstOrNull()
@@ -168,6 +189,38 @@ class AffiliateViewModel @Inject constructor(
 
     private val _state = MutableStateFlow(AffiliateUiState())
     val state: StateFlow<AffiliateUiState> = _state.asStateFlow()
+
+    init {
+        restoreDraft()
+        saveDraftOnChanges()
+    }
+
+    /** Si el usuario salio a medias, encuentra lo que ya capturo (spec 011, C-08). */
+    private fun restoreDraft() = viewModelScope.launch {
+        val draft = (repository.readAffiliationDraft() as? AppResult.Success)?.data ?: return@launch
+        if (_state.value != AffiliateUiState()) return@launch
+        val form = BusinessForm.fromDraft(draft.business)
+        val saved = draft.services.map { DraftService(it.name, it.price?.toString().orEmpty(), true) }
+        val unchosen = suggestedServices(form.kind).filter { s -> saved.none { it.name == s.name } }
+            .map { it.copy(selected = false) }
+        _state.update {
+            it.copy(
+                step = draft.step.ordinal + 1,
+                form = form,
+                services = saved + unchosen,
+                latitude = draft.latitude ?: it.latitude,
+                longitude = draft.longitude ?: it.longitude
+            )
+        }
+    }
+
+    @OptIn(FlowPreview::class)
+    private fun saveDraftOnChanges() = viewModelScope.launch {
+        _state.debounce(DRAFT_SAVE_DELAY_MS).collect { s ->
+            // Lo que aun no se ha tocado no es un borrador.
+            if (!s.done && s != AffiliateUiState()) repository.saveAffiliationDraft(s.toDraft())
+        }
+    }
 
     fun onForm(change: (BusinessForm) -> BusinessForm) = _state.update {
         it.copy(form = change(it.form).copy(errors = emptyMap()), error = null)
@@ -272,6 +325,7 @@ class AffiliateViewModel @Inject constructor(
                     }.forEach { repository.createService(it.name, null, parsePrice(it.price)) }
                     // La sesion trae el tipo de negocio hasta renovarla (pm-107).
                     auth.refreshSession()
+                    repository.clearAffiliationDraft()
                     _state.update { it.copy(saving = false, done = true) }
                 }
             }
@@ -280,7 +334,19 @@ class AffiliateViewModel @Inject constructor(
 
     /** Despues de afiliar, entra directo al modo negocio. */
     fun enterBusinessMode() = auth.setBusinessMode(true)
+
+    private companion object {
+        const val DRAFT_SAVE_DELAY_MS = 300L
+    }
 }
+
+private fun AffiliateUiState.toDraft() = AffiliationDraft(
+    business = form.toDraft(),
+    services = services.filter { it.selected }.map { DraftedService(it.name, parsePrice(it.price)) },
+    latitude = latitude,
+    longitude = longitude,
+    step = AffiliationStep.entries[(step - 1).coerceIn(0, AffiliationStep.entries.lastIndex)]
+)
 
 // ---------- Mi negocio: panel, edicion, servicios ----------
 

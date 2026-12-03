@@ -51,6 +51,7 @@ import mx.petmate.app.ui.home.LegalScreen
 import mx.petmate.app.ui.home.ProfileActions
 import mx.petmate.app.ui.ia.AssistantConsentSettings
 import mx.petmate.app.ui.ia.AssistantScreen
+import mx.petmate.app.ui.identity.verification.VerificationScreen
 import mx.petmate.app.ui.map.MapScreen
 import mx.petmate.app.ui.pets.AllergiesScreen
 import mx.petmate.app.ui.pets.AllergyFormScreen
@@ -290,6 +291,7 @@ private fun MainGraph(
                     onRemindersClick = { navController.navigate(Route.SETTINGS) },
                     onPrivacyClick = { navController.navigate(Route.LEGAL) },
                     onDeleteAccountClick = { navController.navigate(Route.DELETE_ACCOUNT) },
+                    onVerifyEmailClick = { navController.navigate(Route.EMAIL_CODE) },
                     onAffiliateClick = { if (isGuest) createAccount() else navController.navigate(Route.AFFILIATE) },
                     onSwitchModeClick = onSwitchToBusiness
                 )
@@ -311,6 +313,9 @@ private fun MainGraph(
         }
         composable(Route.DELETE_ACCOUNT) {
             DeleteAccountScreen(onBackClick = { navController.popBackStack() })
+        }
+        composable(Route.EMAIL_CODE) {
+            VerificationScreen(onBackClick = { navController.popBackStack() })
         }
         composable(Route.SETTINGS) {
             val uriHandler = LocalUriHandler.current

@@ -68,6 +68,7 @@ data class ProfileActions(
     val onPrivacyClick: () -> Unit = {},
     val onAffiliateClick: () -> Unit = {},
     val onDeleteAccountClick: () -> Unit = {},
+    val onVerifyEmailClick: () -> Unit = {},
     /** Cambia entre el modo dueno y el modo negocio (solo cuentas con negocio). */
     val onSwitchModeClick: () -> Unit = {}
 )
@@ -200,6 +201,12 @@ internal fun ProfileContent(
                         icon = R.drawable.ic_pm_logout,
                         label = stringResource(R.string.home_logout),
                         onClick = { if (!isLoggingOut) showLogoutDialog = true }
+                    )
+                    MenuDivider()
+                    MenuItem(
+                        icon = R.drawable.ic_pm_shield,
+                        label = stringResource(R.string.profile_verify_email),
+                        onClick = actions.onVerifyEmailClick
                     )
                     MenuDivider()
                     MenuItem(
