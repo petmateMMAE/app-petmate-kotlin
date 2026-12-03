@@ -114,6 +114,7 @@ Progreso: **2 / 12 tareas** (2 verificadas, al 27/11/2026)
   - Archivos: `ui/ajustes/LegalLinksSection.kt`,
     `ui/bienvenida/WelcomeScreen.kt`,
     `androidTest/.../ui/ajustes/LegalLinksTest.kt`
+  - Avance (01/12/2026): URLs DEFINITIVAS (01/12/2026, dadas por el responsable): aviso de privacidad https://petmatemx.netlify.app/legal/aviso-privacidad-simplificado ; terminos y condiciones https://petmatemx.netlify.app/legal/terminos-condiciones . La app las lee de BuildConfig (PRIVACY_URL, TERMS_URL en app/build.gradle.kts). Ajustes ya las usa (SettingsViewModelTest). La bienvenida ya abre la pantalla legal interna sin sesion (LegalScreen). FALTA: que ese texto coincida con la landing (0.1.2) y corregir petmate.mx/eliminar-cuenta (strings legal_delete_body y delete_pending) por la URL del Google Form declarado en Play, que Eduardo aun no pasa.
 
 - [x] **T-008** — Acceso a cerrar sesión _(verificada 01/12/2026: SettingsScreenTest 4/4 en emulador + SettingsWiringTest 3/3, la pantalla ya tiene llamador)_
   - Depende de: T-006

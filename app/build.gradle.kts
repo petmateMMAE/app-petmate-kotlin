@@ -132,6 +132,10 @@ android {
         versionCode = 3
         versionName = "0.2.0"
 
+        // Enlaces legales de la landing (017/T-007); la URL del aviso es la registrada en Play Console.
+        buildConfigField("String", "PRIVACY_URL", "\"https://petmatemx.netlify.app/legal/aviso-privacidad-simplificado\"")
+        buildConfigField("String", "TERMS_URL", "\"https://petmatemx.netlify.app/legal/terminos-condiciones\"")
+
         testInstrumentationRunner = "mx.petmate.app.HiltTestRunner"
     }
 

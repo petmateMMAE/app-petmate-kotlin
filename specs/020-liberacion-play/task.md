@@ -45,6 +45,7 @@ llega a la evaluación del 02/12/2026 con la app publicada.
     devuelva ningún `.jks` ni `.keystore` (C-02).
   - Archivos: `.gitignore`, `memoria.md`
   - Nota: perder esta llave es el único error irreversible del proyecto.
+  - Respuesta de Eduardo (01/12/2026): la llave ya existe desde el 05/11 (petmate-upload.jks, alias upload), resguardada por Eduardo fuera del repo. La app usa Firma de apps de Play: la llave final la guarda Google y la de subida se puede restablecer desde Play Console, asi que no se pierde la app. PENDIENTE: segunda copia cifrada fuera de ese equipo (USB cifrada o nube privada) y la contrasena en un gestor, nunca junto al .jks.
 
 - [x] **T-003** — Verificar el nombre y reservar la ficha _(implementada, por verificar · 17/11/2026)_
   - Depende de: T-001 · Bloqueada por: **Q-05** (disponibilidad del nombre)
@@ -70,6 +71,7 @@ llega a la evaluación del 02/12/2026 con la app publicada.
     (C-05).
   - Archivos: `docs/ficha-play.md` (copia de los textos para control de
     versiones)
+  - Respuesta de Eduardo (01/12/2026): primera publicacion SOLO en Mexico (acuerdo con la recomendacion).
 
 - [ ] **T-005** — Formulario de seguridad de datos
   - Depende de: T-004
@@ -90,6 +92,8 @@ llega a la evaluación del 02/12/2026 con la app publicada.
     misma URL es la que usa la app en 017.
   - Verificación: apertura del enlace desde la ficha y desde la app (C-07).
   - Archivos: `docs/ficha-play.md`
+  - Respuesta de Eduardo (01/12/2026): la landing esta publicada en petmatemx.netlify.app y Play ya acepto la URL en Contenido de la app. PENDIENTE (0.1.2): que el texto de privacidad de la app coincida con el de la landing. Falta pegar la URL completa tal como esta en Play Console y confirmar si hay pagina de terminos.
+  - URLs DEFINITIVAS (01/12/2026, dadas por el responsable): aviso de privacidad https://petmatemx.netlify.app/legal/aviso-privacidad-simplificado ; terminos y condiciones https://petmatemx.netlify.app/legal/terminos-condiciones . La app las lee de BuildConfig (PRIVACY_URL, TERMS_URL en app/build.gradle.kts).
 
 > **Verificación F2 (03/11):** ficha completa; datos declarados; privacidad
 > publicada.

@@ -1,6 +1,7 @@
 package mx.petmate.app.ui.ajustes
 
 import androidx.annotation.StringRes
+import mx.petmate.app.BuildConfig
 import mx.petmate.app.domain.model.LegalLinks
 import mx.petmate.app.domain.push.NotificationCategory
 import mx.petmate.app.domain.push.NotificationPreferences
@@ -18,7 +19,7 @@ data class SettingsUiState(
     val isLoading: Boolean = true,
     val toggles: List<NotificationToggle> = emptyList(),
     /** Si no esta configurado (Q-02), la pantalla no muestra un enlace roto. */
-    val legalLinks: LegalLinks = LegalLinks.PENDING,
+    val legalLinks: LegalLinks = LegalLinks(BuildConfig.PRIVACY_URL, BuildConfig.TERMS_URL),
     val isLoggingOut: Boolean = false,
     /** Cerrada la sesion, la pantalla pide volver al grafo de identidad. */
     val loggedOut: Boolean = false,

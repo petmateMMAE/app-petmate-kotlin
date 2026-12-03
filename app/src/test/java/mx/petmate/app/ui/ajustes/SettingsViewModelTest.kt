@@ -116,8 +116,11 @@ class SettingsViewModelTest {
     }
 
     @Test
-    fun `sin enlaces legales configurados no se ofrece ninguno`() {
-        assertFalse(viewModel.state.value.legalLinks.isConfigured)
+    fun `los enlaces legales apuntan a la landing registrada en Play`() {
+        val links = viewModel.state.value.legalLinks
+        assertTrue(links.isConfigured)
+        assertEquals("https://petmatemx.netlify.app/legal/aviso-privacidad-simplificado", links.privacyUrl)
+        assertEquals("https://petmatemx.netlify.app/legal/terminos-condiciones", links.termsUrl)
     }
 
     @Test

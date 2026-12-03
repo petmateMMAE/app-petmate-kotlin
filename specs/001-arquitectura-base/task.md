@@ -976,6 +976,7 @@ Puerta de calidad de toda tarea que toque código:
   - Archivos: `.github/workflows/release.yml`, `app/build.gradle.kts`
   - Nota: configurar la cuenta de Play, el service account y el flujo de CI
     requiere autorización (constitución §4).
+  - Respuesta de Eduardo (01/12/2026): cuenta personal de desarrollador de Eduardo, app mx.petmate.app. Hoy se publica en prueba cerrada (Alpha) con la 0.1.1 (versionCode 2). La service account AUN NO EXISTE: Eduardo la crea en Google Cloud y la da de alta en Play Console > Usuarios y permisos con permiso solo de versiones. El JSON va como secret de GitHub, nunca en el repo ni en el chat. El pipeline sube solo a interno o cerrado; produccion se promueve a mano.
 
 - [ ] **T-041** — Promoción a prueba cerrada y checklist de Play
   - Depende de: T-040 · _Q-09 resuelta el 01/12/2026_
@@ -987,6 +988,7 @@ Puerta de calidad de toda tarea que toque código:
     revisión del checklist.
   - Archivos: `docs/play-release.md`
   - Nota: el rollout a producción no se hace en esta unidad.
+  - Respuesta de Eduardo (01/12/2026): el 27/11 Google nego produccion y pide 14 dias mas de prueba cerrada con testers activos y actualizaciones por sus comentarios; produccion queda para mediados o finales de diciembre. Corregir en la 0.1.2 la URL de eliminar cuenta (hoy apunta a petmate.mx/eliminar-cuenta, que no existe) para que abra la del Google Form declarado en Play.
 
 - [x] **T-042** — Pruebas de seguridad ejecutables _(hecha 27/11/2026)_
   - Depende de: T-026, T-029
