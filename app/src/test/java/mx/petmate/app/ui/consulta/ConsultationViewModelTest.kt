@@ -10,9 +10,14 @@ import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.setMain
 import mx.petmate.app.core.result.AppError
 import mx.petmate.app.core.result.AppResult
+import mx.petmate.app.domain.model.BusinessService
+import mx.petmate.app.domain.model.ChargeType
 import mx.petmate.app.domain.model.Consultation
 import mx.petmate.app.domain.model.ConsultationDraft
 import mx.petmate.app.domain.model.MedicationDraft
+import mx.petmate.app.domain.model.Money
+import mx.petmate.app.domain.model.PaymentMethod
+import mx.petmate.app.domain.repository.BusinessRepository
 import mx.petmate.app.domain.repository.ConsultationDraftRepository
 import mx.petmate.app.domain.repository.VeterinaryRepository
 import org.junit.After
@@ -30,6 +35,7 @@ class ConsultationViewModelTest {
 
     private val vet = mockk<VeterinaryRepository>()
     private val drafts = mockk<ConsultationDraftRepository>()
+    private val businesses = mockk<BusinessRepository>()
     private lateinit var viewModel: ConsultationViewModel
 
     @Before
@@ -38,7 +44,8 @@ class ConsultationViewModelTest {
         coEvery { drafts.get(any()) } returns AppResult.Success(null)
         coEvery { drafts.save(any()) } returns AppResult.Success(Unit)
         coEvery { drafts.delete(any()) } returns AppResult.Success(Unit)
-        viewModel = ConsultationViewModel(vet, drafts)
+        coEvery { businesses.getServices() } returns AppResult.Success(emptyList())
+        viewModel = ConsultationViewModel(vet, drafts, businesses)
     }
 
     @After
@@ -47,6 +54,8 @@ class ConsultationViewModelTest {
     private fun fill() {
         viewModel.onReason("Vomito")
         viewModel.onDiagnosis("Gastritis")
+        viewModel.addLine("Consulta", ChargeType.Service, "350", 1)
+        viewModel.onPayment(PaymentMethod.Cash)
     }
 
     @Test
@@ -129,5 +138,49 @@ class ConsultationViewModelTest {
 
         repeat(15) { viewModel.addMedication() }
         assertEquals(10, viewModel.state.value.medications.size)
+    }
+
+    @Test
+    fun `el total cambia al agregar y quitar renglones`() {
+        viewModel.open("p1")
+        viewModel.onTax("16")
+
+        viewModel.addLine("Consulta", ChargeType.Service, "100", 2)
+        viewModel.addLine("Vacuna", ChargeType.Vaccine, "50.50", 1)
+        assertEquals(Money(29058), viewModel.state.value.summary.total)
+
+        viewModel.removeLine(0)
+        assertEquals(Money(5858), viewModel.state.value.summary.total)
+        coVerify { drafts.save(match { it.charge?.lines?.size == 1 }) }
+    }
+
+    @Test
+    fun `sin renglones ni forma de pago no se guarda`() {
+        viewModel.open("p1")
+        viewModel.onReason("Tos")
+        viewModel.onDiagnosis("Alergia")
+
+        viewModel.submit()
+
+        assertTrue("charge" in viewModel.state.value.fieldErrors)
+        assertTrue("payment" in viewModel.state.value.fieldErrors)
+        coVerify(exactly = 0) { vet.createConsultation(any()) }
+    }
+
+    @Test
+    fun `un servicio nuevo entra al cobro y si falla la consulta no se pierde`() {
+        viewModel.open("p1")
+        viewModel.onReason("Tos")
+        coEvery { businesses.createService("Nebulizacion", null, 120.0) } returns
+            AppResult.Failure(AppError.Network)
+        viewModel.createService("Nebulizacion", "120") {}
+        assertEquals("Tos", viewModel.state.value.reason)
+        assertTrue(viewModel.state.value.lines.isEmpty())
+
+        coEvery { businesses.createService("Nebulizacion", null, 120.0) } returns
+            AppResult.Success(BusinessService("s1", "Nebulizacion", null, 120.0))
+        viewModel.createService("Nebulizacion", "120") {}
+        assertEquals(Money(12000), viewModel.state.value.summary.total)
+        assertEquals(1, viewModel.state.value.services.size)
     }
 }

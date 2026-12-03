@@ -1,5 +1,6 @@
 package mx.petmate.app.domain.usecase
 
+import mx.petmate.app.domain.model.ChargeCapture
 import mx.petmate.app.domain.model.MedicationDraft
 
 /** Por que no se acepta un campo de la consulta. */
@@ -7,7 +8,10 @@ enum class ConsultationFieldError {
     Required,
     TooLong,
     WeightRange,
-    TooManyMedications
+    TooManyMedications,
+    NoCharge,
+    NoPayment,
+    TooManyLines
 }
 
 /** [errors] va por clave de campo: `reason`, `diagnosis`, `weightKg`, `medications` o `med_<i>_<campo>`. */
@@ -18,7 +22,8 @@ data class ConsultationCheck(val errors: Map<String, ConsultationFieldError>, va
 /**
  * Reglas de la parte clinica y la receta antes de guardar (spec 014, T-005; limites de pm-131).
  *
- * El cobro no se valida: `consultations/create` no recibe forma de pago ni renglones.
+ * Con [charge], exige al menos un renglon y la forma de pago (spec 014, C-10 y C-11); sin el, solo se revisa la
+ * parte clinica.
  */
 class ValidateConsultationUseCase {
 
@@ -26,7 +31,8 @@ class ValidateConsultationUseCase {
         reason: String,
         diagnosis: String,
         weightKgText: String,
-        medications: List<MedicationDraft>
+        medications: List<MedicationDraft>,
+        charge: ChargeCapture? = null
     ): ConsultationCheck {
         val errors = mutableMapOf<String, ConsultationFieldError>()
         checkText("reason", reason, errors)
@@ -49,7 +55,14 @@ class ValidateConsultationUseCase {
                     ConsultationFieldError.Required
             }
         }
+        charge?.let { checkCharge(it, errors) }
         return ConsultationCheck(errors, parsed)
+    }
+
+    private fun checkCharge(charge: ChargeCapture, errors: MutableMap<String, ConsultationFieldError>) {
+        if (charge.lines.isEmpty()) errors["charge"] = ConsultationFieldError.NoCharge
+        if (charge.lines.size > LINES_MAX) errors["charge"] = ConsultationFieldError.TooManyLines
+        if (charge.paymentMethod == null) errors["payment"] = ConsultationFieldError.NoPayment
     }
 
     private fun checkText(key: String, value: String, errors: MutableMap<String, ConsultationFieldError>) {
@@ -64,6 +77,7 @@ class ValidateConsultationUseCase {
     companion object {
         const val TEXT_MAX = 500
         const val MEDICATIONS_MAX = 10
+        const val LINES_MAX = 30
         const val WEIGHT_MIN = 0.1
         const val WEIGHT_MAX = 200.0
     }

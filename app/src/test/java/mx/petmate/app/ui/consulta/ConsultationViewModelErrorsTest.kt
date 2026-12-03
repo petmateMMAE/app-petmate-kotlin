@@ -12,7 +12,10 @@ import mx.petmate.app.core.result.AppError
 import mx.petmate.app.core.result.AppResult
 import mx.petmate.app.core.result.ValidationReason
 import mx.petmate.app.core.ui.UiText
+import mx.petmate.app.domain.model.ChargeType
 import mx.petmate.app.domain.model.MedicationDraft
+import mx.petmate.app.domain.model.PaymentMethod
+import mx.petmate.app.domain.repository.BusinessRepository
 import mx.petmate.app.domain.repository.ConsultationDraftRepository
 import mx.petmate.app.domain.repository.VeterinaryRepository
 import org.junit.After
@@ -27,6 +30,7 @@ class ConsultationViewModelErrorsTest {
 
     private val vet = mockk<VeterinaryRepository>()
     private val drafts = mockk<ConsultationDraftRepository>()
+    private val businesses = mockk<BusinessRepository>()
     private lateinit var vm: ConsultationViewModel
 
     @Before
@@ -35,7 +39,8 @@ class ConsultationViewModelErrorsTest {
         coEvery { drafts.get(any()) } returns AppResult.Success(null)
         coEvery { drafts.save(any()) } returns AppResult.Success(Unit)
         coEvery { drafts.delete(any()) } returns AppResult.Success(Unit)
-        vm = ConsultationViewModel(vet, drafts)
+        coEvery { businesses.getServices() } returns AppResult.Success(emptyList())
+        vm = ConsultationViewModel(vet, drafts, businesses)
         vm.open("p1")
     }
 
@@ -120,6 +125,8 @@ class ConsultationViewModelErrorsTest {
             AppError.Validation("x", ValidationReason.REQUIRED) to R.string.veterinary_error_field,
             AppError.Unknown() to R.string.veterinary_error_unknown
         )
+        vm.addLine("Consulta", ChargeType.Service, "100", 1)
+        vm.onPayment(PaymentMethod.Cash)
         cases.forEach { (error, message) ->
             coEvery { vet.createConsultation(any()) } returns AppResult.Failure(error)
             vm.onReason("Cojera")
@@ -134,7 +141,7 @@ class ConsultationViewModelErrorsTest {
     @Test
     fun `un borrador con demasiados medicamentos dice el maximo`() {
         val many = List(11) { MedicationDraft("A$it", "1", "8h", "3d") }
-        val other = ConsultationViewModel(vet, drafts)
+        val other = ConsultationViewModel(vet, drafts, businesses)
         coEvery { drafts.get("p2") } returns AppResult.Success(
             mx.petmate.app.domain.model.ConsultationDraft("p2", "Cojera", "Esguince", null, many)
         )

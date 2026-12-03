@@ -148,6 +148,7 @@ Progreso: **4 / 15 tareas** (1 verificada; 3 implementadas, por verificar; 2 sin
     reintento que confirme que no se duplica.
   - Archivos: `domain/usecase/ValidateConsultationUseCase.kt`,
     `domain/usecase/SaveConsultationUseCase.kt`, `test/.../domain/usecase/`
+  - 03/12/2026: se rechaza guardar sin forma de pago o sin renglones (`ValidateConsultationUseCaseTest`). Sin marcar: el peso NO se propaga al carnet de 008 (el backend lo deja en la consulta y una veterinaria no puede crear pesos; requiere decisión) y el backend no usa la clave de idempotencia, así que no se garantiza que un reintento no duplique.
 
 > **Verificación F2:** validaciones probadas; el peso se propaga una sola vez.
 
@@ -213,7 +214,7 @@ Progreso: **4 / 15 tareas** (1 verificada; 3 implementadas, por verificar; 2 sin
 
 ## Fase F5 — Sección clínica
 
-- [ ] **T-010** — ViewModel de la consulta _(desmarcada 27/11/2026: `ui/consulta/` no existe, ni `ConsultationViewModel`, `ConsultationUiState` ni `CalculateChargeUseCase`. El cobro desglosado sigue sin existir.)_
+- [x] **T-010** — ViewModel de la consulta _(desmarcada 27/11/2026: `ui/consulta/` no existe, ni `ConsultationViewModel`, `ConsultationUiState` ni `CalculateChargeUseCase`. El cobro desglosado sigue sin existir.)_
   - Depende de: T-005, T-008
   - Aceptación: `ConsultationViewModel` expone un `StateFlow` con la parte
     clínica, la receta, los renglones y el resumen; recalcula el resumen con
@@ -224,6 +225,7 @@ Progreso: **4 / 15 tareas** (1 verificada; 3 implementadas, por verificar; 2 sin
   - Archivos: `ui/consulta/ConsultationViewModel.kt`,
     `ui/consulta/ConsultationUiState.kt`,
     `test/.../ui/consulta/ConsultationViewModelTest.kt`
+  - 03/12/2026: `ConsultationViewModel` con renglones y resumen vía `CalculateChargeUseCase`; el borrador guarda también el cobro, sin cambiar el esquema. `ConsultationViewModelTest` comprueba que el total cambia al agregar y quitar. Límite: la prueba no usa Turbine.
 
 - [x] **T-011** — Motivo, diagnóstico y peso
   - Cierre (02/12/2026): `ConsultationSectionsTest` (emulador, 5 pruebas verdes): tres campos que escriben al estado, plegar/desplegar, y un error de peso se muestra y abre la sección plegada. El rango del peso lo cubre `ValidateConsultationUseCaseTest` (JVM).
@@ -262,6 +264,7 @@ Progreso: **4 / 15 tareas** (1 verificada; 3 implementadas, por verificar; 2 sin
     medición del recálculo.
   - Archivos: `ui/consulta/ChargeSection.kt`,
     `androidTest/.../ui/consulta/ChargeSectionTest.kt`
+  - 03/12/2026: `ChargeSection` escrita y `ChargeSectionTest` instrumentada, SIN ejecutar. No se midió el recálculo con veinte renglones. Requiere el backend con `charge` (PR #61).
 
 - [ ] **T-014** — Servicio nuevo durante la consulta
   - Depende de: T-013 · _Q-02 resuelta el 01/12/2026_
@@ -271,6 +274,7 @@ Progreso: **4 / 15 tareas** (1 verificada; 3 implementadas, por verificar; 2 sin
   - Verificación: `./gradlew connectedAndroidTest` con doble de backend (C-09).
   - Archivos: `ui/consulta/NewServiceDialog.kt`,
     `androidTest/.../ui/consulta/NewServiceDialogTest.kt`
+  - 03/12/2026: `NewServiceDialog` y alta con `services/create`; la lógica está probada en `ConsultationViewModelTest`. `NewServiceDialogTest` instrumentada SIN ejecutar.
 
 - [x] **T-015** — Guardado, seguimiento opcional y cierre _(implementada, por verificar · 17/11/2026)_
   - Depende de: T-014

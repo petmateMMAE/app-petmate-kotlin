@@ -12,10 +12,19 @@ import mx.petmate.app.core.result.AppError
 import mx.petmate.app.core.result.AppResult
 import mx.petmate.app.data.local.dao.ConsultationDraftDao
 import mx.petmate.app.data.local.entity.ConsultationDraftEntity
+import mx.petmate.app.data.local.entity.DraftChargeJson
+import mx.petmate.app.data.local.entity.DraftChargeLineJson
+import mx.petmate.app.data.local.entity.DraftContentJson
 import mx.petmate.app.data.local.entity.DraftMedicationJson
 import mx.petmate.app.data.session.SessionStore
+import mx.petmate.app.domain.model.ChargeCapture
+import mx.petmate.app.domain.model.ChargeLine
+import mx.petmate.app.domain.model.ChargeType
 import mx.petmate.app.domain.model.ConsultationDraft
 import mx.petmate.app.domain.model.MedicationDraft
+import mx.petmate.app.domain.model.Money
+import mx.petmate.app.domain.model.PaymentMethod
+import mx.petmate.app.domain.model.TaxRate
 import mx.petmate.app.domain.repository.ConsultationDraftRepository
 
 /**
@@ -79,33 +88,48 @@ class ConsultationDraftRepositoryImpl(
         reason = reason,
         diagnosis = diagnosis,
         weightKg = weightKg,
-        medicationsJson = json.encodeToString(
-            medications.map {
-                DraftMedicationJson(it.name, it.dose, it.frequency, it.duration, it.instructions)
-            }
-        ),
+        medicationsJson = contentJson(),
         savedAtMillis = savedAt
     )
 
-    private fun ConsultationDraftEntity.toDomain() = ConsultationDraft(
-        petId = petId,
-        reason = reason,
-        diagnosis = diagnosis,
-        weightKg = weightKg,
-        medications = medicamentos(medicationsJson)
+    private fun ConsultationDraft.contentJson(): String {
+        val rows = medications.map { DraftMedicationJson(it.name, it.dose, it.frequency, it.duration, it.instructions) }
+        val capture = charge ?: return json.encodeToString(rows)
+        val lines = capture.lines.map { DraftChargeLineJson(it.concept, it.type.name, it.unitPrice.cents, it.quantity) }
+        val stored = DraftChargeJson(lines, capture.taxRate.basisPoints, capture.paymentMethod?.apiValue)
+        return json.encodeToString(DraftContentJson(rows, stored))
+    }
+
+    private fun ConsultationDraftEntity.toDomain(): ConsultationDraft {
+        val content = if (medicationsJson.startsWith("{")) decode<DraftContentJson>(medicationsJson) else null
+        val rows = content?.medications
+            ?: if (medicationsJson.startsWith("{")) emptyList() else decode(medicationsJson) ?: emptyList()
+        return ConsultationDraft(
+            petId = petId,
+            reason = reason,
+            diagnosis = diagnosis,
+            weightKg = weightKg,
+            medications = rows.map { MedicationDraft(it.name, it.dose, it.frequency, it.duration, it.instructions) },
+            charge = content?.charge?.toCapture()
+        )
+    }
+
+    private fun DraftChargeJson.toCapture() = ChargeCapture(
+        lines = lines.mapNotNull { line ->
+            val type = ChargeType.entries.firstOrNull { it.name == line.type } ?: return@mapNotNull null
+            ChargeLine(line.concept, type, Money(line.cents), line.quantity)
+        },
+        taxRate = TaxRate.ofBasisPoints(taxBasisPoints) ?: TaxRate.Exempt,
+        paymentMethod = PaymentMethod.fromApi(paymentMethod)
     )
 
     /**
-     * Un JSON ilegible devuelve lista vacia en lugar de tronar.
-     *
-     * Pasa si una version anterior guardo otro formato. Perder los medicamentos del borrador es
-     * molesto; que la pantalla no abra es peor, y el veterinario puede volver a escribirlos.
+     * Un JSON ilegible devuelve null en lugar de tronar: perder parte del borrador es molesto; que la pantalla no
+     * abra es peor.
      */
-    private fun medicamentos(raw: String): List<MedicationDraft> =
-        runCatching { json.decodeFromString<List<DraftMedicationJson>>(raw) }
-            .onFailure { logger.error(TAG, "El borrador traia medicamentos ilegibles", it) }
-            .getOrDefault(emptyList())
-            .map { MedicationDraft(it.name, it.dose, it.frequency, it.duration, it.instructions) }
+    private inline fun <reified R> decode(raw: String): R? = runCatching { json.decodeFromString<R>(raw) }
+        .onFailure { logger.error(TAG, "El borrador traia contenido ilegible", it) }
+        .getOrNull()
 
     private companion object {
         const val TAG = "ConsultationDraft"

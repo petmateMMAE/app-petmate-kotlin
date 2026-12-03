@@ -786,4 +786,24 @@
     <string name="charge_paid_with">Pagado en: %1$s</string>
     <string name="charge_cash">Efectivo</string>
     <string name="charge_transfer">Transferencia</string>
+
+    <!-- Cobro: captura (spec 014, T-013 y T-014) -->
+    <string name="charge_concept">Concepto</string>
+    <string name="charge_price">Precio</string>
+    <string name="charge_quantity">Cantidad</string>
+    <string name="charge_add_line">Agregar al cobro</string>
+    <string name="charge_line_invalid">Escribe el concepto, un precio válido y la cantidad.</string>
+    <string name="charge_tax_percent">IVA en % (opcional)</string>
+    <string name="charge_tax_invalid">El IVA debe estar entre 0 y 100.</string>
+    <string name="charge_required">Agrega al menos un renglón al cobro.</string>
+    <string name="charge_payment_required">Elige la forma de pago.</string>
+    <string name="charge_too_many">El cobro admite hasta %1$d renglones.</string>
+    <string name="charge_type_service">Servicio</string>
+    <string name="charge_type_vaccine">Vacuna</string>
+    <string name="charge_type_medicine">Medicamento</string>
+    <string name="service_new">Servicio nuevo</string>
+    <string name="service_new_name">Nombre del servicio</string>
+    <string name="service_new_create">Crear</string>
+    <string name="service_new_invalid">Escribe el nombre y un costo válido.</string>
+    <string name="service_new_failed">No se pudo crear el servicio. Tu consulta sigue como estaba.</string>
 </resources>

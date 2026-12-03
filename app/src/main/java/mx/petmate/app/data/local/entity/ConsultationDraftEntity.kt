@@ -29,6 +29,23 @@ data class ConsultationDraftEntity(
     val savedAtMillis: Long
 )
 
+/**
+ * Cuando el borrador lleva cobro, [ConsultationDraftEntity.medicationsJson] guarda este objeto en lugar de la lista:
+ * asi no cambia el esquema.
+ */
+@Serializable
+data class DraftContentJson(val medications: List<DraftMedicationJson> = emptyList(), val charge: DraftChargeJson)
+
+@Serializable
+data class DraftChargeJson(
+    val lines: List<DraftChargeLineJson> = emptyList(),
+    val taxBasisPoints: Int = 0,
+    val paymentMethod: String? = null
+)
+
+@Serializable
+data class DraftChargeLineJson(val concept: String, val type: String, val cents: Long, val quantity: Int)
+
 /** Medicamento del borrador, para el JSON de [ConsultationDraftEntity.medicationsJson]. */
 @Serializable
 data class DraftMedicationJson(

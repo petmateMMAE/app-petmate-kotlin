@@ -14,8 +14,15 @@ import mx.petmate.app.R
 import mx.petmate.app.core.result.AppError
 import mx.petmate.app.core.result.AppResult
 import mx.petmate.app.core.ui.UiText
+import mx.petmate.app.domain.model.ChargeCapture
+import mx.petmate.app.domain.model.ChargeLine
+import mx.petmate.app.domain.model.ChargeType
 import mx.petmate.app.domain.model.ConsultationDraft
 import mx.petmate.app.domain.model.MedicationDraft
+import mx.petmate.app.domain.model.Money
+import mx.petmate.app.domain.model.PaymentMethod
+import mx.petmate.app.domain.model.TaxRate
+import mx.petmate.app.domain.repository.BusinessRepository
 import mx.petmate.app.domain.repository.ConsultationDraftRepository
 import mx.petmate.app.domain.repository.VeterinaryRepository
 import mx.petmate.app.domain.usecase.ConsultationFieldError
@@ -26,7 +33,8 @@ import mx.petmate.app.domain.usecase.ValidateConsultationUseCase
 @HiltViewModel
 class ConsultationViewModel @Inject constructor(
     repository: VeterinaryRepository,
-    private val drafts: ConsultationDraftRepository
+    private val drafts: ConsultationDraftRepository,
+    private val businesses: BusinessRepository
 ) : ViewModel() {
 
     private val validate = ValidateConsultationUseCase()
@@ -42,6 +50,7 @@ class ConsultationViewModel @Inject constructor(
         if (petId == id) return
         petId = id
         _state.value = ConsultationUiState()
+        loadServices()
         viewModelScope.launch {
             val draft = (drafts.get(id) as? AppResult.Success)?.data ?: return@launch
             _state.update {
@@ -54,6 +63,10 @@ class ConsultationViewModel @Inject constructor(
                         diagnosis = draft.diagnosis,
                         weightKg = draft.weightKg?.toString().orEmpty(),
                         medications = draft.medications,
+                        lines = draft.charge?.lines.orEmpty(),
+                        taxPercent = draft.charge?.taxRate?.takeUnless { rate -> rate.isExempt }
+                            ?.format()?.removeSuffix("%").orEmpty(),
+                        payment = draft.charge?.paymentMethod,
                         restored = true
                     )
                 }
@@ -83,9 +96,55 @@ class ConsultationViewModel @Inject constructor(
         it.copy(medications = it.medications.filterIndexed { i, _ -> i != index })
     }
 
+    /** @return false si falta el concepto, el precio no se entiende o la cantidad no sirve. */
+    fun addLine(concept: String, type: ChargeType, price: String, quantity: Int): Boolean {
+        val line = ChargeLine.from(concept, type, price, quantity) ?: return false
+        if (_state.value.lines.size >= ValidateConsultationUseCase.LINES_MAX) return false
+        edit { it.copy(lines = it.lines + line) }
+        return true
+    }
+
+    fun removeLine(index: Int) = edit { it.copy(lines = it.lines.filterIndexed { i, _ -> i != index }) }
+
+    fun onTax(value: String) = edit { it.copy(taxPercent = value.take(TAX_LENGTH)) }
+
+    fun onPayment(method: PaymentMethod) = edit { it.copy(payment = method) }
+
+    /** Da de alta un servicio del negocio y lo agrega al cobro; si falla, la consulta queda igual (T-014). */
+    fun createService(name: String, price: String, onCreated: () -> Unit) {
+        val amount = Money.parse(price)
+        if (name.isBlank() || amount == null) {
+            _state.update { it.copy(serviceError = UiText.Resource(R.string.service_new_invalid)) }
+            return
+        }
+        if (_state.value.isCreatingService) return
+        _state.update { it.copy(isCreatingService = true, serviceError = null) }
+        viewModelScope.launch {
+            when (val result = businesses.createService(name.trim(), null, amount.cents / CENTS)) {
+                is AppResult.Success -> {
+                    _state.update { it.copy(isCreatingService = false, services = it.services + result.data) }
+                    addLine(result.data.name, ChargeType.Service, amount.format(), 1)
+                    onCreated()
+                }
+                is AppResult.Failure -> _state.update {
+                    it.copy(isCreatingService = false, serviceError = UiText.Resource(R.string.service_new_failed))
+                }
+            }
+        }
+    }
+
+    fun clearServiceError() = _state.update { it.copy(serviceError = null) }
+
+    private fun loadServices() {
+        viewModelScope.launch {
+            val result = businesses.getServices()
+            if (result is AppResult.Success) _state.update { it.copy(services = result.data) }
+        }
+    }
+
     fun discard() {
         val id = petId ?: return
-        _state.value = ConsultationUiState()
+        _state.update { ConsultationUiState(services = it.services) }
         persist { drafts.delete(id) }
     }
 
@@ -93,7 +152,17 @@ class ConsultationViewModel @Inject constructor(
         val id = petId ?: return
         val current = _state.value
         if (current.isSubmitting) return
-        val check = validate(current.reason, current.diagnosis, current.weightKg, current.medications)
+        val check = validate(
+            current.reason,
+            current.diagnosis,
+            current.weightKg,
+            current.medications,
+            current.capture()
+        )
+        if (current.taxRate == null) {
+            _state.update { it.copy(error = UiText.Resource(R.string.charge_tax_invalid)) }
+            return
+        }
         if (!check.isValid) {
             _state.update {
                 it.copy(
@@ -142,8 +211,11 @@ class ConsultationViewModel @Inject constructor(
         reason = reason.trim(),
         diagnosis = diagnosis.trim(),
         weightKg = weight,
-        medications = medications
+        medications = medications,
+        charge = capture().takeIf { lines.isNotEmpty() || payment != null || taxPercent.isNotBlank() }
     )
+
+    private fun ConsultationUiState.capture() = ChargeCapture(lines, taxRate ?: TaxRate.Exempt, payment)
 
     private fun ConsultationFieldError.text(key: String): UiText = when (this) {
         ConsultationFieldError.TooLong -> UiText.Resource(
@@ -157,6 +229,12 @@ class ConsultationViewModel @Inject constructor(
         ConsultationFieldError.TooManyMedications -> UiText.Resource(
             R.string.veterinary_error_medications_max,
             listOf(ValidateConsultationUseCase.MEDICATIONS_MAX)
+        )
+        ConsultationFieldError.NoCharge -> UiText.Resource(R.string.charge_required)
+        ConsultationFieldError.NoPayment -> UiText.Resource(R.string.charge_payment_required)
+        ConsultationFieldError.TooManyLines -> UiText.Resource(
+            R.string.charge_too_many,
+            listOf(ValidateConsultationUseCase.LINES_MAX)
         )
         ConsultationFieldError.Required -> UiText.Resource(
             when {
@@ -183,5 +261,10 @@ class ConsultationViewModel @Inject constructor(
         AppError.Unauthorized -> UiText.Resource(R.string.veterinary_error_session)
         is AppError.Validation -> UiText.Resource(R.string.veterinary_error_field, listOf(field))
         is AppError.Unknown -> UiText.Resource(R.string.veterinary_error_unknown)
+    }
+
+    private companion object {
+        const val TAX_LENGTH = 5
+        const val CENTS = 100.0
     }
 }
