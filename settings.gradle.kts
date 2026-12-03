@@ -11,6 +11,8 @@ pluginManagement {
                 excludeGroupByRegex("com\\.google\\.devtools.*")
             }
         }
+        // Espejo de Maven Central de Google: Central fallaba de forma intermitente en el CI (hipotesis: demasiadas peticiones a la vez); si el espejo falla, Gradle sigue con Central.
+        maven("https://maven-central.storage-download.googleapis.com/maven2/")
         mavenCentral()
         gradlePluginPortal()
     }
@@ -22,6 +24,8 @@ dependencyResolutionManagement {
     repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
     repositories {
         google()
+        // Espejo de Maven Central de Google: Central fallaba de forma intermitente en el CI (hipotesis: demasiadas peticiones a la vez); si el espejo falla, Gradle sigue con Central.
+        maven("https://maven-central.storage-download.googleapis.com/maven2/")
         mavenCentral()
     }
 }
