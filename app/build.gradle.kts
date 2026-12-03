@@ -405,7 +405,7 @@ dependencies {
     implementation(libs.osmdroid.android)
 
     // Clasificador de raza en el telefono (018/T-004).
-    implementation(libs.tensorflow.lite)
+    implementation(libs.litert)
 
     // Foto remota de la mascota (007/T-005), autorizada el 27/11/2026. El artefacto de red va
     // aparte porque Coil 3 no trae red por omision; con importarlo basta, se registra solo.
