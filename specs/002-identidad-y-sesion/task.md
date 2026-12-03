@@ -86,12 +86,11 @@ tareas de esta unidad.
     `domain/identity/usecase/ResendCodeUseCase.kt`
 
 - [ ] **T-004** — Casos de uso de login, recuperación y logout
-  - PARCIALMENTE BLOQUEADA DE HECHO (27/11/2026): `LoginUseCase` y
-    `LogoutUseCase` ya existen en `domain/usecase/`. `RecoverAccessUseCase` **no
-    se puede hacer**: no hay endpoint de recuperacion de acceso en el backend
-    (ver la nota de T-003). `RestoreSessionUseCase` si se podria envolver sobre
-    `AuthRepository.restoreSession()`, que ya existe. **Preguntar a Miguel** por
-    la recuperacion de contrasena.
+  - DESBLOQUEADA (03/12/2026): el backend YA tiene `POST /api/v1/auth/forgot-password`
+    (200 neutro, no revela si el correo existe) y `POST /api/v1/auth/reset-password`
+    (400 con token inválido), verificados en producción. `LoginUseCase` y `LogoutUseCase`
+    existen; falta `RecoverAccessUseCase` (+ `RestoreSessionUseCase`) y su cliente/DTO.
+    Límite: el correo con el enlace no sale hasta tener dominio verificado en Resend.
   - Depende de: T-002
   - Aceptación: `LoginUseCase`, `RecoverAccessUseCase`, `LogoutUseCase` y
     `RestoreSessionUseCase` devuelven `AppResult`; el logout no decide la
