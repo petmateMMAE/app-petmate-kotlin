@@ -252,8 +252,8 @@ Progreso: **4 / 15 tareas** (1 verificada; 3 implementadas, por verificar; 2 sin
 
 ## Fase F6 — Cobro y cierre
 
-- [~] **T-013** — Sección de cobro con total en vivo _(FUERA DE ALCANCE · 01/12/2026)_
-  - Depende de: T-012 · Bloqueada por: **Q-03, Q-04**
+- [ ] **T-013** — Sección de cobro con total en vivo _(REABIERTA 02/12/2026: backend listo en PR #61, falta el cliente; cobro = registro sin pasarela)_
+  - Depende de: T-012 · Q-03 y Q-04 resueltas el 02/12/2026 (efectivo o transferencia; sin pasarela)
   - Aceptación: agrega renglones desde los servicios del negocio, vacunas y
     medicinas; muestra subtotal, IVA y total actualizados al momento; permite
     quitar renglones; registra la forma de pago; el recálculo tarda menos de

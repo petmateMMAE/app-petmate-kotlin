@@ -216,7 +216,20 @@ ESTAN BLOQUEADAS.
 
 - **Q-01 RESUELTA (27/11/2026)** — 4 rutas bajo /api/v1/consultations: create, get-all, get-by-id/{id}, add-medication. Detalle en backend-petmate-sdd-aspnetcore/openapi/openapi.json (76 rutas, 132 esquemas). El backend esta TERMINADO y desplegado; el contrato completo esta ahi, no hay que preguntarle a nadie.
 
-- **Q-03 RESUELTA (01/12/2026) — el cobro NO va en esta entrega.** Decisión de
+- **Q-03 y Q-04 REABIERTAS Y RESUELTAS (02/12/2026) — el cobro SÍ va, como REGISTRO sin pasarela.**
+  Decisión del responsable: **cobra el dueño del negocio al dueño de la mascota y PetMate solo registra
+  lo cobrado**; no hay pasarela ni proveedor de pago ni se mueve dinero. Con eso el motivo de la
+  exclusión (el backend no guardaba cobro) desapareció: `consultations/create` ahora acepta
+  `charge` (backend, PR #61): `lines[]` con `concept`, `kind` (Service, Vaccine, Medicine),
+  `unitPriceCents` y `quantity`; `taxBasisPoints` (0 a 10000, opcional) y `paymentMethod`
+  (`Cash` o `Transfer`). Los montos viajan en **centavos enteros** (R-12, igual que `Money`).
+  **El servidor calcula** `subtotalCents`, `taxCents` (sobre el subtotal, redondeado una sola vez, la
+  mitad sube, igual que `TaxRate.on`) y `totalCents`, y los devuelve al negocio y al dueño
+  (`get-by-id`); la app puede mostrar su cálculo en vivo pero el valor guardado es el del servidor.
+  El impuesto se suma al subtotal (los precios no lo incluyen). Un cobro no se edita después. Sin
+  `charge` la consulta no se cobró. `ChargeSummary`, `ChargeLine` y `TaxRate` quedan listos para
+  conectarse a la pantalla (T-013).
+  _Texto anterior, ya sin vigencia:_ el cobro NO va en esta entrega. Decisión de
   Adrián, y la razón es un hecho del backend: **no existe el IVA ni el cobro en
   el contrato.** Se buscó `tax`, `iva`, `impuesto` y `VAT` en las 341 KB de
   `openapi.json`: **cero coincidencias**. De los 132 esquemas, los únicos con

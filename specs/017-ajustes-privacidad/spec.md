@@ -216,7 +216,7 @@ ESTAN BLOQUEADAS.
 
   Que la respuesta quedara a medias tuvo consecuencia real: `DeleteAccountScreen` se escribio con un
   comentario que afirma "el backend todavia no tiene el endpoint de borrado" y manda al usuario a
-  `petmate.mx/eliminar-cuenta`, una pagina que no existe porque el dominio nunca se compro.
+  `petmate.mx/eliminar-cuenta`, una pagina que no existe porque el dominio nunca se compro. **DECISION 02/12/2026: la cuenta se elimina SOLO desde la app (Perfil → Eliminar mi cuenta). No debe existir ninguna URL para eso; hay que quitar `petmate.mx/eliminar-cuenta` de los textos de la app (legal_delete_body, delete_pending).** Nota para Eduardo: Play Console pide declarar un enlace de eliminacion para apps con cuentas; si el Form ya declarado se queda, que sea solo para esa declaracion y no se muestre en la app.
 
   **Esto tambien cierra G-02 y G-07.** `AccountEraser` (en `PetMate.Application/Accounts/`) borra, en
   orden: sesiones y access tokens revocados; cada mascota con todo lo suyo (carnet, QR,
