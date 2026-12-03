@@ -40,7 +40,7 @@ Puerta de calidad de toda tarea que toque código:
 
 ## Fase F1 — Cimientos
 
-- [ ] **T-001** — Escribir la matriz de versionamiento
+- [x] **T-001** — Escribir la matriz de versionamiento _(02/12/2026: el responsable leyó `docs/matriz-versionamiento.md` y la aprobó)_
   - Depende de: —
   - ~~Bloqueada por: **Q-07**~~ · **Q-07 resuelta el 01/12/2026: una matriz por repositorio**, que
     es exactamente como está escrito el documento. Ya no hay nada que decidir aquí.
@@ -966,7 +966,7 @@ Puerta de calidad de toda tarea que toque código:
   - Nota: tocar `AndroidManifest.xml` y configurar Firebase requiere
     autorización (constitución §4).
 
-- [ ] **T-040** — Firma de `release` y subida al track interno
+- [~] **T-040** — Firma de `release` y subida al track interno _(FUERA DE ALCANCE DE ESTA ENTREGA · 02/12/2026: firma y subida al track interno necesitan la cuenta de servicio de Play, que Eduardo aún no crea; decisión del responsable)_
   - Depende de: T-031 · _Q-09 resuelta el 01/12/2026_
   - Aceptación: `release.yml` firma el AAB con los secretos de GitHub, toma
     `versionCode` y `versionName` de la matriz (T-001) y lo sube al track
@@ -978,7 +978,7 @@ Puerta de calidad de toda tarea que toque código:
     requiere autorización (constitución §4).
   - Respuesta de Eduardo (01/12/2026): cuenta personal de desarrollador de Eduardo, app mx.petmate.app. Hoy se publica en prueba cerrada (Alpha) con la 0.1.1 (versionCode 2). La service account AUN NO EXISTE: Eduardo la crea en Google Cloud y la da de alta en Play Console > Usuarios y permisos con permiso solo de versiones. El JSON va como secret de GitHub, nunca en el repo ni en el chat. El pipeline sube solo a interno o cerrado; produccion se promueve a mano.
 
-- [ ] **T-041** — Promoción a prueba cerrada y checklist de Play
+- [~] **T-041** — Promoción a prueba cerrada y checklist de Play _(FUERA DE ALCANCE DE ESTA ENTREGA · 02/12/2026: la promoción a prueba cerrada depende de la prueba cerrada de 14 días que sigue en curso; decisión del responsable)_
   - Depende de: T-040 · _Q-09 resuelta el 01/12/2026_
   - Aceptación: el AAB del track interno se promueve a prueba cerrada; existe
     `docs/play-release.md` con el checklist de ficha, data safety, política de

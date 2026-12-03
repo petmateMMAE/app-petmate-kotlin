@@ -82,6 +82,9 @@ jobs:
           java-version: '17'
 
       - uses: gradle/actions/setup-gradle@v4
+        with:
+          # Las corridas escriben la cache de Gradle (plugins incluidos) para no bajarlos de la red cada vez.
+          cache-read-only: false
 
       - name: Permiso de ejecucion de gradlew
         run: chmod +x gradlew
@@ -129,6 +132,9 @@ jobs:
           java-version: '17'
 
       - uses: gradle/actions/setup-gradle@v4
+        with:
+          # Las corridas escriben la cache de Gradle (plugins incluidos) para no bajarlos de la red cada vez.
+          cache-read-only: false
 
       # Los pasos de CodeQL son informativos (continue-on-error): en un repositorio privado sin GitHub Advanced Security
       # no se pueden publicar alertas. El SAST bloqueante es Android Lint de la etapa 2.
@@ -247,6 +253,9 @@ jobs:
           java-version: '17'
 
       - uses: gradle/actions/setup-gradle@v4
+        with:
+          # Las corridas escriben la cache de Gradle (plugins incluidos) para no bajarlos de la red cada vez.
+          cache-read-only: false
 
       # Se genera app/gradle.lockfile con las versiones exactas que van dentro del APK de release.
       - name: Resolver dependencias de release (gradle.lockfile)
@@ -618,6 +627,9 @@ jobs:
           java-version: '17'
 
       - uses: gradle/actions/setup-gradle@v4
+        with:
+          # Las corridas escriben la cache de Gradle (plugins incluidos) para no bajarlos de la red cada vez.
+          cache-read-only: false
 
       - name: "Pruebas de ${{ matrix.feature }}"
         run: |
@@ -654,6 +666,9 @@ jobs:
           java-version: '17'
 
       - uses: gradle/actions/setup-gradle@v4
+        with:
+          # Las corridas escriben la cache de Gradle (plugins incluidos) para no bajarlos de la red cada vez.
+          cache-read-only: false
 
       - name: Suite completa y umbrales por capa
         run: |
@@ -711,6 +726,9 @@ jobs:
           java-version: '17'
 
       - uses: gradle/actions/setup-gradle@v4
+        with:
+          # Las corridas escriben la cache de Gradle (plugins incluidos) para no bajarlos de la red cada vez.
+          cache-read-only: false
 
       - name: ktlint y detekt
         run: |
@@ -822,6 +840,9 @@ jobs:
           java-version: '17'
 
       - uses: gradle/actions/setup-gradle@v4
+        with:
+          # Las corridas escriben la cache de Gradle (plugins incluidos) para no bajarlos de la red cada vez.
+          cache-read-only: false
 
       - name: Version (versionName de app/build.gradle.kts)
         id: version
