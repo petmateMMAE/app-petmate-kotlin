@@ -43,6 +43,7 @@ class ChatViewModelTest {
         coEvery { chat.refresh("c1") } returns AppResult.Success(0)
         coEvery { chat.markAsRead(any(), any()) } returns AppResult.Success(0)
         coEvery { moderation.moderateText(any()) } returns ModerationVerdict.Approved
+        coEvery { moderation.moderateImage(any(), any()) } returns ModerationVerdict.Approved
         return ChatViewModel(chat, photos, moderation)
     }
 
@@ -170,5 +171,18 @@ class ChatViewModelTest {
         messages.value = listOf(message("m1", "vet", MessageContent.Image("ref", null)))
 
         assertEquals("https://foto/1", vm.state.value.photos["m1"])
+    }
+
+    @Test
+    fun `una foto rechazada no sale y se explica`() = runTest {
+        val vm = vm()
+        coEvery { moderation.moderateImage(any(), any()) } returns
+            ModerationVerdict.Rejected(ModerationRejection.ContentNotAllowed)
+        vm.open("c1", closed = false)
+
+        vm.sendPhoto(byteArrayOf(1))
+
+        assertEquals(R.string.moderation_content_not_allowed, vm.state.value.error)
+        coVerify(exactly = 0) { photos.sendChatPhoto(any(), any()) }
     }
 }

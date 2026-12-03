@@ -43,7 +43,7 @@ data class ChatUiState(
 class ChatViewModel @Inject constructor(
     private val repository: ChatRepository,
     private val photoRepository: PhotoRepository,
-    moderation: ModerationGateway
+    private val moderation: ModerationGateway
 ) : ViewModel() {
 
     private val sendMessage = SendMessageUseCase(repository, moderation)
@@ -116,7 +116,7 @@ class ChatViewModel @Inject constructor(
         if (_state.value.isSending || _state.value.isClosed) return
         _state.update { it.copy(isSending = true, error = null) }
         viewModelScope.launch {
-            when (val result = ContentGate.image(jpeg) { photoRepository.sendChatPhoto(id, it) }) {
+            when (val result = ContentGate.image(moderation, jpeg) { photoRepository.sendChatPhoto(id, it) }) {
                 is AppResult.Success -> _state.update { it.copy(isSending = false) }
                 is AppResult.Failure -> fail(result.error)
             }
@@ -134,9 +134,10 @@ class ChatViewModel @Inject constructor(
 
     private fun fail(error: AppError) {
         val code = (error as? AppError.Server)?.code
-        val rejected = (error as? AppError.Unknown)?.cause is ModerationRejected
+        val cause = (error as? AppError.Unknown)?.cause
         val message = when {
-            rejected -> R.string.moderation_content_not_allowed
+            cause is ModerationRejected.NotAllowed -> R.string.moderation_content_not_allowed
+            cause == ModerationRejected.CouldNotValidate -> R.string.moderation_not_validated
             code == HTTP_CONFLICT -> R.string.chat_closed
             code == HTTP_BAD_REQUEST -> R.string.chat_error_rejected
             else -> R.string.chat_error_send
