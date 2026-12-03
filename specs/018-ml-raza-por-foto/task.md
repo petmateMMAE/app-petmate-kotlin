@@ -48,7 +48,7 @@ Progreso: **1 / 9 tareas** (1 verificada, al 26/11/2026)
 
 ## Fase F2 — Modelo
 
-- [ ] **T-003** — Elegir la tecnología de inferencia
+- [x] **T-003** — Elegir la tecnología de inferencia _(02/12/2026: TensorFlow Lite aprobado por el responsable; propuesta en `docs/decision-018-inferencia.md`. Queda abierto el riesgo de conseguir un modelo de razas con licencia que permita incluirlo.)_
   - Depende de: T-002 · Bloqueada por: **Q-01, Q-03, Q-04**
   - Aceptación: se evalúan al menos dos opciones y se documenta la elegida con
     su justificación, su tamaño, si requiere servicios de Google y su licencia;
