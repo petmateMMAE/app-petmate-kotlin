@@ -102,7 +102,7 @@ llega a la evaluación del 02/12/2026 con la app publicada.
 
 ## Fase F3 — Automatización · límite 05/11/2026
 
-- [ ] **T-007** — Cuenta de servicio para subir desde GitHub
+- [~] **T-007** — Cuenta de servicio para subir desde GitHub _(FUERA DE ALCANCE DE ESTA ENTREGA · 02/12/2026: depende de la prueba cerrada de 14 días y de la cuenta de servicio de Eduardo; decisión del responsable)_
   - Depende de: T-002
   - Aceptación: existe una cuenta de servicio con permiso para publicar en la
     app; sus credenciales están en secretos de GitHub, nunca en el
@@ -110,7 +110,7 @@ llega a la evaluación del 02/12/2026 con la app publicada.
   - Verificación: una subida de prueba al track interno termina en verde.
   - Archivos: `.github/workflows/release.yml`
 
-- [ ] **T-008** — Flujo de subida automática
+- [~] **T-008** — Flujo de subida automática _(FUERA DE ALCANCE DE ESTA ENTREGA · 02/12/2026: depende de la prueba cerrada de 14 días y de la cuenta de servicio de Eduardo; decisión del responsable)_
   - Depende de: T-007
   - Aceptación: `release.yml` construye el artefacto firmado, toma el
     `versionCode` de la matriz de versionamiento (001/T-001) y lo sube al
@@ -162,7 +162,7 @@ llega a la evaluación del 02/12/2026 con la app publicada.
 
 ## Fase F5 — Iteración · 08/11 a 22/11/2026
 
-- [ ] **T-012** — Subidas sucesivas durante la prueba
+- [~] **T-012** — Subidas sucesivas durante la prueba _(FUERA DE ALCANCE DE ESTA ENTREGA · 02/12/2026: depende de la prueba cerrada de 14 días y de la cuenta de servicio de Eduardo; decisión del responsable)_
   - Depende de: T-011
   - Aceptación: conforme se completan unidades (002 a 019), se suben
     actualizaciones al mismo track; **se verifica que actualizar no reinicie
@@ -171,7 +171,7 @@ llega a la evaluación del 02/12/2026 con la app publicada.
     (C-12).
   - Archivos: `docs/bitacora-versiones.md`
 
-- [ ] **T-013** — Ensayar la reversión
+- [~] **T-013** — Ensayar la reversión _(FUERA DE ALCANCE DE ESTA ENTREGA · 02/12/2026: depende de la prueba cerrada de 14 días y de la cuenta de servicio de Eduardo; decisión del responsable)_
   - Depende de: T-012
   - Aceptación: se ejecuta una reversión real en el track de prueba y se
     documenta el procedimiento con los pasos exactos (D-07).
@@ -185,7 +185,7 @@ llega a la evaluación del 02/12/2026 con la app publicada.
 
 ## Fase F6 — Producción · 22/11 a 29/11/2026
 
-- [ ] **T-014** — Enviar a producción y publicar
+- [~] **T-014** — Enviar a producción y publicar _(FUERA DE ALCANCE DE ESTA ENTREGA · 02/12/2026: depende de la prueba cerrada de 14 días y de la cuenta de servicio de Eduardo; decisión del responsable)_
   - Depende de: T-013
   - Aceptación: se solicita el acceso a producción tras completar los 14 días;
     se atienden las observaciones si Google rechaza (se contemplan hasta dos
