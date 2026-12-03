@@ -13,4 +13,4 @@ Prueba manual con APK debug, cuenta temporal creada en la app y borrada al final
 
 Cubre 002/T-010 (logout local-first) y la pantalla de borrado de 017. Límites: no se midió el borrado en cascada de mascotas y QR (la cuenta no tenía datos); no se probó con cuenta de negocio; el 401 confirma que la cuenta no existe, no que cada colección quedó vacía.
 
-Además: la bienvenida real muestra «Probar sin cuenta», contra la aceptación de 002/T-011 (reabierta).
+Nota: la bienvenida real muestra «Probar sin cuenta»; es deliberado (decisión del 03/12/2026) y 002/T-011 queda cerrada con el criterio ajustado.

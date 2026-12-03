@@ -206,10 +206,9 @@ tareas de esta unidad.
 
 ## Fase F5 — Presentación
 
-- [ ] **T-011** — Bienvenida y grafo de identidad _(reabierta 03/12: en el Samsung la bienvenida real muestra «Probar sin cuenta»; la aceptación dice que no debe. Decidir si el demo se quita o la aceptación cambia)_
+- [x] **T-011** — Bienvenida y grafo de identidad
   - Depende de: T-004, T-009, 001/T-022
-  - Aceptación: la bienvenida ofrece iniciar sesión y crear cuenta, y **no**
-    muestra "probar demo"; las rutas son tipadas y llevan a alta, verificación,
+  - Aceptación: la bienvenida ofrece iniciar sesión y crear cuenta (decisión 03/12/2026: «Probar sin cuenta» SÍ se muestra a propósito; el demo se queda); las rutas son tipadas y llevan a alta, verificación,
     login y recuperación; no se puede volver al login con el botón atrás
     después de autenticarse.
   - Verificación: prueba de interfaz y de navegación (C-01).
@@ -217,7 +216,7 @@ tareas de esta unidad.
     `ui/identity/welcome/WelcomeViewModel.kt`,
     `ui/navigation/IdentityNavGraph.kt`, `ui/navigation/AppNavHost.kt`,
     `test/.../ui/identity/WelcomeTest.kt`
-  - Cierre (03/12/2026): corrida completa en el Samsung SM-S911U (Android 17), 364 pruebas instrumentadas verdes. `WelcomeScreenTest`: ofrece crear cuenta y entrar, sin callback no muestra «probar sin cuenta», explica el carnet; `SessionGateHiltTest` (actividad real): sesión guardada entra al grafo principal sin bienvenida, sin sesión entra a identidad, la sesión sobrevive a recrear la actividad, y tras autenticarse atrás no vuelve al login (C-01). NO medido: la navegación a verificación y recuperación desde la bienvenida se cubre con los tests de pantalla, no con un recorrido único.
+  - Cierre (03/12/2026): corrida completa en el Samsung SM-S911U (Android 17), 364 pruebas instrumentadas verdes. `WelcomeScreenTest`: ofrece crear cuenta y entrar, sin callback no muestra «probar sin cuenta» (el botón real sí aparece: demo deliberado), explica el carnet; `SessionGateHiltTest` (actividad real): sesión guardada entra al grafo principal sin bienvenida, sin sesión entra a identidad, la sesión sobrevive a recrear la actividad, y tras autenticarse atrás no vuelve al login (C-01). NO medido: la navegación a verificación y recuperación desde la bienvenida se cubre con los tests de pantalla, no con un recorrido único.
 
 - [x] **T-012** — Pantalla de alta
   - Cierre (02/12/2026): `RegisterScreenTest` (emulador, 6 verdes, ViewModel y caso de uso reales con repositorio de prueba): el aviso de privacidad se muestra; con datos y aceptación crea la cuenta con el correo sin espacios; sin aceptar no continúa ni llama al servidor; correo repetido (409) y sin red muestran su mensaje; con servidor lento pasa a cargando y no manda dos veces. NO medido: los 300 ms exactos (el estado cambia en el mismo cuadro). El enlace del aviso se comprueba como texto visible, no que abra una URL (la URL de política sigue pendiente de decisión).
