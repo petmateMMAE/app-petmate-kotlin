@@ -37,7 +37,7 @@ Controles en la app: `EncryptedSharedPreferences` (AES256-GCM) para la sesión; 
 |---|---|
 | Verificación de correo contra el backend real | Integración real: producción aún no tiene `pm-178` |
 | Logout con baja de push en servidor (`PushRegistrar.unregister`) | Prueba con Firebase real; solo hay doble |
-| Moderación de texto del negocio (011/T-014, C-11) | No se aplica a ese texto mientras la moderación de producción esté apagada |
+| Moderación de texto del negocio (011/T-014, C-11) | Ya hay moderación en producción, pero la app aún no la aplica a ese texto (diferido) |
 | Datos de Room sin conexión | Con modo avión la sesión y el perfil persisten (probado en el Samsung); no se probó una lista de mascotas porque la cuenta demo no tiene |
 | Correo real a un buzón | No probado de punta a punta |
 
@@ -45,8 +45,8 @@ Controles en la app: `EncryptedSharedPreferences` (AES256-GCM) para la sesión; 
 
 | Pregunta | Respuesta |
 |---|---|
-| ¿Se valida la carga de imágenes? | **Sí.** Fotos de mascota y adjuntos del chat pasan por el flujo único `moderated(...)` (`domain/moderation`); **falla cerrado**: error, red caída o video dan "no validado" y no se publica. Requiere moderación activa en el backend (`MODERATION_API_URL`/`KEY`), hoy **apagada en producción** |
-| ¿Se valida el texto? | **Sí** en chat y mascotas; **no** en el texto del negocio (diferido). Mismo requisito del backend |
+| ¿Se valida la carga de imágenes? | **Sí.** Fotos de mascota y adjuntos del chat pasan por el flujo único `moderated(...)` (`domain/moderation`); **falla cerrado**: error, red caída o video dan "no validado" y no se publica. Usa la moderación del backend (Azure AI Content Safety), **activada en producción el 03/12/2026** (`MODERATION_API_URL`/`KEY` en la Container App, clave como secreto). Probado contra producción: texto normal aprobado, texto violento rechazado (Violence 4 de 4), foto normal aprobada. **No se probó el rechazo de una imagen inapropiada real** |
+| ¿Se valida el texto? | **Sí** en chat y mascotas; **no** en el texto del negocio (diferido). Umbral: se rechaza desde severidad media (4 de 4); un insulto de severidad 2 pasa |
 | ¿Eliminación de cuenta? | **Sí.** `DELETE users/me/delete` con la contraseña; el backend borra también los códigos de verificación |
 | Permisos | `INTERNET`, `ACCESS_NETWORK_STATE`, ubicación (aproximada y precisa), `CAMERA`, `POST_NOTIFICATIONS`. Se piden al usar la función, no al arrancar; la app sigue funcionando en modo degradado si se niegan |
 | ¿Persiste la sesión? | **Sí.** Probado con `IdentityEndToEndTest` (reinicio) y en el Samsung: la app reabre con sesión |
