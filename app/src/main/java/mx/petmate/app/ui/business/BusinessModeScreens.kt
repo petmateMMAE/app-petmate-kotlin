@@ -92,6 +92,22 @@ internal fun StaleNotice(stale: Boolean) {
     VSpace(12.dp)
 }
 
+private fun scanSubtitle(kind: BusinessKind) =
+    if (kind == BusinessKind.Veterinary) "Ve su historial y alergias" else "Ve sus datos básicos y alergias"
+
+@Composable
+private fun MissingBusinessNotice(missing: Boolean) {
+    if (!missing) return
+    val extra = MaterialTheme.petMateColors
+    TipBox(
+        "Este teléfono aún no tiene los datos de tu negocio. Toca «Mi negocio» y guárdalos para verlos aquí.",
+        icon = R.drawable.ic_pm_info,
+        soft = extra.sunSoft,
+        ink = extra.sunInk
+    )
+    VSpace(12.dp)
+}
+
 object DashboardTags {
     const val STALE = "dashboard_stale"
 }
@@ -126,15 +142,7 @@ fun BusinessPanelScreen(
             Column(modifier = Modifier.padding(horizontal = 18.dp)) {
                 VSpace(16.dp)
                 StaleNotice(stale)
-                if (b == null) {
-                    TipBox(
-                        "Este teléfono aún no tiene los datos de tu negocio. Toca «Mi negocio» y guárdalos para verlos aquí.",
-                        icon = R.drawable.ic_pm_info,
-                        soft = extra.sunSoft,
-                        ink = extra.sunInk
-                    )
-                    VSpace(12.dp)
-                }
+                MissingBusinessNotice(b == null)
                 // Escanear es la accion principal (.scan-big).
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
@@ -163,13 +171,7 @@ fun BusinessPanelScreen(
                             style = MaterialTheme.typography.headlineSmall.copy(fontSize = 20.sp)
                         )
                         Text(
-                            if (kind ==
-                                BusinessKind.Veterinary
-                            ) {
-                                "Ve su historial y alergias"
-                            } else {
-                                "Ve sus datos básicos y alergias"
-                            },
+                            scanSubtitle(kind),
                             color = extra.onSun,
                             fontSize = 14.sp,
                             fontWeight = FontWeight.SemiBold
