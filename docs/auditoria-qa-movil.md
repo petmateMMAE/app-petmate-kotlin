@@ -38,8 +38,7 @@ Controles en la app: `EncryptedSharedPreferences` (AES256-GCM) para la sesión; 
 | Verificación de correo contra el backend real | Integración real: producción aún no tiene `pm-178` |
 | Logout con baja de push en servidor (`PushRegistrar.unregister`) | Prueba con Firebase real; solo hay doble |
 | Moderación de texto del negocio (011/T-014, C-11) | No se aplica a ese texto mientras la moderación de producción esté apagada |
-| Datos guardados sin conexión con modo avión | Probado solo con el mapa; la lista de mascotas estaba vacía en el celular |
-| Logs de una sesión completa (002/C-13) | Falta captura de logcat |
+| Datos de Room sin conexión | Con modo avión la sesión y el perfil persisten (probado en el Samsung); no se probó una lista de mascotas porque la cuenta demo no tiene |
 | Correo real a un buzón | No probado de punta a punta |
 
 ## 3. Funciones de la app
