@@ -18,7 +18,8 @@ data class ConsultationDraft(
     val reason: String,
     val diagnosis: String,
     val weightKg: Double? = null,
-    val medications: List<MedicationDraft> = emptyList()
+    val medications: List<MedicationDraft> = emptyList(),
+    val charge: ChargeCapture? = null
 )
 
 data class Consultation(
@@ -30,7 +31,9 @@ data class Consultation(
     val diagnosis: String,
     val weightKg: Double?,
     val medications: List<Medication>,
-    val createdAt: String?
+    val createdAt: String?,
+    /** null cuando la consulta no se cobro. */
+    val charge: RecordedCharge? = null
 )
 
 data class ConsultationSummary(

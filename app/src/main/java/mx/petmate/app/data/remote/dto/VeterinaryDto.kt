@@ -32,7 +32,25 @@ data class CreateConsultationRequestDto(
     val reason: String,
     val diagnosis: String,
     val weightKg: Double? = null,
-    val medications: List<MedicationRequestDto>? = null
+    val medications: List<MedicationRequestDto>? = null,
+    val charge: ChargeRequestDto? = null
+)
+
+/** Cobro sin pasarela (spec 014, T-013). Los montos van en centavos enteros. */
+@Serializable
+data class ChargeRequestDto(val lines: List<ChargeLineDto>, val taxBasisPoints: Int? = null, val paymentMethod: String)
+
+@Serializable
+data class ChargeLineDto(val concept: String, val kind: String, val unitPriceCents: Long, val quantity: Int)
+
+@Serializable
+data class ChargeResponseDto(
+    val lines: List<ChargeLineDto> = emptyList(),
+    val taxBasisPoints: Int = 0,
+    val paymentMethod: String = "",
+    val subtotalCents: Long = 0,
+    val taxCents: Long = 0,
+    val totalCents: Long = 0
 )
 
 @Serializable
@@ -55,7 +73,8 @@ data class ConsultationResponseDto(
     val diagnosis: String,
     val weightKg: Double? = null,
     val medications: List<MedicationResponseDto> = emptyList(),
-    val createdAt: String? = null
+    val createdAt: String? = null,
+    val charge: ChargeResponseDto? = null
 )
 
 @Serializable

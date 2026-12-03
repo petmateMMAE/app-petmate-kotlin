@@ -45,6 +45,7 @@ import mx.petmate.app.domain.model.statusKind
 import mx.petmate.app.ui.chat.ChatScreen
 import mx.petmate.app.ui.chat.OpenChatButton
 import mx.petmate.app.ui.components.PetMateBadge
+import mx.petmate.app.ui.consulta.ChargeDetail
 import mx.petmate.app.ui.theme.petMateColors
 
 @Composable
@@ -386,6 +387,8 @@ fun ConsultationDetailScreen(
                             }
                         }
                     }
+
+                    ChargeDetail(c.charge)
 
                     // Seguimiento (si existe)
                     if (followup != null) {
