@@ -206,7 +206,7 @@ tareas de esta unidad.
 
 ## Fase F5 — Presentación
 
-- [x] **T-011** — Bienvenida y grafo de identidad
+- [ ] **T-011** — Bienvenida y grafo de identidad _(reabierta 03/12: en el Samsung la bienvenida real muestra «Probar sin cuenta»; la aceptación dice que no debe. Decidir si el demo se quita o la aceptación cambia)_
   - Depende de: T-004, T-009, 001/T-022
   - Aceptación: la bienvenida ofrece iniciar sesión y crear cuenta, y **no**
     muestra "probar demo"; las rutas son tipadas y llevan a alta, verificación,
