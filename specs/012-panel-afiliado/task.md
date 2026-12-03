@@ -34,7 +34,7 @@ Progreso: **8 / 13 tareas** (6 verificadas; 2 implementadas, por verificar; 2 si
   - Verificación: `./gradlew test` con doble del contrato.
   - Archivos: `domain/repository/DashboardRepository.kt`
 
-- [ ] **T-003** — Clasificación de alertas por fecha
+- [x] **T-003** — Clasificación de alertas por fecha _(03/12/2026: `ClassifyReviewDateUseCaseTest`, 7 casos, con el barrido de 25 días)_
   - Depende de: T-001
   - ~~Bloqueada por: **Q-02** (umbral configurable)~~ · **Q-02 resuelta el 01/12/2026**: fijo en
     14 días, el mismo umbral que 010, no configurable. Una sola constante compartida.
@@ -47,6 +47,12 @@ Progreso: **8 / 13 tareas** (6 verificadas; 2 implementadas, por verificar; 2 si
     (C-03, C-04, C-05).
   - Archivos: `domain/usecase/ClassifyAlertUseCase.kt`,
     `test/.../domain/usecase/ClassifyAlertUseCaseTest.kt`
+  - **Cerrada el 03/12/2026 sin crear `ClassifyAlertUseCase`.** Ya existe `ClassifyReviewDateUseCase` (015, T-003) y `DueThresholds`
+    (3 y 14 días), que consumen el carnet, el inicio, el seguimiento y el panel (`AlertList` vía `dueColors`). Un segundo caso de uso
+    sería «redefinir» la regla, que es justo lo que el criterio prohíbe. Las cinco fronteras (vencida, 3, 4, 14, 15 días) las prueba
+    `ClassifyReviewDateUseCaseTest`; se agregó un barrido de -5 a 19 días contra `DueThresholds.level`.
+  - **Límite:** la prueba comprueba que el caso de uso y la constante coinciden; que cada pantalla *llame* a esa regla se sostiene
+    leyendo el código (`grep dueColors|DueThresholds`), no con una prueba por pantalla.
 
 - [x] **T-004** — Casos de uso del panel y del filtro por día
   - Depende de: T-002, T-003
@@ -65,18 +71,15 @@ Progreso: **8 / 13 tareas** (6 verificadas; 2 implementadas, por verificar; 2 si
 
 ## Fase F2 — Datos
 
-- [ ] **T-005** — DTOs, servicio remoto y mappers _(desmarcada 26/11/2026: estaba `[x]` y "Bloqueada por Q-01, Q-05" a la vez, y no existe ningún endpoint de panel ni `DashboardApiService`/`DashboardDto`. No se implementa hasta que Miguel responda Q-01.)_ **Actualización 01/12/2026: Miguel ya respondió — no hay endpoint de resumen y no lo habrá. `DashboardApiService` no debe existir; el panel se arma con las llamadas que ya hay. Esta tarea necesita reescribir su aceptación, no esperar.**
+- [x] **T-005** — DTOs, servicio remoto y mappers _(reescrita 03/12/2026; desmarcada 26/11/2026: estaba `[x]` y "Bloqueada por Q-01, Q-05" a la vez, y no existe ningún endpoint de panel ni `DashboardApiService`/`DashboardDto`. No se implementa hasta que Miguel responda Q-01.)_ **Actualización 01/12/2026: Miguel ya respondió — no hay endpoint de resumen y no lo habrá. `DashboardApiService` no debe existir; el panel se arma con las llamadas que ya hay. Esta tarea necesita reescribir su aceptación, no esperar.**
   - Depende de: T-002
   - ~~Bloqueada por: **Q-01, Q-05**~~ · **las dos resueltas**: Q-01 el 27/11 (no hay endpoint de
     resumen; la app lo arma con varias llamadas) y Q-05 el 01/12 (las alertas las calcula el
     backend: `FollowupResponse` ya trae `isOverdue`). Ya no queda nada esperando respuesta.
-  - Aceptación: DTOs del resumen, de las alertas y de las mascotas atendidas,
-    con su serialización; `DashboardApiService` declara las llamadas; los
-    mappers traducen en ambos sentidos sin perder datos.
-  - Verificación: `./gradlew test` con `MockWebServer` y pruebas de mapeo.
-  - Archivos: `data/remote/dto/DashboardDto.kt`,
-    `data/remote/DashboardApiService.kt`, `data/mapper/DashboardMapper.kt`,
-    `test/.../data/mapper/DashboardMapperTest.kt`
+  - Aceptación (reescrita 03/12/2026): la app **no** declara `DashboardApiService` ni `DashboardDto`, porque el backend no tiene endpoint de resumen; el panel usa las llamadas existentes. Lo comprueba `NoDashboardEndpointTest`.
+  - Límite: la prueba solo vigila que esas dos clases no existan; no valida las llamadas con las que se arma el panel (eso es de T-006 en adelante).
+  - Verificación: `./gradlew testDebugUnitTest --tests '*NoDashboardEndpointTest'`.
+  - Archivos: `test/.../data/remote/NoDashboardEndpointTest.kt`
 
 - [x] **T-006** — Caché local del panel _(verificada 26/11/2026 en emulador: DashboardDaoTest, 16 casos)_
   - Depende de: T-001
@@ -194,6 +197,7 @@ Progreso: **8 / 13 tareas** (6 verificadas; 2 implementadas, por verificar; 2 si
     lento (C-12), prueba con red ausente (C-11) y prueba de navegación al
     escáner (C-14).
   - Archivos: `memoria.md`
+  - Revisada 03/12/2026, **sigue abierta**: no se escribieron las pruebas de panel sin conexión (C-11), servidor lento (C-12) ni navegación al escáner (C-14). `ScanScreensTest` cubre las pantallas del escáner, pero no el botón central del panel. Tampoco se corrió `revisar-capas` específica del panel ni se actualizó su `memoria.md`.
 
 > **Verificación F6:** panel completo, sin conexión y con capas limpias.
 

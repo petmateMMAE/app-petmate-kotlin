@@ -85,12 +85,11 @@ tareas de esta unidad.
     `domain/identity/usecase/VerifyEmailUseCase.kt`,
     `domain/identity/usecase/ResendCodeUseCase.kt`
 
-- [ ] **T-004** — Casos de uso de login, recuperación y logout
-  - DESBLOQUEADA (03/12/2026): el backend YA tiene `POST /api/v1/auth/forgot-password`
-    (200 neutro, no revela si el correo existe) y `POST /api/v1/auth/reset-password`
-    (400 con token inválido), verificados en producción. `LoginUseCase` y `LogoutUseCase`
-    existen; falta `RecoverAccessUseCase` (+ `RestoreSessionUseCase`) y su cliente/DTO.
-    Límite: el correo con el enlace no sale hasta tener dominio verificado en Resend.
+- [ ] **T-004** — Casos de uso de login, recuperación y logout _(03/12/2026: 3 de 4)_
+  - **03/12/2026, sigue abierta por una pieza.** `RecoverAccessUseCase` ya existe (`domain/usecase/`, valida el correo, lo recorta y llama
+    a `RecoveryRepository`; `RecoveryViewModelTest` la prueba con repositorio doble). Ya no está bloqueada: `forgot-password` existe.
+    **No se escribió `RestoreSessionUseCase`**: `SessionGate` llama a `AuthRepository.restoreSession()` directo y envolverla sería un
+    caso de uso sin lógica. Si el equipo la quiere por la letra del criterio, es un archivo de cinco líneas.
   - Depende de: T-002
   - Aceptación: `LoginUseCase`, `RecoverAccessUseCase`, `LogoutUseCase` y
     `RestoreSessionUseCase` devuelven `AppResult`; el logout no decide la
@@ -239,6 +238,7 @@ tareas de esta unidad.
   - Archivos: `ui/identity/verification/VerificationScreen.kt`,
     `ui/identity/verification/VerificationViewModel.kt`,
     `test/.../ui/identity/VerificationTest.kt`
+  - Revisada 03/12/2026, **sigue abierta y bloqueada**: depende de T-003, y el backend no tiene endpoints de verificación de correo ni de reenvío (el temporizador "del servidor" no existe). No se creó la pantalla ni se inventó el contrato.
 
 - [x] **T-014** — Pantalla de login
   - Cierre (02/12/2026): `LoginScreenTest` (emulador, 5 verdes, ViewModel y caso de uso reales con repositorio de prueba): credenciales válidas entran con el correo sin espacios; vacío no llama al servidor; Unauthorized y sin red muestran su mensaje y la pantalla sigue usable; con servidor lento el botón pasa a cargando de inmediato y no se manda dos veces. NO medido: los 300 ms exactos (el estado cambia en el mismo cuadro) ni que correo inexistente y clave mala den el mismo mensaje (eso lo decide el repositorio, cubierto en JVM).
@@ -252,7 +252,7 @@ tareas de esta unidad.
     `ui/identity/login/LoginViewModel.kt`,
     `test/.../ui/identity/LoginTest.kt`
 
-- [ ] **T-015** — Pantalla de recuperación
+- [x] **T-015** — Pantalla de recuperación _(03/12/2026: `RecoveryScreenTest` 4/4 en emulador, `RecoveryViewModelTest` 5 y `RecoveryRepositoryImplTest` 4 en JVM)_
   - Depende de: T-004, T-006, T-011 · _Q-08 resuelta el 01/12/2026_
   - Aceptación: solicita la recuperación por correo y muestra la misma
     respuesta exista o no la cuenta; el flujo sigue lo que defina Q-08; no
@@ -261,6 +261,14 @@ tareas de esta unidad.
   - Archivos: `ui/identity/recovery/RecoveryScreen.kt`,
     `ui/identity/recovery/RecoveryViewModel.kt`,
     `test/.../ui/identity/RecoveryTest.kt`
+  - **Hecho (03/12/2026)**, en `ui/auth/` (donde viven Login y Registro) y no en `ui/identity/`: `RecoveryScreen` + `RecoveryViewModel`,
+    ruta `Route.RECOVERY` y el enlace «¿Olvidaste tu contraseña?» del login ya conectado. Usa `POST auth/forgot-password` (existe en el
+    backend: `docs/api/endpoints.md`, pm-089). Mismo aviso («Si el correo está registrado…») exista o no la cuenta: el repositorio
+    devuelve `Success` en ambos casos y el estado de la pantalla resulta idéntico (probado). 429 (3 por correo cada 15 min) dice
+    «demasiados intentos»; sin red se puede reintentar. Sin cuenta regresiva: el servidor no devuelve el tiempo (Q-03).
+  - **Límite honesto:** **no existe la pantalla de «elegir contraseña nueva»**. El enlace del correo lleva un token (`reset-password`,
+    Q-08) y recibirlo exige un deep link que la app no registra; eso es otra tarea. Además el envío real del correo no está operativo en
+    el backend (`endpoints.md`: «hoy no hay dominio verificado»), así que de punta a punta solo se probó hasta la petición.
 
 - [x] **T-016** — Guardas de navegación y restauración de sesión
   - Depende de: T-007, T-011, T-014
@@ -281,7 +289,7 @@ tareas de esta unidad.
 
 ## Fase F6 — Integración
 
-- [ ] **T-017** — Registro de push por transición de sesión
+- [x] **T-017** — Registro de push por transición de sesión _(03/12/2026: `SessionPushObserverTest`, 7 pruebas JVM)_
   - Depende de: T-007, 001/T-039 · Bloqueada por: **Q-08 de 001**
   - Aceptación: al pasar a autenticado se registra el token de push; al pasar a
     sin sesión se borra; la operación es idempotente y no depende de que la
@@ -290,6 +298,13 @@ tareas de esta unidad.
   - Archivos: `data/push/SessionPushObserver.kt`, `di/PushModule.kt`,
     `test/.../data/push/SessionPushObserverTest.kt`
   - Nota: 001/T-039 aún no está implementada; esta tarea no se ejecuta antes.
+  - **03/12/2026:** `SessionPushObserver` ya existía y arranca en `PetMateApplication`; faltaba la prueba. `SessionPushObserverTest`
+    (JVM, `AuthRepositoryFalso.emitir` + `PushRegistrar` y `PushTokenProvider` dobles): autenticarse registra una vez; una sesión
+    restaurada al arrancar también; el mismo usuario reemitido no vuelve a registrar (idempotencia); perder la sesión borra el
+    token; sin haber tenido sesión no hay nada que borrar; `Checking` se ignora; si borrar falla se registra el error y no cae.
+  - **Límite honesto:** al cerrar sesión solo se borra el token **en el teléfono**; el backend ya no se puede llamar sin token
+    (lo dice el propio código) y la baja en servidor la hace `PushRegistrar.unregister` desde el logout, que no se probó aquí. No se
+    probó con Firebase real.
 
 - [ ] **T-018** — Cierre de la unidad
   - Depende de: T-010, T-016, T-017

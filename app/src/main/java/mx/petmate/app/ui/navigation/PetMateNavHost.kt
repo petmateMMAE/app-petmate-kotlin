@@ -25,6 +25,7 @@ import mx.petmate.app.domain.model.SessionState
 import mx.petmate.app.domain.model.User
 import mx.petmate.app.ui.ajustes.SettingsScreen
 import mx.petmate.app.ui.auth.LoginScreen
+import mx.petmate.app.ui.auth.RecoveryScreen
 import mx.petmate.app.ui.auth.RegisterScreen
 import mx.petmate.app.ui.auth.WelcomeScreen
 import mx.petmate.app.ui.business.AffiliateScreen
@@ -170,9 +171,11 @@ private fun AuthGraph(
                         popUpTo(Route.WELCOME)
                     }
                 },
-                onBackClick = { navController.popBackStack() }
+                onBackClick = { navController.popBackStack() },
+                onForgotPasswordClick = { navController.navigate(Route.RECOVERY) }
             )
         }
+        composable(Route.RECOVERY) { RecoveryScreen(onBackClick = { navController.popBackStack() }) }
         composable(Route.REGISTER) {
             RegisterScreen(
                 onSignedIn = {},

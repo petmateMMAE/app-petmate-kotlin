@@ -6,6 +6,7 @@ object Route {
     const val WELCOME = "welcome"
     const val LOGIN = "login"
     const val REGISTER = "register"
+    const val RECOVERY = "recovery"
     const val MAP = "map"
 
     /** Perfil (pestana Perfil, spec 017). */

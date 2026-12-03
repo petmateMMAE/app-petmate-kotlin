@@ -954,3 +954,12 @@ interfaz. La logica esta cubierta en `PermissionFlowTest`; el comportamiento rea
 - **La base no pasaba `ktlintCheck`** por una línea de `app/build.gradle.kts` (PRIVACY_URL); se arregló en un commit `style:` aparte.
 - **Pendiente anotado, no arreglado:** `MapViewModel` expone dos `StateFlow` (`state` y `center`), contra la regla 6 de `revisar-capas`; `MapContentTest.diagnostico_del_banner_recortado` es un resto temporal.
 - Evidencia y límites completos: `docs/evidencia-010.md`.
+
+---
+
+## 03/12/2026 — Pendientes 012/015/016/002/017 (`feature/grupo-pendientes-015-016-012`)
+
+- **Recuperación de acceso:** `forgot-password` sí existe en el backend (no hay verificación de correo ni reenvío). `RecoveryRepository` vive en `RecoveryModule`, no en `AuthModule`, porque `TestAuthModule` reemplaza a este último y rompe Hilt en androidTest.
+- **012/T-005 reescrita:** el panel no declara `DashboardApiService`; la prueba `NoDashboardEndpointTest` lo vigila.
+- **Entorno:** `ANDROID_SERIAL=emulator-5554` siempre; `adb` está en `%LOCALAPPDATA%\Android\Sdk\platform-tools`.
+- **Abierto:** 011/T-013 (salto tras afiliación y mascotas al alternar), 015/016/012 de cierre y 002/T-003, T-013. Ver `docs/evidencia-pendientes-03-12.md`.

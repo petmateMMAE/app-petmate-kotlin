@@ -51,6 +51,8 @@ class ValidateCredentialsUseCase @Inject constructor() {
         }
     }
 
+    fun validateEmail(email: String): List<AppError.Validation> = emailErrors(email)
+
     private fun emailErrors(email: String): List<AppError.Validation> = when {
         email.isBlank() -> listOf(AppError.Validation(FIELD_EMAIL, ValidationReason.REQUIRED))
         !EMAIL_PATTERN.matches(email.trim()) ->

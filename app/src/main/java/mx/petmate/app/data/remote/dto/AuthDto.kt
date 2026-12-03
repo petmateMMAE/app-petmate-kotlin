@@ -13,6 +13,10 @@ import kotlinx.serialization.Serializable
 @Serializable
 data class LoginRequestDto(val email: String, val password: String)
 
+/** `POST auth/forgot-password`: solo el correo; la respuesta es la misma exista o no la cuenta. */
+@Serializable
+data class ForgotPasswordRequestDto(val email: String)
+
 /** Desde el primer hito del backend (pm-085) el nombre es obligatorio en el registro (1 a 80 caracteres). */
 @Serializable
 data class RegisterRequestDto(val displayName: String, val email: String, val password: String)

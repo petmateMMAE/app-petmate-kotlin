@@ -47,6 +47,10 @@
     <string name="login_password_placeholder">Tu contraseña</string>
     <string name="login_forgot_password">¿Olvidaste tu contraseña?</string>
     <string name="login_submit">Entrar</string>
+    <string name="recovery_title">Recupera tu acceso</string>
+    <string name="recovery_lead">Escribe tu correo y, si tiene una cuenta, te mandamos un enlace para elegir una contraseña nueva.</string>
+    <string name="recovery_submit">Enviar enlace</string>
+    <string name="recovery_sent">Si el correo está registrado, recibirás un enlace en unos minutos. Revisa también tu carpeta de spam. El enlace vence en 1 hora.</string>
     <string name="login_no_account">¿No tienes cuenta?</string>
     <string name="login_go_register">Crear cuenta</string>
     <string name="login_demo_accounts_title">Cuenta de prueba:</string>

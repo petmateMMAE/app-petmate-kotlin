@@ -90,6 +90,7 @@ Progreso: **4 / 11 tareas** (4 verificadas; 3 sin marcar: implementadas, falta p
   - Archivos: `data/remote/dto/FollowUpDto.kt`,
     `data/remote/FollowUpApiService.kt`, `data/mapper/FollowUpMapper.kt`,
     `test/.../data/mapper/FollowUpMapperTest.kt`
+  - Revisada 03/12/2026, **sigue abierta**: no existe `FollowUpApiService` ni `FollowUpDto` en `data/remote` y la tarea sigue bloqueada por Q-01 (contrato del seguimiento: sin autor en la bitácora). No se inventó el contrato; sin él no hay `MockWebServer` que escribir.
 
 - [x] **T-007** — Persistencia para lectura sin conexión _(30/11/2026)_
   - Depende de: T-001
@@ -240,6 +241,7 @@ Progreso: **4 / 11 tareas** (4 verificadas; 3 sin marcar: implementadas, falta p
     desde 014 y 008 (C-01, C-10), prueba del disparo de alerta con doble
     (C-07) y prueba comparativa de umbrales (C-15).
   - Archivos: `memoria.md`
+  - Revisada 03/12/2026, **sigue abierta**. Cubierto con prueba: C-15, `ClassifyReviewDateUseCaseTest` compara `ClassifyReviewDateUseCase` con `DueThresholds.level` de -5 a 19 días. Sin probar: navegación desde 014 y 008, disparo de alerta del dueño (depende de T-006/T-009 y del contrato) y el resto de C-01 a C-15.
 
 > **Verificación F6:** alertas disparadas; umbrales consistentes con 012.
 

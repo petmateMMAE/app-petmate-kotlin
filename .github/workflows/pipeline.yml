@@ -325,6 +325,12 @@ jobs:
             tests: 'mx.petmate.app.data.repository.BusinessRepositoryImplTest'
           - feature: cache-directorio-negocios
             tests: 'mx.petmate.app.data.business.BusinessCacheTest'
+          - feature: recuperacion-de-acceso-pantalla
+            tests: 'mx.petmate.app.ui.auth.RecoveryViewModelTest'
+          - feature: recuperacion-de-acceso-backend
+            tests: 'mx.petmate.app.data.repository.RecoveryRepositoryImplTest'
+          - feature: sin-endpoint-de-resumen-del-panel
+            tests: 'mx.petmate.app.data.remote.NoDashboardEndpointTest'
           - feature: matriz-mapa-e-inicio
             tests: 'mx.petmate.app.ui.home.HomeMatrixTest'
           - feature: formulario-negocio
@@ -357,6 +363,8 @@ jobs:
             tests: 'mx.petmate.app.data.push.PreferencesSyncTest'
           - feature: registro-dispositivo-push
             tests: 'mx.petmate.app.data.push.PushRegistrarTest'
+          - feature: registro-push-por-transicion-de-sesion
+            tests: 'mx.petmate.app.data.push.SessionPushObserverTest'
           - feature: enrutado-mensajes-push
             tests: 'mx.petmate.app.data.push.PushMessageRouterTest'
           - feature: alta-y-baja-de-dispositivo-en-sesion

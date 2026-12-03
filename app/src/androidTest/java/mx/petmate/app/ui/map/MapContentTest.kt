@@ -6,9 +6,7 @@ import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
-import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.printToString
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import mx.petmate.app.R
@@ -200,15 +198,6 @@ class MapContentTest {
 
         compose.onNodeWithTag(MapScreenTags.EMPTY).assertIsDisplayed()
         compose.onNodeWithText(context.getString(R.string.map_empty_title), substring = true).assertIsDisplayed()
-    }
-
-    @Test
-    fun diagnostico_del_banner_recortado() {
-        // TEMPORAL: volcado de la semantica para medir por que el banner con
-        // `body` no se ve. Se quita en cuanto el layout quede arreglado.
-        show(state.copy(query = "Acuario"))
-
-        android.util.Log.d("PM_DIAG", compose.onRoot().printToString(maxDepth = 60))
     }
 
     @Test

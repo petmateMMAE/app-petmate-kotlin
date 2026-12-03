@@ -193,6 +193,7 @@ Progreso: **9 / 14 tareas** (7 verificadas; 2 implementadas, por verificar; 4 si
   - Archivos: `ui/navigation/ModeSwitcher.kt`, `ui/navigation/AppNavHost.kt`,
     `androidTest/.../ui/navigation/ModeSwitcherTest.kt`
   - Avance (02/12/2026), **sigue abierta**: `ModeSwitcherTest` (indicador y botón) y `ModeNavigationHiltTest` (2, actividad real con Hilt de pruebas): una cuenta con negocio en modo negocio ve el indicador y no la barra de mascotas; "Mis mascotas" regresa al modo dueño con su barra. Falta: el salto automático al panel al terminar la afiliación (`state.done` → `enterBusinessMode`), que pide recorrer los tres pasos con el doble de backend, y la comprobación de que las mascotas no se pierden al alternar.
+  - Intento (03/12/2026), **sigue abierta**: probé sembrar una mascota en Room y verla tras ir al modo negocio y volver; en el emulador no apareció en 10 s (no se aclaró si es la pestaña inicial o si el refresco contra el servidor real pisa la caché), así que no se dejó la prueba. Sí hay pruebas unitarias de `AffiliateViewModel` (`done` tras el alta, `enterBusinessMode` pide el modo a la sesión), pero no del `LaunchedEffect` de la pantalla (necesita el mapa OSM).
 
 - [ ] **T-014** — Cierre de la unidad
   - Depende de: T-013

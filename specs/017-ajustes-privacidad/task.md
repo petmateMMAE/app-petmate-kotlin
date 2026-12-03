@@ -62,7 +62,7 @@ Progreso: **2 / 12 tareas** (2 verificadas, al 27/11/2026)
 
 ## Fase F2 — Datos
 
-- [ ] **T-004** — DTOs, servicio remoto y mappers
+- [x] **T-004** — DTOs, servicio remoto y mappers _(03/12/2026: cubierto por pruebas con `MockWebServer` que ya existían, en otros archivos)_
   - Depende de: T-002 · _Q-01/Q-04 resueltas el 01/12/2026_
   - Aceptación: DTOs de ajustes y perfil; `SettingsApiService` declara leer y
     actualizar ajustes, consultar perfil y eliminar cuenta; mappers en ambos
@@ -71,6 +71,13 @@ Progreso: **2 / 12 tareas** (2 verificadas, al 27/11/2026)
   - Archivos: `data/remote/dto/SettingsDto.kt`,
     `data/remote/SettingsApiService.kt`, `data/mapper/SettingsMapper.kt`,
     `test/.../data/mapper/SettingsMapperTest.kt`
+  - **Verificado 03/12/2026 contra el código; no se escribió nada nuevo.** Los tres contratos que pide el criterio existen **repartidos**
+    donde la spec 006/002 los dejó, no en un `SettingsApiService`: leer y actualizar ajustes = `NotificationSettingsApiService` +
+    `NotificationSettingsMapper` (probado con `MockWebServer` en `PreferencesSyncTest`: manda el valor que ve el usuario, conserva los
+    campos del servidor que la app no modela, el cambio fallido queda pendiente); perfil = `AuthApiService.getProfile` (`AuthRepositoryImplTest`,
+    `users/me/get`); eliminar cuenta = `AccountApiService` (`AccountRepositoryImplTest`: `DELETE users/me/delete`, 403 no borra, 429).
+    Crear un `SettingsApiService` que reagrupe esas tres sería duplicar contrato.
+  - **Límite:** no hay un `SettingsMapperTest` con ese nombre; el mapeo «en ambos sentidos» se prueba dentro de `PreferencesSyncTest`.
 
 - [x] **T-005** — Ajustes con lectura sin conexión
   - Depende de: T-004
@@ -207,7 +214,7 @@ Progreso: **2 / 12 tareas** (2 verificadas, al 27/11/2026)
     sin periodo de gracia; el texto debe decir que no se puede deshacer. La capa de datos y el caso de
     uso ya estan escritos (ver T-010); falta solo la pantalla.
   - 01/12/2026: La eliminacion de cuenta DEJO de ser maqueta: `DeleteAccountViewModel` + `AccountRepositoryImpl` llaman a `DELETE users/me/delete { password }` (el camino dentro de la app; verifica la contrasena, limita a 5 intentos cada 15 min y borra de inmediato y en cascada con el mismo `AccountEraser` que la ruta por correo). `DeleteAccountFlowTest`, 3 casos en emulador: OK (3 tests), mas `DeleteAccountViewModelTest` (JVM). Enumera que se borra antes de confirmar, el texto dice que es INMEDIATO y NO se puede deshacer, confirmar borra en el servidor, limpia los datos locales y cierra la sesion, y una contrasena incorrecta avisa y MANTIENE sesion y datos. Ya no hay enlace a petmate.mx en la pantalla. OJO: la entrada esta en Perfil ("Eliminar mi cuenta"), no dentro de SettingsScreen. Los archivos que nombra la spec (`DeleteAccountFlow.kt`) no existen con ese nombre; el codigo vive en `ui/home/`. Pendiente para la 0.1.2 de Eduardo: la URL web de borrado que se declaro en Play (Google Form), distinta de este flujo.
-- [ ] **T-012** — Perfil, visitas y cierre de la unidad
+- [ ] **T-012** — Perfil, visitas y cierre de la unidad _(03/12/2026: parcial; `ProfileScreenTest` 5/5 en emulador)_
   - Depende de: T-011
   - ~~Bloqueada por: **Q-07** (origen de las visitas)~~ · **Q-07 resuelta el 01/12/2026: el
     contador de visitas se quita.** No hay endpoint que lo alimente ni nada equivalente en el
@@ -223,6 +230,11 @@ Progreso: **2 / 12 tareas** (2 verificadas, al 27/11/2026)
     y reporte del agente `seguridad`.
   - Archivos: `ui/perfil/ProfileScreen.kt`,
     `androidTest/.../ui/perfil/ProfileScreenTest.kt`, `memoria.md`
+  - **03/12/2026, sigue abierta.** El perfil vive en `ui/home/HomeScreen.kt` (`ProfileContent`, ahora `internal` para probarlo).
+    `androidTest/.../ui/home/ProfileScreenTest` (emulador, 5 verdes): el dueño ve nombre, correo y la invitación a afiliar; el
+    afiliado ve «Ir a mi negocio» y no la invitación; ninguno ve contador de visitas (Q-07) y el demo no muestra datos de cuenta.
+    **Lo que falta:** la revisión del agente `seguridad` (no se corrió) y comprobar C-01 a C-14 uno por uno; el cierre de capas
+    sí se corrió y está en `docs/evidencia-pendientes-03-12.md`.
 
 > **Verificación F5:** visitas solo para afiliados; unidad cerrada y auditada.
 
