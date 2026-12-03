@@ -963,3 +963,7 @@ interfaz. La logica esta cubierta en `PermissionFlowTest`; el comportamiento rea
 - **012/T-005 reescrita:** el panel no declara `DashboardApiService`; la prueba `NoDashboardEndpointTest` lo vigila.
 - **Entorno:** `ANDROID_SERIAL=emulator-5554` siempre; `adb` está en `%LOCALAPPDATA%\Android\Sdk\platform-tools`.
 - **Abierto:** 011/T-013 (salto tras afiliación y mascotas al alternar), 015/016/012 de cierre y 002/T-003, T-013. Ver `docs/evidencia-pendientes-03-12.md`.
+
+## 03/12/2026 — Cobro y chat (rama feature/grupo-cobro-chat-seguimiento)
+- 014/T-013 y T-014 cerradas con pruebas (JVM y emulador-5554); 016/T-006 cerrada. Detalle y límites en `docs/evidencia-grupo-cobro-chat.md`.
+- `RetryInterceptorTest` es sensible a la carga de la PC: si falla con timeout, repetirlo solo.
