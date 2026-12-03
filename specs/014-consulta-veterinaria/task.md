@@ -257,7 +257,7 @@ Progreso: **4 / 15 tareas** (1 verificada; 3 implementadas, por verificar; 2 sin
 
 ## Fase F6 — Cobro y cierre
 
-- [ ] **T-013** — Sección de cobro con total en vivo _(REABIERTA 02/12/2026: backend listo en PR #61, falta el cliente; cobro = registro sin pasarela)_
+- [x] **T-013** — Sección de cobro con total en vivo _(REABIERTA 02/12/2026: backend listo en PR #61, falta el cliente; cobro = registro sin pasarela)_
   - Depende de: T-012 · Q-03 y Q-04 resueltas el 02/12/2026 (efectivo o transferencia; sin pasarela)
   - Aceptación: agrega renglones desde los servicios del negocio, vacunas y
     medicinas; muestra subtotal, IVA y total actualizados al momento; permite
@@ -267,9 +267,10 @@ Progreso: **4 / 15 tareas** (1 verificada; 3 implementadas, por verificar; 2 sin
     medición del recálculo.
   - Archivos: `ui/consulta/ChargeSection.kt`,
     `androidTest/.../ui/consulta/ChargeSectionTest.kt`
-  - 03/12/2026: `ChargeSection` escrita y `ChargeSectionTest` instrumentada, SIN ejecutar. No se midió el recálculo con veinte renglones. Requiere el backend con `charge` (PR #61).
+  - 03/12/2026: `ChargeSectionTest` corrió en emulador-5554: 3 casos OK (total con IVA, quitar renglón, agregar medicina y elegir transferencia). El recálculo con 20 renglones se midió en JVM (`ChargeSummaryTest`, < 100 ms). El cuerpo `charge` lo cubre `ChargeMapperTest`.
+    Límite: los 100 ms miden el cálculo del dominio, no el repintado de Compose; no se probó contra el backend real (el servidor recalcula los totales).
 
-- [ ] **T-014** — Servicio nuevo durante la consulta
+- [x] **T-014** — Servicio nuevo durante la consulta
   - Depende de: T-013 · _Q-02 resuelta el 01/12/2026_
   - Aceptación: un diálogo permite crear un servicio con nombre y costo sin
     salir de la consulta; el servicio se agrega al cobro y **queda disponible
@@ -277,7 +278,8 @@ Progreso: **4 / 15 tareas** (1 verificada; 3 implementadas, por verificar; 2 sin
   - Verificación: `./gradlew connectedAndroidTest` con doble de backend (C-09).
   - Archivos: `ui/consulta/NewServiceDialog.kt`,
     `androidTest/.../ui/consulta/NewServiceDialogTest.kt`
-  - 03/12/2026: `NewServiceDialog` y alta con `services/create`; la lógica está probada en `ConsultationViewModelTest`. `NewServiceDialogTest` instrumentada SIN ejecutar.
+  - 03/12/2026: `NewServiceDialogTest` corrió en emulador-5554: 2 casos OK (error visible y entrega de nombre y costo). La lógica (entra al cobro, la consulta no se pierde si falla) está en `ConsultationViewModelTest`.
+    Límite: "queda disponible para el negocio" se prueba con un doble del repositorio (`createService` se llama y el servicio entra a la lista), no contra el backend.
 
 - [x] **T-015** — Guardado, seguimiento opcional y cierre _(implementada, por verificar · 17/11/2026)_
   - Depende de: T-014
