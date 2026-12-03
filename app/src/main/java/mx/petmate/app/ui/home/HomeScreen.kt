@@ -111,7 +111,7 @@ fun HomeScreen(
 }
 
 @Composable
-private fun ProfileContent(
+internal fun ProfileContent(
     isGuest: Boolean,
     name: String,
     email: String,

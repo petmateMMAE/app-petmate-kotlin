@@ -361,6 +361,8 @@ jobs:
             tests: 'mx.petmate.app.data.push.PreferencesSyncTest'
           - feature: registro-dispositivo-push
             tests: 'mx.petmate.app.data.push.PushRegistrarTest'
+          - feature: registro-push-por-transicion-de-sesion
+            tests: 'mx.petmate.app.data.push.SessionPushObserverTest'
           - feature: enrutado-mensajes-push
             tests: 'mx.petmate.app.data.push.PushMessageRouterTest'
           - feature: alta-y-baja-de-dispositivo-en-sesion

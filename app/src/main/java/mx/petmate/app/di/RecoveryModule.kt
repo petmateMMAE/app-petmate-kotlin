@@ -12,7 +12,10 @@ import mx.petmate.app.data.remote.AuthApiService
 import mx.petmate.app.data.repository.RecoveryRepositoryImpl
 import mx.petmate.app.domain.repository.RecoveryRepository
 
-/** Recuperacion de acceso (spec 002, T-004). Aparte de `AuthModule` para que las pruebas que lo reemplazan no lo pierdan. */
+/**
+ * Recuperacion de acceso (spec 002, T-004). Va aparte de `AuthModule` para que las pruebas que lo
+ * reemplazan no pierdan este repositorio.
+ */
 @Module
 @InstallIn(SingletonComponent::class)
 object RecoveryModule {

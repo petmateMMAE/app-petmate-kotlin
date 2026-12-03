@@ -294,7 +294,7 @@ tareas de esta unidad.
 
 ## Fase F6 — Integración
 
-- [ ] **T-017** — Registro de push por transición de sesión
+- [x] **T-017** — Registro de push por transición de sesión _(03/12/2026: `SessionPushObserverTest`, 7 pruebas JVM)_
   - Depende de: T-007, 001/T-039 · Bloqueada por: **Q-08 de 001**
   - Aceptación: al pasar a autenticado se registra el token de push; al pasar a
     sin sesión se borra; la operación es idempotente y no depende de que la
@@ -303,6 +303,13 @@ tareas de esta unidad.
   - Archivos: `data/push/SessionPushObserver.kt`, `di/PushModule.kt`,
     `test/.../data/push/SessionPushObserverTest.kt`
   - Nota: 001/T-039 aún no está implementada; esta tarea no se ejecuta antes.
+  - **03/12/2026:** `SessionPushObserver` ya existía y arranca en `PetMateApplication`; faltaba la prueba. `SessionPushObserverTest`
+    (JVM, `AuthRepositoryFalso.emitir` + `PushRegistrar` y `PushTokenProvider` dobles): autenticarse registra una vez; una sesión
+    restaurada al arrancar también; el mismo usuario reemitido no vuelve a registrar (idempotencia); perder la sesión borra el
+    token; sin haber tenido sesión no hay nada que borrar; `Checking` se ignora; si borrar falla se registra el error y no cae.
+  - **Límite honesto:** al cerrar sesión solo se borra el token **en el teléfono**; el backend ya no se puede llamar sin token
+    (lo dice el propio código) y la baja en servidor la hace `PushRegistrar.unregister` desde el logout, que no se probó aquí. No se
+    probó con Firebase real.
 
 - [ ] **T-018** — Cierre de la unidad
   - Depende de: T-010, T-016, T-017
