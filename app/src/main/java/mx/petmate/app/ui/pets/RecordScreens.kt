@@ -965,7 +965,7 @@ fun AllergyFormScreen(viewModel: PetCarnetViewModel, allergyId: String?, onBackC
             if (date == null || date <= PetDates.today()) {
                 viewModel.saveAllergy(allergyId, AllergyDraft(name, kind, ConditionSince.compose(date, notes), active))
             }
-        },
+        }
     ) {
         PetMateTextField(
             name,

@@ -135,9 +135,10 @@ class ChatViewModel @Inject constructor(
     private fun fail(error: AppError) {
         val code = (error as? AppError.Server)?.code
         val rejected = (error as? AppError.Unknown)?.cause is ModerationRejected
-        val message = if (rejected) R.string.moderation_content_not_allowed else when (code) {
-            HTTP_CONFLICT -> R.string.chat_closed
-            HTTP_BAD_REQUEST -> R.string.chat_error_rejected
+        val message = when {
+            rejected -> R.string.moderation_content_not_allowed
+            code == HTTP_CONFLICT -> R.string.chat_closed
+            code == HTTP_BAD_REQUEST -> R.string.chat_error_rejected
             else -> R.string.chat_error_send
         }
         _state.update { it.copy(isSending = false, isClosed = it.isClosed || code == HTTP_CONFLICT, error = message) }
