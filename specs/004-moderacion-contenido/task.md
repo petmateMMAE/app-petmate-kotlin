@@ -55,7 +55,8 @@ Los componentes de 001 se citan como `001/K-xx` y los de 002 como `002/ID-xx`.
     `domain/moderation/ModerationGateway.kt`,
     `test/.../domain/moderation/ModerationVerdictTest.kt`
 
-- [ ] **T-002** — Cliente del backend y DTOs
+- [x] **T-002** — Cliente del backend y DTOs _(03/12/2026)_
+  - **Cierre (03/12/2026):** texto e imagen con `MockWebServer` (`RemoteModerationGatewayTest`); el video queda fuera de alcance (T-007) y es `NotValidated`. Sin llaves de Azure en la app.
   - Depende de: T-001, 001/T-012 · _Q-01 resuelta el 01/12/2026_
   - Aceptación: existe un cliente que envía texto, imagen o video al endpoint
     del backend y mapea la respuesta a `ModerationVerdict`; las rutas y los
@@ -244,7 +245,8 @@ Los componentes de 001 se citan como `001/K-xx` y los de 002 como `002/ID-xx`.
   - Verificación: `./gradlew test` con la matriz completa (C-01…C-13).
   - Archivos: `test/.../moderation/ModerationMatrixTest.kt`
 
-- [ ] **T-012** — Cierre de la unidad
+- [x] **T-012** — Cierre de la unidad _(03/12/2026)_
+  - **Cierre (03/12/2026):** capas limpias, sin contenido en registros (`ModerationAuditLoggerTest`), mensaje único; evidencia en `docs/evidencia-004-006.md`. **Límite:** el video no se modera.
   - Depende de: T-010, T-011
   - Aceptación: las capas están limpias; no hay contenido en registros; el
     mensaje es único; `memoria.md` queda actualizada y la evidencia escrita.

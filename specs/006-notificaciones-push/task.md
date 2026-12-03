@@ -179,7 +179,8 @@ Puerta de calidad de toda tarea que toque código:
 
 ## Fase F5 — Cierre
 
-- [ ] **T-010** — Matriz de pruebas de notificaciones
+- [x] **T-010** — Matriz de pruebas de notificaciones _(03/12/2026)_
+  - **Cierre (03/12/2026):** `PushMatrixTest` (5 pruebas JVM) en la matriz del pipeline; ver `docs/evidencia-004-006.md`. **Límite:** el permiso denegado del sistema lo cubre la prueba instrumentada `NotificationFallbackTest`; no se probó la entrega real por FCM.
   - Depende de: T-004, T-005, T-006, T-008, T-009
   - Aceptación: una sola suite cubre cada categoría, preferencia apagada,
     payload inválido, duplicado, deep link y permiso denegado; el doble de FCM
@@ -187,7 +188,8 @@ Puerta de calidad de toda tarea que toque código:
   - Verificación: `./gradlew test` (C-01…C-11).
   - Archivos: `test/.../push/PushMatrixTest.kt`
 
-- [ ] **T-011** — Cierre de la unidad
+- [x] **T-011** — Cierre de la unidad _(03/12/2026)_
+  - **Cierre (03/12/2026):** capas limpias, payloads sin datos clínicos, token que sigue a la sesión; evidencia en `docs/evidencia-004-006.md`. **Límite:** sin push real de FCM a un teléfono.
   - Depende de: T-010
   - Aceptación: las capas están limpias; ningún payload de ejemplo contiene
     datos clínicos; el token se registra y se borra con la sesión; `memoria.md`
