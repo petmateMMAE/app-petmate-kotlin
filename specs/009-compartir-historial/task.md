@@ -172,7 +172,8 @@ Puerta de calidad de toda tarea que toque código:
   - Verificación: `./gradlew test` (C-01…C-11).
   - Archivos: `test/.../sharing/ShareMatrixTest.kt`
 
-- [ ] **T-011** — Cierre de la unidad
+- [x] **T-011** — Cierre de la unidad _(03/12/2026)_
+  - **Cierre (03/12/2026):** capas limpias (los tres `grep` dan 0), las alergias vienen de 008 (`ShareSections` recibe la lista filtrada por `GetCriticalAllergiesUseCase`), sin librerías nuevas por esta unidad, `ktlintCheck`, `detekt` y las 1187 pruebas unitarias pasan en local y las 384 instrumentadas en el Samsung. **Límite:** igual que 005: sin corrida completa de Actions del commit final; `grep` no ve dependencias indirectas.
   - Depende de: T-010
   - Aceptación: las capas están limpias; las alergias vienen de 008; no se
     agregó ninguna librería sin autorización; `memoria.md` queda actualizada y

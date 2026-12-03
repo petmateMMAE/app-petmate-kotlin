@@ -327,7 +327,8 @@ Puerta de calidad de toda tarea que toque código:
   - Verificación: `./gradlew test` (C-01…C-12).
   - Archivos: `test/.../sync/SyncMatrixTest.kt`
 
-- [ ] **T-012** — Cierre de la unidad
+- [x] **T-012** — Cierre de la unidad _(03/12/2026)_
+  - **Cierre (03/12/2026):** capas limpias (los tres `grep` de `docs/evidencia-cierre-005-009.md` dan 0 sobre el árbol integrado), la política vive solo en `domain/sync/SyncPolicy.kt`, `ktlintCheck`, `detekt` y las 1187 pruebas unitarias pasan en local, y las 384 instrumentadas pasaron en el Samsung SM-S911U. **Límite:** la corrida de GitHub Actions del commit final no se había completado al cerrar (cada push cancela la anterior); la última corrida verde completa es la del 02/12 (commit 9ac2057). El `grep` no detecta dependencias indirectas mal ubicadas.
   - Depende de: T-011
   - Aceptación: las capas están limpias; la política vive solo en `domain`; no
     hay una segunda cola; `memoria.md` queda actualizada y la evidencia escrita.
