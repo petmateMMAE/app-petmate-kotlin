@@ -17,11 +17,12 @@ import okhttp3.mockwebserver.MockResponse
 import okhttp3.mockwebserver.MockWebServer
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import retrofit2.Retrofit
 
-/** Moderacion de texto contra el formato real del backend (`moderation/check-text`), spec 004 T-002. */
+/** Moderacion contra el formato real del backend (`check-text` y `check-image`), spec 004 T-002. */
 class RemoteModerationGatewayTest {
 
     private lateinit var server: MockWebServer
@@ -79,8 +80,36 @@ class RemoteModerationGatewayTest {
     }
 
     @Test
-    fun `imagen y video siguen sin validar hasta que el backend los modere y no hacen peticiones`() = runTest {
+    fun `una imagen se manda como multipart en el campo file`() = runTest {
+        server.enqueue(ok(true))
+
+        val verdict = gateway.moderateImage(byteArrayOf(1, 2, 3), "image/jpeg")
+
+        val request = server.takeRequest()
+        assertEquals("/api/v1/moderation/check-image", request.path)
+        assertEquals("Bearer acc-1", request.getHeader("Authorization"))
+        assertTrue(request.body.readUtf8().contains("name=\"file\""))
+        assertEquals(ModerationVerdict.Approved, verdict)
+    }
+
+    @Test
+    fun `una imagen rechazada o sin servicio no se aprueba`() = runTest {
+        server.enqueue(ok(false))
+        server.enqueue(MockResponse().setResponseCode(503).setBody("""{"statusCode":503,"message":"no","data":null}"""))
+
+        assertEquals(
+            ModerationVerdict.Rejected(ModerationRejection.ContentNotAllowed),
+            gateway.moderateImage(byteArrayOf(1), "image/jpeg")
+        )
         assertEquals(ModerationVerdict.NotValidated, gateway.moderateImage(byteArrayOf(1), "image/jpeg"))
+    }
+
+    @Test
+    fun `mas de 4 MB no se manda y el video sigue sin validar`() = runTest {
+        assertEquals(
+            ModerationVerdict.Rejected(ModerationRejection.FileTooLarge),
+            gateway.moderateImage(ByteArray(4 * 1024 * 1024 + 1), "image/jpeg")
+        )
         assertEquals(ModerationVerdict.NotValidated, gateway.moderateVideo(byteArrayOf(1), "video/mp4"))
         assertEquals(0, server.requestCount)
     }
