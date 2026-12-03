@@ -56,7 +56,7 @@ class CarnetScreenTest {
         )
     )
 
-    private fun show(state: CarnetUiState): MutableList<CarnetSection> {
+    private fun show(state: CarnetUiState, onAsk: (() -> Unit)? = null): MutableList<CarnetSection> {
         val opened = mutableListOf<CarnetSection>()
         compose.setContent {
             PetMateEdelTheme {
@@ -67,7 +67,8 @@ class CarnetScreenTest {
                     onEditClick = {},
                     onOpen = { opened += it },
                     onNeedAccount = {},
-                    onRetry = {}
+                    onRetry = {},
+                    onAskAssistant = onAsk
                 )
             }
         }
@@ -108,5 +109,24 @@ class CarnetScreenTest {
 
         compose.onNodeWithTag(CarnetTags.ERROR).assertExists()
         compose.onNodeWithText(context.getString(R.string.action_retry), substring = true).assertExists()
+    }
+
+    @Test
+    fun el_boton_del_asistente_abre_el_asistente_y_no_quita_el_carnet() {
+        var asked = 0
+        show(CarnetUiState(isLoading = false, pet = nube, carnet = carnet), onAsk = { asked++ })
+        val label = context.getString(R.string.assistant_title)
+
+        compose.onNodeWithText(label).performClick()
+
+        assertEquals(1, asked)
+        compose.onNodeWithTag(CarnetTags.section(CarnetSection.Vaccines)).assertExists()
+    }
+
+    @Test
+    fun sin_asistente_disponible_no_hay_boton() {
+        show(CarnetUiState(isLoading = false, pet = nube, carnet = carnet), onAsk = null)
+
+        compose.onNodeWithText(context.getString(R.string.assistant_title)).assertDoesNotExist()
     }
 }

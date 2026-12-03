@@ -104,7 +104,8 @@ Progreso: **3 / 10 tareas** (3 verificadas, al 27/11/2026)
 
 ## Fase F4 — Interfaz
 
-- [ ] **T-007** — Texto original siempre visible
+- [x] **T-007** — Texto original siempre visible
+  - Cierre (03/12/2026): se cierra por diseño con prueba: `CarnetScreenTest.el_boton_del_asistente_abre_el_asistente_y_no_quita_el_carnet` (emulador 6/6) muestra que el asistente es una entrada aparte y el carnet con sus datos sigue ahí. Límite: no existe `OriginalTextSection` porque el asistente no reescribe ningún texto.
   - Rediseño (02/12/2026): el asistente es una pantalla aparte y no reemplaza ningún texto del carnet, así que el criterio de "original siempre visible" se cumple por diseño; falta decidir si se cierra sin prueba o se descarta.
   - Depende de: T-006
   - Aceptación: `OriginalTextSection` muestra la receta o el historial tal
@@ -129,7 +130,8 @@ Progreso: **3 / 10 tareas** (3 verificadas, al 27/11/2026)
   - Archivos: `ui/ia/AiExplanationCard.kt`, `ui/ia/AiDisclaimer.kt`,
     `androidTest/.../ui/ia/AiExplanationCardTest.kt`
 
-- [ ] **T-009** — Integración en el carnet y la receta
+- [x] **T-009** — Integración en el carnet y la receta
+  - Cierre (03/12/2026): `CarnetScreenTest` · el botón del asistente llama a `onAskAssistant` y no aparece sin asistente (invitado); falla del asistente cubierta en `AssistantScreenTest` (T-008). Límite: no hay acción "explícamelo fácil" en la receta (014): se rediseñó a una pantalla de asistente.
   - Rediseño (02/12/2026): la entrada es el botón "Preguntar sobre mi mascota" del carnet (`onAskAssistant`). D-06 (sin texto libre hacia la IA) ya no aplica: el asistente tiene campo de pregunta libre, con consentimiento explícito. Falta probar el botón dentro del carnet.
   - Depende de: T-008
   - Aceptación: la acción "explícamelo fácil" aparece en la receta de 014 y el
