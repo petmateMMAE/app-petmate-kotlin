@@ -166,6 +166,7 @@ Puerta de calidad de toda tarea que toque código:
   - Archivos: `ui/health/AllergyFormScreen.kt`,
     `ui/health/ConditionFormScreen.kt`,
     `test/.../ui/health/AllergyConditionTest.kt`
+  - 03/12/2026: "desde cuándo" agregado (decisión del usuario: como primera línea de las notas, `Desde: dd/MM/aaaa`, porque el backend no tiene el campo). Con `ConditionSinceTest`. Sigue sin marcar: falta la prueba de interfaz de la fecha.
 
 - [x] **T-011** — Inmutabilidad y etiqueta de origen _(verificada en emulador Medium_Phone 27/11/2026 · HealthOriginTest 4/4)_
   - Depende de: T-003, T-007

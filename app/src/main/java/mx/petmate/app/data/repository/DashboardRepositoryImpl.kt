@@ -5,6 +5,7 @@ import javax.inject.Singleton
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.emitAll
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.withContext
 import mx.petmate.app.core.coroutines.DispatcherProvider
@@ -22,6 +23,7 @@ import mx.petmate.app.domain.model.DashboardSummary
 import mx.petmate.app.domain.model.DateRange
 import mx.petmate.app.domain.model.FollowUpAlert
 import mx.petmate.app.domain.repository.BusinessRepository
+import mx.petmate.app.domain.repository.ChatRepository
 import mx.petmate.app.domain.repository.DashboardRepository
 import mx.petmate.app.domain.usecase.ReviewDateClass
 
@@ -52,7 +54,8 @@ class DashboardRepositoryImpl @Inject constructor(
     private val businesses: BusinessRepository,
     private val dao: DashboardDao,
     private val sessionStore: SessionStore,
-    private val dispatchers: DispatcherProvider
+    private val dispatchers: DispatcherProvider,
+    private val chat: ChatRepository
 ) : DashboardRepository {
 
     override fun observeDashboard(): Flow<BusinessDashboard?> = flow {
@@ -84,6 +87,10 @@ class DashboardRepositoryImpl @Inject constructor(
             is AppResult.Success -> result.data
         }
 
+        // El contador tiene un solo origen: el chat (spec 016, RT-04). Si no se puede pedir, queda lo ultimo que sabe.
+        chat.refreshUnread()
+        val unread = chat.observeUnreadCount().first()
+
         runCatching {
             dao.clearOthers(ownerId)
             dao.replace(
@@ -95,7 +102,7 @@ class DashboardRepositoryImpl @Inject constructor(
                     photoUrl = null,
                     overdue = 0,
                     soon = 0,
-                    unreadMessages = 0,
+                    unreadMessages = unread,
                     syncedAtMillis = System.currentTimeMillis()
                 ),
                 // Vacio mientras Q-01 y Q-05 sigan abiertas; ver el comentario de la clase.

@@ -17,6 +17,8 @@ import mx.petmate.app.core.result.AppResult
 import mx.petmate.app.domain.model.Message
 import mx.petmate.app.domain.model.MessageContent
 import mx.petmate.app.domain.moderation.ContentGate
+import mx.petmate.app.domain.moderation.ModerationGateway
+import mx.petmate.app.domain.moderation.ModerationRejected
 import mx.petmate.app.domain.repository.ChatRepository
 import mx.petmate.app.domain.repository.PhotoRepository
 import mx.petmate.app.domain.usecase.SendMessageUseCase
@@ -40,10 +42,11 @@ data class ChatUiState(
 @HiltViewModel
 class ChatViewModel @Inject constructor(
     private val repository: ChatRepository,
-    private val photoRepository: PhotoRepository
+    private val photoRepository: PhotoRepository,
+    moderation: ModerationGateway
 ) : ViewModel() {
 
-    private val sendMessage = SendMessageUseCase(repository)
+    private val sendMessage = SendMessageUseCase(repository, moderation)
     private val askedPhotos = mutableSetOf<String>()
 
     private val _state = MutableStateFlow(ChatUiState())
@@ -131,9 +134,11 @@ class ChatViewModel @Inject constructor(
 
     private fun fail(error: AppError) {
         val code = (error as? AppError.Server)?.code
-        val message = when (code) {
-            HTTP_CONFLICT -> R.string.chat_closed
-            HTTP_BAD_REQUEST -> R.string.chat_error_rejected
+        val rejected = (error as? AppError.Unknown)?.cause is ModerationRejected
+        val message = when {
+            rejected -> R.string.moderation_content_not_allowed
+            code == HTTP_CONFLICT -> R.string.chat_closed
+            code == HTTP_BAD_REQUEST -> R.string.chat_error_rejected
             else -> R.string.chat_error_send
         }
         _state.update { it.copy(isSending = false, isClosed = it.isClosed || code == HTTP_CONFLICT, error = message) }

@@ -29,6 +29,8 @@ import mx.petmate.app.data.sync.SyncOutbox
 import mx.petmate.app.domain.model.Message
 import mx.petmate.app.domain.model.MessageContent
 import mx.petmate.app.domain.model.MessageStatus
+import mx.petmate.app.domain.moderation.ModerationGateway
+import mx.petmate.app.domain.moderation.ModerationVerdict
 import mx.petmate.app.domain.repository.ChatRepository
 import mx.petmate.app.domain.sync.SyncAction
 import mx.petmate.app.domain.sync.SyncEntityRef
@@ -55,6 +57,7 @@ class ChatRepositoryImpl(
     private val messageDao: MessageDao,
     private val currentUserId: () -> String?,
     private val dispatchers: DispatcherProvider,
+    private val moderation: ModerationGateway,
     /** La cola de la spec 005. Sin ella (pruebas) los pendientes salen en [refresh]. */
     private val syncQueue: SyncOutbox? = null,
     private val onQueued: () -> Unit = {}
@@ -164,7 +167,7 @@ class ChatRepositoryImpl(
             is MessageContent.Image -> return@io AppResult.Failure(AppError.Unknown())
         }
         val enviado = caller.call { bearer ->
-            api.sendMessage(bearer, SendMessageRequestDto(conversationId, texto)).data
+            api.sendMessage(bearer, SendMessageRequestDto(conversationId, texto), null).data
         }
         when (enviado) {
             is AppResult.Failure -> AppResult.Failure(enviado.error)
@@ -206,22 +209,33 @@ class ChatRepositoryImpl(
      * duplica. Se arregla en el backend.
      */
     private suspend fun sendPending(owner: String, conversationId: String) = outbox.withLock {
-        val pending = messageDao.byStatus(owner, MessageStatus.Pending.name)
+        // `all` se detiene en el primero que obliga a cortar: asi se respeta el orden.
+        messageDao.byStatus(owner, MessageStatus.Pending.name)
             .filter { it.conversationId == conversationId }
-        for (row in pending) {
-            val sent = caller.call { bearer ->
-                api.sendMessage(bearer, SendMessageRequestDto(conversationId, row.text)).data
-            }
-            val dto = (sent as? AppResult.Success)?.data
-            if (dto != null) {
-                messageDao.delete(owner, row.id)
-                messageDao.upsert(dto.toEntity(owner))
-                continue
-            }
-            val error = (sent as? AppResult.Failure)?.error
-            if (error !is AppError.Server || error.code >= SERVER_ERROR) break
+            .all { sendOne(owner, it) }
+    }
+
+    /** @return false si hay que dejar de enviar: no se pudo revisar, no hay red o el servidor fallo. */
+    private suspend fun sendOne(owner: String, row: MessageEntity): Boolean {
+        val verdict = moderation.moderateText(row.text)
+        if (verdict == ModerationVerdict.NotValidated) return false
+        if (verdict is ModerationVerdict.Rejected) {
             messageDao.upsert(row.copy(status = MessageStatus.Failed.name))
+            return true
         }
+        val sent = caller.call { bearer ->
+            api.sendMessage(bearer, SendMessageRequestDto(row.conversationId, row.text), row.localId).data
+        }
+        val dto = (sent as? AppResult.Success)?.data
+        if (dto != null) {
+            messageDao.delete(owner, row.id)
+            messageDao.upsert(dto.toEntity(owner))
+            return true
+        }
+        val error = (sent as? AppResult.Failure)?.error
+        val refused = error is AppError.Server && error.code < SERVER_ERROR
+        if (refused) messageDao.upsert(row.copy(status = MessageStatus.Failed.name))
+        return refused
     }
 
     /**

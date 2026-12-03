@@ -775,4 +775,9 @@
     <string name="affiliate_service_add">Agregar servicio</string>
     <string name="affiliate_service_remove">Eliminar %1$s</string>
     <string name="affiliate_services_total">Total capturado: $%1$s</string>
+
+    <!-- Condiciones: desde cuando (spec 008, T-010) -->
+    <string name="condition_since">Desde cuándo</string>
+    <string name="condition_since_value">Desde: %1$s</string>
+    <string name="condition_since_future">La fecha no puede ser futura.</string>
 </resources>

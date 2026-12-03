@@ -1,6 +1,7 @@
 package mx.petmate.app.data.repository
 
 import io.mockk.coEvery
+import io.mockk.coVerify
 import io.mockk.mockk
 import java.io.IOException
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -27,6 +28,9 @@ import mx.petmate.app.data.remote.dto.PagedDto
 import mx.petmate.app.data.remote.dto.ReopenConversationRequestDto
 import mx.petmate.app.data.remote.dto.SendMessageRequestDto
 import mx.petmate.app.domain.model.MessageContent
+import mx.petmate.app.domain.moderation.ModerationGateway
+import mx.petmate.app.domain.moderation.ModerationRejection
+import mx.petmate.app.domain.moderation.ModerationVerdict
 import mx.petmate.app.util.testDispatcherProvider
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -54,12 +58,17 @@ class ChatRepositoryImplTest {
 
     private val caller: AuthorizedCaller = mockk()
 
+    private val moderation: ModerationGateway = mockk {
+        coEvery { moderateText(any()) } returns ModerationVerdict.Approved
+    }
+
     private val repository = ChatRepositoryImpl(
         api = api,
         caller = caller,
         messageDao = dao,
         currentUserId = { user },
-        dispatchers = dispatchers
+        dispatchers = dispatchers,
+        moderation = moderation
     )
 
     init {
@@ -294,6 +303,25 @@ class ChatRepositoryImplTest {
     }
 
     @Test
+    fun `al refrescar cada pendiente se modera antes de salir`() = runTest {
+        repository.queue("c1", "prohibido")
+        repository.queue("c1", "permitido")
+        repository.queue("c1", "sin revisar")
+        repository.queue("c1", "detras")
+        coEvery { moderation.moderateText("prohibido") } returns
+            ModerationVerdict.Rejected(ModerationRejection.ContentNotAllowed)
+        coEvery { moderation.moderateText("sin revisar") } returns ModerationVerdict.NotValidated
+        api.enviado = dto("m1", 1, text = "permitido", mine = true)
+
+        repository.refresh("c1")
+
+        assertEquals(listOf("permitido"), api.enviados.map { it.text })
+        assertEquals(listOf("prohibido"), dao.byStatus("ana", "Failed").map { it.text })
+        assertEquals(setOf("sin revisar", "detras"), dao.byStatus("ana", "Pending").map { it.text }.toSet())
+        coVerify(exactly = 0) { moderation.moderateText("detras") }
+    }
+
+    @Test
     fun `un error del servidor 5xx detiene el envio y el mensaje sigue pendiente`() = runTest {
         repository.queue("c1", "uno")
         api.rechazoEnvio = Rechazo(503)
@@ -375,7 +403,11 @@ private class FakeChatApi : ChatApiService {
         return ApiResponse(200, "ok", datos)
     }
 
-    override suspend fun sendMessage(bearer: String, body: SendMessageRequestDto): ApiResponse<MessageDto> {
+    override suspend fun sendMessage(
+        bearer: String,
+        body: SendMessageRequestDto,
+        key: String?
+    ): ApiResponse<MessageDto> {
         falla?.let { throw it }
         rechazoEnvio?.let { throw it }
         ultimoEnviado = body

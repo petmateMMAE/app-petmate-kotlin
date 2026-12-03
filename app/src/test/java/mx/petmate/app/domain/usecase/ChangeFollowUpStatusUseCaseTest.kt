@@ -8,6 +8,9 @@ import mx.petmate.app.core.result.AppError
 import mx.petmate.app.core.result.AppResult
 import mx.petmate.app.domain.model.FollowUpStatus
 import mx.petmate.app.domain.model.Followup
+import mx.petmate.app.domain.moderation.ModerationGateway
+import mx.petmate.app.domain.moderation.ModerationRejection
+import mx.petmate.app.domain.moderation.ModerationVerdict
 import mx.petmate.app.domain.repository.VeterinaryRepository
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -17,7 +20,8 @@ import org.junit.Test
 class ChangeFollowUpStatusUseCaseTest {
 
     private val repository: VeterinaryRepository = mockk()
-    private val change = ChangeFollowUpStatusUseCase(repository)
+    private val moderation: ModerationGateway = mockk()
+    private val change = ChangeFollowUpStatusUseCase(repository, moderation)
 
     private fun followup(status: String) = Followup(
         id = "f-1",
@@ -32,6 +36,27 @@ class ChangeFollowUpStatusUseCaseTest {
         createdAt = null,
         updatedAt = null
     )
+
+    @Test
+    fun `una nota aprobada se envia`() = runTest {
+        coEvery { moderation.moderateText("Come mejor") } returns ModerationVerdict.Approved
+        coEvery { repository.addFollowupNote("f-1", "Come mejor") } returns AppResult.Success(followup("Treating"))
+
+        assertTrue(change.addNote("f-1", "Come mejor") is FollowUpChange.Done)
+    }
+
+    @Test
+    fun `una nota rechazada o sin revisar no se envia`() = runTest {
+        listOf(
+            ModerationVerdict.Rejected(ModerationRejection.ContentNotAllowed),
+            ModerationVerdict.NotValidated
+        ).forEach { verdict ->
+            coEvery { moderation.moderateText(any()) } returns verdict
+
+            assertEquals(FollowUpChange.NoteNotPublished(verdict), change.addNote("f-1", "texto"))
+        }
+        coVerify(exactly = 0) { repository.addFollowupNote(any(), any()) }
+    }
 
     @Test
     fun `una transicion valida llama al servidor con el texto del backend`() = runTest {

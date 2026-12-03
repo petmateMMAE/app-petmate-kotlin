@@ -49,6 +49,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import mx.petmate.app.R
+import mx.petmate.app.core.ui.UiText
+import mx.petmate.app.domain.health.ConditionSince
 import mx.petmate.app.domain.model.Allergy
 import mx.petmate.app.domain.model.AllergyDraft
 import mx.petmate.app.domain.model.AllergyKind
@@ -861,8 +863,17 @@ private fun AllergyCard(allergy: Allergy, onToggle: () -> Unit, onEdit: () -> Un
                     icon = if (allergy.active) R.drawable.ic_pm_alert else R.drawable.ic_pm_check
                 )
             }
-            allergy.notes?.let {
-                Text(it, color = extra.ink2, fontSize = 14.sp, modifier = Modifier.padding(top = 10.dp))
+            val stored = ConditionSince.split(allergy.notes)
+            stored.since?.let {
+                Text(
+                    stringResource(R.string.condition_since_value, formatDate(it)),
+                    color = extra.ink2,
+                    fontSize = 14.sp,
+                    modifier = Modifier.padding(top = 10.dp)
+                )
+            }
+            if (stored.notes.isNotBlank()) {
+                Text(stored.notes, color = extra.ink2, fontSize = 14.sp, modifier = Modifier.padding(top = 6.dp))
             }
             if (allergy.origin.byBusiness) {
                 Row(
@@ -930,11 +941,14 @@ fun AllergyFormScreen(viewModel: PetCarnetViewModel, allergyId: String?, onBackC
     var name by rememberSaveable { mutableStateOf("") }
     var kind by rememberSaveable { mutableStateOf(AllergyKind.Allergy) }
     var notes by rememberSaveable { mutableStateOf("") }
+    var since by rememberSaveable { mutableStateOf<String?>(null) }
     var active by rememberSaveable { mutableStateOf(true) }
     if (!loaded && existing != null) {
         name = existing.name
         kind = existing.kind
-        notes = existing.notes.orEmpty()
+        val stored = ConditionSince.split(existing.notes)
+        since = stored.since
+        notes = stored.notes
         active = existing.active
         loaded = true
     }
@@ -945,7 +959,13 @@ fun AllergyFormScreen(viewModel: PetCarnetViewModel, allergyId: String?, onBackC
         onBackClick = onBackClick,
         saveLabel = stringResource(R.string.allergy_save),
         saving = state.isBusy,
-        onSave = { viewModel.saveAllergy(allergyId, AllergyDraft(name, kind, notes, active)) }
+        onSave = {
+            // La fecha solo aplica a las condiciones y nunca es futura.
+            val date = since.takeIf { kind == AllergyKind.Condition }
+            if (date == null || date <= PetDates.today()) {
+                viewModel.saveAllergy(allergyId, AllergyDraft(name, kind, ConditionSince.compose(date, notes), active))
+            }
+        }
     ) {
         PetMateTextField(
             name,
@@ -971,6 +991,16 @@ fun AllergyFormScreen(viewModel: PetCarnetViewModel, allergyId: String?, onBackC
         PetMateTextField(notes, {
             notes = it
         }, stringResource(R.string.allergy_notes), placeholder = stringResource(R.string.allergy_notes_placeholder))
+        if (kind == AllergyKind.Condition) {
+            val future = since?.let { it > PetDates.today() } == true
+            PetDateField(
+                stringResource(R.string.condition_since),
+                since,
+                { since = it },
+                hint = stringResource(R.string.pets_optional),
+                error = if (future) UiText.Resource(R.string.condition_since_future) else null
+            )
+        }
         PetFieldLabel(stringResource(R.string.allergy_state))
         PetSegmented(
             options = listOf(

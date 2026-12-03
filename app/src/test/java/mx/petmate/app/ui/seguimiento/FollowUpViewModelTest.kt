@@ -14,6 +14,9 @@ import mx.petmate.app.core.result.AppResult
 import mx.petmate.app.domain.model.FollowUpStatus
 import mx.petmate.app.domain.model.Followup
 import mx.petmate.app.domain.model.FollowupNote
+import mx.petmate.app.domain.moderation.ModerationGateway
+import mx.petmate.app.domain.moderation.ModerationRejection
+import mx.petmate.app.domain.moderation.ModerationVerdict
 import mx.petmate.app.domain.repository.VeterinaryRepository
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -28,6 +31,7 @@ class FollowUpViewModelTest {
 
     private val repository: VeterinaryRepository = mockk(relaxed = true)
     private val dispatcher = UnconfinedTestDispatcher()
+    private val moderation: ModerationGateway = mockk()
     private lateinit var viewModel: FollowUpViewModel
 
     private fun followup(status: String, notes: List<FollowupNote> = emptyList()) = Followup(
@@ -47,7 +51,8 @@ class FollowUpViewModelTest {
     @Before
     fun setUp() {
         Dispatchers.setMain(dispatcher)
-        viewModel = FollowUpViewModel(repository)
+        coEvery { moderation.moderateText(any()) } returns ModerationVerdict.Approved
+        viewModel = FollowUpViewModel(repository, moderation)
     }
 
     @After
@@ -138,5 +143,20 @@ class FollowUpViewModelTest {
 
         assertEquals(R.string.followup_error_network, viewModel.state.value.error)
         assertEquals("Come mejor", viewModel.state.value.note)
+    }
+
+    @Test
+    fun `una nota rechazada se explica y se conserva escrita`() {
+        coEvery { repository.getFollowupByConsultation("c-1") } returns AppResult.Success(followup("Treating"))
+        coEvery { moderation.moderateText(any()) } returns
+            ModerationVerdict.Rejected(ModerationRejection.ContentNotAllowed)
+        viewModel.load("c-1")
+
+        viewModel.onNote("texto")
+        viewModel.addNote()
+
+        assertEquals(R.string.moderation_content_not_allowed, viewModel.state.value.error)
+        assertEquals("texto", viewModel.state.value.note)
+        coVerify(exactly = 0) { repository.addFollowupNote(any(), any()) }
     }
 }

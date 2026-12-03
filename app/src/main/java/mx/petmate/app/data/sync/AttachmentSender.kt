@@ -6,6 +6,7 @@ import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.put
+import mx.petmate.app.core.result.AppError
 import mx.petmate.app.core.result.AppResult
 import mx.petmate.app.data.local.dao.MessageDao
 import mx.petmate.app.data.remote.AuthorizedCaller
@@ -13,6 +14,8 @@ import mx.petmate.app.data.remote.ChatApiService
 import mx.petmate.app.data.remote.dto.SendMessageRequestDto
 import mx.petmate.app.data.repository.toEntity
 import mx.petmate.app.domain.model.MessageStatus
+import mx.petmate.app.domain.moderation.ModerationGateway
+import mx.petmate.app.domain.moderation.ModerationVerdict
 import mx.petmate.app.domain.repository.PhotoRepository
 import mx.petmate.app.domain.sync.SyncEntityType
 
@@ -38,6 +41,7 @@ class AttachmentSender(
     private val caller: AuthorizedCaller,
     private val messages: MessageDao,
     private val photos: PhotoRepository,
+    private val moderation: ModerationGateway,
     private val currentUserId: suspend () -> String?
 ) {
     fun handles(type: SyncEntityType): Boolean = type == SyncEntityType.ChatMessage || type == SyncEntityType.PetPhoto
@@ -54,7 +58,7 @@ class AttachmentSender(
         return if (item.operation.target.type == SyncEntityType.PetPhoto) {
             sendPhoto(text("petId"), File(text("path")))
         } else {
-            sendMessage(owner, text("conversationId"), text("messageId"))
+            sendMessage(owner, text("conversationId"), text("messageId"), item.idempotencyKey)
         }
     }
 
@@ -78,11 +82,25 @@ class AttachmentSender(
         }
     }
 
-    private suspend fun sendMessage(owner: String, conversationId: String, messageId: String): AppResult<String?> {
+    private suspend fun sendMessage(
+        owner: String,
+        conversationId: String,
+        messageId: String,
+        key: String
+    ): AppResult<String?> {
         val row = messages.get(owner, messageId)?.takeIf { it.status == MessageStatus.Pending.name }
             ?: return AppResult.Success(null)
+        when (moderation.moderateText(row.text)) {
+            ModerationVerdict.Approved -> Unit
+            // Sin revision no se publica: se reintenta mas tarde.
+            ModerationVerdict.NotValidated -> return AppResult.Failure(AppError.Network)
+            is ModerationVerdict.Rejected -> {
+                messages.upsert(row.copy(status = MessageStatus.Failed.name))
+                return AppResult.Success(null)
+            }
+        }
         val request = SendMessageRequestDto(conversationId, row.text)
-        return when (val sent = caller.call { chat.sendMessage(it, request).data!! }) {
+        return when (val sent = caller.call { chat.sendMessage(it, request, key).data!! }) {
             is AppResult.Failure -> AppResult.Failure(sent.error)
             is AppResult.Success -> {
                 messages.delete(owner, messageId)

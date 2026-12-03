@@ -213,7 +213,7 @@ class MessageMapperTest {
         )
 
         server.encolarSobre(200, "null")
-        api.sendMessage("Bearer t", SendMessageRequestDto(conversationId = "c1", text = "hola"))
+        api.sendMessage("Bearer t", SendMessageRequestDto(conversationId = "c1", text = "hola"), key = null)
         assertEquals("/api/v1/messages/send", server.takeRequest().path)
     }
 }

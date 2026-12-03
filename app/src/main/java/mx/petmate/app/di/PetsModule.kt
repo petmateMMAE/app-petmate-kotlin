@@ -30,11 +30,12 @@ import mx.petmate.app.data.sync.AttachmentSender
 import mx.petmate.app.data.sync.OutboxSyncRunner
 import mx.petmate.app.data.sync.OutboxSyncWorker
 import mx.petmate.app.data.sync.PetSyncSender
-import mx.petmate.app.data.sync.SyncOperationDao
 import mx.petmate.app.data.sync.SyncOutbox
 import mx.petmate.app.data.sync.SyncScheduler
+import mx.petmate.app.data.sync.SyncStores
 import mx.petmate.app.data.sync.TombstoneStore
 import mx.petmate.app.domain.model.SessionState
+import mx.petmate.app.domain.moderation.ModerationGateway
 import mx.petmate.app.domain.repository.AuthRepository
 import mx.petmate.app.domain.repository.PetRepository
 import mx.petmate.app.domain.repository.PhotoRepository
@@ -90,6 +91,20 @@ object PetsModule {
         )
     }
 
+    /** Lo que la cola envia y no es del carnet: mensajes del chat y fotos. */
+    @Provides
+    @Singleton
+    fun provideAttachmentSender(
+        chatApi: ChatApiService,
+        caller: AuthorizedCaller,
+        messageDao: MessageDao,
+        photos: PhotoRepository,
+        moderation: ModerationGateway,
+        authRepository: AuthRepository
+    ): AttachmentSender = AttachmentSender(chatApi, caller, messageDao, photos, moderation) {
+        (authRepository.sessionState.first { it !is SessionState.Checking } as? SessionState.SignedIn)?.user?.id
+    }
+
     /** El motor que vacia la cola de cambios sin conexion (spec 005). Lo usa `OutboxSyncWorker`. */
     @Provides
     @Singleton
@@ -98,23 +113,17 @@ object PetsModule {
         caller: AuthorizedCaller,
         authRepository: AuthRepository,
         dispatchers: DispatcherProvider,
-        petDao: PetDao,
-        healthDao: HealthDao,
-        syncOutbox: SyncOutbox,
-        tombstoneStore: TombstoneStore,
-        operations: SyncOperationDao,
+        stores: SyncStores,
         logger: Logger,
-        chatApi: ChatApiService,
-        messageDao: MessageDao,
-        photos: PhotoRepository
+        attachments: AttachmentSender
     ): OutboxSyncRunner = OutboxSyncRunner(
-        outbox = syncOutbox,
+        outbox = stores.outbox,
         planner = SyncScheduler(),
-        tombstones = tombstoneStore,
+        tombstones = stores.tombstones,
         sender = PetSyncSender(PetRepositoryImpl(api, caller, dispatchers)),
-        operations = operations,
-        petDao = petDao,
-        healthDao = healthDao,
+        operations = stores.operations,
+        petDao = stores.petDao,
+        healthDao = stores.healthDao,
         currentUserId = {
             val state = withTimeoutOrNull(SESSION_WAIT_MILLIS) {
                 authRepository.sessionState.first { it !is SessionState.Checking }
@@ -122,9 +131,7 @@ object PetsModule {
             (state as? SessionState.SignedIn)?.user?.id
         },
         logger = logger,
-        attachments = AttachmentSender(chatApi, caller, messageDao, photos) {
-            (authRepository.sessionState.first { it !is SessionState.Checking } as? SessionState.SignedIn)?.user?.id
-        }
+        attachments = attachments
     )
 
     private const val SESSION_WAIT_MILLIS = 5_000L

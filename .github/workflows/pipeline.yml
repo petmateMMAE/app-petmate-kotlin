@@ -331,6 +331,10 @@ jobs:
             tests: 'mx.petmate.app.data.repository.VeterinaryRepositoryImplTest'
           - feature: formularios-veterinaria
             tests: 'mx.petmate.app.ui.business.VeterinaryActionViewModelTest'
+          - feature: moderacion-en-la-cola
+            tests: 'mx.petmate.app.data.sync.AttachmentSenderTest'
+          - feature: condicion-desde-cuando
+            tests: 'mx.petmate.app.domain.health.ConditionSinceTest'
           - feature: politica-sincronizacion
             tests: 'mx.petmate.app.domain.sync.SyncPolicyTest'
           - feature: cola-offline
