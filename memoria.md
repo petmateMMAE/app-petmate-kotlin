@@ -932,3 +932,7 @@ fallo ajeno que no existia.** Correrlo despues de cada suite, no solo cuando alg
 Q-04 (aprobacion de los textos) y Q-06 (analitica) son del equipo. Y la **negativa permanente en
 API 30+** pide una pasada a mano: el dialogo del sistema no se puede simular desde una prueba de
 interfaz. La logica esta cubierta en `PermissionFlowTest`; el comportamiento real del dialogo, no.
+
+### 03/12/2026 · Dependencia para 018
+
+`org.tensorflow:tensorflow-lite:2.16.1` (Apache 2.0) para 018/T-004. Autorizada por Adrian el 02/12/2026.
