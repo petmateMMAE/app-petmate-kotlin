@@ -80,7 +80,7 @@ Puerta de calidad de toda tarea que toque código:
     `data/mapper/PetMapper.kt`,
     `test/.../data/remote/PetContractTest.kt`
 
-- [ ] **T-004** — Repositorio offline-first con aislamiento
+- [x] **T-004** — Repositorio offline-first con aislamiento
   - Depende de: T-002, T-003, 005/T-001
   - Aceptación: el repositorio observa Room, escribe local y encola la
     sincronización según 005; toda consulta filtra por la sesión activa; no
@@ -89,6 +89,7 @@ Puerta de calidad de toda tarea que toque código:
     (C-05).
   - Archivos: `data/repository/PetRepositoryImpl.kt`, `di/PetsModule.kt`,
     `test/.../data/repository/PetRepositoryTest.kt`
+  - 03/12/2026: cumplido por `OfflineFirstPetRepository` (no por `PetRepositoryImpl`): lee de Room, encola sin red y aísla por sesión; `OfflineFirstPetRepositoryTest` cubre dos sesiones y red ausente.
 
 > **Punto de verificación F2:** lista desde Room, sin fugas entre usuarios y
 > con creación offline.
