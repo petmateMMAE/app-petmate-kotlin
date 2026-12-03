@@ -349,6 +349,12 @@ jobs:
             tests: 'mx.petmate.app.domain.health.ConditionSinceTest'
           - feature: cobro-dto
             tests: 'mx.petmate.app.data.remote.ChargeMapperTest'
+          - feature: sugerencia-de-raza
+            tests: 'mx.petmate.app.domain.usecase.SuggestBreedUseCaseTest'
+          - feature: salida-del-modelo-de-razas
+            tests: 'mx.petmate.app.data.classifier.BreedOutputsTest'
+          - feature: sugerencias-de-raza-en-el-alta
+            tests: 'mx.petmate.app.ui.pets.BreedSuggestionViewModelTest'
           - feature: politica-sincronizacion
             tests: 'mx.petmate.app.domain.sync.SyncPolicyTest'
           - feature: cola-offline

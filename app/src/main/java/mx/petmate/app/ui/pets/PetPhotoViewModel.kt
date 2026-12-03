@@ -132,6 +132,7 @@ fun NewPetPhoto(viewModel: PetPhotoViewModel) {
         state.forNewPet?.let {
             AsyncImage(model = it, contentDescription = null, modifier = Modifier.size(96.dp))
             Text(stringResource(R.string.photo_ready))
+            BreedSuggestions(it)
         }
         PhotoPicker(PhotoRepository.PET_MAX_BYTES, viewModel::chooseForNewPet, enabled = !state.isUploading)
         if (state.isUploading) Text(stringResource(R.string.photo_uploading))

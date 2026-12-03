@@ -31,7 +31,7 @@ Progreso: **1 / 9 tareas** (1 verificada, al 26/11/2026)
     `domain/model/ClassificationResult.kt`,
     `domain/classifier/BreedClassifier.kt`
 
-- [ ] **T-002** — Umbral y ordenación de sugerencias
+- [x] **T-002** — Umbral y ordenación de sugerencias
   - Depende de: T-001 · Bloqueada por: **Q-02** (umbral)
   - Aceptación: `SuggestBreedUseCase` descarta lo que no llega al umbral,
     ordena por confianza descendente y **limita a tres**; si nada supera el
@@ -41,6 +41,7 @@ Progreso: **1 / 9 tareas** (1 verificada, al 26/11/2026)
     exactamente en el umbral, y clasificador no disponible (C-02, C-06).
   - Archivos: `domain/usecase/SuggestBreedUseCase.kt`,
     `test/.../domain/usecase/SuggestBreedUseCaseTest.kt`
+  - 03/12/2026: `SuggestBreedUseCase` con `SuggestBreedUseCaseTest`. Límite: el valor del umbral sigue abierto (Q-02); se recibe al construirlo y las pruebas usan uno forzado.
 
 > **Verificación F1:** reglas probadas sin que exista aún ningún modelo.
 
@@ -71,8 +72,9 @@ Progreso: **1 / 9 tareas** (1 verificada, al 26/11/2026)
   - Archivos: `data/classifier/BreedClassifierImpl.kt`,
     `data/classifier/ModelAvailability.kt`, `di/ClassifierModule.kt`,
     `androidTest/.../data/classifier/BreedClassifierImplTest.kt`
+  - 03/12/2026: implementada con EfficientNet-Lite0 int8 (`BreedClassifierImpl`, `ModelAvailability`, `ClassifierModule`); `BreedOutputsTest` cubre razas, especie y cuantizacion. Sin marcar: `BreedClassifierImplTest` compila pero no se corrio (sin emulador) y no usa foto real.
 
-- [ ] **T-005** — Medir el impacto en el tamaño de la app
+- [x] **T-005** — Medir el impacto en el tamaño de la app
   - Depende de: T-004 · Bloqueada por: **Q-03**
   - Aceptación: se mide el artefacto con y sin el modelo y se compara contra
     el límite acordado; si lo excede, se implementa descarga bajo demanda
@@ -80,6 +82,8 @@ Progreso: **1 / 9 tareas** (1 verificada, al 26/11/2026)
   - Verificación: `./gradlew bundleRelease` en ambas configuraciones y
     comparación de tamaños (C-13).
   - Archivos: `memoria.md`, `app/build.gradle.kts`
+  - 03/12/2026: release sin firmar, sin modelo (e1390e4) -> con modelo: AAB 7 651 056 -> 18 236 120 bytes (+10,6 MB, cuatro ABI); APK universal 4 121 258 -> 24 256 117 bytes (+20,1 MB). Por telefono arm64 desde Play: modelo (4,4 MB) y libreria (1,4 MB) comprimidos, unos 5,8 MB de descarga y 8,8 MB instalados. Cumple el tope de 15 MB distribuyendo AAB; no se implementa descarga bajo demanda. Un APK universal si lo excede.
+  - 03/12/2026: con LiteRT 1.4.2 (reemplaza la medida anterior), release sin firmar, sin modelo -> con modelo: AAB 7 651 056 -> 20 328 816 bytes (+12,7 MB, cuatro ABI); APK universal 4 121 258 -> 29 607 493 bytes (+25,5 MB). Por telefono arm64 desde Play: unos 6,3 MB de descarga y 9,9 MB instalados (modelo y libreria). Cumple el tope de 15 MB distribuyendo AAB; un APK universal lo excede.
 
 > **Verificación F2:** el modelo responde, no usa red y cabe en el presupuesto
 > de tamaño.
@@ -98,6 +102,7 @@ Progreso: **1 / 9 tareas** (1 verificada, al 26/11/2026)
   - Archivos: `ui/mascotas/BreedSuggestionChips.kt`,
     `ui/mascotas/PetFormScreen.kt`,
     `androidTest/.../ui/mascotas/BreedSuggestionChipsTest.kt`
+  - 03/12/2026: `BreedSuggestionChips` en el alta (dentro de `NewPetPhoto`); `BreedSuggestionViewModelTest` cubre el estado. Sin marcar: `BreedSuggestionChipsTest` sin correr; no aplica a invitados (no eligen foto) ni a la edicion; el catalogo de razas (Q-07) sigue abierto.
 
 - [ ] **T-007** — Aviso de sugerencia y degradación
   - Depende de: T-006
@@ -109,6 +114,7 @@ Progreso: **1 / 9 tareas** (1 verificada, al 26/11/2026)
     y con fotos de objetos (C-05, C-11, C-12).
   - Archivos: `ui/mascotas/SuggestionDisclaimer.kt`,
     `androidTest/.../ui/mascotas/`
+  - 03/12/2026: aviso `SuggestionDisclaimer`, "no identificada" y nada visible sin modelo. Sin marcar: faltan las instrumentadas con modelo deshabilitado y fotos de objetos.
 
 > **Verificación F3:** la sugerencia ayuda pero nunca estorba ni bloquea 007.
 
@@ -147,6 +153,7 @@ Progreso: **1 / 9 tareas** (1 verificada, al 26/11/2026)
     `./gradlew ktlintCheck detekt test`.
   - Archivos: `androidTest/.../data/classifier/BreedAccuracyTest.kt`,
     `memoria.md`
+  - 03/12/2026: no se cierra: faltan fotos etiquetadas (Q-05), precision minima (Q-06) y dispositivo de referencia.
 
 > **Verificación F4:** precisión medida y registrada; nada sale del
 > dispositivo.
