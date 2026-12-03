@@ -101,6 +101,7 @@ Progreso: **1 / 9 tareas** (1 verificada, al 26/11/2026)
   - Archivos: `ui/mascotas/BreedSuggestionChips.kt`,
     `ui/mascotas/PetFormScreen.kt`,
     `androidTest/.../ui/mascotas/BreedSuggestionChipsTest.kt`
+  - 03/12/2026: `BreedSuggestionChips` en el alta (dentro de `NewPetPhoto`); `BreedSuggestionViewModelTest` cubre el estado. Sin marcar: `BreedSuggestionChipsTest` sin correr; no aplica a invitados (no eligen foto) ni a la edicion; el catalogo de razas (Q-07) sigue abierto.
 
 - [ ] **T-007** — Aviso de sugerencia y degradación
   - Depende de: T-006
@@ -112,6 +113,7 @@ Progreso: **1 / 9 tareas** (1 verificada, al 26/11/2026)
     y con fotos de objetos (C-05, C-11, C-12).
   - Archivos: `ui/mascotas/SuggestionDisclaimer.kt`,
     `androidTest/.../ui/mascotas/`
+  - 03/12/2026: aviso `SuggestionDisclaimer`, "no identificada" y nada visible sin modelo. Sin marcar: faltan las instrumentadas con modelo deshabilitado y fotos de objetos.
 
 > **Verificación F3:** la sugerencia ayuda pero nunca estorba ni bloquea 007.
 
@@ -150,6 +152,7 @@ Progreso: **1 / 9 tareas** (1 verificada, al 26/11/2026)
     `./gradlew ktlintCheck detekt test`.
   - Archivos: `androidTest/.../data/classifier/BreedAccuracyTest.kt`,
     `memoria.md`
+  - 03/12/2026: no se cierra: faltan fotos etiquetadas (Q-05), precision minima (Q-06) y dispositivo de referencia.
 
 > **Verificación F4:** precisión medida y registrada; nada sale del
 > dispositivo.

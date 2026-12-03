@@ -780,4 +780,7 @@
     <string name="condition_since">Desde cuándo</string>
     <string name="condition_since_value">Desde: %1$s</string>
     <string name="condition_since_future">La fecha no puede ser futura.</string>
+    <string name="breed_suggestion_chip">%1$s (%2$d %%)</string>
+    <string name="breed_suggestion_disclaimer">Es una sugerencia a partir de la foto, no una determinación. Puedes escribir otra raza.</string>
+    <string name="breed_not_identified">No pudimos identificar la raza. Escríbela si la conoces.</string>
 </resources>
