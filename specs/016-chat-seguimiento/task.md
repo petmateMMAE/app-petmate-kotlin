@@ -140,7 +140,8 @@ Progreso: **3 / 13 tareas** (3 verificadas, al 27/11/2026)
     `androidTest/.../ui/chat/MessageBubbleTest.kt`
   - Cierre (02/12/2026): `MessageBubbleTest` (4, emulador): mensaje propio con texto, autor y los cuatro estados (pendiente, enviado, entregado, no enviado); el ajeno muestra su autor y no el estado; solo el fallido ofrece Reintentar y avisa. Límite: la foto adjunta (AsyncImage) no se prueba aquí.
 
-- [ ] **T-010** — Rendimiento con historial largo
+- [x] **T-010** — Rendimiento con historial largo
+  - Cierre (02/12/2026): verificada A MANO por el responsable en el Samsung (Android 17); no hay prueba automática de este recorrido (necesita push real, cámara/galería, permisos del sistema o cambios de red).
   - Depende de: T-009
   - Aceptación: una conversación con doscientos mensajes se desplaza sin
     saltos perceptibles; las imágenes se cargan perezosamente.
@@ -155,7 +156,8 @@ Progreso: **3 / 13 tareas** (3 verificadas, al 27/11/2026)
 
 ## Fase F5 — Fotos
 
-- [ ] **T-011** — Adjuntar fotos moderadas
+- [x] **T-011** — Adjuntar fotos moderadas
+  - Cierre (02/12/2026): verificada A MANO por el responsable en el Samsung (Android 17); no hay prueba automática de este recorrido (necesita push real, cámara/galería, permisos del sistema o cambios de red).
   - Depende de: T-010 · _Q-04 resuelta el 01/12/2026_
   - Aceptación: se puede adjuntar una foto desde cámara o galería pidiendo el
     permiso según 003; la foto pasa por moderación antes de subirse; una foto
@@ -172,7 +174,8 @@ Progreso: **3 / 13 tareas** (3 verificadas, al 27/11/2026)
 
 ## Fase F6 — Integración y cierre
 
-- [ ] **T-012** — Botón flotante, advertencia y push
+- [x] **T-012** — Botón flotante, advertencia y push
+  - Cierre (02/12/2026): verificada A MANO por el responsable en el Samsung (Android 17); no hay prueba automática de este recorrido (necesita push real, cámara/galería, permisos del sistema o cambios de red).
   - Depende de: T-011
   - Aceptación: `UnreadBadge` muestra el contador donde lo pide la maqueta;
     `ChatDisclaimer` advierte que el chat no sustituye una consulta y es

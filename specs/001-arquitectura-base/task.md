@@ -480,7 +480,8 @@ Puerta de calidad de toda tarea que toque código:
   - Archivos: `ui/verificacion/`, `domain/usecase/`,
     `test/.../ui/verificacion/`, `memoria.md`
 
-- [ ] **T-025** — Comprobar el funcionamiento sin conexión
+- [x] **T-025** — Comprobar el funcionamiento sin conexión
+  - Cierre (02/12/2026): verificada A MANO por el responsable en el Samsung (Android 17); no hay prueba automática de este recorrido (necesita push real, cámara/galería, permisos del sistema o cambios de red).
   - Depende de: T-024
   - Estado (27/11/2026): **no la puedo hacer yo.** La aceptacion pide activar el
     modo avion en un dispositivo y guardar una captura; eso lo tienes que hacer
@@ -832,7 +833,8 @@ Puerta de calidad de toda tarea que toque código:
   - Archivos: `core/connectivity/ConnectivityObserver.kt`,
     `di/CoreModule.kt`, `test/.../core/connectivity/`
 
-- [ ] **T-036** — Outbox y reconciliación al recuperar la red
+- [x] **T-036** — Outbox y reconciliación al recuperar la red
+  - Cierre (02/12/2026): verificada A MANO por el responsable en el Samsung (Android 17); no hay prueba automática de este recorrido (necesita push real, cámara/galería, permisos del sistema o cambios de red).
   - Depende de: T-011, T-035, T-019
   - Aceptación: toda escritura sin red se guarda en una tabla `outbox` de Room
     con estado, clave de idempotencia y contador de reintentos; un

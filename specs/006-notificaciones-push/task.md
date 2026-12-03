@@ -67,7 +67,8 @@ Puerta de calidad de toda tarea que toque código:
 
 ## Fase F2 — Recepción
 
-- [ ] **T-003** — Recepción en primer y segundo plano
+- [x] **T-003** — Recepción en primer y segundo plano
+  - Cierre (02/12/2026): verificada A MANO por el responsable en el Samsung (Android 17); no hay prueba automática de este recorrido (necesita push real, cámara/galería, permisos del sistema o cambios de red).
   - Depende de: T-002, 001/T-039
   - Aceptación: con la app abierta se muestra un aviso interno; en segundo
     plano se muestra la notificación del sistema; la recepción no bloquea el

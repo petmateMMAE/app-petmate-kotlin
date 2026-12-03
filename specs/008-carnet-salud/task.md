@@ -176,7 +176,8 @@ Puerta de calidad de toda tarea que toque código:
   - Archivos: `ui/health/HealthEventActions.kt`,
     `test/.../ui/health/HealthOriginTest.kt`
 
-- [ ] **T-012** — Comprobante con permiso y moderación
+- [x] **T-012** — Comprobante con permiso y moderación
+  - Cierre (02/12/2026): verificada A MANO por el responsable en el Samsung (Android 17); no hay prueba automática de este recorrido (necesita push real, cámara/galería, permisos del sistema o cambios de red).
   - Depende de: T-008, 004/T-006, 003/T-007
   - Aceptación: el comprobante se elige con el permiso correspondiente, se
     modera antes de subirse y un rechazo no lo adjunta; sin red queda pendiente.

@@ -97,7 +97,8 @@ Puerta de calidad de toda tarea que toque código:
 
 ## Fase F3 — Foto
 
-- [ ] **T-005** — Selección de foto con permisos _(a medias: ver abajo)_
+- [x] **T-005** — Selección de foto con permisos
+  - Cierre (02/12/2026): verificada A MANO por el responsable en el Samsung (Android 17); no hay prueba automática de este recorrido (necesita push real, cámara/galería, permisos del sistema o cambios de red).
   - Depende de: T-001, 003/T-007
   - **AUTORIZACIÓN REGISTRADA (27/11/2026).** Adrián autorizó `coil-compose`.
     Se agregó al catálogo como `coil = "3.6.3"` con dos artefactos,
@@ -136,7 +137,8 @@ Puerta de calidad de toda tarea que toque código:
     `gradle/libs.versions.toml`, `app/build.gradle.kts`,
     `test/.../ui/pets/PetPhotoPickerTest.kt`
 
-- [ ] **T-006** — Moderación y subida diferida
+- [x] **T-006** — Moderación y subida diferida
+  - Cierre (02/12/2026): verificada A MANO por el responsable en el Samsung (Android 17); no hay prueba automática de este recorrido (necesita push real, cámara/galería, permisos del sistema o cambios de red).
   - Depende de: T-005, 004/T-006
   - Aceptación: la foto se modera antes de subirse; el rechazo no la adjunta y
     borra el temporal; sin red la mascota se guarda sin foto y la subida queda
