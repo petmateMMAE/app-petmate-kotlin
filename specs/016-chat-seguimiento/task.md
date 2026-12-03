@@ -135,7 +135,8 @@ Progreso: **3 / 13 tareas** (3 verificadas, al 27/11/2026)
 
 ## Fase F4 — Conversación
 
-- [ ] **T-008** — ViewModel y pantalla del chat
+- [x] **T-008** — ViewModel y pantalla del chat
+  - Cierre (03/12/2026): `ChatScreenTest` (emulador 2/2, ViewModel real con dobles): con tres mensajes de fechas distintas el más reciente se dibuja debajo del más viejo; un chat cerrado conserva el historial y no ofrece enviar. Con `ChatViewModelTest` (11 casos) y la ventana `observeLatest`. Límites: no se probó mantener la posición al cargar más hacia arriba; sin Turbine.
   - Depende de: T-006, T-007
   - Aceptación: `ChatViewModel` expone un `StateFlow` con los mensajes
     paginados, el estado de envío y si se puede escribir; `ChatScreen` lista
