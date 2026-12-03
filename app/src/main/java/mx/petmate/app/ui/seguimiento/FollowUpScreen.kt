@@ -46,11 +46,12 @@ fun FollowUpScreen(
     petName: String,
     onClose: () -> Unit,
     modifier: Modifier = Modifier,
-    viewModel: FollowUpViewModel = hiltViewModel(key = "followup-$consultationId")
+    viewModel: FollowUpViewModel = hiltViewModel(key = "followup-$consultationId"),
+    canEdit: Boolean = true
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val colors = MaterialTheme.petMateColors
-    LaunchedEffect(consultationId) { viewModel.load(consultationId) }
+    LaunchedEffect(consultationId) { viewModel.load(consultationId, canEdit) }
     var showChat by rememberSaveable { mutableStateOf(false) }
 
     val conversationId = state.followup?.conversationId
@@ -69,48 +70,14 @@ fun FollowUpScreen(
             val followup = state.followup
             when {
                 state.isLoading -> CircularProgressIndicator()
-                followup == null -> {
-                    Text(stringResource(R.string.followup_none), color = colors.ink2)
-                    ReviewDaysField(state.reviewDays, viewModel::onReviewDays)
-                    PetMateButton(
-                        stringResource(R.string.followup_open),
-                        viewModel::open,
-                        loading = state.isSaving,
-                        modifier = Modifier.fillMaxWidth()
-                    )
-                    PetMateButton(
-                        stringResource(R.string.followup_skip),
-                        onClose,
-                        style = PetMateButtonStyle.Outline,
-                        modifier = Modifier.fillMaxWidth()
-                    )
-                }
+                followup == null -> NoFollowUp(state, viewModel, onClose)
                 else -> {
                     Text(stringResource(state.status.label()), style = MaterialTheme.typography.titleLarge)
                     ReviewDateBadge(state.reviewClass, followup.nextReviewOn)
                     if (state.isClosed) {
                         Text(stringResource(R.string.followup_closed), color = colors.ink2)
-                    } else {
-                        ReviewDaysField(state.reviewDays, viewModel::onReviewDays)
-                        Text(stringResource(R.string.followup_change_to), style = MaterialTheme.typography.titleSmall)
-                        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            state.nextOptions.forEach { option ->
-                                PetMateSmallButton(stringResource(option.label()), { viewModel.changeTo(option) })
-                            }
-                        }
-                        PetMateTextField(
-                            value = state.note,
-                            onValueChange = viewModel::onNote,
-                            label = stringResource(R.string.followup_note),
-                            hint = stringResource(R.string.followup_note_hint)
-                        )
-                        PetMateButton(
-                            stringResource(R.string.followup_add_note),
-                            viewModel::addNote,
-                            style = PetMateButtonStyle.Outline,
-                            loading = state.isSaving,
-                            modifier = Modifier.fillMaxWidth()
-                        )
+                    } else if (state.canEdit) {
+                        FollowUpControls(state, viewModel)
                     }
                     StatusTimeline(followup.notes)
                     if (followup.conversationId != null) {
@@ -126,6 +93,51 @@ fun FollowUpScreen(
             state.error?.let { Text(stringResource(it), color = colors.alert) }
         }
     }
+}
+
+@Composable
+private fun NoFollowUp(state: FollowUpUiState, viewModel: FollowUpViewModel, onClose: () -> Unit) {
+    Text(stringResource(R.string.followup_none), color = MaterialTheme.petMateColors.ink2)
+    if (!state.canEdit) return
+    ReviewDaysField(state.reviewDays, viewModel::onReviewDays)
+    PetMateButton(
+        stringResource(R.string.followup_open),
+        viewModel::open,
+        loading = state.isSaving,
+        modifier = Modifier.fillMaxWidth()
+    )
+    PetMateButton(
+        stringResource(R.string.followup_skip),
+        onClose,
+        style = PetMateButtonStyle.Outline,
+        modifier = Modifier.fillMaxWidth()
+    )
+}
+
+/** Cambio de estado, proxima revision y notas: solo para la veterinaria. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun FollowUpControls(state: FollowUpUiState, viewModel: FollowUpViewModel) {
+    ReviewDaysField(state.reviewDays, viewModel::onReviewDays)
+    Text(stringResource(R.string.followup_change_to), style = MaterialTheme.typography.titleSmall)
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        state.nextOptions.forEach { option ->
+            PetMateSmallButton(stringResource(option.label()), { viewModel.changeTo(option) })
+        }
+    }
+    PetMateTextField(
+        value = state.note,
+        onValueChange = viewModel::onNote,
+        label = stringResource(R.string.followup_note),
+        hint = stringResource(R.string.followup_note_hint)
+    )
+    PetMateButton(
+        stringResource(R.string.followup_add_note),
+        viewModel::addNote,
+        style = PetMateButtonStyle.Outline,
+        loading = state.isSaving,
+        modifier = Modifier.fillMaxWidth()
+    )
 }
 
 @Composable

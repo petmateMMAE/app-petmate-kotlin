@@ -780,4 +780,7 @@
     <string name="condition_since">Desde cuándo</string>
     <string name="condition_since_value">Desde: %1$s</string>
     <string name="condition_since_future">La fecha no puede ser futura.</string>
+
+<!-- Seguimiento del lado del dueno (spec 015, T-009) -->
+<string name="followup_view">Ver el seguimiento</string>
 </resources>

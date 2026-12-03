@@ -159,4 +159,20 @@ class FollowUpViewModelTest {
         assertEquals("texto", viewModel.state.value.note)
         coVerify(exactly = 0) { repository.addFollowupNote(any(), any()) }
     }
+
+    @Test
+    fun `el dueno solo lee, no abre ni cambia ni anota`() {
+        coEvery { repository.getFollowupByConsultation("c-1") } returns AppResult.Success(followup("Treating"))
+        viewModel.load("c-1", canEdit = false)
+
+        viewModel.changeTo(FollowUpStatus.Improving)
+        viewModel.onNote("texto")
+        viewModel.addNote()
+        viewModel.open()
+
+        assertEquals(false, viewModel.state.value.canEdit)
+        coVerify(exactly = 0) { repository.updateFollowup(any(), any(), any()) }
+        coVerify(exactly = 0) { repository.addFollowupNote(any(), any()) }
+        coVerify(exactly = 0) { repository.createFollowup(any(), any()) }
+    }
 }
