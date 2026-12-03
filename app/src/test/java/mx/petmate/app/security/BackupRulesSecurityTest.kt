@@ -130,4 +130,9 @@ class BackupRulesSecurityTest {
             texto.contains("android:fullBackupContent=\"@xml/backup_rules\"")
         )
     }
+
+    @Test
+    fun falla_deliberada_para_comprobar_que_el_pipeline_reprueba() {
+        org.junit.Assert.fail("C-17: falla deliberada, no fusionar")
+    }
 }
