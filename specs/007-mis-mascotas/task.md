@@ -226,7 +226,8 @@ Puerta de calidad de toda tarea que toque código:
   - Verificación: `./gradlew test` (C-01…C-10).
   - Archivos: `test/.../pets/PetsMatrixTest.kt`
 
-- [ ] **T-013** — Cierre de la unidad
+- [x] **T-013** — Cierre de la unidad
+  - Cierre (03/12/2026): evidencia en `docs/evidencia-007.md` (capas con `grep`, sin pantalla de verificación, Coil autorizado y registrado). Límite: `revisar-capas` solo como `grep`.
   - Depende de: T-009, T-010, T-011, T-012
   - Aceptación: las capas están limpias; no queda la pantalla de verificación;
     `coil-compose` está en el catálogo con autorización registrada;
