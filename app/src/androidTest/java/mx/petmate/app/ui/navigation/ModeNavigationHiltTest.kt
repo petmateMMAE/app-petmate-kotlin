@@ -11,8 +11,11 @@ import androidx.test.platform.app.InstrumentationRegistry
 import dagger.hilt.android.testing.HiltAndroidRule
 import dagger.hilt.android.testing.HiltAndroidTest
 import javax.inject.Inject
+import kotlinx.coroutines.runBlocking
 import mx.petmate.app.MainActivity
 import mx.petmate.app.R
+import mx.petmate.app.data.local.PetDao
+import mx.petmate.app.data.local.PetEntity
 import mx.petmate.app.data.session.SessionStore
 import mx.petmate.app.domain.model.User
 import mx.petmate.app.domain.repository.AuthRepository
@@ -38,6 +41,8 @@ class ModeNavigationHiltTest {
     @Inject lateinit var store: SessionStore
 
     @Inject lateinit var auth: AuthRepository
+
+    @Inject lateinit var petDao: PetDao
 
     private var scenario: ActivityScenario<MainActivity>? = null
     private val context = InstrumentationRegistry.getInstrumentation().targetContext
@@ -97,6 +102,25 @@ class ModeNavigationHiltTest {
 
         compose.waitUntil(10_000) {
             compose.onAllNodes(hasTestTag(ScanTags.SCANNER)).fetchSemanticsNodes().isNotEmpty()
+        }
+    }
+
+    @Test
+    fun las_mascotas_siguen_ahi_despues_de_ir_al_modo_negocio_y_volver() {
+        runBlocking {
+            petDao.upsertAll(
+                listOf(PetEntity("u1", "p-modo", "Nube", "dog", null, null, "female", syncedAtMillis = 1L))
+            )
+        }
+        launchInBusinessMode()
+        compose.waitUntil(10_000) { present(R.string.mode_to_owner) }
+
+        compose.onNodeWithText(text(R.string.mode_to_owner)).performClick()
+        compose.waitUntil(10_000) { present(R.string.tab_pets) }
+        compose.onNodeWithText(text(R.string.tab_pets)).performClick()
+
+        compose.waitUntil(15_000) {
+            compose.onAllNodes(hasText("Nube", substring = true)).fetchSemanticsNodes().isNotEmpty()
         }
     }
 }

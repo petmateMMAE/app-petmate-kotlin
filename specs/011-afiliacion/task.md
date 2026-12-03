@@ -184,7 +184,7 @@ Progreso: **9 / 14 tareas** (7 verificadas; 2 implementadas, por verificar; 4 si
 
 ## Fase F6 — Modos y cierre
 
-- [ ] **T-013** — Alternancia entre modo dueño y modo negocio _(implementada, falta prueba instrumentada)_
+- [x] **T-013** — Alternancia entre modo dueño y modo negocio
   - Depende de: T-012
   - Aceptación: al completar la afiliación el usuario entra al panel (012) o a
     su destino provisional si 012 no existe; puede volver a "Mis mascotas" sin
