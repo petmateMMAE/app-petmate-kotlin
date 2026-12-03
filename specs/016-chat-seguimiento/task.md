@@ -140,6 +140,7 @@ Progreso: **3 / 13 tareas** (3 verificadas, al 27/11/2026)
     C-05).
   - Archivos: `ui/chat/ChatViewModel.kt`, `ui/chat/ChatUiState.kt`,
     `ui/chat/ChatScreen.kt`, `test/.../ui/chat/ChatViewModelTest.kt`
+  - 03/12/2026: `ChatViewModel` expone los mensajes paginados y `hasOlder`; `ChatScreen` usa lista invertida (lo reciente abajo) y pide otra página al llegar arriba. Probado en `ChatViewModelTest` sin Turbine. Sin marcar: falta la prueba instrumentada de la pantalla. El estado sigue en `ChatViewModel.kt`.
 
 - [x] **T-009** — Burbuja con estado del mensaje
   - Depende de: T-008

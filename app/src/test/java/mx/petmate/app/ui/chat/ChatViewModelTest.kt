@@ -4,6 +4,7 @@ import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.every
 import io.mockk.mockk
+import io.mockk.verify
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.test.runTest
 import mx.petmate.app.R
@@ -39,7 +40,7 @@ class ChatViewModelTest {
         Message(id, "c1", author, content, "2026-12-01T10:00:00Z", MessageStatus.Sent)
 
     private fun vm(): ChatViewModel {
-        every { chat.observeMessages("c1") } returns messages
+        every { chat.observeMessages("c1", any()) } returns messages
         coEvery { chat.refresh("c1") } returns AppResult.Success(0)
         coEvery { chat.markAsRead(any(), any()) } returns AppResult.Success(0)
         coEvery { moderation.moderateText(any()) } returns ModerationVerdict.Approved
@@ -184,5 +185,18 @@ class ChatViewModelTest {
 
         assertEquals(R.string.moderation_content_not_allowed, vm.state.value.error)
         coVerify(exactly = 0) { photos.sendChatPhoto(any(), any()) }
+    }
+
+    @Test
+    fun `pide otra pagina solo si puede haber mensajes anteriores`() = runTest {
+        val vm = vm()
+        vm.open("c1", closed = false)
+        messages.value = List(ChatRepository.PAGE_SIZE) { message("m$it", "vet") }
+        assertTrue(vm.state.value.hasOlder)
+
+        vm.loadOlder()
+
+        verify { chat.observeMessages("c1", ChatRepository.PAGE_SIZE * 2) }
+        assertFalse(vm.state.value.hasOlder)
     }
 }
