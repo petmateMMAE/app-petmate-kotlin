@@ -197,6 +197,7 @@ Progreso: **8 / 13 tareas** (6 verificadas; 2 implementadas, por verificar; 2 si
     lento (C-12), prueba con red ausente (C-11) y prueba de navegación al
     escáner (C-14).
   - Archivos: `memoria.md`
+  - Revisada 03/12/2026, **sigue abierta**: no se escribieron las pruebas de panel sin conexión (C-11), servidor lento (C-12) ni navegación al escáner (C-14). `ScanScreensTest` cubre las pantallas del escáner, pero no el botón central del panel. Tampoco se corrió `revisar-capas` específica del panel ni se actualizó su `memoria.md`.
 
 > **Verificación F6:** panel completo, sin conexión y con capas limpias.
 

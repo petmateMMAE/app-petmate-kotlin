@@ -144,6 +144,7 @@ Progreso: **3 / 13 tareas** (3 verificadas, al 27/11/2026)
     C-05).
   - Archivos: `ui/chat/ChatViewModel.kt`, `ui/chat/ChatUiState.kt`,
     `ui/chat/ChatScreen.kt`, `test/.../ui/chat/ChatViewModelTest.kt`
+  - Revisada 03/12/2026, **sigue abierta**: el envío depende de moderación y cola (T-006), que otra sesión tiene a su cargo y no se tocó; sin eso no se escribió `ChatViewModelTest` del envío. Lo que sí tiene prueba es la persistencia local (`MessageDaoTest`, 5/5 en emulador).
 
 - [x] **T-009** — Burbuja con estado del mensaje
   - Depende de: T-008
@@ -213,6 +214,7 @@ Progreso: **3 / 13 tareas** (3 verificadas, al 27/11/2026)
     (C-09), prueba con sesión de tercero (C-13), prueba de cambio de sesión
     (C-14) y reporte del agente `seguridad`.
   - Archivos: `memoria.md`
+  - Revisada 03/12/2026, **sigue abierta**: faltan el cierre del chat al dar de alta, las pruebas de tercero y de cambio de sesión y la revisión de seguridad (el agente `security` no se corrió).
 
 > **Verificación F6:** chat cerrado correctamente; sin fugas entre usuarios.
 
