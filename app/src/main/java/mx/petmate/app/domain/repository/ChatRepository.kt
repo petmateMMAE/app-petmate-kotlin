@@ -2,6 +2,7 @@ package mx.petmate.app.domain.repository
 
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.map
 import mx.petmate.app.core.result.AppError
 import mx.petmate.app.core.result.AppResult
 import mx.petmate.app.domain.model.Message
@@ -42,6 +43,10 @@ interface ChatRepository {
      * podria desplazarse hacia arriba.
      */
     fun observeMessages(conversationId: String): Flow<List<Message>>
+
+    /** Solo los [limit] mensajes mas recientes, para no cargar un historial largo de golpe. */
+    fun observeMessages(conversationId: String, limit: Int): Flow<List<Message>> =
+        observeMessages(conversationId).map { it.takeLast(limit) }
 
     /**
      * Trae del servidor lo que falte de [conversationId] y lo guarda.

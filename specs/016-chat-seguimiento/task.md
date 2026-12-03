@@ -75,6 +75,7 @@ Progreso: **3 / 13 tareas** (3 verificadas, al 27/11/2026)
     `data/local/dao/MessageDao.kt`,
     `androidTest/.../data/local/MessageDaoTest.kt`
   - Nota: cambiar el esquema de Room requiere autorización.
+  - 03/12/2026: `MessageDao.observeLatest` entrega el historial paginado como `Flow`; la fila solo guarda `hasPhoto`. Sin marcar: el índice sigue siendo (ownerId, conversationId, seq); indexar por fecha cambia el esquema de Room y requiere autorización. `MessageDaoTest` instrumentada escrita, SIN ejecutar.
 
 > **Verificación F2:** historial paginado; sin imágenes embebidas en la base.
 
