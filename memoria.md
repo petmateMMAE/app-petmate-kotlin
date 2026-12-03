@@ -936,3 +936,7 @@ interfaz. La logica esta cubierta en `PermissionFlowTest`; el comportamiento rea
 ### 03/12/2026 · Dependencia para 018
 
 `org.tensorflow:tensorflow-lite:2.16.1` (Apache 2.0) para 018/T-004. Autorizada por Adrian el 02/12/2026.
+
+### 03/12/2026 · Tamaño del modelo de razas (018/T-005)
+
+Medido en release sin firmar, sin modelo (e1390e4) -> con modelo: AAB 7 651 056 -> 18 236 120 bytes (+10,6 MB, cuatro ABI); APK universal 4 121 258 -> 24 256 117 bytes (+20,1 MB). Por telefono arm64 desde Play: modelo (4,4 MB) y libreria (1,4 MB) comprimidos, unos 5,8 MB de descarga y 8,8 MB instalados. Cumple el tope de 15 MB distribuyendo AAB; no se implementa descarga bajo demanda. Un APK universal si lo excede.

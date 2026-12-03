@@ -74,7 +74,7 @@ Progreso: **1 / 9 tareas** (1 verificada, al 26/11/2026)
     `androidTest/.../data/classifier/BreedClassifierImplTest.kt`
   - 03/12/2026: implementada con EfficientNet-Lite0 int8 (`BreedClassifierImpl`, `ModelAvailability`, `ClassifierModule`); `BreedOutputsTest` cubre razas, especie y cuantizacion. Sin marcar: `BreedClassifierImplTest` compila pero no se corrio (sin emulador) y no usa foto real.
 
-- [ ] **T-005** — Medir el impacto en el tamaño de la app
+- [x] **T-005** — Medir el impacto en el tamaño de la app
   - Depende de: T-004 · Bloqueada por: **Q-03**
   - Aceptación: se mide el artefacto con y sin el modelo y se compara contra
     el límite acordado; si lo excede, se implementa descarga bajo demanda
@@ -82,6 +82,7 @@ Progreso: **1 / 9 tareas** (1 verificada, al 26/11/2026)
   - Verificación: `./gradlew bundleRelease` en ambas configuraciones y
     comparación de tamaños (C-13).
   - Archivos: `memoria.md`, `app/build.gradle.kts`
+  - 03/12/2026: release sin firmar, sin modelo (e1390e4) -> con modelo: AAB 7 651 056 -> 18 236 120 bytes (+10,6 MB, cuatro ABI); APK universal 4 121 258 -> 24 256 117 bytes (+20,1 MB). Por telefono arm64 desde Play: modelo (4,4 MB) y libreria (1,4 MB) comprimidos, unos 5,8 MB de descarga y 8,8 MB instalados. Cumple el tope de 15 MB distribuyendo AAB; no se implementa descarga bajo demanda. Un APK universal si lo excede.
 
 > **Verificación F2:** el modelo responde, no usa red y cabe en el presupuesto
 > de tamaño.
