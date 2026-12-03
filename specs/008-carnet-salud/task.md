@@ -158,7 +158,7 @@ Puerta de calidad de toda tarea que toque código:
     `ui/health/WeightFormScreen.kt`,
     `test/.../ui/health/HealthFormsTest.kt`
 
-- [ ] **T-010** — Formularios de alergia y condición _(parcial: alta y edición probadas en `HealthFormsTest` el 02/12/2026; borrar verificado en vivo el 02/12/2026 contra el servidor desplegado (DELETE `allergies/delete/{id}`: 200 y luego 404; cliente, ViewModel y repositorio ya existían, con prueba en `PetCarnetViewModelTest`); falta solo "desde cuándo" de la condición)_
+- [x] **T-010** — Formularios de alergia y condición _(parcial: alta y edición probadas en `HealthFormsTest` el 02/12/2026; borrar verificado en vivo el 02/12/2026 contra el servidor desplegado (DELETE `allergies/delete/{id}`: 200 y luego 404; cliente, ViewModel y repositorio ya existían, con prueba en `PetCarnetViewModelTest`); falta solo "desde cuándo" de la condición)_
   - Depende de: T-001, T-007 · _Q-05 resuelta el 01/12/2026_
   - Aceptación: la alergia se marca como crítica y se muestra siempre; la
     condición indica si es crónica y desde cuándo; ambas se pueden editar y
@@ -167,7 +167,7 @@ Puerta de calidad de toda tarea que toque código:
   - Archivos: `ui/health/AllergyFormScreen.kt`,
     `ui/health/ConditionFormScreen.kt`,
     `test/.../ui/health/AllergyConditionTest.kt`
-  - 03/12/2026: "desde cuándo" agregado (decisión del usuario: como primera línea de las notas, `Desde: dd/MM/aaaa`, porque el backend no tiene el campo). Con `ConditionSinceTest`. Sigue sin marcar: falta la prueba de interfaz de la fecha.
+  - 03/12/2026: "desde cuándo" agregado (decisión del usuario: como primera línea de las notas, `Desde: dd/MM/aaaa`, porque el backend no tiene el campo). Con `ConditionSinceTest`. Cierre (03/12/2026): prueba de interfaz `al_editar_una_condicion_conserva_su_desde_cuando` (HealthFormsTest 9/9 en emulador): la condición con `Desde: 05/03/2024` se abre y se guarda sin perder la fecha ni las notas. Límite: no se recorre el selector de fecha del sistema; la fecha futura se prueba solo en ViewModel/dominio.
 
 - [x] **T-011** — Inmutabilidad y etiqueta de origen _(verificada en emulador Medium_Phone 27/11/2026 · HealthOriginTest 4/4)_
   - Depende de: T-003, T-007
@@ -194,7 +194,8 @@ Puerta de calidad de toda tarea que toque código:
 
 ## Fase F5 — Cierre
 
-- [ ] **T-013** — Matriz de pruebas del carnet
+- [x] **T-013** — Matriz de pruebas del carnet
+  - Cierre (03/12/2026): matriz en `docs/evidencia-008.md` (cada caso → su prueba, todas en `./gradlew test`). Límite: no existe una clase única `CarnetMatrixTest`.
   - Depende de: T-005, T-008, T-009, T-010, T-011, T-012
   - Aceptación: una suite cubre modo avión, cero peticiones al abrir, filtros,
     alergias críticas, inmutabilidad veterinaria, peso ordenado y escritura
@@ -202,7 +203,8 @@ Puerta de calidad de toda tarea que toque código:
   - Verificación: `./gradlew test` (C-01…C-12).
   - Archivos: `test/.../health/CarnetMatrixTest.kt`
 
-- [ ] **T-014** — Cierre de la unidad
+- [x] **T-014** — Cierre de la unidad
+  - Cierre (03/12/2026): capas con `grep` (0 violaciones), evidencia en `docs/evidencia-008.md`, `memoria.md` actualizada. Límite: queda abierta T-002 (autorización del esquema), por lo que la unidad no está 100 %.
   - Depende de: T-013
   - Aceptación: las capas están limpias; el carnet no depende de la red para
     mostrarse; la regla de alergias es de dominio; `memoria.md` queda

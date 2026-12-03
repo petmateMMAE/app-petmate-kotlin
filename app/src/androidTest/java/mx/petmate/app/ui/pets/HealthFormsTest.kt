@@ -217,4 +217,21 @@ class HealthFormsTest {
         assertEquals("a9", repo.allergies.single().first)
         assertEquals("Polen", repo.allergies.single().second.name)
     }
+
+    @Test
+    fun al_editar_una_condicion_conserva_su_desde_cuando() {
+        val stored = "Desde: 05/03/2024\nControl cada 6 meses"
+        val repo =
+            FakeRepo(
+                Carnet(allergies = listOf(Allergy("c1", "Asma", AllergyKind.Condition, stored, true, RecordOrigin.Owner)))
+            )
+        var saved = 0
+        compose.setContent { PetMateEdelTheme { AllergyFormScreen(viewModel(repo), "c1", {}, { saved++ }) } }
+
+        compose.onNodeWithText("Asma").assertIsDisplayed()
+        compose.onNodeWithText(text(R.string.allergy_save)).performClick()
+
+        compose.waitUntil(5_000) { saved > 0 }
+        assertEquals(stored, repo.allergies.single().second.notes)
+    }
 }

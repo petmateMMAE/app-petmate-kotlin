@@ -978,3 +978,6 @@ Medido en release sin firmar, sin modelo (e1390e4) -> con modelo: AAB 7 651 056 
 ## 03/12/2026 — Cobro y chat (rama feature/grupo-cobro-chat-seguimiento)
 - 014/T-013 y T-014 cerradas con pruebas (JVM y emulador-5554); 016/T-006 cerrada. Detalle y límites en `docs/evidencia-grupo-cobro-chat.md`.
 - `RetryInterceptorTest` es sensible a la carga de la PC: si falla con timeout, repetirlo solo.
+
+## 03/12/2026 — Carnet de salud (008)
+- T-010, T-013 y T-014 cerradas; matriz y límites en `docs/evidencia-008.md`. Sigue abierta 008/T-002 (autorización del esquema).
