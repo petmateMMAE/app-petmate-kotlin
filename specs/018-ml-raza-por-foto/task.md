@@ -31,7 +31,7 @@ Progreso: **1 / 9 tareas** (1 verificada, al 26/11/2026)
     `domain/model/ClassificationResult.kt`,
     `domain/classifier/BreedClassifier.kt`
 
-- [ ] **T-002** — Umbral y ordenación de sugerencias
+- [x] **T-002** — Umbral y ordenación de sugerencias
   - Depende de: T-001 · Bloqueada por: **Q-02** (umbral)
   - Aceptación: `SuggestBreedUseCase` descarta lo que no llega al umbral,
     ordena por confianza descendente y **limita a tres**; si nada supera el
@@ -41,6 +41,7 @@ Progreso: **1 / 9 tareas** (1 verificada, al 26/11/2026)
     exactamente en el umbral, y clasificador no disponible (C-02, C-06).
   - Archivos: `domain/usecase/SuggestBreedUseCase.kt`,
     `test/.../domain/usecase/SuggestBreedUseCaseTest.kt`
+  - 03/12/2026: `SuggestBreedUseCase` con `SuggestBreedUseCaseTest`. Límite: el valor del umbral sigue abierto (Q-02); se recibe al construirlo y las pruebas usan uno forzado.
 
 > **Verificación F1:** reglas probadas sin que exista aún ningún modelo.
 
