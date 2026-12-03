@@ -14,6 +14,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import mx.petmate.app.R
 import mx.petmate.app.core.result.AppResult
+import mx.petmate.app.domain.health.ConditionSince
 import mx.petmate.app.domain.model.Allergy
 import mx.petmate.app.domain.model.AllergyDraft
 import mx.petmate.app.domain.model.AllergyKind
@@ -216,5 +217,26 @@ class HealthFormsTest {
         compose.waitUntil(5_000) { saved > 0 }
         assertEquals("a9", repo.allergies.single().first)
         assertEquals("Polen", repo.allergies.single().second.name)
+    }
+
+    @Test
+    fun una_condicion_con_fecha_la_muestra_al_editar_y_la_conserva_al_guardar() {
+        val stored = ConditionSince.compose("2025-03-01", "Cojea de atras")
+        val repo = FakeRepo(
+            Carnet(
+                allergies = listOf(Allergy("c1", "Displasia", AllergyKind.Condition, stored, true, RecordOrigin.Owner))
+            )
+        )
+        var saved = 0
+        compose.setContent { PetMateEdelTheme { AllergyFormScreen(viewModel(repo), "c1", {}, { saved++ }) } }
+
+        compose.onNodeWithText("Displasia").assertIsDisplayed()
+        compose.onNodeWithText("Cojea de atras").assertIsDisplayed()
+        compose.onNodeWithText(text(R.string.allergy_save)).performClick()
+
+        compose.waitUntil(5_000) { saved > 0 }
+        val draft = repo.allergies.single().second
+        assertEquals("2025-03-01", ConditionSince.split(draft.notes).since)
+        assertEquals("Cojea de atras", ConditionSince.split(draft.notes).notes)
     }
 }
