@@ -110,6 +110,24 @@ class VeterinaryRepositoryImplTest {
     }
 
     @Test
+    fun `la bitacora se ordena por la fecha del servidor`() = runTest(dispatcher) {
+        server.enqueue(
+            response(
+                200,
+                """{"id":"f-1","consultationId":"c-1","petId":"p-1","petName":"Luna","status":"Treating",
+                "nextReviewOn":null,"isOverdue":false,"conversationId":null,
+                "notes":[{"at":"2026-11-28T10:00:00Z","text":"b"},{"at":"2026-11-20T10:00:00Z","text":"a"}],
+                "createdAt":"2026-11-20T10:00:00Z","updatedAt":"2026-11-28T10:00:00Z"}"""
+            )
+        )
+
+        val followup = (repository.getFollowupByConsultation("c-1") as AppResult.Success).data!!
+
+        assertEquals(listOf("a", "b"), followup.notes.map { it.text })
+        assertEquals("/api/v1/followups/get-by-consultation/c-1", server.takeRequest().path)
+    }
+
+    @Test
     fun `una consulta sin peso ni receta no manda esos campos`() = runTest(dispatcher) {
         server.enqueue(response(201, consultationJson))
 

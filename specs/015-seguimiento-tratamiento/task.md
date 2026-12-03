@@ -80,7 +80,7 @@ Progreso: **4 / 11 tareas** (4 verificadas; 3 sin marcar: implementadas, falta p
 
 ## Fase F3 — Datos
 
-- [ ] **T-006** — DTOs, servicio remoto y mappers
+- [x] **T-006** — DTOs, servicio remoto y mappers
   - Depende de: T-004 · Bloqueada por: **Q-01**
   - Aceptación: DTOs del seguimiento y de la bitácora con su serialización;
     `FollowUpApiService` declara crear, consultar y cambiar estado; mappers en
@@ -90,6 +90,7 @@ Progreso: **4 / 11 tareas** (4 verificadas; 3 sin marcar: implementadas, falta p
   - Archivos: `data/remote/dto/FollowUpDto.kt`,
     `data/remote/FollowUpApiService.kt`, `data/mapper/FollowUpMapper.kt`,
     `test/.../data/mapper/FollowUpMapperTest.kt`
+  - 03/12/2026: no se crearon `FollowUpApiService` ni `FollowUpDto`: las rutas, DTOs y mappers ya viven en `VeterinaryApiService`/`VeterinaryDto`; duplicarlos no aporta. La bitácora se ordena por la fecha del servidor, con prueba MockWebServer en `VeterinaryRepositoryImplTest`.
 
 - [x] **T-007** — Persistencia para lectura sin conexión _(30/11/2026)_
   - Depende de: T-001
