@@ -91,7 +91,7 @@ Puerta de calidad de toda tarea que toque código:
     `data/mapper/HealthMapper.kt`,
     `test/.../data/remote/HealthContractTest.kt`
 
-- [ ] **T-005** — Repositorio del carnet
+- [x] **T-005** — Repositorio del carnet
   - Depende de: T-002, T-004, 005/T-003
   - Aceptación: el repositorio lee de Room, escribe local y encola según 005;
     ninguna lectura dispara red; el carnet completo se sirve desde Room; hay
@@ -100,6 +100,7 @@ Puerta de calidad de toda tarea que toque código:
   - Archivos: `data/repository/HealthRepositoryImpl.kt`,
     `di/HealthModule.kt`,
     `test/.../data/repository/HealthRepositoryTest.kt`
+  - 03/12/2026: el carnet lo sirve `OfflineFirstPetRepository` (no hay `HealthRepositoryImpl`); `OfflineFirstPetRepositoryTest` comprueba con contador que leer no llama al servidor, red ausente y escritura encolada. Límite: pedir un carnet nunca descargado devuelve error de red.
 
 > **Punto de verificación F2:** el carnet abre completo sin red y sin
 > peticiones.
