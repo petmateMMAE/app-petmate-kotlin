@@ -325,6 +325,10 @@ jobs:
             tests: 'mx.petmate.app.data.repository.BusinessRepositoryImplTest'
           - feature: cache-directorio-negocios
             tests: 'mx.petmate.app.data.business.BusinessCacheTest'
+          - feature: recuperacion-de-acceso-pantalla
+            tests: 'mx.petmate.app.ui.auth.RecoveryViewModelTest'
+          - feature: recuperacion-de-acceso-backend
+            tests: 'mx.petmate.app.data.repository.RecoveryRepositoryImplTest'
           - feature: matriz-mapa-e-inicio
             tests: 'mx.petmate.app.ui.home.HomeMatrixTest'
           - feature: formulario-negocio

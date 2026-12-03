@@ -42,4 +42,21 @@ class ClassifyReviewDateUseCaseTest {
         assertEquals(3, DueThresholds.URGENT_DAYS)
         assertEquals(14, DueThresholds.SOON_DAYS)
     }
+
+    /**
+     * 012/T-003 y 015/T-011 (C-15): el panel, el seguimiento, el carnet y el inicio clasifican con la
+     * misma regla. Se barren 25 dias, de 5 vencidos a 19 por venir, contra `DueThresholds.level`,
+     * que es lo que usan `nearestHealthEvent` (010) y `dueColors` (008, 012).
+     */
+    @Test
+    fun `una sola regla para panel, seguimiento, carnet e inicio en cada dia del barrido`() {
+        for (days in -5..19) {
+            val date = PetDates.fromMillisUtc(PetDates.toMillisUtc("2026-11-17")!! + days * DAY_MS)
+            assertEquals("a $days dias", DueThresholds.level(days), classify(date))
+        }
+    }
+
+    private companion object {
+        const val DAY_MS = 86_400_000L
+    }
 }

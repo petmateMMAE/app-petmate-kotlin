@@ -34,7 +34,7 @@ Progreso: **8 / 13 tareas** (6 verificadas; 2 implementadas, por verificar; 2 si
   - Verificación: `./gradlew test` con doble del contrato.
   - Archivos: `domain/repository/DashboardRepository.kt`
 
-- [ ] **T-003** — Clasificación de alertas por fecha
+- [x] **T-003** — Clasificación de alertas por fecha _(03/12/2026: `ClassifyReviewDateUseCaseTest`, 7 casos, con el barrido de 25 días)_
   - Depende de: T-001
   - ~~Bloqueada por: **Q-02** (umbral configurable)~~ · **Q-02 resuelta el 01/12/2026**: fijo en
     14 días, el mismo umbral que 010, no configurable. Una sola constante compartida.
@@ -47,6 +47,12 @@ Progreso: **8 / 13 tareas** (6 verificadas; 2 implementadas, por verificar; 2 si
     (C-03, C-04, C-05).
   - Archivos: `domain/usecase/ClassifyAlertUseCase.kt`,
     `test/.../domain/usecase/ClassifyAlertUseCaseTest.kt`
+  - **Cerrada el 03/12/2026 sin crear `ClassifyAlertUseCase`.** Ya existe `ClassifyReviewDateUseCase` (015, T-003) y `DueThresholds`
+    (3 y 14 días), que consumen el carnet, el inicio, el seguimiento y el panel (`AlertList` vía `dueColors`). Un segundo caso de uso
+    sería «redefinir» la regla, que es justo lo que el criterio prohíbe. Las cinco fronteras (vencida, 3, 4, 14, 15 días) las prueba
+    `ClassifyReviewDateUseCaseTest`; se agregó un barrido de -5 a 19 días contra `DueThresholds.level`.
+  - **Límite:** la prueba comprueba que el caso de uso y la constante coinciden; que cada pantalla *llame* a esa regla se sostiene
+    leyendo el código (`grep dueColors|DueThresholds`), no con una prueba por pantalla.
 
 - [x] **T-004** — Casos de uso del panel y del filtro por día
   - Depende de: T-002, T-003
