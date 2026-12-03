@@ -330,6 +330,8 @@ jobs:
             tests: 'mx.petmate.app.domain.usecase.RecoverAccessUseCaseTest'
           - feature: pantalla-recuperacion
             tests: 'mx.petmate.app.ui.auth.RecoveryViewModelTest'
+          - feature: push-por-sesion
+            tests: 'mx.petmate.app.data.push.SessionPushObserverTest'
           - feature: politica-sincronizacion
             tests: 'mx.petmate.app.domain.sync.SyncPolicyTest'
           - feature: cola-offline

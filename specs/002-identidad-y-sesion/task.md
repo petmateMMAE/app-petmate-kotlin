@@ -284,7 +284,7 @@ tareas de esta unidad.
 
 ## Fase F6 — Integración
 
-- [ ] **T-017** — Registro de push por transición de sesión
+- [x] **T-017** — Registro de push por transición de sesión
   - Depende de: T-007, 001/T-039 · Bloqueada por: **Q-08 de 001**
   - Aceptación: al pasar a autenticado se registra el token de push; al pasar a
     sin sesión se borra; la operación es idempotente y no depende de que la
@@ -293,6 +293,7 @@ tareas de esta unidad.
   - Archivos: `data/push/SessionPushObserver.kt`, `di/PushModule.kt`,
     `test/.../data/push/SessionPushObserverTest.kt`
   - Nota: 001/T-039 aún no está implementada; esta tarea no se ejecuta antes.
+  - 03/12/2026: `SessionPushObserver` registra al autenticar y borra el token al perder la sesión, con `SessionPushObserverTest`.
 
 - [ ] **T-018** — Cierre de la unidad
   - Depende de: T-010, T-016, T-017
