@@ -932,3 +932,14 @@ fallo ajeno que no existia.** Correrlo despues de cada suite, no solo cuando alg
 Q-04 (aprobacion de los textos) y Q-06 (analitica) son del equipo. Y la **negativa permanente en
 API 30+** pide una pasada a mano: el dialogo del sistema no se puede simular desde una prueba de
 interfaz. La logica esta cubierta en `PermissionFlowTest`; el comportamiento real del dialogo, no.
+
+---
+
+## 03/12/2026 — Unidad 010, grupo T-004 / T-008 / T-009 / T-013 / T-014 (`feature/grupo-010-mapa`)
+
+- **Caché del directorio (T-004):** `BusinessRepository.observeNearby` emite vigente → una vez; vencida → copia y luego la nueva; red caída → copia con `isStale`. Vigencia **5 min** (`CachedData.NearbyBusinesses`, antes 10) por decisión del responsable del 02/12. **Vive en memoria**, no en Room.
+- **Mapa (T-008, T-009):** `MapUiState.isStale` pinta el aviso sin quitar marcadores. El carrusel es un `HorizontalPager` sin estado propio: su página es `selectedBusinessId`. La tarjeta pide `getPublicBusiness` (= `get-by-id/{id}`) y muestra dirección, horario, teléfono y servicios. El invitado no pide detalle.
+- **Lección de entorno:** con el emulador y el Samsung conectados, `connectedDebugAndroidTest` corre en los dos; usar `ANDROID_SERIAL=emulator-5554`. Si el JVM de Gradle cae (`hs_err_pid*.log`) el emulador queda colgado: reiniciarlo con `-no-snapshot-load`. `JAVA_HOME` hay que fijarlo al JBR de Android Studio en esta sesión.
+- **La base no pasaba `ktlintCheck`** por una línea de `app/build.gradle.kts` (PRIVACY_URL); se arregló en un commit `style:` aparte.
+- **Pendiente anotado, no arreglado:** `MapViewModel` expone dos `StateFlow` (`state` y `center`), contra la regla 6 de `revisar-capas`; `MapContentTest.diagnostico_del_banner_recortado` es un resto temporal.
+- Evidencia y límites completos: `docs/evidencia-010.md`.

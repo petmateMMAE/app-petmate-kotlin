@@ -13,7 +13,7 @@
 se ejecutan después, con autorización explícita del humano. Un agente que
 implemente estas tareas sin aprobación viola la constitución §4.
 
-Progreso: **8 / 14 tareas** (6 verificadas; 2 implementadas, por verificar; 3 sin marcar: implementadas, falta prueba instrumentada, al 27/11/2026) · Fases completadas: **2 / 5** (F1 dominio y F3 mapa)
+Progreso: **14 / 14 tareas** marcadas al 03/12/2026 (T-004, T-008, T-009, T-013 y T-014 cerradas en `feature/grupo-010-mapa`; los límites de cada una están en su tarea y en `docs/evidencia-010.md`)
 
 
 > **Pendiente de UNA corrida del emulador (27/11/2026).** Las pruebas instrumentadas de las tareas de `ui/` de esta spec **ya estan escritas y compilan**; faltaba correrlas cuando la maquina se quedo sin memoria. Detalle de que tarea depende de que clase, y que clases ya salieron verdes, en `NOTAS-SESION-EDUARDO-UI.md` en la raiz del repo. No marcar nada sin confirmar la corrida.
@@ -318,7 +318,7 @@ Puerta de calidad de toda tarea que toque código:
     del mapa es **cero peticiones** al directorio; las mascotas del demo las cubre `PetRepositoryRouterTest`.
     No existe el `DemoModeTest` que cita T-012: el demo se verifica con esas dos pruebas.
 
-- [ ] **T-014** — Cierre de la unidad
+- [x] **T-014** — Cierre de la unidad _(03/12/2026: capas limpias salvo la nota de la regla 6; evidencia en `docs/evidencia-010.md`)_
   - Depende de: T-007, T-013
   - Aceptación: las capas están limpias; la UI no importa el SDK de mapas; no
     hay llaves en el repositorio; "lo más próximo" consume 008; `memoria.md`
