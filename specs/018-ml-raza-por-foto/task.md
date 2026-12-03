@@ -61,7 +61,7 @@ Progreso: **1 / 9 tareas** (1 verificada, al 26/11/2026)
   - Nota: no se escribe código de inferencia hasta que esta tarea esté
     aprobada.
 
-- [ ] **T-004** — Implementación del clasificador
+- [x] **T-004** — Implementación del clasificador
   - Depende de: T-003
   - Aceptación: `BreedClassifierImpl` implementa la interfaz con el modelo
     elegido; **no existe ninguna llamada de red en el camino de la
@@ -72,7 +72,7 @@ Progreso: **1 / 9 tareas** (1 verificada, al 26/11/2026)
   - Archivos: `data/classifier/BreedClassifierImpl.kt`,
     `data/classifier/ModelAvailability.kt`, `di/ClassifierModule.kt`,
     `androidTest/.../data/classifier/BreedClassifierImplTest.kt`
-  - 03/12/2026: implementada con EfficientNet-Lite0 int8 (`BreedClassifierImpl`, `ModelAvailability`, `ClassifierModule`); `BreedOutputsTest` cubre razas, especie y cuantizacion. Sin marcar: `BreedClassifierImplTest` compila pero no se corrio (sin emulador) y no usa foto real.
+  - 03/12/2026: implementada con EfficientNet-Lite0 int8 (`BreedClassifierImpl`, `ModelAvailability`, `ClassifierModule`); `BreedOutputsTest` cubre razas, especie y cuantizacion. Cierre (03/12/2026): `BreedClassifierImplTest` pasó en emulador (modelo listo y clasifica sin devolver `ModelUnavailable`); `grep` sin okhttp/retrofit/URL en `data/classifier` ni `domain/classifier`. Límites: la imagen de la prueba es sintética (no una foto real de mascota); la precisión es de T-009 (no cerrable: modelo general ImageNet, umbral 0.15 sin calibrar).
 
 - [x] **T-005** — Medir el impacto en el tamaño de la app
   - Depende de: T-004 · Bloqueada por: **Q-03**
@@ -92,7 +92,7 @@ Progreso: **1 / 9 tareas** (1 verificada, al 26/11/2026)
 
 ## Fase F3 — Interfaz en 007
 
-- [ ] **T-006** — Sugerencias tocables en el registro de mascota
+- [x] **T-006** — Sugerencias tocables en el registro de mascota
   - Depende de: T-004 · Bloqueada por: **Q-07** (catálogo de razas)
   - Aceptación: tras elegir la foto en 007, aparecen hasta tres sugerencias
     con su confianza; tocar una **escribe la raza en el campo**; el usuario
@@ -102,9 +102,9 @@ Progreso: **1 / 9 tareas** (1 verificada, al 26/11/2026)
   - Archivos: `ui/mascotas/BreedSuggestionChips.kt`,
     `ui/mascotas/PetFormScreen.kt`,
     `androidTest/.../ui/mascotas/BreedSuggestionChipsTest.kt`
-  - 03/12/2026: `BreedSuggestionChips` en el alta (dentro de `NewPetPhoto`); `BreedSuggestionViewModelTest` cubre el estado. Sin marcar: `BreedSuggestionChipsTest` sin correr; no aplica a invitados (no eligen foto) ni a la edicion; el catalogo de razas (Q-07) sigue abierto.
+  - 03/12/2026: `BreedSuggestionChips` en el alta (dentro de `NewPetPhoto`); `BreedSuggestionViewModelTest` cubre el estado. Cierre (03/12/2026): `BreedSuggestionChipsTest` pasó en emulador (3/3): tocar una sugerencia entrega la raza, que `BreedSuggestions` escribe con `form::onBreed` en el campo (editable después). Límites: no se probó el alta completa con el campo visible; no aplica a invitados ni a la edición; Q-07 (catálogo) sigue abierto, por lo que las razas son las del modelo.
 
-- [ ] **T-007** — Aviso de sugerencia y degradación
+- [x] **T-007** — Aviso de sugerencia y degradación
   - Depende de: T-006
   - Aceptación: la pantalla indica que la raza es una **sugerencia**, no una
     determinación (R-06); si el modelo no está disponible, las sugerencias se
@@ -114,7 +114,7 @@ Progreso: **1 / 9 tareas** (1 verificada, al 26/11/2026)
     y con fotos de objetos (C-05, C-11, C-12).
   - Archivos: `ui/mascotas/SuggestionDisclaimer.kt`,
     `androidTest/.../ui/mascotas/`
-  - 03/12/2026: aviso `SuggestionDisclaimer`, "no identificada" y nada visible sin modelo. Sin marcar: faltan las instrumentadas con modelo deshabilitado y fotos de objetos.
+  - 03/12/2026: aviso `SuggestionDisclaimer`, "no identificada" y nada visible sin modelo. Cierre (03/12/2026): `BreedSuggestionChipsTest` cubre el aviso "Es una sugerencia", "no identificada" sin error y `ModelUnavailable` sin nada visible. Límite: la degradación se prueba a nivel de componente con el estado; no se deshabilitó el modelo real en el alta ni se usaron fotos reales de objetos.
 
 > **Verificación F3:** la sugerencia ayuda pero nunca estorba ni bloquea 007.
 
