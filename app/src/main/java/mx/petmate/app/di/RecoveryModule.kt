@@ -27,6 +27,9 @@ object RecoveryModule {
             // Sin backend real no hay a quien pedirle el enlace: responde igual que el real.
             object : RecoveryRepository {
                 override suspend fun requestReset(email: String): AppResult<Unit> = AppResult.Success(Unit)
+
+                override suspend fun resetPassword(token: String, newPassword: String): AppResult<Unit> =
+                    AppResult.Success(Unit)
             }
         } else {
             RecoveryRepositoryImpl(api, dispatchers)

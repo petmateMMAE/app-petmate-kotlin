@@ -30,6 +30,8 @@ class RecoveryViewModelTest {
             correos += email
             return result
         }
+
+        override suspend fun resetPassword(token: String, newPassword: String): AppResult<Unit> = result
     }
 
     private val repo = RepoFalso()

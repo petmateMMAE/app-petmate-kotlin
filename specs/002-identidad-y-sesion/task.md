@@ -266,9 +266,14 @@ tareas de esta unidad.
     backend: `docs/api/endpoints.md`, pm-089). Mismo aviso («Si el correo está registrado…») exista o no la cuenta: el repositorio
     devuelve `Success` en ambos casos y el estado de la pantalla resulta idéntico (probado). 429 (3 por correo cada 15 min) dice
     «demasiados intentos»; sin red se puede reintentar. Sin cuenta regresiva: el servidor no devuelve el tiempo (Q-03).
-  - **Límite honesto:** **no existe la pantalla de «elegir contraseña nueva»**. El enlace del correo lleva un token (`reset-password`,
-    Q-08) y recibirlo exige un deep link que la app no registra; eso es otra tarea. Además el envío real del correo no está operativo en
-    el backend (`endpoints.md`: «hoy no hay dominio verificado»), así que de punta a punta solo se probó hasta la petición.
+  - **Pantalla de contraseña nueva (03/12/2026):** `ResetPasswordScreen` + `ResetPasswordViewModel` + `ResetPasswordUseCase`
+    («Ya tengo un código», botón en la pantalla de recuperación; `Route.RESET_PASSWORD`). El correo no lleva enlace web (no hay página ni
+    App Links verificables): lleva el **código** (el token de `reset-password`) para pegarlo en la app junto con la contraseña nueva. Valida
+    código obligatorio y las reglas del registro; un 400 del servidor se muestra como «código inválido o vencido»; al terminar vuelve al
+    login. Pruebas: `ResetPasswordViewModelTest` (6) y `RecoveryRepositoryImplTest` (+2) en JVM; `ResetPasswordScreenTest` (4) y
+    `RecoveryScreenTest` (4) en el Samsung SM-S911U. Backend: correo por Azure Communication Services (PR #68 del backend).
+  - **Límite:** el cambio real de contraseña de punta a punta con un correo recibido no se probó (el envío de correo aún no está
+    desplegado); se probó cada pieza y el contrato `reset-password`. Los textos de la recuperación pasaron de «enlace» a «código».
 
 - [x] **T-016** — Guardas de navegación y restauración de sesión
   - Depende de: T-007, T-011, T-014

@@ -40,6 +40,7 @@ object RecoveryTags {
 fun RecoveryScreen(
     onBackClick: () -> Unit,
     modifier: Modifier = Modifier,
+    onHaveCodeClick: (() -> Unit)? = null,
     viewModel: RecoveryViewModel = hiltViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -48,6 +49,7 @@ fun RecoveryScreen(
         onEmailChange = viewModel::onEmailChanged,
         onSubmit = viewModel::onSubmit,
         onBackClick = onBackClick,
+        onHaveCodeClick = onHaveCodeClick,
         modifier = modifier
     )
 }
@@ -58,7 +60,8 @@ internal fun RecoveryContent(
     onEmailChange: (String) -> Unit,
     onSubmit: () -> Unit,
     onBackClick: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    onHaveCodeClick: (() -> Unit)? = null
 ) {
     Column(
         modifier = modifier
@@ -104,6 +107,9 @@ internal fun RecoveryContent(
                 onClick = onSubmit,
                 loading = uiState.isSubmitting
             )
+            if (onHaveCodeClick != null) {
+                AuthLink(text = stringResource(R.string.recovery_have_code), onClick = onHaveCodeClick)
+            }
         }
     }
 }

@@ -7,6 +7,7 @@ object Route {
     const val LOGIN = "login"
     const val REGISTER = "register"
     const val RECOVERY = "recovery"
+    const val RESET_PASSWORD = "reset_password"
     const val MAP = "map"
 
     /** Perfil (pestana Perfil, spec 017). */

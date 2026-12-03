@@ -83,4 +83,28 @@ class RecoveryRepositoryImplTest {
 
         assertEquals(AppError.Server(503), result.error)
     }
+
+    @Test
+    fun `reset-password manda token y contrasena nueva, sin token de sesion`() = runTest(dispatcher) {
+        server.enqueue(respuesta(200, """{"statusCode":200,"message":"ok","data":null}"""))
+
+        val result = repository.resetPassword("TOKEN-ABC", "ClaveNueva2026x")
+
+        assertEquals(AppResult.Success(Unit), result)
+        val request = server.takeRequest()
+        assertEquals("/api/v1/auth/reset-password", request.path)
+        assertEquals("""{"token":"TOKEN-ABC","newPassword":"ClaveNueva2026x"}""", request.body.readUtf8())
+        assertNull(request.getHeader("Authorization"))
+    }
+
+    @Test
+    fun `reset-password con codigo vencido devuelve el 400 del servidor`() = runTest(dispatcher) {
+        server.enqueue(
+            respuesta(400, """{"statusCode":400,"message":"El enlace no es valido o ya vencio.","data":null}""")
+        )
+
+        val result = repository.resetPassword("VIEJO", "ClaveNueva2026x")
+
+        assertEquals(400, ((result as AppResult.Failure).error as AppError.Server).code)
+    }
 }

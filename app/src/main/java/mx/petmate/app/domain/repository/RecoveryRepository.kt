@@ -11,4 +11,7 @@ interface RecoveryRepository {
      * por correo en 15 minutos.
      */
     suspend fun requestReset(email: String): AppResult<Unit>
+
+    /** Cambia la contrasena con el codigo del correo. Falla con 400 si el codigo es invalido o ya vencio. */
+    suspend fun resetPassword(token: String, newPassword: String): AppResult<Unit>
 }

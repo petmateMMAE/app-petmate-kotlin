@@ -327,6 +327,8 @@ jobs:
             tests: 'mx.petmate.app.data.business.BusinessCacheTest'
           - feature: recuperacion-de-acceso-pantalla
             tests: 'mx.petmate.app.ui.auth.RecoveryViewModelTest'
+          - feature: recuperacion-codigo-del-correo
+            tests: 'mx.petmate.app.ui.auth.ResetPasswordViewModelTest'
           - feature: recuperacion-de-acceso-backend
             tests: 'mx.petmate.app.data.repository.RecoveryRepositoryImplTest'
           - feature: sin-endpoint-de-resumen-del-panel

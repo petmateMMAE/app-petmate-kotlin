@@ -9,6 +9,7 @@ import mx.petmate.app.data.remote.dto.LogoutRequestDto
 import mx.petmate.app.data.remote.dto.ProfileDto
 import mx.petmate.app.data.remote.dto.RefreshRequestDto
 import mx.petmate.app.data.remote.dto.RegisterRequestDto
+import mx.petmate.app.data.remote.dto.ResetPasswordRequestDto
 import mx.petmate.app.data.remote.dto.UpdateProfileRequestDto
 import retrofit2.http.Body
 import retrofit2.http.GET
@@ -34,6 +35,10 @@ interface AuthApiService {
     /** 200 siempre igual exista o no el correo; 400 formato; 429 (3 por correo cada 15 min); 503. */
     @POST("auth/forgot-password")
     suspend fun forgotPassword(@Body body: ForgotPasswordRequestDto): ApiResponse<JsonElement>
+
+    /** 200 cambia la contrasena; 400 token invalido o vencido, o contrasena corta; 429; 503. */
+    @POST("auth/reset-password")
+    suspend fun resetPassword(@Body body: ResetPasswordRequestDto): ApiResponse<JsonElement>
 
     /** 200 con tokens nuevos (rotacion); 401 si el token ya no sirve. */
     @POST("auth/refresh")

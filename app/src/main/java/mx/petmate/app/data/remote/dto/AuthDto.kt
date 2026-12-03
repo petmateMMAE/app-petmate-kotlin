@@ -17,6 +17,10 @@ data class LoginRequestDto(val email: String, val password: String)
 @Serializable
 data class ForgotPasswordRequestDto(val email: String)
 
+/** `POST auth/reset-password`: token del correo y contrasena nueva (nombres del contrato: `token`, `newPassword`). */
+@Serializable
+data class ResetPasswordRequestDto(val token: String, val newPassword: String)
+
 /** Desde el primer hito del backend (pm-085) el nombre es obligatorio en el registro (1 a 80 caracteres). */
 @Serializable
 data class RegisterRequestDto(val displayName: String, val email: String, val password: String)
