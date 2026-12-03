@@ -7,11 +7,13 @@ import kotlinx.coroutines.test.runTest
 import mx.petmate.app.core.result.AppError
 import mx.petmate.app.core.result.AppResult
 import mx.petmate.app.domain.model.BusinessKind
+import mx.petmate.app.domain.model.BusinessService
 import mx.petmate.app.domain.model.SessionState
 import mx.petmate.app.util.AuthRepositoryFalso
 import mx.petmate.app.util.BusinessRepositoryFalso
 import mx.petmate.app.util.MainDispatcherRule
 import mx.petmate.app.util.negocioCercanoFalso
+import mx.petmate.app.util.perfilPublicoFalso
 import mx.petmate.app.util.usuarioFalso
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -148,6 +150,84 @@ class MapViewModelTest {
         advanceUntilIdle()
 
         assertFalse(vm.state.value.isStale)
+    }
+
+    // ---- T-009: la tarjeta pide get-by-id/{id} al abrirse ----
+
+    private fun conDirectorio(): MapViewModel {
+        businesses.cercanos = AppResult.Success(listOf(conNegocio(id = "b-1"), conNegocio(id = "b-2")))
+        businesses.perfilPublico = AppResult.Success(
+            perfilPublicoFalso(
+                id = "b-2",
+                services = listOf(BusinessService("s-1", "Vacunacion", null, 150.0))
+            )
+        )
+        return conSesion()
+    }
+
+    @Test
+    fun `abrir la tarjeta pide el detalle de ese negocio y trae direccion horario telefono y servicios`() =
+        runTest(mainDispatcher.dispatcher) {
+            val vm = conDirectorio()
+            advanceUntilIdle()
+            assertFalse(
+                "El directorio solo trae lo basico: el detalle se pide al abrir",
+                businesses.seLlamo("getPublicBusiness")
+            )
+
+            vm.onBusinessClick("b-2")
+            advanceUntilIdle()
+
+            assertEquals("b-2", businesses.ultimoIdDePerfil)
+            val detalle = vm.state.value.details.getValue("b-2") as BusinessDetailState.Loaded
+            assertEquals("Calle 1 num 2", detalle.address)
+            assertEquals("7711234567", detalle.phone)
+            assertEquals(7, detalle.schedule.size)
+            assertEquals(ScheduleLine(0, "09:00–18:00"), detalle.schedule.first())
+            assertEquals(listOf("Vacunacion"), detalle.services)
+        }
+
+    @Test
+    fun `un detalle ya cargado no se vuelve a pedir al regresar a la tarjeta`() = runTest(mainDispatcher.dispatcher) {
+        val vm = conDirectorio()
+        advanceUntilIdle()
+
+        vm.onBusinessClick("b-2")
+        advanceUntilIdle()
+        vm.onBusinessClick("b-1")
+        vm.onBusinessClick("b-2")
+        advanceUntilIdle()
+
+        assertEquals(2, businesses.vecesQueSeLlamo("getPublicBusiness"))
+        assertEquals("b-2", vm.state.value.selectedBusinessId)
+    }
+
+    @Test
+    fun `si el detalle falla la tarjeta lo dice y tocar de nuevo reintenta`() = runTest(mainDispatcher.dispatcher) {
+        val vm = conDirectorio()
+        businesses.perfilPublico = AppResult.Failure(AppError.Network)
+        advanceUntilIdle()
+
+        vm.onBusinessClick("b-2")
+        advanceUntilIdle()
+        assertEquals(BusinessDetailState.Failed, vm.state.value.details["b-2"])
+
+        businesses.perfilPublico = AppResult.Success(perfilPublicoFalso(id = "b-2"))
+        vm.onBusinessClick("b-2")
+        advanceUntilIdle()
+        assertTrue(vm.state.value.details["b-2"] is BusinessDetailState.Loaded)
+    }
+
+    @Test
+    fun `un invitado abre la tarjeta de ejemplo sin pedir ningun detalle`() = runTest(mainDispatcher.dispatcher) {
+        auth.emitir(SessionState.Guest)
+        val vm = MapViewModel(businesses, auth)
+        advanceUntilIdle()
+
+        vm.onBusinessClick(vm.state.value.businesses.first().id)
+        advanceUntilIdle()
+
+        assertFalse(businesses.seLlamo("getPublicBusiness"))
     }
 
     @Test

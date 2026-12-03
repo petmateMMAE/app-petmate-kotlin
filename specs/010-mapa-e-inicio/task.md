@@ -193,7 +193,7 @@ Puerta de calidad de toda tarea que toque código:
     aparte, en `BusinessRepositoryImplTest` (T-004). Prioridad de banners: error > tarjeta >
     vacío > desactualizado > sin ubicación; solo se ve uno a la vez.
 
-- [ ] **T-009** — Carrusel y tarjeta resumida del negocio _(implementada, falta prueba instrumentada)_
+- [x] **T-009** — Carrusel y tarjeta resumida del negocio _(verificada 03/12/2026: `MapCarouselTest` 7/7 y `MapContentTest` 23/23 en emulador; 4 pruebas JVM del detalle en `MapViewModelTest`)_
   - Depende de: T-008 · Bloqueada por: **Q-04**
   - Aceptación: tocar un marcador abre la tarjeta resumida; el carrusel y el
     mapa comparten una sola selección y se sincronizan en ambos sentidos; la
@@ -211,6 +211,20 @@ Puerta de calidad de toda tarea que toque código:
     mapa y tarjeta coinciden, no que mover uno mueva el otro. Decidir con el
     equipo si el criterio baja a «hoja inferior» o si hay que escribir el
     carrusel; hasta entonces no se marca.
+  - **Cerrada el 03/12/2026** con las decisiones del responsable (02/12): el carrusel sí se hace y la
+    tarjeta pide el detalle. `HorizontalPager` (`MapScreenTags.CAROUSEL`), una página por negocio
+    visible, **sin estado propio**: su página es `selectedBusinessId` (`MapUiState.select`). Tocar un
+    marcador desliza el carrusel; deslizar llama a `onBusinessClick` y el marcador se resalta
+    (`FakeMapView` expone `selected` en semántica). Al abrir una tarjeta el `ViewModel` pide
+    `getPublicBusiness` (= `GET businesses/get-by-id/{id}`) y la tarjeta muestra dirección, horario
+    por día, teléfono y servicios, con estados de carga y de fallo (tocar «Reintentar» vuelve a pedir).
+  - **Límites honestos:** (1) la prueba de sincronía usa un estado que cambia con `MapUiState.select`,
+    la misma función del `ViewModel`, no el `ViewModel` real con Hilt; el `ViewModel` se prueba aparte
+    en JVM. (2) Deslizar **no recentra** el mapa: resalta el marcador, y si está fuera de pantalla no
+    se mueve la cámara. (3) El invitado/demo no pide detalle (los ids de ejemplo no existen en el
+    backend), así que su tarjeta no trae dirección. (4) `get-nearby` ya llamaba a `get-by-id` por
+    cada negocio para sacar coordenadas; el detalle repite esa llamada para el abierto (el servidor
+    la cachea 5 min). Unificarlas queda fuera de esta tarea.
 
 - [x] **T-010** — Tarjeta "lo más próximo" y navegación al carnet _(verificada 27/11/2026: 13 pruebas JVM de la elección del evento y 13 de interfaz y navegación en emulador)_
   - Depende de: T-002, T-008, 008/T-007

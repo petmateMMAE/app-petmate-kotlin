@@ -12,14 +12,19 @@ import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -29,6 +34,8 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -40,6 +47,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -85,6 +93,12 @@ object MapScreenTags {
     const val NO_LOCATION = "map_state_no_location"
     const val STALE = "map_state_stale"
     const val BUSINESS_SHEET = "map_business_sheet"
+
+    /** El carrusel horizontal de negocios (T-009): una página por negocio visible. */
+    const val CAROUSEL = "map_carousel"
+
+    /** Dirección, horario, teléfono y servicios que llegan de `get-by-id` (T-009). */
+    const val BUSINESS_DETAIL = "map_business_detail"
 
     /** Filtro de un tipo de negocio. */
     fun filter(type: BusinessType) = "map_filter_${type.name}"
@@ -228,14 +242,16 @@ internal fun MapContent(
                         action = stringResource(R.string.action_retry),
                         onActionClick = onRetryClick
                     )
-                    selected != null -> BusinessSheet(
-                        modifier = Modifier.testTag(MapScreenTags.BUSINESS_SHEET),
-                        business = selected,
+                    selected != null -> BusinessCarousel(
+                        businesses = uiState.visibleBusinesses,
+                        selectedId = selected.id,
+                        details = uiState.details,
+                        onSelect = onBusinessClick,
                         onDismiss = onDismissBusiness,
-                        onCallClick = { onCallClick(selected) },
-                        onWhatsAppClick = { onWhatsAppClick(selected) },
-                        onDirectionsClick = { onDirectionsClick(selected) },
-                        onDetailsClick = { onBusinessDetailsClick(selected.id) }
+                        onCallClick = onCallClick,
+                        onWhatsAppClick = onWhatsAppClick,
+                        onDirectionsClick = onDirectionsClick,
+                        onDetailsClick = onBusinessDetailsClick
                     )
                     uiState.isEmpty -> MessageBanner(
                         modifier = Modifier.testTag(MapScreenTags.EMPTY),
@@ -511,10 +527,131 @@ private fun MessageBanner(
     }
 }
 
+/**
+ * Carrusel horizontal de los negocios visibles (spec 010, T-009, R-05).
+ *
+ * No guarda selección: la página actual **es** [selectedId]. Tocar un marcador cambia el id y el
+ * carrusel se desliza hasta su página; deslizar hasta otra página avisa por [onSelect] y el marcador
+ * se resalta. Los dos sentidos pasan por el mismo id, así que no pueden desincronizarse (G-06).
+ */
+@Composable
+private fun BusinessCarousel(
+    businesses: List<MapBusiness>,
+    selectedId: String,
+    details: Map<String, BusinessDetailState>,
+    onSelect: (String) -> Unit,
+    onDismiss: () -> Unit,
+    onCallClick: (MapBusiness) -> Unit,
+    onWhatsAppClick: (MapBusiness) -> Unit,
+    onDirectionsClick: (MapBusiness) -> Unit,
+    onDetailsClick: (String) -> Unit
+) {
+    val selectedIndex = businesses.indexOfFirst { it.id == selectedId }.coerceAtLeast(0)
+    val pager = rememberPagerState(initialPage = selectedIndex) { businesses.size }
+    val currentSelectedId by rememberUpdatedState(selectedId)
+    val currentBusinesses by rememberUpdatedState(businesses)
+
+    // Selección -> carrusel: se tocó un marcador.
+    LaunchedEffect(selectedIndex) {
+        if (pager.currentPage != selectedIndex) pager.animateScrollToPage(selectedIndex)
+    }
+    // Carrusel -> selección: se deslizó hasta otra página.
+    LaunchedEffect(pager) {
+        snapshotFlow { pager.settledPage }.collect { page ->
+            currentBusinesses.getOrNull(page)?.takeIf { it.id != currentSelectedId }?.let { onSelect(it.id) }
+        }
+    }
+
+    HorizontalPager(
+        state = pager,
+        pageSpacing = 8.dp,
+        verticalAlignment = Alignment.Bottom,
+        modifier = Modifier.testTag(MapScreenTags.CAROUSEL)
+    ) { page ->
+        val business = businesses[page]
+        BusinessSheet(
+            modifier = Modifier.testTag(MapScreenTags.BUSINESS_SHEET),
+            business = business,
+            detail = details[business.id],
+            onRetryDetail = { onSelect(business.id) },
+            onDismiss = onDismiss,
+            onCallClick = { onCallClick(business) },
+            onWhatsAppClick = { onWhatsAppClick(business) },
+            onDirectionsClick = { onDirectionsClick(business) },
+            onDetailsClick = { onDetailsClick(business.id) }
+        )
+    }
+}
+
+/** Dirección, horario completo, teléfono y servicios del negocio (T-009), con su carga y su fallo. */
+@Composable
+private fun BusinessDetailBlock(detail: BusinessDetailState?, onRetry: () -> Unit, modifier: Modifier = Modifier) {
+    val extra = MaterialTheme.petMateColors
+    val style = MaterialTheme.typography.bodySmall
+    val days = stringArrayResource(R.array.map_week_days)
+    when (detail) {
+        null -> Unit
+        BusinessDetailState.Loading -> Text(
+            text = stringResource(R.string.map_detail_loading),
+            style = style,
+            color = extra.ink2,
+            modifier = modifier.testTag(MapScreenTags.BUSINESS_DETAIL)
+        )
+        BusinessDetailState.Failed -> Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            modifier = modifier.testTag(MapScreenTags.BUSINESS_DETAIL)
+        ) {
+            Text(
+                text = stringResource(R.string.map_detail_failed),
+                style = style,
+                color = extra.ink2,
+                modifier = Modifier.weight(1f)
+            )
+            PetMateSmallButton(text = stringResource(R.string.action_retry), onClick = onRetry)
+        }
+        is BusinessDetailState.Loaded -> Column(
+            verticalArrangement = Arrangement.spacedBy(2.dp),
+            modifier = modifier
+                .testTag(MapScreenTags.BUSINESS_DETAIL)
+                .heightIn(max = DETAIL_MAX_HEIGHT)
+                .verticalScroll(rememberScrollState())
+        ) {
+            Text(stringResource(R.string.map_detail_address, detail.address), style = style, color = extra.ink2)
+            detail.phone?.let {
+                Text(stringResource(R.string.map_detail_phone, it), style = style, color = extra.ink2)
+            }
+            Text(
+                text = stringResource(R.string.map_detail_schedule),
+                style = style.copy(fontWeight = FontWeight.Bold),
+                color = MaterialTheme.colorScheme.onSurface
+            )
+            detail.schedule.forEach {
+                Text(
+                    text = stringResource(R.string.map_detail_line, days[it.dayIndex], it.hours),
+                    style = style,
+                    color = extra.ink2
+                )
+            }
+            if (detail.services.isNotEmpty()) {
+                Text(
+                    text = stringResource(R.string.map_detail_services, detail.services.joinToString(", ")),
+                    style = style,
+                    color = extra.ink2
+                )
+            }
+        }
+    }
+}
+
+private val DETAIL_MAX_HEIGHT = 140.dp
+
 /** Tarjeta del negocio elegido (.biz-sheet de la maqueta). */
 @Composable
 private fun BusinessSheet(
     business: MapBusiness,
+    detail: BusinessDetailState?,
+    onRetryDetail: () -> Unit,
     onDismiss: () -> Unit,
     onCallClick: () -> Unit,
     onWhatsAppClick: () -> Unit,
@@ -576,49 +713,14 @@ private fun BusinessSheet(
                 }
             }
 
-            Row(
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(top = 12.dp)
-            ) {
-                SheetAction(
-                    text = stringResource(R.string.map_action_call),
-                    icon = R.drawable.ic_pm_phone,
-                    container = extra.okSoft,
-                    content = extra.ok,
-                    onClick = onCallClick,
-                    modifier = Modifier.weight(1f)
-                )
-                if (business.hasWhatsApp) {
-                    SheetAction(
-                        text = stringResource(R.string.map_action_whatsapp),
-                        icon = R.drawable.ic_pm_chat,
-                        container = extra.whatsApp,
-                        content = extra.whatsAppInk,
-                        onClick = onWhatsAppClick,
-                        modifier = Modifier.weight(1f)
-                    )
-                } else {
-                    SheetAction(
-                        text = stringResource(R.string.map_action_no_whatsapp),
-                        icon = R.drawable.ic_pm_chat,
-                        container = extra.surface2,
-                        content = extra.ink3,
-                        onClick = {},
-                        enabled = false,
-                        modifier = Modifier.weight(1f)
-                    )
-                }
-                SheetAction(
-                    text = stringResource(R.string.map_action_directions),
-                    icon = R.drawable.ic_pm_navigation,
-                    container = extra.brandSoft,
-                    content = extra.brandText,
-                    onClick = onDirectionsClick,
-                    modifier = Modifier.weight(1f)
-                )
-            }
+            BusinessDetailBlock(detail = detail, onRetry = onRetryDetail, modifier = Modifier.padding(top = 10.dp))
+
+            SheetActions(
+                business = business,
+                onCallClick = onCallClick,
+                onWhatsAppClick = onWhatsAppClick,
+                onDirectionsClick = onDirectionsClick
+            )
 
             Spacer(Modifier.height(6.dp))
             PetMateButton(
@@ -629,24 +731,27 @@ private fun BusinessSheet(
             )
         }
 
-        // La "x" se dibuja de 32 dp, pero su area tactil es de 48 dp.
-        IconButton(
-            onClick = onDismiss,
-            modifier = Modifier.align(Alignment.TopEnd)
+        SheetCloseButton(onDismiss = onDismiss, modifier = Modifier.align(Alignment.TopEnd))
+    }
+}
+
+/** La "x" se dibuja de 32 dp, pero su area tactil es de 48 dp. */
+@Composable
+private fun SheetCloseButton(onDismiss: () -> Unit, modifier: Modifier = Modifier) {
+    val extra = MaterialTheme.petMateColors
+    IconButton(onClick = onDismiss, modifier = modifier) {
+        Box(
+            contentAlignment = Alignment.Center,
+            modifier = Modifier
+                .size(32.dp)
+                .background(extra.surface2, RoundedCornerShape(10.dp))
         ) {
-            Box(
-                contentAlignment = Alignment.Center,
-                modifier = Modifier
-                    .size(32.dp)
-                    .background(extra.surface2, RoundedCornerShape(10.dp))
-            ) {
-                Icon(
-                    painter = painterResource(R.drawable.ic_pm_close),
-                    contentDescription = stringResource(R.string.action_close),
-                    tint = extra.ink2,
-                    modifier = Modifier.size(18.dp)
-                )
-            }
+            Icon(
+                painter = painterResource(R.drawable.ic_pm_close),
+                contentDescription = stringResource(R.string.action_close),
+                tint = extra.ink2,
+                modifier = Modifier.size(18.dp)
+            )
         }
     }
 }
@@ -704,6 +809,60 @@ private fun OpenStatus(business: MapBusiness) {
         },
         style = MaterialTheme.typography.bodySmall
     )
+}
+
+/** Llamar, WhatsApp y cómo llegar de la tarjeta; sin WhatsApp el botón queda apagado. */
+@Composable
+private fun SheetActions(
+    business: MapBusiness,
+    onCallClick: () -> Unit,
+    onWhatsAppClick: () -> Unit,
+    onDirectionsClick: () -> Unit
+) {
+    val extra = MaterialTheme.petMateColors
+    Row(
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(top = 12.dp)
+    ) {
+        SheetAction(
+            text = stringResource(R.string.map_action_call),
+            icon = R.drawable.ic_pm_phone,
+            container = extra.okSoft,
+            content = extra.ok,
+            onClick = onCallClick,
+            modifier = Modifier.weight(1f)
+        )
+        if (business.hasWhatsApp) {
+            SheetAction(
+                text = stringResource(R.string.map_action_whatsapp),
+                icon = R.drawable.ic_pm_chat,
+                container = extra.whatsApp,
+                content = extra.whatsAppInk,
+                onClick = onWhatsAppClick,
+                modifier = Modifier.weight(1f)
+            )
+        } else {
+            SheetAction(
+                text = stringResource(R.string.map_action_no_whatsapp),
+                icon = R.drawable.ic_pm_chat,
+                container = extra.surface2,
+                content = extra.ink3,
+                onClick = {},
+                enabled = false,
+                modifier = Modifier.weight(1f)
+            )
+        }
+        SheetAction(
+            text = stringResource(R.string.map_action_directions),
+            icon = R.drawable.ic_pm_navigation,
+            container = extra.brandSoft,
+            content = extra.brandText,
+            onClick = onDirectionsClick,
+            modifier = Modifier.weight(1f)
+        )
+    }
 }
 
 /** Boton de accion de la tarjeta: icono arriba y texto abajo, 56 dp de alto. */

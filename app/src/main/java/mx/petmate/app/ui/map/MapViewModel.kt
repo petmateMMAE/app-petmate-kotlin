@@ -17,6 +17,8 @@ import mx.petmate.app.core.result.AppResult
 import mx.petmate.app.core.ui.UiText
 import mx.petmate.app.domain.model.BusinessKind
 import mx.petmate.app.domain.model.NearbyBusiness
+import mx.petmate.app.domain.model.PublicBusiness
+import mx.petmate.app.domain.model.SCHEDULE_DAYS
 import mx.petmate.app.domain.model.SessionState
 import mx.petmate.app.domain.repository.AuthRepository
 import mx.petmate.app.domain.repository.BusinessRepository
@@ -85,11 +87,35 @@ class MapViewModel @Inject constructor(private val businesses: BusinessRepositor
         it.copy(visibleTypes = types, selectedBusinessId = null)
     }
 
-    fun onBusinessClick(id: String) = _state.update { it.copy(selectedBusinessId = id, isHelpVisible = false) }
+    /**
+     * Elige un negocio, venga del marcador o del carrusel (T-009), y pide su detalle si aun no lo tiene.
+     * Tocar de nuevo uno cuyo detalle fallo es el reintento.
+     */
+    fun onBusinessClick(id: String) {
+        _state.update { it.select(id) }
+        loadDetail(id)
+    }
 
     fun onDismissBusiness() = _state.update { it.copy(selectedBusinessId = null) }
 
     fun onHelpClick() = _state.update { it.copy(isHelpVisible = !it.isHelpVisible) }
+
+    private fun loadDetail(id: String) {
+        // Un invitado ve negocios de ejemplo que el backend no conoce: pedirlos seria un 404 seguro.
+        if (isGuest ||
+            _state.value.details[id].let { it is BusinessDetailState.Loaded || it == BusinessDetailState.Loading }
+        ) {
+            return
+        }
+        _state.update { it.copy(details = it.details + (id to BusinessDetailState.Loading)) }
+        viewModelScope.launch {
+            val detail = when (val result = businesses.getPublicBusiness(id)) {
+                is AppResult.Success -> result.data.toDetail()
+                is AppResult.Failure -> BusinessDetailState.Failed
+            }
+            _state.update { it.copy(details = it.details + (id to detail)) }
+        }
+    }
 
     private fun load() {
         if (isGuest) return
@@ -136,6 +162,17 @@ internal fun BusinessType.defaultPhoto(): Int = when (this) {
 
 internal fun formatDistance(meters: Double): String =
     if (meters < 1000) "${(meters / 10).toInt() * 10} m" else String.format(Locale.US, "%.1f km", meters / 1000)
+
+private fun PublicBusiness.toDetail() = BusinessDetailState.Loaded(
+    address = address,
+    phone = phone,
+    schedule = SCHEDULE_DAYS.mapIndexedNotNull { index, day ->
+        schedule[day].orEmpty().takeIf { it.isNotEmpty() }?.let { ranges ->
+            ScheduleLine(index, ranges.joinToString(", ") { "${it.open}–${it.close}" })
+        }
+    },
+    services = services.map { it.name }
+)
 
 private fun NearbyBusiness.toMapBusiness(): MapBusiness? {
     val lat = latitude ?: return null
