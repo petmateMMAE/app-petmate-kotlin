@@ -187,7 +187,8 @@ Progreso: **8 / 13 tareas** (6 verificadas; 2 implementadas, por verificar; 2 si
 
 ## Fase F6 — Cierre
 
-- [ ] **T-013** — Integración y cierre de la unidad
+- [x] **T-013** — Integración y cierre de la unidad
+  - Cierre (03/12/2026): se escribió el aviso (`DashboardFreshnessViewModel` + `StaleNotice` en el panel). Pruebas: `DashboardFreshnessViewModelTest` (JVM), `StaleNoticeTest` (emulador 2/2), repositorio sin red/servidor colgado y `ModeNavigationHiltTest` (botón al escáner). Límites: el aviso no se probó de punta a punta dentro del `NavHost`; C-12 en tiempo virtual; el panel sigue pintando `MyBusinessViewModel` y no los bloques de alertas del dashboard.
   - 03/12/2026, **reabierta**: hay pruebas de repositorio (sin red, servidor colgado) y del botón al escáner (`ModeNavigationHiltTest`), pero `BusinessPanelScreen` no usa `GetDashboardUseCase` ni muestra el aviso de datos desactualizados: falta código, no solo pruebas. Ver `docs/evidencia-012.md`.
   - Depende de: T-012
   - Aceptación: el panel abre sin conexión con los últimos datos y avisa que

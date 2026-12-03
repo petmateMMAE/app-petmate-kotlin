@@ -208,7 +208,8 @@ Progreso: **3 / 13 tareas** (3 verificadas, al 27/11/2026)
   - Archivos: `ui/chat/UnreadBadge.kt`, `ui/chat/ChatDisclaimer.kt`,
     `androidTest/.../ui/chat/`
 
-- [ ] **T-013** — Cierre al dar de alta y cierre de la unidad
+- [x] **T-013** — Cierre al dar de alta y cierre de la unidad
+  - Cierre (03/12/2026): chat cerrado de solo lectura con historial (`ChatScreenTest`); aislamiento por cuenta (`MessageDaoTest`: dos cuentas no se ven); revisión de seguridad sin críticos ni altos. Límites: el contenido NO se borra de Room al cerrar sesión (queda filtrado por `ownerId`, ver `docs/revision-seguridad-016-017-019.md`); el rechazo de escrituras tras el alta es del backend y no se probó aquí; no hay prueba de cambio de sesión del chat en sí.
   - Depende de: T-012
   - Aceptación: al pasar el seguimiento a Dado de alta, el chat queda de solo
     lectura y conserva el historial; el backend también rechaza escrituras

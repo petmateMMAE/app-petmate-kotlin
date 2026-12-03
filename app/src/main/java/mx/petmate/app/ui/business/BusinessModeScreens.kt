@@ -77,6 +77,25 @@ import mx.petmate.app.ui.theme.petMateColors
 
 // ---------- Panel ----------
 
+/** Aviso discreto de que el panel viene del telefono y el ultimo refresco fallo (spec 012, T-013, C-11). */
+@Composable
+internal fun StaleNotice(stale: Boolean) {
+    if (!stale) return
+    val extra = MaterialTheme.petMateColors
+    TipBox(
+        stringResource(R.string.dashboard_stale),
+        icon = R.drawable.ic_pm_info,
+        soft = extra.sunSoft,
+        ink = extra.sunInk,
+        modifier = Modifier.testTag(DashboardTags.STALE)
+    )
+    VSpace(12.dp)
+}
+
+object DashboardTags {
+    const val STALE = "dashboard_stale"
+}
+
 @Composable
 fun BusinessPanelScreen(
     viewModel: MyBusinessViewModel,
@@ -85,7 +104,8 @@ fun BusinessPanelScreen(
     onScanClick: () -> Unit,
     onAttendedClick: () -> Unit,
     bottomBar: @Composable () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    stale: Boolean = false
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     LaunchedEffect(Unit) { viewModel.reload() }
@@ -105,6 +125,7 @@ fun BusinessPanelScreen(
             )
             Column(modifier = Modifier.padding(horizontal = 18.dp)) {
                 VSpace(16.dp)
+                StaleNotice(stale)
                 if (b == null) {
                     TipBox(
                         "Este teléfono aún no tiene los datos de tu negocio. Toca «Mi negocio» y guárdalos para verlos aquí.",

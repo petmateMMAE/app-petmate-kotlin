@@ -124,6 +124,7 @@
     <string name="map_empty_title">No encontramos negocios aquí.</string>
     <string name="map_empty_body">Prueba con otros filtros o busca con otro nombre.</string>
     <string name="map_error">No pudimos cargar los negocios.</string>
+    <string name="dashboard_stale">Sin conexión: puede estar desactualizado. Mostramos lo último que guardamos.</string>
     <string name="map_stale_title">Puede estar desactualizado.</string>
     <string name="map_stale_body">Sin conexión: mostramos los negocios de tu última consulta.</string>
     <string name="map_open_now">Abierto ahora</string>
@@ -226,7 +227,9 @@
     <string name="legal_data_title">Qué datos guardamos</string>
     <string name="legal_data_body">Tu nombre, correo y teléfono; los datos de tus mascotas (nombre, especie, raza, edad, peso y fotos) y su información médica: vacunas, alergias, desparasitaciones, historial y recetas. Si tienes negocio, también su dirección, teléfono y horario.</string>
     <string name="legal_card_title">Quién ve el carnet</string>
-    <string name="legal_card_body">Solo tú. Cuando un negocio escanea el QR, puede verlo por 30 minutos. Las veterinarias ven todo; las tiendas y estéticas solo ven datos básicos y alergias.</string>
+    <string name="legal_card_body">Solo tú, salvo lo que decidas compartir. Cuando un negocio escanea el QR, puede verlo por 30 minutos. Las veterinarias ven todo; las tiendas y estéticas solo ven datos básicos y alergias.</string>
+    <string name="legal_ai_title">Asistente de IA</string>
+    <string name="legal_ai_body">Es opcional y solo funciona si lo aceptas. Al preguntar enviamos a un proveedor de inteligencia artificial, a través de nuestro servidor, la ficha de la mascota, su carnet, tu pregunta y la conversación reciente; nunca tu cuenta, el QR ni fotos. No se usa para entrenar modelos y puede retenerse unos días para revisar abusos. Puede equivocarse y no sustituye a un veterinario. Puedes retirar el consentimiento en Ajustes cuando quieras.</string>
     <string name="legal_location_title">Tu ubicación</string>
     <string name="legal_location_body">La usamos solo para mostrarte negocios cerca. No la guardamos.</string>
     <string name="legal_delete_title">Borrar tu cuenta</string>

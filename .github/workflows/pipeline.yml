@@ -327,6 +327,8 @@ jobs:
             tests: 'mx.petmate.app.data.business.BusinessCacheTest'
           - feature: recuperacion-de-acceso-pantalla
             tests: 'mx.petmate.app.ui.auth.RecoveryViewModelTest'
+          - feature: panel-aviso-desactualizado
+            tests: 'mx.petmate.app.ui.business.DashboardFreshnessViewModelTest'
           - feature: matriz-notificaciones
             tests: 'mx.petmate.app.data.push.PushMatrixTest'
           - feature: restaurar-sesion

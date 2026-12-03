@@ -149,7 +149,8 @@ Progreso: **3 / 10 tareas** (3 verificadas, al 27/11/2026)
 
 ## Fase F5 — Verificación y cierre
 
-- [ ] **T-010** — Auditoría de privacidad y cierre
+- [x] **T-010** — Auditoría de privacidad y cierre
+  - Cierre (03/12/2026): `docs/evidencia-019.md` y `docs/revision-seguridad-016-017-019.md` (0 críticos, 0 altos); aviso con IA agregado; revisión legal dada por hecha por el responsable. Límites: el tráfico no se inspeccionó con proxy y el contenido generado no se midió.
   - Rediseño (02/12/2026): falta la revisión del agente `seguridad`, que el aviso de privacidad de 017 declare el uso de IA y la revisión legal del consentimiento.
   - Depende de: T-009 · Bloqueada por: **Q-04, Q-05**
   - Aceptación: **no existe ninguna llave de proveedor en el repositorio ni en

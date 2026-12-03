@@ -120,6 +120,7 @@ fun LegalScreen(
             }
             LegalSection(R.string.legal_data_title, R.string.legal_data_body)
             LegalSection(R.string.legal_card_title, R.string.legal_card_body)
+            LegalSection(R.string.legal_ai_title, R.string.legal_ai_body)
             LegalSection(R.string.legal_location_title, R.string.legal_location_body)
             LegalSection(R.string.legal_delete_title, R.string.legal_delete_body_current)
             LegalSection(R.string.legal_terms_title, R.string.legal_terms_body)

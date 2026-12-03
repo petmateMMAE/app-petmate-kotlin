@@ -7,8 +7,11 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavHostController
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
@@ -21,6 +24,7 @@ import mx.petmate.app.ui.business.BizEditScreen
 import mx.petmate.app.ui.business.BusinessBottomBar
 import mx.petmate.app.ui.business.BusinessPanelScreen
 import mx.petmate.app.ui.business.BusinessTab
+import mx.petmate.app.ui.business.DashboardFreshnessViewModel
 import mx.petmate.app.ui.business.EditLocationScreen
 import mx.petmate.app.ui.business.ScannerScreen
 import mx.petmate.app.ui.business.ServiceFormScreen
@@ -68,8 +72,12 @@ private fun BusinessHost(
 ) {
     NavHost(navController = navController, startDestination = Route.BIZ_PANEL, modifier = modifier) {
         composable(Route.BIZ_PANEL) {
+            val freshness: DashboardFreshnessViewModel = hiltViewModel()
+            val stale by freshness.stale.collectAsStateWithLifecycle()
+            LaunchedEffect(Unit) { freshness.refresh() }
             CompositionLocalProvider(LocalUnreadMessages provides unreadTotal()) {
                 BusinessPanelScreen(
+                    stale = stale,
                     viewModel = hiltViewModel(),
                     onEditClick = { navController.navigate(Route.BIZ_EDIT) },
                     onServicesClick = { navController.navigate(Route.BIZ_SERVICES) },

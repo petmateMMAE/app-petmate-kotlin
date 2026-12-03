@@ -988,3 +988,6 @@ Medido en release sin firmar, sin modelo (e1390e4) -> con modelo: AAB 7 651 056 
 - 008/T-010 y T-013 y 007/T-013 cerradas; 011/T-013 parcial (salto probado, mascotas al alternar no). Ver `docs/evidencia-grupo-carnet-afiliacion.md`.
 - Para probar pantallas con permisos de ubicación sin mapa: `pm grant` por `uiAutomation.executeShellCommand` y `@HiltAndroidTest` (el pedido de permiso busca el componente de Hilt).
 - 012/T-013 necesita código nuevo (aviso de datos desactualizados en el panel) antes de poder cerrarse.
+
+## 03/12/2026 — Seguridad de chat, ajustes e IA
+- Revisión sin críticos ni altos; aviso de privacidad ahora declara la IA. 016/T-013, 017/T-012 y 019/T-010 cerradas con límites en `docs/revision-seguridad-016-017-019.md`.
