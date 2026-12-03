@@ -192,6 +192,7 @@ Progreso: **9 / 14 tareas** (7 verificadas; 2 implementadas, por verificar; 4 si
   - Verificación: `./gradlew connectedAndroidTest` de navegación (C-09, C-10).
   - Archivos: `ui/navigation/ModeSwitcher.kt`, `ui/navigation/AppNavHost.kt`,
     `androidTest/.../ui/navigation/ModeSwitcherTest.kt`
+  - Avance (02/12/2026), **sigue abierta**: `ModeSwitcherTest` (indicador y botón) y `ModeNavigationHiltTest` (2, actividad real con Hilt de pruebas): una cuenta con negocio en modo negocio ve el indicador y no la barra de mascotas; "Mis mascotas" regresa al modo dueño con su barra. Falta: el salto automático al panel al terminar la afiliación (`state.done` → `enterBusinessMode`), que pide recorrer los tres pasos con el doble de backend, y la comprobación de que las mascotas no se pierden al alternar.
 
 - [ ] **T-014** — Cierre de la unidad
   - Depende de: T-013

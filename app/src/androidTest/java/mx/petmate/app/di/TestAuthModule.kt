@@ -17,5 +17,10 @@ object TestAuthModule {
     @Provides
     @Singleton
     fun provideAuthRepository(sessionStore: SessionStore, dispatchers: DispatcherProvider): AuthRepository =
-        FakeAuthRepository(sessionStore, dispatchers)
+        FakeAuthRepository(sessionStore, dispatchers).let { fake ->
+            // Los tokens de prueba no existen en el servidor real: un 401 no debe cerrar la sesion de la prueba.
+            object : AuthRepository by fake {
+                override fun expireSession() = Unit
+            }
+        }
 }
