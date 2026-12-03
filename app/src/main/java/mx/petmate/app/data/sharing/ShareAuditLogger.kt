@@ -24,21 +24,14 @@ import mx.petmate.app.domain.sharing.ShareContent
  * esa mascota.
  */
 @Singleton
-class ShareAuditLogger @Inject constructor(
-    private val logger: Logger,
-) {
+class ShareAuditLogger @Inject constructor(private val logger: Logger) {
 
     /**
      * Se emitio una autorizacion de acceso.
      *
      * [businessId] es null cuando el QR se genera antes de saber quien lo va a escanear.
      */
-    fun issued(
-        petId: String,
-        businessId: String?,
-        content: ShareContent,
-        expiresAt: String?,
-    ) {
+    fun issued(petId: String, businessId: String?, content: ShareContent, expiresAt: String?) {
         logger.debug(
             TAG,
             linea(
@@ -47,8 +40,8 @@ class ShareAuditLogger @Inject constructor(
                 "business" to (businessId ?: SIN_DESTINO),
                 "sections" to secciones(content.selection.sections.map { it.name }),
                 "allergies" to ALERGIAS_INCLUIDAS,
-                "expires" to (expiresAt ?: SIN_EXPIRACION),
-            ),
+                "expires" to (expiresAt ?: SIN_EXPIRACION)
+            )
         )
     }
 
@@ -63,8 +56,8 @@ class ShareAuditLogger @Inject constructor(
                 "grant" to grant.id,
                 "sections" to secciones(grant.data.map { it.name }),
                 "allergies" to ALERGIAS_INCLUIDAS,
-                "expires" to grant.expiresAt,
-            ),
+                "expires" to grant.expiresAt
+            )
         )
     }
 
@@ -86,18 +79,17 @@ class ShareAuditLogger @Inject constructor(
                 "fallo",
                 "pet" to petId,
                 "business" to (businessId ?: SIN_DESTINO),
-                "reason" to reason,
-            ),
+                "reason" to reason
+            )
         )
     }
 
     /** Nombres de seccion en orden estable, para que dos registros del mismo permiso se parezcan. */
-    private fun secciones(nombres: List<String>): String =
-        if (nombres.isEmpty()) {
-            SIN_SECCIONES
-        } else {
-            nombres.sorted().joinToString(",", prefix = "[", postfix = "]")
-        }
+    private fun secciones(nombres: List<String>): String = if (nombres.isEmpty()) {
+        SIN_SECCIONES
+    } else {
+        nombres.sorted().joinToString(",", prefix = "[", postfix = "]")
+    }
 
     private fun linea(evento: String, vararg campos: Pair<String, String>): String =
         "comparticion $evento " + campos.joinToString(" ") { "${it.first}=${it.second}" }

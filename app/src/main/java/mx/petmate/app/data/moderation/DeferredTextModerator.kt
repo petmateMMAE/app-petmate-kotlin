@@ -24,7 +24,7 @@ import mx.petmate.app.domain.moderation.ModerationVerdict
 class DeferredTextModerator(
     private val gateway: ModerationGateway,
     private val audit: ModerationAuditLogger,
-    private val clock: () -> Long = System::currentTimeMillis,
+    private val clock: () -> Long = System::currentTimeMillis
 ) {
 
     /** Modera un texto pendiente y devuelve su estado nuevo. */
@@ -51,7 +51,7 @@ class DeferredTextModerator(
         val states = pending.mapValues { (_, text) -> moderate(text) }
         return BatchResult(
             sendable = states.filterValues { it.isSendable }.keys.toList(),
-            states = states,
+            states = states
         )
     }
 
@@ -59,6 +59,6 @@ class DeferredTextModerator(
         /** Identificadores que ya pueden salir hacia el servidor. */
         val sendable: List<String>,
         /** Estado nuevo de cada uno, para guardarlo. */
-        val states: Map<String, ModerationState>,
+        val states: Map<String, ModerationState>
     )
 }

@@ -27,7 +27,7 @@ class ConflictResolverTest {
             SyncEntityType.Vaccine,
             SyncEntityType.Deworming,
             SyncEntityType.Weight,
-            SyncEntityType.Allergy,
+            SyncEntityType.Allergy
         ).forEach { tipo ->
             val resultado = resolver.resolve(
                 type = tipo,
@@ -35,7 +35,7 @@ class ConflictResolverTest {
                 server = "del servidor",
                 localUpdatedAt = "2026-11-27T12:00:00Z",
                 serverUpdatedAt = "2026-11-20T08:00:00Z",
-                entityId = "x-1",
+                entityId = "x-1"
             )
 
             assertEquals("En $tipo debe ganar el servidor", "del servidor", resultado.winner)
@@ -53,7 +53,7 @@ class ConflictResolverTest {
             server = "Firulai",
             localUpdatedAt = "2026-11-27T12:00:00Z",
             serverUpdatedAt = "2026-11-20T08:00:00Z",
-            entityId = "p-1",
+            entityId = "p-1"
         )
 
         assertEquals("Firulais", resultado.winner)
@@ -70,7 +70,7 @@ class ConflictResolverTest {
             server = "nuevo",
             localUpdatedAt = "2026-11-20T08:00:00Z",
             serverUpdatedAt = "2026-11-27T12:00:00Z",
-            entityId = "p-1",
+            entityId = "p-1"
         )
 
         assertEquals("nuevo", ganaServidor.winner)
@@ -90,7 +90,7 @@ class ConflictResolverTest {
             server = "del servidor",
             localUpdatedAt = misma,
             serverUpdatedAt = misma,
-            entityId = "p-1",
+            entityId = "p-1"
         )
 
         assertEquals("del servidor", resultado.winner)
@@ -101,11 +101,11 @@ class ConflictResolverTest {
     fun `sin marca local gana el servidor, y sin marca del servidor gana lo local`() {
         assertFalse(
             "Si el teléfono no sabe cuándo se cambió, no puede alegar que es más nuevo",
-            resolver.esMasReciente(localUpdatedAt = null, serverUpdatedAt = "2026-11-20T08:00:00Z"),
+            resolver.esMasReciente(localUpdatedAt = null, serverUpdatedAt = "2026-11-20T08:00:00Z")
         )
         assertTrue(
             "Un dato que el servidor nunca marcó es nuevo para él",
-            resolver.esMasReciente(localUpdatedAt = "2026-11-20T08:00:00Z", serverUpdatedAt = null),
+            resolver.esMasReciente(localUpdatedAt = "2026-11-20T08:00:00Z", serverUpdatedAt = null)
         )
     }
 }

@@ -3,10 +3,10 @@ package mx.petmate.app.ui.seguimiento
 import androidx.compose.foundation.layout.Column
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
-import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.onNodeWithText
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
@@ -37,7 +37,7 @@ class StatusTimelineTest {
     private val tresCambios = listOf(
         FollowupNote("2026-11-20T10:00:00Z", "Primera revision"),
         FollowupNote("2026-11-25T10:00:00Z", "Mejora la herida"),
-        FollowupNote("2026-11-28T10:00:00Z", "Listo para alta"),
+        FollowupNote("2026-11-28T10:00:00Z", "Listo para alta")
     )
 
     private fun mostrarBitacora(notas: List<FollowupNote>) {

@@ -1,5 +1,7 @@
 package mx.petmate.app.data.remote
 
+import javax.inject.Inject
+import javax.inject.Singleton
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import mx.petmate.app.core.result.AppError
@@ -8,8 +10,6 @@ import mx.petmate.app.data.remote.dto.RefreshRequestDto
 import mx.petmate.app.data.session.SessionStore
 import mx.petmate.app.domain.repository.AuthRepository
 import retrofit2.HttpException
-import javax.inject.Inject
-import javax.inject.Singleton
 
 /**
  * Ejecuta llamadas autenticadas a la API.
@@ -25,7 +25,7 @@ import javax.inject.Singleton
 class AuthorizedCaller @Inject constructor(
     private val authApi: AuthApiService,
     private val sessionStore: SessionStore,
-    private val authRepository: AuthRepository,
+    private val authRepository: AuthRepository
 ) {
     private val refreshMutex = Mutex()
 
@@ -48,7 +48,7 @@ class AuthorizedCaller @Inject constructor(
                 val mapped = error.toPetsError()
                 if (mapped == AppError.Unauthorized) authRepository.expireSession()
                 AppResult.Failure(mapped)
-            },
+            }
         )
     }
 

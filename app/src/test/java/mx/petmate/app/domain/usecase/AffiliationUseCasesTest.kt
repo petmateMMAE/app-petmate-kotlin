@@ -37,7 +37,7 @@ class AffiliationUseCasesTest {
         address = "Calle 1, Centro",
         description = "",
         licenseNumber = "CED-100",
-        schedule = schedule,
+        schedule = schedule
     )
 
     private val draft = AffiliationDraft(
@@ -45,7 +45,7 @@ class AffiliationUseCasesTest {
         services = listOf(DraftedService("Consulta general", 350.0)),
         latitude = 19.43,
         longitude = -99.13,
-        step = AffiliationStep.Pin,
+        step = AffiliationStep.Pin
     )
 
     private val created = OwnBusiness(
@@ -59,7 +59,7 @@ class AffiliationUseCasesTest {
         latitude = 19.43,
         longitude = -99.13,
         licenseNumber = "CED-100",
-        schedule = schedule,
+        schedule = schedule
     )
 
     // ---- Validacion de los tres pasos ----
@@ -86,7 +86,7 @@ class AffiliationUseCasesTest {
         val submission = (result as AppResult.Success).data as SubmitAffiliationUseCase.Submission.Incomplete
         assertEquals(
             listOf(AffiliationRules.Issue(AffiliationRules.Field.Pin, AffiliationRules.Problem.Required)),
-            submission.issues,
+            submission.issues
         )
         coVerify(exactly = 0) { repository.createBusiness(any(), any(), any()) }
     }
@@ -98,7 +98,7 @@ class AffiliationUseCasesTest {
         val submission = (result as AppResult.Success).data as SubmitAffiliationUseCase.Submission.Incomplete
         assertEquals(
             listOf(AffiliationRules.Issue(AffiliationRules.Field.Services, AffiliationRules.Problem.NoneChosen)),
-            submission.issues,
+            submission.issues
         )
     }
 
@@ -108,7 +108,8 @@ class AffiliationUseCasesTest {
 
         val submission = (result as AppResult.Success).data as SubmitAffiliationUseCase.Submission.Incomplete
         assertTrue(
-            AffiliationRules.Issue(AffiliationRules.Field.License, AffiliationRules.Problem.Required) in submission.issues,
+            AffiliationRules.Issue(AffiliationRules.Field.License, AffiliationRules.Problem.Required) in
+                submission.issues
         )
     }
 

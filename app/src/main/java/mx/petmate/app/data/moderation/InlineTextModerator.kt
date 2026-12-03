@@ -16,7 +16,7 @@ import mx.petmate.app.domain.moderation.ModerationVerdict
 class InlineTextModerator(
     private val gateway: ModerationGateway,
     private val audit: ModerationAuditLogger,
-    private val clock: () -> Long = System::currentTimeMillis,
+    private val clock: () -> Long = System::currentTimeMillis
 ) {
 
     /**

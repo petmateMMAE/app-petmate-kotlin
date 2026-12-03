@@ -5,5 +5,5 @@ enum class PermissionType {
     Location,
     Camera,
     Photos,
-    Notifications,
+    Notifications
 }

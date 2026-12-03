@@ -23,18 +23,15 @@ class ModerationGateTest {
     private val peso = SyncEntityRef(SyncEntityType.Weight, "w-1")
     private val alergia = SyncEntityRef(SyncEntityType.Allergy, "a-1")
 
-    private fun queued(
-        target: SyncEntityRef,
-        action: SyncAction = SyncAction.Create,
-        localId: Long = 1L,
-    ) = QueuedOperation(
-        localId = localId,
-        operation = SyncOperation(target, action, "{}", null, localId),
-        idempotencyKey = "key-$localId",
-        state = SyncOperationState.Pending,
-        attempts = 0,
-        lastError = null,
-    )
+    private fun queued(target: SyncEntityRef, action: SyncAction = SyncAction.Create, localId: Long = 1L) =
+        QueuedOperation(
+            localId = localId,
+            operation = SyncOperation(target, action, "{}", null, localId),
+            idempotencyKey = "key-$localId",
+            state = SyncOperationState.Pending,
+            attempts = 0,
+            lastError = null
+        )
 
     /** Veredictos fijos por elemento; lo que no este en el mapa no tiene veredicto todavia. */
     private fun gate(vararg verdicts: Pair<SyncEntityRef, ModerationVerdict>): ModerationGate {

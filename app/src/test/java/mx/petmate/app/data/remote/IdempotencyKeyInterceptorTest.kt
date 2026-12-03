@@ -51,7 +51,7 @@ class IdempotencyKeyInterceptorTest {
             Request.Builder()
                 .url(server.url("/pets"))
                 .apply { if (metodo != "GET") method(metodo, "{}".toRequestBody()) }
-                .build(),
+                .build()
         )
         .execute()
 
@@ -75,7 +75,7 @@ class IdempotencyKeyInterceptorTest {
             assertEquals(
                 "$metodo cambia estado en el servidor, necesita clave",
                 "clave-${contador - 1}",
-                recibida.getHeader(IDEMPOTENCY_HEADER),
+                recibida.getHeader(IDEMPOTENCY_HEADER)
             )
         }
     }
@@ -101,7 +101,7 @@ class IdempotencyKeyInterceptorTest {
                 .url(server.url("/pets"))
                 .header(IDEMPOTENCY_HEADER, "clave-de-la-cola-offline")
                 .post("{}".toRequestBody())
-                .build(),
+                .build()
         ).execute().close()
 
         assertEquals("clave-de-la-cola-offline", server.takeRequest().getHeader(IDEMPOTENCY_HEADER))

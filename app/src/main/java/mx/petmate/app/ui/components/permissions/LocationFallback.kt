@@ -22,6 +22,6 @@ fun LocationFallback(onUseLocation: () -> Unit, modifier: Modifier = Modifier) {
         content = colors.brandText,
         actionText = stringResource(R.string.permission_fallback_location_action),
         onAction = onUseLocation,
-        modifier = modifier,
+        modifier = modifier
     )
 }

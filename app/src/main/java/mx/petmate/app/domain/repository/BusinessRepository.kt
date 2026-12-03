@@ -42,11 +42,21 @@ interface BusinessRepository {
     // Catalogo.
     suspend fun getServices(): AppResult<List<BusinessService>>
     suspend fun createService(name: String, description: String?, price: Double?): AppResult<BusinessService>
-    suspend fun updateService(id: String, name: String, description: String?, price: Double?): AppResult<BusinessService>
+    suspend fun updateService(
+        id: String,
+        name: String,
+        description: String?,
+        price: Double?
+    ): AppResult<BusinessService>
     suspend fun deleteService(id: String): AppResult<Unit>
 
     // Dueno: autoriza a un negocio (o a cualquiera que escanee) por un tiempo.
-    suspend fun shareAccess(petId: String, businessId: String?, data: Set<SharedData>, duration: ShareDuration): AppResult<AccessGrant>
+    suspend fun shareAccess(
+        petId: String,
+        businessId: String?,
+        data: Set<SharedData>,
+        duration: ShareDuration
+    ): AppResult<AccessGrant>
 
     // Negocio: escanea el QR o escribe el codigo corto.
     suspend fun resolveScan(code: String): AppResult<ScanFicha>

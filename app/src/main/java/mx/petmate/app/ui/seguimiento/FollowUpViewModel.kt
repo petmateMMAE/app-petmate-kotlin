@@ -36,7 +36,7 @@ data class FollowUpUiState(
     val reviewDays: String = "",
     val note: String = "",
     val isSaving: Boolean = false,
-    @param:StringRes val error: Int? = null,
+    @param:StringRes val error: Int? = null
 )
 
 /**
@@ -45,9 +45,7 @@ data class FollowUpUiState(
  * Toda la E/S va por el repositorio, que ya corre en `Dispatchers.IO` (R-13).
  */
 @HiltViewModel
-class FollowUpViewModel @Inject constructor(
-    private val repository: VeterinaryRepository,
-) : ViewModel() {
+class FollowUpViewModel @Inject constructor(private val repository: VeterinaryRepository) : ViewModel() {
 
     private val changeStatus = ChangeFollowUpStatusUseCase(repository)
     private val classify = ClassifyReviewDateUseCase()
@@ -128,7 +126,7 @@ class FollowUpViewModel @Inject constructor(
                 reviewClass = classify(followup?.nextReviewOn),
                 reviewDays = if (keepInputs) it.reviewDays else "",
                 note = if (keepInputs) it.note else "",
-                error = null,
+                error = null
             )
         }
     }

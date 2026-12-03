@@ -1,5 +1,7 @@
 package mx.petmate.app.data.repository
 
+import javax.inject.Inject
+import javax.inject.Singleton
 import kotlinx.coroutines.withContext
 import mx.petmate.app.core.coroutines.DispatcherProvider
 import mx.petmate.app.core.log.Logger
@@ -10,8 +12,6 @@ import mx.petmate.app.data.remote.AccountApiService
 import mx.petmate.app.data.remote.AuthorizedCaller
 import mx.petmate.app.data.remote.dto.DeleteAccountRequestDto
 import mx.petmate.app.domain.repository.AccountRepository
-import javax.inject.Inject
-import javax.inject.Singleton
 
 /**
  * Baja de cuenta contra el backend real (spec 017, T-002 y T-010).
@@ -31,27 +31,26 @@ class AccountRepositoryImpl @Inject constructor(
     private val api: AccountApiService,
     private val caller: AuthorizedCaller,
     private val dispatchers: DispatcherProvider,
-    private val logger: Logger,
+    private val logger: Logger
 ) : AccountRepository {
 
-    override suspend fun deleteAccount(password: String): AppResult<Unit> =
-        withContext(dispatchers.io) {
-            if (password.isBlank()) {
-                return@withContext AppResult.Failure(
-                    AppError.Validation(field = "password", reason = ValidationReason.REQUIRED),
-                )
-            }
-            val response = caller.call { bearer ->
-                api.deleteAccount(bearer, DeleteAccountRequestDto(password))
-            }
-            when (response) {
-                is AppResult.Success -> {
-                    logger.debug(TAG, "El servidor confirmo la baja de la cuenta")
-                    AppResult.Success(Unit)
-                }
-                is AppResult.Failure -> response
-            }
+    override suspend fun deleteAccount(password: String): AppResult<Unit> = withContext(dispatchers.io) {
+        if (password.isBlank()) {
+            return@withContext AppResult.Failure(
+                AppError.Validation(field = "password", reason = ValidationReason.REQUIRED)
+            )
         }
+        val response = caller.call { bearer ->
+            api.deleteAccount(bearer, DeleteAccountRequestDto(password))
+        }
+        when (response) {
+            is AppResult.Success -> {
+                logger.debug(TAG, "El servidor confirmo la baja de la cuenta")
+                AppResult.Success(Unit)
+            }
+            is AppResult.Failure -> response
+        }
+    }
 
     private companion object {
         const val TAG = "AccountRepository"

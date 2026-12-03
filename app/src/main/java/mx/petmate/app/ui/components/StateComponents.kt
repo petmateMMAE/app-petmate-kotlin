@@ -37,10 +37,7 @@ import mx.petmate.app.ui.theme.petMateColors
  * incluso cuando se muestra sin texto visible.
  */
 @Composable
-fun LoadingState(
-    modifier: Modifier = Modifier,
-    message: String? = null,
-) {
+fun LoadingState(modifier: Modifier = Modifier, message: String? = null) {
     val defaultDescription = stringResource(R.string.state_loading_description)
     val accessibilityLabel = message ?: defaultDescription
     Column(
@@ -51,19 +48,19 @@ fun LoadingState(
             .padding(horizontal = 24.dp, vertical = 32.dp)
             .semantics(mergeDescendants = true) {
                 contentDescription = accessibilityLabel
-            },
+            }
     ) {
         CircularProgressIndicator(
             modifier = Modifier.size(36.dp),
             strokeWidth = 3.dp,
-            color = MaterialTheme.colorScheme.primary,
+            color = MaterialTheme.colorScheme.primary
         )
         if (!message.isNullOrBlank()) {
             Text(
                 text = message,
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.petMateColors.ink2,
-                textAlign = TextAlign.Center,
+                textAlign = TextAlign.Center
             )
         }
     }
@@ -84,25 +81,25 @@ fun EmptyState(
     iconBackground: Color = MaterialTheme.petMateColors.brandSoft,
     iconTint: Color = MaterialTheme.colorScheme.primary,
     actionLabel: String? = null,
-    onAction: (() -> Unit)? = null,
+    onAction: (() -> Unit)? = null
 ) {
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
         modifier = modifier
             .fillMaxWidth()
-            .padding(horizontal = 24.dp, vertical = 28.dp),
+            .padding(horizontal = 24.dp, vertical = 28.dp)
     ) {
         Box(
             contentAlignment = Alignment.Center,
             modifier = Modifier
                 .size(72.dp)
-                .background(iconBackground, RoundedCornerShape(22.dp)),
+                .background(iconBackground, RoundedCornerShape(22.dp))
         ) {
             Icon(
                 painter = painterResource(icon),
                 contentDescription = iconContentDescription,
                 tint = iconTint,
-                modifier = Modifier.size(34.dp),
+                modifier = Modifier.size(34.dp)
             )
         }
         Spacer(Modifier.height(14.dp))
@@ -110,21 +107,21 @@ fun EmptyState(
             text = title,
             style = MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.Bold),
             color = MaterialTheme.colorScheme.onSurface,
-            textAlign = TextAlign.Center,
+            textAlign = TextAlign.Center
         )
         Spacer(Modifier.height(6.dp))
         Text(
             text = message,
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.petMateColors.ink2,
-            textAlign = TextAlign.Center,
+            textAlign = TextAlign.Center
         )
         if (!actionLabel.isNullOrBlank() && onAction != null) {
             Spacer(Modifier.height(18.dp))
             PetMateButton(
                 text = actionLabel,
                 onClick = onAction,
-                style = PetMateButtonStyle.Soft,
+                style = PetMateButtonStyle.Soft
             )
         }
     }
@@ -141,7 +138,7 @@ fun RetryErrorState(
     onRetry: () -> Unit,
     modifier: Modifier = Modifier,
     title: String = stringResource(R.string.state_error_title),
-    retryLabel: String = stringResource(R.string.action_retry),
+    retryLabel: String = stringResource(R.string.action_retry)
 ) {
     val extra = MaterialTheme.petMateColors
     EmptyState(
@@ -152,7 +149,7 @@ fun RetryErrorState(
         iconBackground = extra.alertSoft,
         iconTint = extra.alert,
         actionLabel = retryLabel,
-        onAction = onRetry,
+        onAction = onRetry
     )
 }
 
@@ -172,7 +169,7 @@ private fun EmptyStatePreview() {
             title = "Nada por aquí todavía",
             message = "Cuando registres elementos aparecerán en esta lista.",
             actionLabel = "Agregar",
-            onAction = {},
+            onAction = {}
         )
     }
 }
@@ -183,7 +180,7 @@ private fun RetryErrorStatePreview() {
     PetMateEdelTheme {
         RetryErrorState(
             message = "No pudimos conectarnos con el servidor.",
-            onRetry = {},
+            onRetry = {}
         )
     }
 }

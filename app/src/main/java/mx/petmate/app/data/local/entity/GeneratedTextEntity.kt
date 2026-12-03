@@ -12,5 +12,5 @@ data class GeneratedTextEntity(
     val requestKey: String,
     val sourceFingerprint: String,
     val text: String,
-    val generatedAtMillis: Long,
+    val generatedAtMillis: Long
 )

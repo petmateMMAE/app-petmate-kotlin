@@ -14,7 +14,7 @@ data class MedicationRequestDto(
     val dose: String,
     val frequency: String,
     val duration: String,
-    val instructions: String? = null,
+    val instructions: String? = null
 )
 
 @Serializable
@@ -23,7 +23,7 @@ data class MedicationResponseDto(
     val dose: String,
     val frequency: String,
     val duration: String,
-    val instructions: String? = null,
+    val instructions: String? = null
 )
 
 @Serializable
@@ -32,7 +32,7 @@ data class CreateConsultationRequestDto(
     val reason: String,
     val diagnosis: String,
     val weightKg: Double? = null,
-    val medications: List<MedicationRequestDto>? = null,
+    val medications: List<MedicationRequestDto>? = null
 )
 
 @Serializable
@@ -42,7 +42,7 @@ data class AddMedicationRequestDto(
     val dose: String,
     val frequency: String,
     val duration: String,
-    val instructions: String? = null,
+    val instructions: String? = null
 )
 
 @Serializable
@@ -55,7 +55,7 @@ data class ConsultationResponseDto(
     val diagnosis: String,
     val weightKg: Double? = null,
     val medications: List<MedicationResponseDto> = emptyList(),
-    val createdAt: String? = null,
+    val createdAt: String? = null
 )
 
 @Serializable
@@ -64,7 +64,7 @@ data class ConsultationSummaryResponseDto(
     val consultedOn: String,
     val businessName: String? = null,
     val reason: String,
-    val diagnosis: String,
+    val diagnosis: String
 )
 
 @Serializable
@@ -73,7 +73,7 @@ data class HistoryItemResponseDto(
     val id: String,
     val date: String,
     val title: String,
-    val origin: OriginDto = OriginDto(),
+    val origin: OriginDto = OriginDto()
 )
 
 @Serializable
@@ -82,7 +82,7 @@ data class VaccineByBusinessRequestDto(
     val appliedOn: String,
     val name: String,
     val batch: String? = null,
-    val nextDoseOn: String? = null,
+    val nextDoseOn: String? = null
 )
 
 @Serializable
@@ -91,32 +91,20 @@ data class DewormingByBusinessRequestDto(
     val appliedOn: String,
     val product: String,
     val type: String? = null,
-    val nextOn: String? = null,
+    val nextOn: String? = null
 )
 
 @Serializable
-data class CreateFollowupRequestDto(
-    val consultationId: String,
-    val nextReviewInDays: Int? = null,
-)
+data class CreateFollowupRequestDto(val consultationId: String, val nextReviewInDays: Int? = null)
 
 @Serializable
-data class UpdateFollowupRequestDto(
-    val status: String,
-    val nextReviewInDays: Int? = null,
-)
+data class UpdateFollowupRequestDto(val status: String, val nextReviewInDays: Int? = null)
 
 @Serializable
-data class AddFollowupNoteRequestDto(
-    val followupId: String,
-    val text: String,
-)
+data class AddFollowupNoteRequestDto(val followupId: String, val text: String)
 
 @Serializable
-data class FollowupNoteResponseDto(
-    val at: String,
-    val text: String,
-)
+data class FollowupNoteResponseDto(val at: String, val text: String)
 
 @Serializable
 data class FollowupResponseDto(
@@ -130,5 +118,5 @@ data class FollowupResponseDto(
     val notes: List<FollowupNoteResponseDto> = emptyList(),
     val conversationId: String? = null,
     val createdAt: String? = null,
-    val updatedAt: String? = null,
+    val updatedAt: String? = null
 )

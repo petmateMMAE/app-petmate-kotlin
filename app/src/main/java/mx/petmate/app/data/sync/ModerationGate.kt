@@ -115,7 +115,7 @@ class ModerationGate(private val source: ModerationVerdictSource) {
         val CON_TEXTO_DEL_USUARIO = setOf(
             SyncEntityType.Pet,
             SyncEntityType.Allergy,
-            SyncEntityType.Condition,
+            SyncEntityType.Condition
         )
     }
 }
@@ -124,5 +124,5 @@ class ModerationGate(private val source: ModerationVerdictSource) {
 data class ModerationFilter(
     val send: List<QueuedOperation>,
     val wait: List<QueuedOperation>,
-    val reject: List<Pair<QueuedOperation, ModerationRejection>>,
+    val reject: List<Pair<QueuedOperation, ModerationRejection>>
 )

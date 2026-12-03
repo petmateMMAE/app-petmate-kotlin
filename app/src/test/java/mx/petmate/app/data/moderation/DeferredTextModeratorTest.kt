@@ -41,7 +41,7 @@ class DeferredTextModeratorTest {
     @Test
     fun `un pendiente rechazado no se envia y pide atencion`() = runTest {
         val estado = moderator(
-            ModerationVerdict.Rejected(ModerationRejection.ContentNotAllowed),
+            ModerationVerdict.Rejected(ModerationRejection.ContentNotAllowed)
         ).moderate("algo no permitido")
 
         assertEquals(ModerationState.Rejected(ModerationRejection.ContentNotAllowed), estado)
@@ -84,11 +84,11 @@ class DeferredTextModeratorTest {
                 override suspend fun moderateImage(bytes: ByteArray, mimeType: String) = ModerationVerdict.NotValidated
                 override suspend fun moderateVideo(bytes: ByteArray, mimeType: String) = ModerationVerdict.NotValidated
             },
-            ModerationAuditLogger(SilentLogger),
+            ModerationAuditLogger(SilentLogger)
         )
 
         val resultado = moderator.moderateBatch(
-            mapOf("a" to "todo bien", "b" to "esto es malo", "c" to "espera"),
+            mapOf("a" to "todo bien", "b" to "esto es malo", "c" to "espera")
         )
 
         assertEquals("Solo sale lo aprobado.", listOf("a"), resultado.sendable)
@@ -105,7 +105,7 @@ class DeferredTextModeratorTest {
                 override suspend fun moderateImage(bytes: ByteArray, mimeType: String) = ModerationVerdict.NotValidated
                 override suspend fun moderateVideo(bytes: ByteArray, mimeType: String) = ModerationVerdict.NotValidated
             },
-            ModerationAuditLogger(SilentLogger),
+            ModerationAuditLogger(SilentLogger)
         )
 
         assertEquals(ModerationState.Pending, moderator.moderate("hola"))

@@ -6,10 +6,7 @@ package mx.petmate.app.domain.model
  */
 
 /** Quien registro el dato. */
-data class RecordOrigin(
-    val byBusiness: Boolean,
-    val businessName: String? = null,
-) {
+data class RecordOrigin(val byBusiness: Boolean, val businessName: String? = null) {
     companion object {
         val Owner = RecordOrigin(byBusiness = false)
     }
@@ -22,7 +19,7 @@ data class Vaccine(
     val batch: String?,
     val appliedBy: String?,
     val nextDoseOn: String?,
-    val origin: RecordOrigin,
+    val origin: RecordOrigin
 )
 
 data class VaccineDraft(
@@ -30,16 +27,17 @@ data class VaccineDraft(
     val appliedOn: String,
     val batch: String,
     val appliedBy: String,
-    val nextDoseOn: String?,
+    val nextDoseOn: String?
 )
 
 enum class DewormingType(val apiValue: String) {
     Internal("Internal"),
-    External("External"),
+    External("External")
     ;
 
     companion object {
-        fun fromApi(value: String?): DewormingType? = entries.firstOrNull { it.apiValue.equals(value, ignoreCase = true) }
+        fun fromApi(value: String?): DewormingType? =
+            entries.firstOrNull { it.apiValue.equals(value, ignoreCase = true) }
     }
 }
 
@@ -50,7 +48,7 @@ data class Deworming(
     val type: DewormingType?,
     val appliedBy: String?,
     val nextOn: String?,
-    val origin: RecordOrigin,
+    val origin: RecordOrigin
 )
 
 data class DewormingDraft(
@@ -58,23 +56,19 @@ data class DewormingDraft(
     val appliedOn: String,
     val type: DewormingType,
     val appliedBy: String,
-    val nextOn: String?,
+    val nextOn: String?
 )
 
-data class WeightRecord(
-    val id: String,
-    val measuredOn: String,
-    val kilograms: Double,
-    val origin: RecordOrigin,
-)
+data class WeightRecord(val id: String, val measuredOn: String, val kilograms: Double, val origin: RecordOrigin)
 
 enum class AllergyKind(val apiValue: String) {
     Allergy("Allergy"),
-    Condition("Condition"),
+    Condition("Condition")
     ;
 
     companion object {
-        fun fromApi(value: String?): AllergyKind = entries.firstOrNull { it.apiValue.equals(value, ignoreCase = true) } ?: Allergy
+        fun fromApi(value: String?): AllergyKind =
+            entries.firstOrNull { it.apiValue.equals(value, ignoreCase = true) } ?: Allergy
     }
 }
 
@@ -84,20 +78,15 @@ data class Allergy(
     val kind: AllergyKind,
     val notes: String?,
     val active: Boolean,
-    val origin: RecordOrigin,
+    val origin: RecordOrigin
 )
 
-data class AllergyDraft(
-    val name: String,
-    val kind: AllergyKind,
-    val notes: String,
-    val active: Boolean,
-)
+data class AllergyDraft(val name: String, val kind: AllergyKind, val notes: String, val active: Boolean)
 
 /** Todo el carnet de una mascota, para la pantalla resumen. */
 data class Carnet(
     val vaccines: List<Vaccine> = emptyList(),
     val dewormings: List<Deworming> = emptyList(),
     val weights: List<WeightRecord> = emptyList(),
-    val allergies: List<Allergy> = emptyList(),
+    val allergies: List<Allergy> = emptyList()
 )

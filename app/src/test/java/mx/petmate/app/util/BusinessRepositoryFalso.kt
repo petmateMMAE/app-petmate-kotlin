@@ -11,8 +11,8 @@ import mx.petmate.app.domain.model.NearbyBusiness
 import mx.petmate.app.domain.model.OwnBusiness
 import mx.petmate.app.domain.model.PublicBusiness
 import mx.petmate.app.domain.model.ScanFicha
-import mx.petmate.app.domain.model.SharedData
 import mx.petmate.app.domain.model.ShareDuration
+import mx.petmate.app.domain.model.SharedData
 import mx.petmate.app.domain.repository.BusinessRepository
 
 /**
@@ -82,18 +82,13 @@ class BusinessRepositoryFalso : BusinessRepository {
     data class Alta(val draft: BusinessDraft, val latitude: Double, val longitude: Double)
 
     /** Lo que se mando al crear o editar un servicio. [id] null = alta. */
-    data class ServicioEnviado(
-        val id: String?,
-        val name: String,
-        val description: String?,
-        val price: Double?,
-    )
+    data class ServicioEnviado(val id: String?, val name: String, val description: String?, val price: Double?)
 
     data class Comparticion(
         val petId: String,
         val businessId: String?,
         val data: Set<SharedData>,
-        val duration: ShareDuration,
+        val duration: ShareDuration
     )
 
     fun seLlamo(metodo: String): Boolean = metodo in llamadas
@@ -125,7 +120,7 @@ class BusinessRepositoryFalso : BusinessRepository {
         petId: String,
         businessId: String?,
         data: Set<SharedData>,
-        duration: ShareDuration,
+        duration: ShareDuration
     ): AppResult<AccessGrant> {
         llamadas += "shareAccess"
         ultimaComparticion = Comparticion(petId, businessId, data, duration)
@@ -161,7 +156,7 @@ class BusinessRepositoryFalso : BusinessRepository {
         id: String,
         name: String,
         description: String?,
-        price: Double?,
+        price: Double?
     ): AppResult<BusinessService> {
         llamadas += "updateService"
         serviciosEditados += ServicioEnviado(id, name, description, price)
@@ -179,7 +174,7 @@ class BusinessRepositoryFalso : BusinessRepository {
     override suspend fun createBusiness(
         draft: BusinessDraft,
         latitude: Double,
-        longitude: Double,
+        longitude: Double
     ): AppResult<OwnBusiness> {
         llamadas += "createBusiness"
         ultimaAlta = Alta(draft, latitude, longitude)

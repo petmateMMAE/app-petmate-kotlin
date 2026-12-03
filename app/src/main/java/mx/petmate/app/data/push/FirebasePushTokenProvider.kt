@@ -22,7 +22,13 @@ class FirebasePushTokenProvider(private val context: Context) : PushTokenProvide
         if (!available) return null
         return suspendCoroutine { continuation ->
             FirebaseMessaging.getInstance().token.addOnCompleteListener { task ->
-                if (task.isSuccessful) continuation.resume(task.result) else continuation.resumeWithException(task.exception ?: IllegalStateException("sin token"))
+                if (task.isSuccessful) {
+                    continuation.resume(task.result)
+                } else {
+                    continuation.resumeWithException(
+                        task.exception ?: IllegalStateException("sin token")
+                    )
+                }
             }
         }
     }

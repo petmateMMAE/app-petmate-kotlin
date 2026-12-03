@@ -28,13 +28,13 @@ fun usuarioFalso(
     name: String = NOMBRE,
     email: String = CORREO,
     isAffiliate: Boolean = false,
-    businessType: String? = null,
+    businessType: String? = null
 ): User = User(
     id = id,
     name = name,
     email = email,
     isAffiliate = isAffiliate,
-    businessType = businessType,
+    businessType = businessType
 )
 
 fun perfilFalso(
@@ -42,13 +42,13 @@ fun perfilFalso(
     email: String = CORREO,
     name: String = NOMBRE,
     isAffiliate: Boolean = false,
-    memberSince: String? = FECHA_ALTA,
+    memberSince: String? = FECHA_ALTA
 ): UserProfile = UserProfile(
     id = id,
     email = email,
     name = name,
     isAffiliate = isAffiliate,
-    memberSince = memberSince,
+    memberSince = memberSince
 )
 
 // ---- Cuerpos JSON con el formato real del backend ----
@@ -60,7 +60,7 @@ fun cuerpoDeUsuario(
     id: String = ID_USUARIO,
     email: String = CORREO,
     nombre: String? = NOMBRE,
-    tipoDeNegocio: String? = null,
+    tipoDeNegocio: String? = null
 ): String = buildString {
     append("""{"id":"$id","email":"$email"""")
     if (nombre != null) append(""","displayName":"$nombre"""")
@@ -74,7 +74,7 @@ fun cuerpoDeSesion(
     accessToken: String = "acc-1",
     refreshToken: String = "ref-1",
     nombre: String? = NOMBRE,
-    tipoDeNegocio: String? = null,
+    tipoDeNegocio: String? = null
 ): String = sobre(
     codigo = codigo,
     datos = """
@@ -82,20 +82,17 @@ fun cuerpoDeSesion(
          "accessTokenExpiresAt":"$EXPIRA_ACCESO","refreshToken":"$refreshToken",
          "refreshTokenExpiresAt":"$EXPIRA_REFRESCO",
          "user":${cuerpoDeUsuario(email = CORREO, nombre = nombre, tipoDeNegocio = tipoDeNegocio)}}
-    """.trimIndent().replace("\n", ""),
+    """.trimIndent().replace("\n", "")
 )
 
 /** Respuesta de `GET users/me/get` (pm-037). */
-fun cuerpoDePerfil(
-    nombre: String? = NOMBRE,
-    esAfiliado: Boolean = false,
-): String = sobre(
+fun cuerpoDePerfil(nombre: String? = NOMBRE, esAfiliado: Boolean = false): String = sobre(
     codigo = 200,
     datos = """
         {"id":"$ID_USUARIO","email":"$CORREO",
          "displayName":${if (nombre == null) "null" else "\"$nombre\""},
          "isAffiliate":$esAfiliado,"createdAt":"$FECHA_ALTA"}
-    """.trimIndent().replace("\n", ""),
+    """.trimIndent().replace("\n", "")
 )
 
 const val ID_USUARIO = "u-1"
@@ -114,7 +111,7 @@ fun negocioCercanoFalso(
     isOpen: Boolean = true,
     distanceMeters: Double = 450.0,
     latitude: Double? = null,
-    longitude: Double? = null,
+    longitude: Double? = null
 ): NearbyBusiness = NearbyBusiness(
     id = id,
     name = name,
@@ -124,7 +121,7 @@ fun negocioCercanoFalso(
     distanceMeters = distanceMeters,
     photoUrl = null,
     latitude = latitude,
-    longitude = longitude,
+    longitude = longitude
 )
 
 fun perfilPublicoFalso(
@@ -132,7 +129,7 @@ fun perfilPublicoFalso(
     name: String = "Veterinaria San Jorge",
     kind: BusinessKind = BusinessKind.Veterinary,
     isOpen: Boolean = true,
-    services: List<BusinessService> = emptyList(),
+    services: List<BusinessService> = emptyList()
 ): PublicBusiness = PublicBusiness(
     id = id,
     name = name,
@@ -146,7 +143,7 @@ fun perfilPublicoFalso(
     address = "Calle 1 num 2",
     phone = "7711234567",
     whatsApp = null,
-    services = services,
+    services = services
 )
 
 /**
@@ -165,7 +162,7 @@ fun negocioPropioFalso(
     address: String = "Calle 1 num 2, Pachuca",
     licenseNumber: String? = "CED-123",
     schedule: Map<String, List<TimeRange>> =
-        listOf("monday", "tuesday", "wednesday").associateWith { listOf(TimeRange("09:00", "18:00")) },
+        listOf("monday", "tuesday", "wednesday").associateWith { listOf(TimeRange("09:00", "18:00")) }
 ): OwnBusiness = OwnBusiness(
     id = id,
     kind = kind,
@@ -177,17 +174,14 @@ fun negocioPropioFalso(
     latitude = 20.12,
     longitude = -98.73,
     licenseNumber = licenseNumber,
-    schedule = schedule,
+    schedule = schedule
 )
 
 fun mascotaAtendidaFalsa(
     name: String = "Firulais",
     scannedAt: String = "2026-11-27T10:00:00Z",
-    petId: String? = "p-1",
+    petId: String? = "p-1"
 ): AttendedPet = AttendedPet(name = name, scannedAt = scannedAt, petId = petId)
 
-fun servicioFalso(
-    id: String = "s-1",
-    name: String = "Consulta general",
-    price: Double? = 350.0,
-): BusinessService = BusinessService(id = id, name = name, description = null, price = price)
+fun servicioFalso(id: String = "s-1", name: String = "Consulta general", price: Double? = 350.0): BusinessService =
+    BusinessService(id = id, name = name, description = null, price = price)

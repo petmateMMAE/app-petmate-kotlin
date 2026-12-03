@@ -30,7 +30,7 @@ class ChangeFollowUpStatusUseCaseTest {
         notes = emptyList(),
         conversationId = null,
         createdAt = null,
-        updatedAt = null,
+        updatedAt = null
     )
 
     @Test

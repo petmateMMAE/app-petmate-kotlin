@@ -1,5 +1,7 @@
 package mx.petmate.app.data.repository
 
+import javax.inject.Inject
+import javax.inject.Singleton
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.withContext
@@ -37,8 +39,6 @@ import mx.petmate.app.domain.model.Vaccine
 import mx.petmate.app.domain.model.VaccineDraft
 import mx.petmate.app.domain.model.WeightRecord
 import mx.petmate.app.domain.repository.PetRepository
-import javax.inject.Inject
-import javax.inject.Singleton
 
 /**
  * Mascotas, QR y carnet contra el backend real (docs/api/endpoints.md, pm-040 a pm-103).
@@ -50,7 +50,7 @@ import javax.inject.Singleton
 class PetRepositoryImpl @Inject constructor(
     private val api: PetsApiService,
     private val caller: AuthorizedCaller,
-    private val dispatchers: DispatcherProvider,
+    private val dispatchers: DispatcherProvider
 ) : PetRepository {
 
     override suspend fun getPets(): AppResult<List<Pet>> = io {
@@ -70,7 +70,10 @@ class PetRepositoryImpl @Inject constructor(
     }
 
     override suspend fun deletePet(id: String): AppResult<Unit> = io {
-        caller.call { api.deletePet(it, id); Unit }
+        caller.call {
+            api.deletePet(it, id)
+            Unit
+        }
     }
 
     override suspend fun getQr(petId: String): AppResult<PetQr> = io {
@@ -92,7 +95,7 @@ class PetRepositoryImpl @Inject constructor(
                     vaccines = vaccines.await().map(VaccineDto::toDomain),
                     dewormings = dewormings.await().map(DewormingDto::toDomain),
                     weights = weights.await().map(WeightDto::toDomain),
-                    allergies = allergies.await().map(AllergyDto::toDomain),
+                    allergies = allergies.await().map(AllergyDto::toDomain)
                 )
             }
         }
@@ -106,14 +109,17 @@ class PetRepositoryImpl @Inject constructor(
                 name = draft.name.trim(),
                 batch = draft.batch.trim().ifEmpty { null },
                 appliedBy = draft.appliedBy.trim().ifEmpty { null },
-                nextDoseOn = draft.nextDoseOn,
+                nextDoseOn = draft.nextDoseOn
             )
             required(api.createVaccine(it, body).data).toDomain()
         }
     }
 
     override suspend fun deleteVaccine(id: String): AppResult<Unit> = io {
-        caller.call { api.deleteVaccine(it, id); Unit }
+        caller.call {
+            api.deleteVaccine(it, id)
+            Unit
+        }
     }
 
     override suspend fun addDeworming(petId: String, draft: DewormingDraft): AppResult<Deworming> = io {
@@ -124,18 +130,24 @@ class PetRepositoryImpl @Inject constructor(
                 product = draft.product.trim(),
                 type = draft.type.apiValue,
                 appliedBy = draft.appliedBy.trim().ifEmpty { null },
-                nextOn = draft.nextOn,
+                nextOn = draft.nextOn
             )
             required(api.createDeworming(it, body).data).toDomain()
         }
     }
 
     override suspend fun deleteAllergy(id: String): AppResult<Unit> = io {
-        caller.call { api.deleteAllergy(it, id); Unit }
+        caller.call {
+            api.deleteAllergy(it, id)
+            Unit
+        }
     }
 
     override suspend fun deleteDeworming(id: String): AppResult<Unit> = io {
-        caller.call { api.deleteDeworming(it, id); Unit }
+        caller.call {
+            api.deleteDeworming(it, id)
+            Unit
+        }
     }
 
     override suspend fun addWeight(petId: String, measuredOn: String, kilograms: Double): AppResult<WeightRecord> = io {
@@ -148,11 +160,17 @@ class PetRepositoryImpl @Inject constructor(
                 petId = petId,
                 name = draft.name.trim(),
                 kind = draft.kind.apiValue,
-                notes = draft.notes.trim().ifEmpty { null },
+                notes = draft.notes.trim().ifEmpty { null }
             )
             val created = required(api.createAllergy(it, body).data)
             // El alta siempre nace activa; si el usuario la marco como superada se actualiza enseguida.
-            if (draft.active) created.toDomain() else required(api.updateAllergy(it, created.id, draft.toUpdate()).data).toDomain()
+            if (draft.active) {
+                created.toDomain()
+            } else {
+                required(
+                    api.updateAllergy(it, created.id, draft.toUpdate()).data
+                ).toDomain()
+            }
         }
     }
 
@@ -160,7 +178,9 @@ class PetRepositoryImpl @Inject constructor(
         caller.call { required(api.updateAllergy(it, id, draft.toUpdate()).data).toDomain() }
     }
 
-    private suspend fun <T> io(block: suspend () -> AppResult<T>): AppResult<T> = withContext(dispatchers.io) { block() }
+    private suspend fun <T> io(block: suspend () -> AppResult<T>): AppResult<T> = withContext(dispatchers.io) {
+        block()
+    }
 
     private fun <T> required(data: T?): T = data ?: throw IllegalStateException("Respuesta sin data")
 }
@@ -175,7 +195,7 @@ internal fun PetDto.toDomain() = Pet(
     birthDate = birthDate,
     sex = PetSex.fromApi(sex),
     // El backend ya manda photoUrl en PetResponse; el mapper se lo estaba comiendo.
-    photoUrl = photoUrl,
+    photoUrl = photoUrl
 )
 
 internal fun PetDraft.toRequest() = PetRequestDto(
@@ -183,14 +203,14 @@ internal fun PetDraft.toRequest() = PetRequestDto(
     species = requireNotNull(species) { "La especie es obligatoria" }.apiValue,
     breed = breed.trim().ifEmpty { null },
     birthDate = birthDate,
-    sex = sex.apiValue,
+    sex = sex.apiValue
 )
 
 internal fun PetQrDto.toDomain() = PetQr(petId = petId, token = qrToken, shortCode = qrCode)
 
 internal fun OriginDto.toDomain() = RecordOrigin(
     byBusiness = type.equals(OriginDto.ORIGIN_BUSINESS, ignoreCase = true),
-    businessName = businessName,
+    businessName = businessName
 )
 
 internal fun VaccineDto.toDomain() = Vaccine(id, name, appliedOn, batch, appliedBy, nextDoseOn, origin.toDomain())
@@ -206,14 +226,14 @@ internal fun AllergyDto.toDomain() = Allergy(
     kind = AllergyKind.fromApi(kind),
     notes = notes,
     active = !status.equals(STATUS_RESOLVED, ignoreCase = true),
-    origin = origin.toDomain(),
+    origin = origin.toDomain()
 )
 
 internal fun AllergyDraft.toUpdate() = AllergyUpdateRequestDto(
     name = name.trim(),
     kind = kind.apiValue,
     notes = notes.trim().ifEmpty { null },
-    status = if (active) STATUS_ACTIVE else STATUS_RESOLVED,
+    status = if (active) STATUS_ACTIVE else STATUS_RESOLVED
 )
 
 private const val STATUS_ACTIVE = "Active"

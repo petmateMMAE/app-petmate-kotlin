@@ -9,20 +9,11 @@ import kotlinx.serialization.Serializable
  * Contrato: docs/api/endpoints.md del repositorio backend-petmate-sdd-aspnetcore.
  */
 @Serializable
-data class ApiResponse<T>(
-    val statusCode: Int,
-    val message: String = "",
-    val data: T? = null,
-)
+data class ApiResponse<T>(val statusCode: Int, val message: String = "", val data: T? = null)
 
 /** `data` de un 400 de validacion: `{ "errors": [{ "field", "message" }] }`. */
 @Serializable
-data class ValidationErrorsDto(
-    val errors: List<FieldErrorDto> = emptyList(),
-)
+data class ValidationErrorsDto(val errors: List<FieldErrorDto> = emptyList())
 
 @Serializable
-data class FieldErrorDto(
-    val field: String = "",
-    val message: String = "",
-)
+data class FieldErrorDto(val field: String = "", val message: String = "")

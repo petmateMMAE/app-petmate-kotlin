@@ -84,7 +84,7 @@ class DeleteAccountFlowTest {
         val useCase = DeleteAccountUseCase(
             accounts = FakeAccounts(resultado),
             wipeLocalData = WipeLocalDataUseCase(FakeWiper()),
-            authRepository = FakeAuth(),
+            authRepository = FakeAuth()
         )
         val vm = DeleteAccountViewModel(useCase)
         compose.setContent {
@@ -92,7 +92,7 @@ class DeleteAccountFlowTest {
                 DeleteAccountScreen(
                     onBackClick = {},
                     onDeleted = { salidas++ },
-                    viewModel = vm,
+                    viewModel = vm
                 )
             }
         }

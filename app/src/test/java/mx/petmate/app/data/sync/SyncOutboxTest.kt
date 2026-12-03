@@ -32,11 +32,8 @@ class SyncOutboxTest {
     private val outbox = SyncOutbox(dao, dispatchers, newKey = { "key-${++keys}" })
 
     private val pet = SyncEntityRef(SyncEntityType.Pet, "p-1")
-    private fun operation(
-        target: SyncEntityRef = pet,
-        parent: SyncEntityRef? = null,
-        at: Long = 1L,
-    ) = SyncOperation(target, SyncAction.Create, "{}", parent, at)
+    private fun operation(target: SyncEntityRef = pet, parent: SyncEntityRef? = null, at: Long = 1L) =
+        SyncOperation(target, SyncAction.Create, "{}", parent, at)
 
     @Test
     fun `encolar deja la operacion pendiente con su padre y una clave propia`() = runTest(dispatcher) {
@@ -115,11 +112,13 @@ internal class InMemorySyncOperationDao : SyncOperationDao {
     private var nextId = 1L
 
     override suspend fun retarget(type: String, oldId: String, newId: String) {
-        rows.value = rows.value.map { if (it.targetType == type && it.targetId == oldId) it.copy(targetId = newId) else it }
+        rows.value =
+            rows.value.map { if (it.targetType == type && it.targetId == oldId) it.copy(targetId = newId) else it }
     }
 
     override suspend fun reparent(type: String, oldId: String, newId: String) {
-        rows.value = rows.value.map { if (it.parentType == type && it.parentId == oldId) it.copy(parentId = newId) else it }
+        rows.value =
+            rows.value.map { if (it.parentType == type && it.parentId == oldId) it.copy(parentId = newId) else it }
     }
 
     override suspend fun rewritePayload(oldFragment: String, newFragment: String) {

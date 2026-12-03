@@ -50,7 +50,11 @@ class VeterinaryRepositoryImplTest {
     @Before
     fun setUp() {
         server = MockWebServer().apply { start() }
-        val json = Json { ignoreUnknownKeys = true; explicitNulls = false; encodeDefaults = false }
+        val json = Json {
+            ignoreUnknownKeys = true
+            explicitNulls = false
+            encodeDefaults = false
+        }
         val retrofit = Retrofit.Builder()
             .baseUrl(server.url("/api/v1/"))
             .addConverterFactory(json.asConverterFactory("application/json".toMediaType()))
@@ -85,8 +89,8 @@ class VeterinaryRepositoryImplTest {
                 reason = "  Vomito  ",
                 diagnosis = "Gastritis",
                 weightKg = 12.4,
-                medications = listOf(MedicationDraft("Amoxicilina", "1 tableta", "cada 12 h", "7 dias")),
-            ),
+                medications = listOf(MedicationDraft("Amoxicilina", "1 tableta", "cada 12 h", "7 dias"))
+            )
         )
 
         val request = server.takeRequest()
@@ -96,7 +100,7 @@ class VeterinaryRepositoryImplTest {
         assertEquals(
             """{"petId":"p-1","reason":"Vomito","diagnosis":"Gastritis","weightKg":12.4,""" +
                 """"medications":[{"name":"Amoxicilina","dose":"1 tableta","frequency":"cada 12 h","duration":"7 dias"}]}""",
-            request.body.readUtf8(),
+            request.body.readUtf8()
         )
         val consultation = (result as AppResult.Success).data
         assertEquals("c-1", consultation.id)
@@ -113,7 +117,7 @@ class VeterinaryRepositoryImplTest {
 
         assertEquals(
             """{"petId":"p-1","reason":"Revision","diagnosis":"Sano"}""",
-            server.takeRequest().body.readUtf8(),
+            server.takeRequest().body.readUtf8()
         )
     }
 
@@ -127,7 +131,7 @@ class VeterinaryRepositoryImplTest {
         assertEquals("/api/v1/consultations/add-medication", request.path)
         assertEquals(
             """{"consultationId":"c-1","name":"Meloxicam","dose":"0.5 ml","frequency":"cada 24 h","duration":"3 dias","instructions":"con comida"}""",
-            request.body.readUtf8(),
+            request.body.readUtf8()
         )
     }
 
@@ -137,17 +141,25 @@ class VeterinaryRepositoryImplTest {
             response(
                 201,
                 """{"id":"v-1","name":"Rabia","appliedOn":"2026-11-11","batch":"L-22","appliedBy":"Vet Tula",
-                   "nextDoseOn":"2027-11-11","origin":$origin}""",
-            ),
+                   "nextDoseOn":"2027-11-11","origin":$origin}"""
+            )
         )
 
-        val vaccine = (repository.createVaccineByBusiness("p-1", " Rabia ", "2026-11-11", "L-22", "2027-11-11") as AppResult.Success).data
+        val vaccine = (
+            repository.createVaccineByBusiness(
+                "p-1",
+                " Rabia ",
+                "2026-11-11",
+                "L-22",
+                "2027-11-11"
+            ) as AppResult.Success
+            ).data
 
         val request = server.takeRequest()
         assertEquals("/api/v1/vaccines/create-by-business", request.path)
         assertEquals(
             """{"petId":"p-1","appliedOn":"2026-11-11","name":"Rabia","batch":"L-22","nextDoseOn":"2027-11-11"}""",
-            request.body.readUtf8(),
+            request.body.readUtf8()
         )
         assertTrue(vaccine.origin.byBusiness)
         assertEquals("Vet Tula", vaccine.appliedBy)
@@ -159,19 +171,25 @@ class VeterinaryRepositoryImplTest {
             response(
                 201,
                 """{"id":"d-1","product":"Drontal","appliedOn":"2026-11-11","type":"Internal","appliedBy":"Vet Tula",
-                   "nextOn":"2027-02-11","origin":$origin}""",
-            ),
+                   "nextOn":"2027-02-11","origin":$origin}"""
+            )
         )
 
         val deworming = (
-            repository.createDewormingByBusiness("p-1", "Drontal", "2026-11-11", DewormingType.Internal, "2027-02-11") as AppResult.Success
+            repository.createDewormingByBusiness(
+                "p-1",
+                "Drontal",
+                "2026-11-11",
+                DewormingType.Internal,
+                "2027-02-11"
+            ) as AppResult.Success
             ).data
 
         val request = server.takeRequest()
         assertEquals("/api/v1/dewormings/create-by-business", request.path)
         assertEquals(
             """{"petId":"p-1","appliedOn":"2026-11-11","product":"Drontal","type":"Internal","nextOn":"2027-02-11"}""",
-            request.body.readUtf8(),
+            request.body.readUtf8()
         )
         assertEquals(DewormingType.Internal, deworming.type)
     }
@@ -184,8 +202,8 @@ class VeterinaryRepositoryImplTest {
                 """{"items":[
                      {"kind":"Consultation","id":"c-1","date":"2026-11-11","title":"Vomito","origin":$origin},
                      {"kind":"Vaccine","id":"v-1","date":"2026-10-01","title":"Rabia","origin":{"type":"Owner","businessId":null,"businessName":null}}
-                   ],"page":1,"pageSize":50,"totalCount":2,"totalPages":1}""",
-            ),
+                   ],"page":1,"pageSize":50,"totalCount":2,"totalPages":1}"""
+            )
         )
 
         val items = (repository.getHistory("p-1") as AppResult.Success).data

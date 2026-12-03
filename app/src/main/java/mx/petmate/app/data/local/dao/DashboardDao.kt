@@ -31,7 +31,7 @@ interface DashboardDao {
     @Query(
         "SELECT * FROM dashboard_attended WHERE ownerId = :ownerId " +
             "AND scannedOn IS NOT NULL AND scannedOn >= :from AND scannedOn <= :to " +
-            "ORDER BY scannedAt DESC",
+            "ORDER BY scannedAt DESC"
     )
     suspend fun attendedBetween(ownerId: String, from: String, to: String): List<AttendedPetEntity>
 
@@ -63,7 +63,7 @@ interface DashboardDao {
     suspend fun replace(
         dashboard: DashboardEntity,
         alerts: List<DashboardAlertEntity>,
-        attended: List<AttendedPetEntity>,
+        attended: List<AttendedPetEntity>
     ) {
         deleteAlerts(dashboard.ownerId)
         deleteAttended(dashboard.ownerId)

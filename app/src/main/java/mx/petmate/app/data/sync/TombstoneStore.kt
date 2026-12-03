@@ -22,7 +22,7 @@ import mx.petmate.app.domain.sync.SyncEntityType
 class TombstoneStore(
     private val dao: TombstoneDao,
     private val dispatchers: DispatcherProvider,
-    private val now: () -> Long = System::currentTimeMillis,
+    private val now: () -> Long = System::currentTimeMillis
 ) {
 
     /** Deja constancia de que [ref] se borro aqui. Idempotente: repetirlo solo refresca la marca. */
@@ -31,8 +31,8 @@ class TombstoneStore(
             TombstoneEntity(
                 entityType = ref.type.name,
                 entityId = ref.id,
-                deletedAtMillis = now(),
-            ),
+                deletedAtMillis = now()
+            )
         )
     }
 
@@ -54,15 +54,12 @@ class TombstoneStore(
      * por elemento: una lista de mascotas con sus vacunas puede traer cientos de filas, y preguntar
      * una por una por cada una es lo que vuelve lenta una sincronizacion.
      */
-    suspend fun <T> filterDeleted(
-        type: SyncEntityType,
-        items: List<T>,
-        idOf: (T) -> String,
-    ): List<T> = withContext(dispatchers.io) {
-        if (items.isEmpty()) return@withContext items
-        val deleted = dao.idsOfType(type.name).toSet()
-        if (deleted.isEmpty()) items else items.filterNot { idOf(it) in deleted }
-    }
+    suspend fun <T> filterDeleted(type: SyncEntityType, items: List<T>, idOf: (T) -> String): List<T> =
+        withContext(dispatchers.io) {
+            if (items.isEmpty()) return@withContext items
+            val deleted = dao.idsOfType(type.name).toSet()
+            if (deleted.isEmpty()) items else items.filterNot { idOf(it) in deleted }
+        }
 
     /**
      * El servidor acepto el borrado de [ref].
@@ -90,10 +87,9 @@ class TombstoneStore(
      * costo de una fila de sobra es nada, y el de limpiarla antes de tiempo es que el elemento
      * reaparezca.
      */
-    suspend fun pruneConfirmed(retentionMillis: Long = RETENCION_POR_OMISION): Int =
-        withContext(dispatchers.io) {
-            dao.pruneConfirmed(now() - retentionMillis)
-        }
+    suspend fun pruneConfirmed(retentionMillis: Long = RETENCION_POR_OMISION): Int = withContext(dispatchers.io) {
+        dao.pruneConfirmed(now() - retentionMillis)
+    }
 
     companion object {
         /** 30 dias: mas que suficiente para que cualquier lectura en vuelo haya terminado. */

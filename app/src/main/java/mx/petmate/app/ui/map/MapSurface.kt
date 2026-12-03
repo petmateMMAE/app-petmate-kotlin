@@ -17,7 +17,7 @@ data class MapSurfaceState(
     val showUserLocation: Boolean,
     val camera: MapCamera = MapCamera.Default,
     val callbacks: MapCallbacks = MapCallbacks(),
-    val commands: MapCommands? = null,
+    val commands: MapCommands? = null
 ) {
     /** Los negocios como marcadores del contrato. */
     val markers: List<MapMarker> get() = businesses.toMarkers(selectedBusinessId)
@@ -50,7 +50,7 @@ fun OsmMapSurface(state: MapSurfaceState, modifier: Modifier = Modifier) {
         modifier = modifier,
         centerLatitude = state.camera.latitude,
         centerLongitude = state.camera.longitude,
-        handle = state.commands as? OsmMapHandle,
+        handle = state.commands as? OsmMapHandle
     )
 }
 
@@ -66,7 +66,7 @@ fun IllustratedMapSurface(state: MapSurfaceState, modifier: Modifier = Modifier)
         businesses = state.businesses,
         selectedBusinessId = state.selectedBusinessId,
         showUserLocation = state.showUserLocation,
-        onBusinessClick = state.callbacks.onMarkerClick,
+        onBusinessClick = state.callbacks.onMarkerClick
     )
 }
 

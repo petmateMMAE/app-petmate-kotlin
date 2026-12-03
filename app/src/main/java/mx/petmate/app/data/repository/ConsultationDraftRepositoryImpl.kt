@@ -33,7 +33,7 @@ class ConsultationDraftRepositoryImpl(
     private val dispatchers: DispatcherProvider,
     private val json: Json,
     private val logger: Logger,
-    private val now: () -> Long = System::currentTimeMillis,
+    private val now: () -> Long = System::currentTimeMillis
 ) : ConsultationDraftRepository {
 
     override suspend fun save(draft: ConsultationDraft): AppResult<Unit> = conDueno { owner ->
@@ -82,9 +82,9 @@ class ConsultationDraftRepositoryImpl(
         medicationsJson = json.encodeToString(
             medications.map {
                 DraftMedicationJson(it.name, it.dose, it.frequency, it.duration, it.instructions)
-            },
+            }
         ),
-        savedAtMillis = savedAt,
+        savedAtMillis = savedAt
     )
 
     private fun ConsultationDraftEntity.toDomain() = ConsultationDraft(
@@ -92,7 +92,7 @@ class ConsultationDraftRepositoryImpl(
         reason = reason,
         diagnosis = diagnosis,
         weightKg = weightKg,
-        medications = medicamentos(medicationsJson),
+        medications = medicamentos(medicationsJson)
     )
 
     /**

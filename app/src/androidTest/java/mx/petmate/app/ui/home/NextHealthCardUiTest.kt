@@ -33,28 +33,22 @@ class NextHealthCardUiTest {
     private val context = InstrumentationRegistry.getInstrumentation().targetContext
     private val today = "2026-11-27"
 
-    private fun pet(id: String, name: String) =
-        Pet(id, name, PetSpecies.Dog, "Criollo", "2022-03-01", PetSex.Female)
+    private fun pet(id: String, name: String) = Pet(id, name, PetSpecies.Dog, "Criollo", "2022-03-01", PetSex.Female)
 
-    private fun summary(id: String, name: String, date: String?, isVaccine: Boolean = true) =
-        PetSummary(
-            pet = pet(id, name),
-            next = date?.let { NextEvent(isVaccine, if (isVaccine) "Rabia" else "Pipeta", it) },
-            activeAllergies = 0,
-        )
+    private fun summary(id: String, name: String, date: String?, isVaccine: Boolean = true) = PetSummary(
+        pet = pet(id, name),
+        next = date?.let { NextEvent(isVaccine, if (isVaccine) "Rabia" else "Pipeta", it) },
+        activeAllergies = 0
+    )
 
-    private fun show(
-        pets: List<PetSummary>,
-        onOpenCarnet: (String) -> Unit = {},
-        onRegisterPet: () -> Unit = {},
-    ) {
+    private fun show(pets: List<PetSummary>, onOpenCarnet: (String) -> Unit = {}, onRegisterPet: () -> Unit = {}) {
         compose.setContent {
             PetMateEdelTheme {
                 NextHealthCard(
                     pets = pets,
                     onOpenCarnet = onOpenCarnet,
                     onRegisterPet = onRegisterPet,
-                    today = today,
+                    today = today
                 )
             }
         }
@@ -123,7 +117,7 @@ class NextHealthCardUiTest {
         var opened: String? = null
         show(
             pets = listOf(summary("p1", "Nube", "2026-12-20"), summary("p2", "Rocco", "2026-11-29")),
-            onOpenCarnet = { opened = it },
+            onOpenCarnet = { opened = it }
         )
 
         compose.onNodeWithTag(NextHealthCardTags.CARD).performClick()

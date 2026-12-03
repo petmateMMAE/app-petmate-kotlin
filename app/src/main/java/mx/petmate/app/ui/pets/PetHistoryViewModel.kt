@@ -3,6 +3,7 @@ package mx.petmate.app.ui.pets
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -14,25 +15,22 @@ import mx.petmate.app.domain.model.Consultation
 import mx.petmate.app.domain.model.Followup
 import mx.petmate.app.domain.model.HistoryItem
 import mx.petmate.app.domain.repository.VeterinaryRepository
-import javax.inject.Inject
 
 data class PetHistoryUiState(
     val isLoading: Boolean = false,
     val items: List<HistoryItem> = emptyList(),
-    val error: String? = null,
+    val error: String? = null
 )
 
 data class ConsultationDetailUiState(
     val isLoading: Boolean = false,
     val consultation: Consultation? = null,
     val followup: Followup? = null,
-    val error: String? = null,
+    val error: String? = null
 )
 
 @HiltViewModel
-class PetHistoryViewModel @Inject constructor(
-    private val repository: VeterinaryRepository,
-) : ViewModel() {
+class PetHistoryViewModel @Inject constructor(private val repository: VeterinaryRepository) : ViewModel() {
 
     private val _historyState = MutableStateFlow(PetHistoryUiState())
     val historyState: StateFlow<PetHistoryUiState> = _historyState.asStateFlow()

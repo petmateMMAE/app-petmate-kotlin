@@ -44,7 +44,7 @@ fun MockWebServer.encolarJson(codigo: Int, cuerpo: String) {
         MockResponse()
             .setResponseCode(codigo)
             .setHeader("Content-Type", "application/json")
-            .setBody(cuerpo),
+            .setBody(cuerpo)
     )
 }
 

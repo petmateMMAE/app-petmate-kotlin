@@ -53,31 +53,43 @@ class AiRepositoryImplTest {
         val session: SessionStore = mockk(relaxed = true)
         every { session.readAccessToken() } returns "acc-1"
         every { session.readRefreshToken() } returns "ref-1"
-        val caller = AuthorizedCaller(retrofit.create(AuthApiService::class.java), session, mockk<AuthRepository>(relaxed = true))
+        val caller =
+            AuthorizedCaller(
+                retrofit.create(AuthApiService::class.java),
+                session,
+                mockk<AuthRepository>(relaxed = true)
+            )
         val connectivity = object : ConnectivityObserver {
             override val isOnline = flowOf(online)
         }
         return AiRepositoryImpl(retrofit.create(AiApiService::class.java), caller, connectivity, dispatchers)
     }
 
-    private fun json(status: Int, body: String) = MockResponse().setResponseCode(status).setHeader("Content-Type", "application/json").setBody(body)
+    private fun json(status: Int, body: String) =
+        MockResponse().setResponseCode(status).setHeader("Content-Type", "application/json").setBody(body)
 
     @Test
-    fun `una pregunta sale con el bearer, el contrato del backend y devuelve la respuesta con su advertencia`() = runTest(dispatcher) {
-        server.enqueue(json(200, """{"statusCode":200,"message":"ok","data":{"answer":"Hola","disclaimer":"No sustituye al veterinario"}}"""))
+    fun `una pregunta sale con el bearer, el contrato del backend y devuelve la respuesta con su advertencia`() =
+        runTest(dispatcher) {
+            server.enqueue(
+                json(
+                    200,
+                    """{"statusCode":200,"message":"ok","data":{"answer":"Hola","disclaimer":"No sustituye al veterinario"}}"""
+                )
+            )
 
-        val result = repository().ask("pet-1", "¿Qué le toca?", emptyList())
+            val result = repository().ask("pet-1", "¿Qué le toca?", emptyList())
 
-        result as AssistantResult.Answer
-        assertEquals("Hola", result.answer)
-        assertEquals("No sustituye al veterinario", result.disclaimer)
-        val request = server.takeRequest()
-        assertEquals("/api/v1/assistant/ask", request.path)
-        assertEquals("Bearer acc-1", request.getHeader("Authorization"))
-        val body = request.body.readUtf8()
-        assertTrue(body, body.contains("\"petId\":\"pet-1\"") && body.contains("\"question\""))
-        assertFalse("sin historial no se manda el campo", body.contains("history"))
-    }
+            result as AssistantResult.Answer
+            assertEquals("Hola", result.answer)
+            assertEquals("No sustituye al veterinario", result.disclaimer)
+            val request = server.takeRequest()
+            assertEquals("/api/v1/assistant/ask", request.path)
+            assertEquals("Bearer acc-1", request.getHeader("Authorization"))
+            val body = request.body.readUtf8()
+            assertTrue(body, body.contains("\"petId\":\"pet-1\"") && body.contains("\"question\""))
+            assertFalse("sin historial no se manda el campo", body.contains("history"))
+        }
 
     @Test
     fun `el historial viaja con los roles que el backend espera`() = runTest(dispatcher) {
@@ -95,7 +107,7 @@ class AiRepositoryImplTest {
             403 to AssistantResult.NoConsent,
             429 to AssistantResult.DailyLimit,
             503 to AssistantResult.Unavailable,
-            500 to AssistantResult.Unavailable,
+            500 to AssistantResult.Unavailable
         )
         expected.forEach { (code, result) ->
             server.enqueue(json(code, """{"statusCode":$code,"message":"x"}"""))
@@ -116,7 +128,12 @@ class AiRepositoryImplTest {
     @Test
     fun `el consentimiento se lee y se cambia contra el backend`() = runTest(dispatcher) {
         server.enqueue(json(200, """{"statusCode":200,"message":"ok","data":{"accepted":false,"updatedAtUtc":null}}"""))
-        server.enqueue(json(200, """{"statusCode":200,"message":"ok","data":{"accepted":true,"updatedAtUtc":"2026-12-02T20:00:00Z"}}"""))
+        server.enqueue(
+            json(
+                200,
+                """{"statusCode":200,"message":"ok","data":{"accepted":true,"updatedAtUtc":"2026-12-02T20:00:00Z"}}"""
+            )
+        )
 
         val repo = repository()
         val read = repo.getConsent() as AppResult.Success

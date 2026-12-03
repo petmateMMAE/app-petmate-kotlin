@@ -40,17 +40,16 @@ class ArchitectureLayersTest {
         }
         .toList()
 
-    private fun violaciones(capa: String, patron: Regex): List<String> =
-        kotlinDe(capa).flatMap { archivo ->
-            archivo.lineasDeCodigo()
-                .filter { (_, linea) -> patron.containsMatchIn(linea) }
-                .map { (indice, linea) -> "${archivo.ruta()}:${indice + 1}: ${linea.trim()}" }
-        }
+    private fun violaciones(capa: String, patron: Regex): List<String> = kotlinDe(capa).flatMap { archivo ->
+        archivo.lineasDeCodigo()
+            .filter { (_, linea) -> patron.containsMatchIn(linea) }
+            .map { (indice, linea) -> "${archivo.ruta()}:${indice + 1}: ${linea.trim()}" }
+    }
 
     private fun exigirLimpio(regla: String, porQue: String, encontradas: List<String>) {
         assertTrue(
             "$regla\n" + encontradas.joinToString("\n") { "  $it" } + "\n\n$porQue",
-            encontradas.isEmpty(),
+            encontradas.isEmpty()
         )
     }
 
@@ -60,7 +59,7 @@ class ArchitectureLayersTest {
         listOf("core", "data", "di", "domain", "ui").forEach { capa ->
             assertTrue(
                 "No se encontro la capa $capa en ${File(raiz, capa).absolutePath}",
-                kotlinDe(capa).size > 2,
+                kotlinDe(capa).size > 2
             )
         }
     }
@@ -78,9 +77,9 @@ class ArchitectureLayersTest {
                 Regex(
                     "^import (android|androidx|kotlinx\\.coroutines\\.android)\\.|" +
                         "^import .*(room|retrofit2|okhttp3|compose|sqlite)",
-                    RegexOption.IGNORE_CASE,
-                ),
-            ),
+                    RegexOption.IGNORE_CASE
+                )
+            )
         )
     }
 
@@ -91,7 +90,7 @@ class ArchitectureLayersTest {
         exigirLimpio(
             regla = "domain no puede importar kotlinx.serialization:",
             porQue = "Anota el DTO en `data/remote` y mapealo al modelo de dominio.",
-            encontradas = violaciones("domain", Regex("^import kotlinx\\.serialization")),
+            encontradas = violaciones("domain", Regex("^import kotlinx\\.serialization"))
         )
     }
 
@@ -107,7 +106,7 @@ class ArchitectureLayersTest {
                 "violacion es de ui/ y no es tuya, avisale a quien lleva ui/ en vez de moverla " +
                 "de lugar; si la aceptas por ahora, agregala a EXCEPCIONES_UI_IMPORTA_DATA con " +
                 "la fecha y el motivo.",
-            encontradas = encontradas,
+            encontradas = encontradas
         )
     }
 
@@ -118,7 +117,7 @@ class ArchitectureLayersTest {
             regla = "domain no puede importar data ni ui:",
             porQue = "Invierte la dependencia: declara la interfaz en `domain` y que `data` la " +
                 "implemente.",
-            encontradas = violaciones("domain", Regex("^import mx\\.petmate\\.app\\.(data|ui)\\.")),
+            encontradas = violaciones("domain", Regex("^import mx\\.petmate\\.app\\.(data|ui)\\."))
         )
     }
 
@@ -132,7 +131,7 @@ class ArchitectureLayersTest {
             regla = "Las clases *Entity y *Dto solo viven en data:",
             porQue = "`*Entity` va en `data/local`, `*Dto` en `data/remote`. Si una pieza no cabe " +
                 "en ninguna capa, la clasificacion esta mal: no la muevas, replantea el tipo.",
-            encontradas = fuera,
+            encontradas = fuera
         )
     }
 
@@ -147,7 +146,7 @@ class ArchitectureLayersTest {
         exigirLimpio(
             regla = "No puede haber println en el codigo de produccion:",
             porQue = "Usa `Logger`, que se puede apagar y no viaja en release.",
-            encontradas = todas,
+            encontradas = todas
         )
     }
 
@@ -164,7 +163,7 @@ class ArchitectureLayersTest {
             regla = "Los dispatchers se inyectan por DispatcherProvider:",
             porQue = "Inyecta `DispatcherProvider` y usa `dispatchers.io` o `dispatchers.default`, " +
                 "para que una prueba pueda sustituirlos.",
-            encontradas = todas,
+            encontradas = todas
         )
     }
 
@@ -180,7 +179,7 @@ class ArchitectureLayersTest {
             regla = "Supresiones de avisos y TODO() pendientes:",
             porQue = "Arregla la causa. Si de verdad hace falta suprimir, usa `@SuppressLint` con " +
                 "el motivo escrito al lado, que es lo que ya se hace en el resto del proyecto.",
-            encontradas = todas,
+            encontradas = todas
         )
     }
 

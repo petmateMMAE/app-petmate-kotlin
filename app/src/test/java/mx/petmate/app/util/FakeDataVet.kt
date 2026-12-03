@@ -30,7 +30,7 @@ fun consultaFalsa(
     diagnosis: String = "Traqueobronquitis",
     weightKg: Double? = 12.4,
     medications: List<Medication> = emptyList(),
-    origin: RecordOrigin = RecordOrigin(byBusiness = true, businessName = "Veterinaria San Jorge"),
+    origin: RecordOrigin = RecordOrigin(byBusiness = true, businessName = "Veterinaria San Jorge")
 ): Consultation = Consultation(
     id = id,
     petId = petId,
@@ -40,7 +40,7 @@ fun consultaFalsa(
     diagnosis = diagnosis,
     weightKg = weightKg,
     medications = medications,
-    createdAt = "2026-11-20T10:00:00Z",
+    createdAt = "2026-11-20T10:00:00Z"
 )
 
 fun medicamentoFalso(
@@ -48,13 +48,13 @@ fun medicamentoFalso(
     dose: String = "100 mg",
     frequency: String = "cada 12 h",
     duration: String = "7 dias",
-    instructions: String? = null,
+    instructions: String? = null
 ): Medication = Medication(
     name = name,
     dose = dose,
     frequency = frequency,
     duration = duration,
-    instructions = instructions,
+    instructions = instructions
 )
 
 fun resumenDeConsultaFalso(
@@ -62,13 +62,13 @@ fun resumenDeConsultaFalso(
     consultedOn: String = "2026-11-20",
     businessName: String? = "Veterinaria San Jorge",
     reason: String = "Tos seca",
-    diagnosis: String = "Traqueobronquitis",
+    diagnosis: String = "Traqueobronquitis"
 ): ConsultationSummary = ConsultationSummary(
     id = id,
     consultedOn = consultedOn,
     businessName = businessName,
     reason = reason,
-    diagnosis = diagnosis,
+    diagnosis = diagnosis
 )
 
 fun elementoDeHistorialFalso(
@@ -76,7 +76,7 @@ fun elementoDeHistorialFalso(
     id: String = "c-1",
     date: String = "2026-11-20",
     title: String = "Consulta: tos seca",
-    origin: RecordOrigin = RecordOrigin(byBusiness = true, businessName = "Veterinaria San Jorge"),
+    origin: RecordOrigin = RecordOrigin(byBusiness = true, businessName = "Veterinaria San Jorge")
 ): HistoryItem = HistoryItem(kind = kind, id = id, date = date, title = title, origin = origin)
 
 /**
@@ -96,7 +96,7 @@ fun fichaFalsa(
     vaccines: List<Vaccine>? = null,
     dewormings: List<Deworming>? = null,
     weights: List<WeightRecord>? = null,
-    consultations: List<FichaConsultation>? = null,
+    consultations: List<FichaConsultation>? = null
 ): ScanFicha = ScanFicha(
     petId = petId,
     name = name,
@@ -108,7 +108,7 @@ fun fichaFalsa(
     vaccines = vaccines,
     dewormings = dewormings,
     weights = weights,
-    consultations = consultations,
+    consultations = consultations
 )
 
 fun seguimientoFalso(
@@ -120,7 +120,7 @@ fun seguimientoFalso(
     nextReviewOn: String? = "2026-12-01",
     isOverdue: Boolean = false,
     notes: List<FollowupNote> = emptyList(),
-    conversationId: String? = null,
+    conversationId: String? = null
 ): Followup = Followup(
     id = id,
     consultationId = consultationId,
@@ -132,5 +132,5 @@ fun seguimientoFalso(
     notes = notes,
     conversationId = conversationId,
     createdAt = "2026-11-20T10:05:00Z",
-    updatedAt = null,
+    updatedAt = null
 )

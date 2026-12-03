@@ -22,7 +22,7 @@ data class DeleteAccountUiState(
     val isDeleting: Boolean = false,
     val passwordError: UiText? = null,
     val generalError: UiText? = null,
-    val deleted: Boolean = false,
+    val deleted: Boolean = false
 )
 
 /**
@@ -32,9 +32,8 @@ data class DeleteAccountUiState(
  * un 403 indica contrasena incorrecta y mantiene intacta la sesion.
  */
 @HiltViewModel
-class DeleteAccountViewModel @Inject constructor(
-    private val deleteAccountUseCase: DeleteAccountUseCase,
-) : ViewModel() {
+class DeleteAccountViewModel @Inject constructor(private val deleteAccountUseCase: DeleteAccountUseCase) :
+    ViewModel() {
 
     private val _state = MutableStateFlow(DeleteAccountUiState())
     val state: StateFlow<DeleteAccountUiState> = _state.asStateFlow()
@@ -44,7 +43,7 @@ class DeleteAccountViewModel @Inject constructor(
             it.copy(
                 password = value,
                 passwordError = null,
-                generalError = null,
+                generalError = null
             )
         }
     }
@@ -62,7 +61,7 @@ class DeleteAccountViewModel @Inject constructor(
             it.copy(
                 showConfirmDialog = true,
                 passwordError = null,
-                generalError = null,
+                generalError = null
             )
         }
     }
@@ -79,7 +78,7 @@ class DeleteAccountViewModel @Inject constructor(
             _state.update {
                 it.copy(
                     showConfirmDialog = false,
-                    passwordError = UiText.Resource(R.string.delete_error_empty),
+                    passwordError = UiText.Resource(R.string.delete_error_empty)
                 )
             }
             return
@@ -90,7 +89,7 @@ class DeleteAccountViewModel @Inject constructor(
                 showConfirmDialog = false,
                 isDeleting = true,
                 passwordError = null,
-                generalError = null,
+                generalError = null
             )
         }
 
@@ -105,7 +104,7 @@ class DeleteAccountViewModel @Inject constructor(
                         it.copy(
                             isDeleting = false,
                             passwordError = fieldError,
-                            generalError = bannerError,
+                            generalError = bannerError
                         )
                     }
                 }

@@ -28,7 +28,7 @@ import mx.petmate.app.domain.permissions.PermissionType
 
 private val FlowSaver = Saver<PermissionFlowState, List<Any>>(
     save = { it.toSaved() },
-    restore = { PermissionFlowState.fromSaved(it) },
+    restore = { PermissionFlowState.fromSaved(it) }
 )
 
 /**
@@ -40,11 +40,7 @@ private val FlowSaver = Saver<PermissionFlowState, List<Any>>(
  * [onDenied] corre cuando queda negado, para que la pantalla muestre su alternativa (R-05 a R-09).
  */
 @Composable
-fun rememberPermissionRequest(
-    type: PermissionType,
-    onGranted: () -> Unit,
-    onDenied: () -> Unit = {},
-): () -> Unit {
+fun rememberPermissionRequest(type: PermissionType, onGranted: () -> Unit, onDenied: () -> Unit = {}): () -> Unit {
     val context = LocalContext.current
     val gateway = remember(context) { context.permissionGateway() }
     val granted by rememberUpdatedState(onGranted)
@@ -95,7 +91,7 @@ fun rememberPermissionRequest(
         PermissionStep.ShowRationale -> PermissionRationale(
             type = type,
             onContinue = { state = PermissionFlow.onRationaleAccepted(state) },
-            onNotNow = { state = PermissionFlow.onRationaleDismissed(state) },
+            onNotNow = { state = PermissionFlow.onRationaleDismissed(state) }
         )
         PermissionStep.OfferSettings -> PermissionSettingsPrompt(
             onOpenSettings = {
@@ -105,7 +101,7 @@ fun rememberPermissionRequest(
                     PermissionFlow.onSettingsDismissed(state)
                 }
             },
-            onNotNow = { state = PermissionFlow.onSettingsDismissed(state) },
+            onNotNow = { state = PermissionFlow.onSettingsDismissed(state) }
         )
         else -> Unit
     }

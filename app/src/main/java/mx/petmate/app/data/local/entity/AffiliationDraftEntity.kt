@@ -29,7 +29,7 @@ data class AffiliationDraftEntity(
     val latitude: Double?,
     val longitude: Double?,
     val step: String,
-    val savedAtMillis: Long,
+    val savedAtMillis: Long
 )
 
 /** Franja horaria del borrador, para el JSON de [AffiliationDraftEntity.scheduleJson]. */

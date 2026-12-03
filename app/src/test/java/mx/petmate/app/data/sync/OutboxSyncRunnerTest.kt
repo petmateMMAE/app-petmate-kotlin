@@ -52,21 +52,20 @@ class OutboxSyncRunnerTest {
         petDao = petDao,
         healthDao = healthDao,
         currentUserId = { owner },
-        logger = logger,
+        logger = logger
     )
 
     private val localPet = SyncEntityRef(SyncEntityType.Pet, "local-1")
     private val localVaccine = SyncEntityRef(SyncEntityType.Vaccine, "local-v1")
 
-    private fun createPetOp(at: Long = 1L) =
-        SyncOperation(localPet, SyncAction.Create, """{"name":"Luna"}""", null, at)
+    private fun createPetOp(at: Long = 1L) = SyncOperation(localPet, SyncAction.Create, """{"name":"Luna"}""", null, at)
 
     private fun createVaccineOp(at: Long = 2L) = SyncOperation(
         localVaccine,
         SyncAction.Create,
         """{"petId":"local-1","name":"Rabia","appliedOn":"2026-01-01"}""",
         localPet,
-        at,
+        at
     )
 
     private fun serverPet(id: String) = mockk<Pet> { coEvery { this@mockk.id } returns id }
@@ -74,23 +73,24 @@ class OutboxSyncRunnerTest {
     private fun serverVaccine(id: String) = Vaccine(id, "Rabia", "2026-01-01", null, null, null, RecordOrigin.Owner)
 
     @Test
-    fun `mascota y vacuna creadas sin red se mandan en orden y la vacuna usa el id del servidor`() = runTest(dispatcher) {
-        outbox.enqueue(createPetOp())
-        outbox.enqueue(createVaccineOp())
-        coEvery { remote.createPet(any()) } returns AppResult.Success(serverPet("srv-1"))
-        coEvery { remote.addVaccine("srv-1", any()) } returns AppResult.Success(serverVaccine("srv-v1"))
+    fun `mascota y vacuna creadas sin red se mandan en orden y la vacuna usa el id del servidor`() =
+        runTest(dispatcher) {
+            outbox.enqueue(createPetOp())
+            outbox.enqueue(createVaccineOp())
+            coEvery { remote.createPet(any()) } returns AppResult.Success(serverPet("srv-1"))
+            coEvery { remote.addVaccine("srv-1", any()) } returns AppResult.Success(serverVaccine("srv-v1"))
 
-        val sent = runner().run()
+            val sent = runner().run()
 
-        assertEquals(2, sent)
-        coVerify(exactly = 1) { remote.createPet(any()) }
-        coVerify(exactly = 1) { remote.addVaccine("srv-1", any()) }
-        coVerify(exactly = 0) { remote.addVaccine("local-1", any()) }
-        coVerify { petDao.changeId("u1", "local-1", "srv-1") }
-        coVerify { healthDao.changePetId("u1", "local-1", "srv-1") }
-        coVerify { healthDao.changeVaccineId("u1", "local-v1", "srv-v1") }
-        assertTrue(outbox.pending().isEmpty())
-    }
+            assertEquals(2, sent)
+            coVerify(exactly = 1) { remote.createPet(any()) }
+            coVerify(exactly = 1) { remote.addVaccine("srv-1", any()) }
+            coVerify(exactly = 0) { remote.addVaccine("local-1", any()) }
+            coVerify { petDao.changeId("u1", "local-1", "srv-1") }
+            coVerify { healthDao.changePetId("u1", "local-1", "srv-1") }
+            coVerify { healthDao.changeVaccineId("u1", "local-v1", "srv-v1") }
+            assertTrue(outbox.pending().isEmpty())
+        }
 
     @Test
     fun `si la mascota falla la vacuna que depende de ella no se manda y todo queda en cola`() = runTest(dispatcher) {

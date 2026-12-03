@@ -109,7 +109,6 @@ class SessionStoreTest {
         assertEquals("Ana", store.knownNameFor("ana@example.com"))
     }
 
-
     // ---- G-08: si el cifrado falla, se registra y se fuerza reautenticacion en lugar de caer ----
 
     @Test
@@ -127,8 +126,10 @@ class SessionStoreTest {
             hostil,
             object : Logger {
                 override fun debug(tag: String, message: String) = Unit
-                override fun error(tag: String, message: String, throwable: Throwable?) { errores += message }
-            },
+                override fun error(tag: String, message: String, throwable: Throwable?) {
+                    errores += message
+                }
+            }
         )
 
         // Leer no lanza: devuelve nulo, y nulo significa "no hay sesion", que manda a la pantalla de login.

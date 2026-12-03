@@ -61,12 +61,12 @@ class BackupRulesSecurityTest {
         assertTrue(
             "data_extraction_rules.xml debe declarar <device-transfer>. Si falta, Android transfiere " +
                 "todos los datos de la app al cambiar de telefono, aunque allowBackup sea false.",
-            transferencia != null,
+            transferencia != null
         )
         val faltantes = dominiosSensibles - dominiosExcluidos(transferencia!!)
         assertTrue(
             "Estos dominios deben excluirse de <device-transfer> con path=\".\": $faltantes",
-            faltantes.isEmpty(),
+            faltantes.isEmpty()
         )
     }
 
@@ -80,7 +80,7 @@ class BackupRulesSecurityTest {
         val faltantes = dominiosSensibles - dominiosExcluidos(nube!!)
         assertTrue(
             "Estos dominios deben excluirse de <cloud-backup> con path=\".\": $faltantes",
-            faltantes.isEmpty(),
+            faltantes.isEmpty()
         )
     }
 
@@ -92,7 +92,7 @@ class BackupRulesSecurityTest {
         val faltantes = dominiosSensibles - dominiosExcluidos(raiz)
         assertTrue(
             "Estos dominios deben excluirse en backup_rules.xml con path=\".\": $faltantes",
-            faltantes.isEmpty(),
+            faltantes.isEmpty()
         )
     }
 
@@ -107,7 +107,7 @@ class BackupRulesSecurityTest {
             assertTrue(
                 "$nombre no declara ninguna regla real, solo comentarios. Android no lee las reglas " +
                     "comentadas: configuralo de verdad o quita la referencia del manifiesto.",
-                reglas > 0,
+                reglas > 0
             )
         }
     }
@@ -122,12 +122,12 @@ class BackupRulesSecurityTest {
         assertTrue(
             "El manifiesto debe declarar android:dataExtractionRules=\"@xml/data_extraction_rules\" " +
                 "(Android 12 y superior).",
-            texto.contains("android:dataExtractionRules=\"@xml/data_extraction_rules\""),
+            texto.contains("android:dataExtractionRules=\"@xml/data_extraction_rules\"")
         )
         assertTrue(
             "El manifiesto debe declarar android:fullBackupContent=\"@xml/backup_rules\" " +
                 "(Android 11 y anterior).",
-            texto.contains("android:fullBackupContent=\"@xml/backup_rules\""),
+            texto.contains("android:fullBackupContent=\"@xml/backup_rules\"")
         )
     }
 }

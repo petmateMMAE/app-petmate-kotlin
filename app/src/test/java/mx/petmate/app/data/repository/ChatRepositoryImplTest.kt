@@ -2,6 +2,7 @@ package mx.petmate.app.data.repository
 
 import io.mockk.coEvery
 import io.mockk.mockk
+import java.io.IOException
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -31,7 +32,6 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import java.io.IOException
 
 /**
  * Chat offline-first (spec 016, T-005).
@@ -59,7 +59,7 @@ class ChatRepositoryImplTest {
         caller = caller,
         messageDao = dao,
         currentUserId = { user },
-        dispatchers = dispatchers,
+        dispatchers = dispatchers
     )
 
     init {
@@ -70,7 +70,7 @@ class ChatRepositoryImplTest {
             runCatching { bloque("Bearer de-prueba") }
                 .fold(
                     { AppResult.Success(it) },
-                    { AppResult.Failure(if (it is Rechazo) AppError.Server(it.codigo) else AppError.Network) },
+                    { AppResult.Failure(if (it is Rechazo) AppError.Server(it.codigo) else AppError.Network) }
                 )
         }
     }
@@ -82,7 +82,7 @@ class ChatRepositoryImplTest {
         kind = MessageDto.KIND_TEXT,
         isMine = mine,
         text = text,
-        createdAt = "2026-11-27T10:00:00Z",
+        createdAt = "2026-11-27T10:00:00Z"
     )
 
     /**
@@ -102,7 +102,7 @@ class ChatRepositoryImplTest {
         assertEquals(
             "el historial local sigue completo despues del fallo",
             listOf("m1", "m2"),
-            repository.observeMessages("c1").first().map { it.id },
+            repository.observeMessages("c1").first().map { it.id }
         )
     }
 
@@ -116,13 +116,13 @@ class ChatRepositoryImplTest {
         dao.filas += MessageEntity(
             ownerId = "ana", id = "m5", conversationId = "c1", seq = 5,
             kind = "Text", isMine = false, text = "viejo", createdAt = "2026-11-27T10:00:01Z",
-            hasPhoto = false, status = "Sent", localId = null,
+            hasPhoto = false, status = "Sent", localId = null
         )
         // Un pendiente: seq 0 e id local. No debe usarse como cursor.
         dao.filas += MessageEntity(
             ownerId = "ana", id = "local-9", conversationId = "c1", seq = MessageEntity.PENDING_SEQ,
             kind = "Text", isMine = true, text = "sin enviar", createdAt = "2026-11-27T10:01:39Z",
-            hasPhoto = false, status = "Pending", localId = "idem-9",
+            hasPhoto = false, status = "Pending", localId = "idem-9"
         )
         api.paginas = listOf(MessageListDto(listOf(dto("m6", 6)), hasMore = false))
 
@@ -136,14 +136,14 @@ class ChatRepositoryImplTest {
     fun `sigue trayendo mientras el servidor diga que hay mas`() = runTest {
         api.paginas = listOf(
             MessageListDto(listOf(dto("m1", 1), dto("m2", 2)), hasMore = true),
-            MessageListDto(listOf(dto("m3", 3)), hasMore = false),
+            MessageListDto(listOf(dto("m3", 3)), hasMore = false)
         )
 
         assertEquals(AppResult.Success(3), repository.refresh("c1"))
         assertEquals(listOf(null, "m2"), api.cursoresPedidos)
         assertEquals(
             listOf("m1", "m2", "m3"),
-            repository.observeMessages("c1").first().map { it.id },
+            repository.observeMessages("c1").first().map { it.id }
         )
     }
 
@@ -164,7 +164,7 @@ class ChatRepositoryImplTest {
         val deBeto = repository.observeMessages("c1").firstOrNull().orEmpty()
         assertTrue(
             "beto no puede ver ningun mensaje de ana: $deBeto",
-            deBeto.isEmpty(),
+            deBeto.isEmpty()
         )
     }
 
@@ -176,7 +176,7 @@ class ChatRepositoryImplTest {
         assertEquals(AppResult.Failure(AppError.Unauthorized), repository.refresh("c1"))
         assertEquals(
             AppResult.Failure(AppError.Unauthorized),
-            repository.send("c1", MessageContent.Text("hola")),
+            repository.send("c1", MessageContent.Text("hola"))
         )
         // Sin sesion el flujo no emite **nada**, en lugar de emitir una lista vacia: no hay cuenta
         // por la que filtrar, asi que no hay nada que observar. Por eso `firstOrNull` y no `first`,
@@ -195,14 +195,14 @@ class ChatRepositoryImplTest {
         dao.filas += MessageEntity(
             ownerId = "ana", id = "local-1", conversationId = "c1", seq = MessageEntity.PENDING_SEQ,
             kind = "Text", isMine = true, text = "sin enviar", createdAt = "2026-11-27T10:08:20Z",
-            hasPhoto = false, status = "Pending", localId = "idem-1",
+            hasPhoto = false, status = "Pending", localId = "idem-1"
         )
         api.paginas = listOf(MessageListDto(listOf(dto("m1", 1), dto("m2", 2)), hasMore = false))
         repository.refresh("c1")
 
         assertEquals(
             listOf("m1", "m2", "local-1"),
-            repository.observeMessages("c1").first().map { it.id },
+            repository.observeMessages("c1").first().map { it.id }
         )
     }
 
@@ -226,8 +226,11 @@ class ChatRepositoryImplTest {
     @Test
     fun `marcar como leido manda el mensaje hasta el que se leyo`() = runTest {
         api.resumen = ConversationSummaryDto(
-            id = "c1", followupId = "f1", isClosed = false,
-            unreadCount = "0", updatedAt = "2026-11-27T10:00:00Z",
+            id = "c1",
+            followupId = "f1",
+            isClosed = false,
+            unreadCount = "0",
+            updatedAt = "2026-11-27T10:00:00Z"
         )
 
         assertEquals(AppResult.Success(0), repository.markAsRead("c1", "m9"))
@@ -235,7 +238,10 @@ class ChatRepositoryImplTest {
     }
 
     private fun resumenDe(id: String, sinLeer: Int) = ConversationSummaryDto(
-        id = id, followupId = "f-$id", unreadCount = sinLeer.toString(), updatedAt = "2026-11-27T10:00:00Z",
+        id = id,
+        followupId = "f-$id",
+        unreadCount = sinLeer.toString(),
+        updatedAt = "2026-11-27T10:00:00Z"
     )
 
     /** Spec 016, T-006: sin red el texto queda pendiente en el telefono y sale una sola vez al volver la red. */
@@ -251,7 +257,10 @@ class ChatRepositoryImplTest {
         assertEquals("sale una sola vez", 1, api.enviados.size)
         assertEquals("hola vet", api.enviados.single().text)
         assertTrue("ya no hay pendientes", dao.byStatus("ana", "Pending").isEmpty())
-        assertTrue("el confirmado reemplaza al local", dao.filas.none { it.id == local.id } && dao.filas.any { it.id == "m1" })
+        assertTrue(
+            "el confirmado reemplaza al local",
+            dao.filas.none { it.id == local.id } && dao.filas.any { it.id == "m1" }
+        )
     }
 
     @Test
@@ -357,7 +366,7 @@ private class FakeChatApi : ChatApiService {
         bearer: String,
         conversationId: String,
         after: String?,
-        pageSize: Int,
+        pageSize: Int
     ): ApiResponse<MessageListDto> {
         falla?.let { throw it }
         cursoresPedidos += after
@@ -383,13 +392,13 @@ private class FakeChatApi : ChatApiService {
     override suspend fun getPhotoUrl(
         bearer: String,
         conversationId: String,
-        messageId: String,
+        messageId: String
     ): ApiResponse<MessagePhotoDto> = throw UnsupportedOperationException("T-011")
 
     override suspend fun getConversations(
         bearer: String,
         page: Int,
-        pageSize: Int,
+        pageSize: Int
     ): ApiResponse<PagedDto<ConversationSummaryDto>> {
         falla?.let { throw it }
         return ApiResponse(200, "ok", PagedDto(items = conversaciones))
@@ -411,14 +420,13 @@ private class InMemoryMessageDao : MessageDao {
     private fun ordenadas(ownerId: String, conversationId: String) = filas
         .filter { it.ownerId == ownerId && it.conversationId == conversationId }
         .sortedWith(
-            compareBy({ if (it.seq == MessageEntity.PENDING_SEQ) 1 else 0 }, { it.seq }, { it.createdAt }),
+            compareBy({ if (it.seq == MessageEntity.PENDING_SEQ) 1 else 0 }, { it.seq }, { it.createdAt })
         )
 
     override fun observeConversation(ownerId: String, conversationId: String): Flow<List<MessageEntity>> =
         cambios.map { ordenadas(ownerId, conversationId) }
 
-    override suspend fun getConversation(ownerId: String, conversationId: String) =
-        ordenadas(ownerId, conversationId)
+    override suspend fun getConversation(ownerId: String, conversationId: String) = ordenadas(ownerId, conversationId)
 
     override suspend fun lastConfirmed(ownerId: String, conversationId: String): MessageEntity? = filas
         .filter { it.ownerId == ownerId && it.conversationId == conversationId && it.seq > 0 }
@@ -431,12 +439,11 @@ private class InMemoryMessageDao : MessageDao {
         .filter { it.ownerId == ownerId && it.status == status }
         .sortedBy { it.createdAt }
 
-    override fun observeUnread(ownerId: String, conversationId: String, upToSeq: Long): Flow<Int> =
-        cambios.map {
-            filas.count {
-                it.ownerId == ownerId && it.conversationId == conversationId && !it.isMine && it.seq > upToSeq
-            }
+    override fun observeUnread(ownerId: String, conversationId: String, upToSeq: Long): Flow<Int> = cambios.map {
+        filas.count {
+            it.ownerId == ownerId && it.conversationId == conversationId && !it.isMine && it.seq > upToSeq
         }
+    }
 
     override suspend fun upsert(messages: List<MessageEntity>) = messages.forEach { upsert(it) }
 

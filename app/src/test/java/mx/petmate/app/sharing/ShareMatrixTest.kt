@@ -23,8 +23,12 @@ class ShareMatrixTest {
 
     private class CapturingLogger : Logger {
         val lines = mutableListOf<String>()
-        override fun debug(tag: String, message: String) { lines += message }
-        override fun error(tag: String, message: String, throwable: Throwable?) { lines += message }
+        override fun debug(tag: String, message: String) {
+            lines += message
+        }
+        override fun error(tag: String, message: String, throwable: Throwable?) {
+            lines += message
+        }
     }
 
     // ---- Lo que se comparte ----
@@ -103,8 +107,8 @@ class ShareMatrixTest {
                 id = "grant-1",
                 businessId = "biz-1",
                 data = listOf(SharedData.Vaccines, SharedData.Consultations),
-                expiresAt = "2026-12-01T10:00:00Z",
-            ),
+                expiresAt = "2026-12-01T10:00:00Z"
+            )
         )
 
         val salida = logger.lines.joinToString("\n")
@@ -146,7 +150,7 @@ class ShareMatrixTest {
             id = "grant-1",
             businessId = "biz-1",
             data = listOf(SharedData.Vaccines),
-            expiresAt = "2026-12-01T10:00:00Z",
+            expiresAt = "2026-12-01T10:00:00Z"
         )
 
         // El permiso describe QUE se comparte, no el contenido: son categorias y una fecha.

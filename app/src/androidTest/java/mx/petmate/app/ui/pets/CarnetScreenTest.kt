@@ -39,7 +39,7 @@ class CarnetScreenTest {
         species = PetSpecies.Dog,
         breed = "Criollo",
         birthDate = "2023-01-15",
-        sex = PetSex.Female,
+        sex = PetSex.Female
     )
 
     private val carnet = Carnet(
@@ -51,9 +51,9 @@ class CarnetScreenTest {
                 batch = null,
                 appliedBy = "Vet Sur",
                 nextDoseOn = "2027-03-10",
-                origin = RecordOrigin.Owner,
-            ),
-        ),
+                origin = RecordOrigin.Owner
+            )
+        )
     )
 
     private fun show(state: CarnetUiState): MutableList<CarnetSection> {
@@ -67,7 +67,7 @@ class CarnetScreenTest {
                     onEditClick = {},
                     onOpen = { opened += it },
                     onNeedAccount = {},
-                    onRetry = {},
+                    onRetry = {}
                 )
             }
         }

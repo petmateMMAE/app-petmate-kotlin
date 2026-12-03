@@ -66,7 +66,7 @@ fun PetMateTextField(
     keyboardType: KeyboardType = KeyboardType.Text,
     imeAction: ImeAction = ImeAction.Next,
     enabled: Boolean = true,
-    bottomSpacing: Dp = 14.dp,
+    bottomSpacing: Dp = 14.dp
 ) {
     val colors = MaterialTheme.colorScheme
     val extra = MaterialTheme.petMateColors
@@ -87,7 +87,7 @@ fun PetMateTextField(
         verticalArrangement = Arrangement.spacedBy(6.dp),
         modifier = modifier
             .fillMaxWidth()
-            .padding(bottom = bottomSpacing),
+            .padding(bottom = bottomSpacing)
     ) {
         val requiredMark = stringResource(R.string.field_required_mark)
         Text(
@@ -99,7 +99,7 @@ fun PetMateTextField(
                 }
             },
             style = MaterialTheme.typography.titleSmall,
-            color = colors.onBackground,
+            color = colors.onBackground
         )
 
         BasicTextField(
@@ -111,7 +111,7 @@ fun PetMateTextField(
             cursorBrush = SolidColor(colors.primary),
             keyboardOptions = KeyboardOptions(
                 keyboardType = if (isPassword) KeyboardType.Password else keyboardType,
-                imeAction = imeAction,
+                imeAction = imeAction
             ),
             visualTransformation = if (isPassword && !passwordVisible) {
                 PasswordVisualTransformation()
@@ -128,14 +128,14 @@ fun PetMateTextField(
                         .defaultMinSize(minHeight = 52.dp)
                         .background(fieldBackground, shape)
                         .border(2.dp, borderColor, shape)
-                        .padding(start = 12.dp, end = if (isPassword) 2.dp else 12.dp),
+                        .padding(start = 12.dp, end = if (isPassword) 2.dp else 12.dp)
                 ) {
                     if (leadingIcon != null) {
                         Icon(
                             painter = painterResource(leadingIcon),
                             contentDescription = null,
                             tint = extra.ink3,
-                            modifier = Modifier.size(20.dp),
+                            modifier = Modifier.size(20.dp)
                         )
                         Spacer(Modifier.size(8.dp))
                     }
@@ -143,14 +143,14 @@ fun PetMateTextField(
                         contentAlignment = Alignment.CenterStart,
                         modifier = Modifier
                             .weight(1f)
-                            .padding(vertical = 12.dp),
+                            .padding(vertical = 12.dp)
                     ) {
                         if (value.isEmpty() && placeholder.isNotEmpty()) {
                             Text(
                                 text = placeholder,
                                 style = MaterialTheme.typography.bodyLarge,
                                 color = extra.ink3,
-                                maxLines = 1,
+                                maxLines = 1
                             )
                         }
                         innerTextField()
@@ -159,18 +159,18 @@ fun PetMateTextField(
                         IconButton(onClick = { passwordVisible = !passwordVisible }) {
                             Icon(
                                 painter = painterResource(
-                                    if (passwordVisible) R.drawable.ic_pm_eye_off else R.drawable.ic_pm_eye,
+                                    if (passwordVisible) R.drawable.ic_pm_eye_off else R.drawable.ic_pm_eye
                                 ),
                                 contentDescription = stringResource(
-                                    if (passwordVisible) R.string.field_hide_password else R.string.field_show_password,
+                                    if (passwordVisible) R.string.field_hide_password else R.string.field_show_password
                                 ),
                                 tint = extra.ink2,
-                                modifier = Modifier.size(20.dp),
+                                modifier = Modifier.size(20.dp)
                             )
                         }
                     }
                 }
-            },
+            }
         )
 
         when {
@@ -178,7 +178,7 @@ fun PetMateTextField(
             hint != null -> Text(
                 text = hint,
                 style = MaterialTheme.typography.bodySmall,
-                color = extra.ink2,
+                color = extra.ink2
             )
         }
     }
@@ -191,18 +191,18 @@ fun FieldError(text: String, modifier: Modifier = Modifier) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(6.dp),
-        modifier = modifier,
+        modifier = modifier
     ) {
         Icon(
             painter = painterResource(R.drawable.ic_pm_alert),
             contentDescription = null,
             tint = alert,
-            modifier = Modifier.size(15.dp),
+            modifier = Modifier.size(15.dp)
         )
         Text(
             text = text,
             style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.SemiBold),
-            color = alert,
+            color = alert
         )
     }
 }
@@ -218,7 +218,7 @@ fun ErrorNotice(text: String, modifier: Modifier = Modifier) {
             .fillMaxWidth()
             .padding(bottom = 14.dp)
             .background(extra.alertSoft, MaterialTheme.shapes.medium)
-            .padding(horizontal = 14.dp, vertical = 12.dp),
+            .padding(horizontal = 14.dp, vertical = 12.dp)
     ) {
         Icon(
             painter = painterResource(R.drawable.ic_pm_alert),
@@ -226,12 +226,12 @@ fun ErrorNotice(text: String, modifier: Modifier = Modifier) {
             tint = extra.alert,
             modifier = Modifier
                 .padding(top = 1.dp)
-                .size(20.dp),
+                .size(20.dp)
         )
         Text(
             text = text,
             style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurface,
+            color = MaterialTheme.colorScheme.onSurface
         )
     }
 }

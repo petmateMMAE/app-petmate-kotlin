@@ -53,7 +53,10 @@ class PetRepositoryImplTest {
     @Before
     fun setUp() {
         server = MockWebServer().apply { start() }
-        val json = Json { ignoreUnknownKeys = true; explicitNulls = false }
+        val json = Json {
+            ignoreUnknownKeys = true
+            explicitNulls = false
+        }
         val retrofit = Retrofit.Builder()
             .baseUrl(server.url("/api/v1/"))
             .addConverterFactory(json.asConverterFactory("application/json".toMediaType()))
@@ -87,7 +90,7 @@ class PetRepositoryImplTest {
         assertEquals("Bearer acc-1", request.getHeader("Authorization"))
         assertEquals(
             """{"name":"Firulais","species":"Perro","breed":"Beagle","birthDate":"2020-05-01","sex":"Male"}""",
-            request.body.readUtf8(),
+            request.body.readUtf8()
         )
         val pet = (result as AppResult.Success).data
         assertEquals(PetSpecies.Dog, pet.species)
@@ -105,7 +108,9 @@ class PetRepositoryImplTest {
 
     @Test
     fun `el listado lee la pagina del backend`() = runTest(dispatcher) {
-        server.enqueue(json(200, wrapper(200, """{"items":[$petJson],"page":1,"pageSize":50,"totalCount":1,"totalPages":1}""")))
+        server.enqueue(
+            json(200, wrapper(200, """{"items":[$petJson],"page":1,"pageSize":50,"totalCount":1,"totalPages":1}"""))
+        )
 
         val pets = (repository.getPets() as AppResult.Success).data
 
@@ -137,9 +142,9 @@ class PetRepositoryImplTest {
                 200,
                 wrapper(
                     200,
-                    """{"accessToken":"acc-2","refreshToken":"ref-2","user":{"id":"u-1","email":"ana@petmate.mx","role":"User"}}""",
-                ),
-            ),
+                    """{"accessToken":"acc-2","refreshToken":"ref-2","user":{"id":"u-1","email":"ana@petmate.mx","role":"User"}}"""
+                )
+            )
         )
         server.enqueue(json(200, wrapper(200, petJson)))
 
@@ -182,13 +187,27 @@ class PetRepositoryImplTest {
 
     @Test
     fun `el carnet junta vacunas, desparasitaciones, pesos y alergias con su origen`() = runTest(dispatcher) {
-        val page = { items: String -> wrapper(200, """{"items":[$items],"page":1,"pageSize":50,"totalCount":1,"totalPages":1}""") }
+        val page = { items: String ->
+            wrapper(200, """{"items":[$items],"page":1,"pageSize":50,"totalCount":1,"totalPages":1}""")
+        }
         val dispatcherMap = mapOf(
-            "vaccines" to page("""{"id":"v-1","petId":"p-1","appliedOn":"2026-05-12","name":"Rabia","nextDoseOn":"2027-05-12",
-                "origin":{"type":"Business","businessId":"b-1","businessName":"Veterinaria San Marcos"}}"""),
-            "dewormings" to page("""{"id":"d-1","petId":"p-1","appliedOn":"2026-08-20","product":"Drontal","type":"Internal","origin":{"type":"Owner"}}"""),
-            "weights" to page("""{"id":"w-1","petId":"p-1","measuredOn":"2026-10-13","kilograms":12.4,"origin":{"type":"Owner"}}"""),
-            "allergies" to page("""{"id":"a-1","petId":"p-1","name":"Pollo","kind":"Allergy","status":"Resolved","origin":{"type":"Owner"}}"""),
+            "vaccines" to
+                page(
+                    """{"id":"v-1","petId":"p-1","appliedOn":"2026-05-12","name":"Rabia","nextDoseOn":"2027-05-12",
+                "origin":{"type":"Business","businessId":"b-1","businessName":"Veterinaria San Marcos"}}"""
+                ),
+            "dewormings" to
+                page(
+                    """{"id":"d-1","petId":"p-1","appliedOn":"2026-08-20","product":"Drontal","type":"Internal","origin":{"type":"Owner"}}"""
+                ),
+            "weights" to
+                page(
+                    """{"id":"w-1","petId":"p-1","measuredOn":"2026-10-13","kilograms":12.4,"origin":{"type":"Owner"}}"""
+                ),
+            "allergies" to
+                page(
+                    """{"id":"a-1","petId":"p-1","name":"Pollo","kind":"Allergy","status":"Resolved","origin":{"type":"Owner"}}"""
+                )
         )
         server.dispatcher = object : okhttp3.mockwebserver.Dispatcher() {
             override fun dispatch(request: okhttp3.mockwebserver.RecordedRequest): MockResponse {
@@ -208,7 +227,8 @@ class PetRepositoryImplTest {
 
     @Test
     fun `una alergia superada se crea y luego se actualiza su estado`() = runTest(dispatcher) {
-        val allergy = """{"id":"a-1","petId":"p-1","name":"Pollo","kind":"Allergy","status":"Active","origin":{"type":"Owner"}}"""
+        val allergy = """{"id":"a-1","petId":"p-1","name":"Pollo","kind":"Allergy","status":"Active",""" +
+            """"origin":{"type":"Owner"}}"""
         server.enqueue(json(201, wrapper(201, allergy)))
         server.enqueue(json(200, wrapper(200, allergy.replace("Active", "Resolved"))))
 

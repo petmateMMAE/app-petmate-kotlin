@@ -69,7 +69,7 @@ data class ProfileActions(
     val onAffiliateClick: () -> Unit = {},
     val onDeleteAccountClick: () -> Unit = {},
     /** Cambia entre el modo dueno y el modo negocio (solo cuentas con negocio). */
-    val onSwitchModeClick: () -> Unit = {},
+    val onSwitchModeClick: () -> Unit = {}
 )
 
 /**
@@ -91,7 +91,7 @@ fun HomeScreen(
     modifier: Modifier = Modifier,
     businessMode: Boolean = false,
     bottomBar: (@Composable () -> Unit)? = null,
-    viewModel: HomeViewModel = hiltViewModel(),
+    viewModel: HomeViewModel = hiltViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     LaunchedEffect(isGuest, userName) { viewModel.start(userName, isGuest) }
@@ -106,7 +106,7 @@ fun HomeScreen(
         onConfirmLogout = viewModel::onLogoutClicked,
         modifier = modifier,
         businessMode = businessMode,
-        bottomBar = bottomBar,
+        bottomBar = bottomBar
     )
 }
 
@@ -121,14 +121,14 @@ private fun ProfileContent(
     onConfirmLogout: () -> Unit,
     modifier: Modifier = Modifier,
     businessMode: Boolean = false,
-    bottomBar: (@Composable () -> Unit)? = null,
+    bottomBar: (@Composable () -> Unit)? = null
 ) {
     var showLogoutDialog by remember { mutableStateOf(false) }
 
     Column(
         modifier = modifier
             .fillMaxSize()
-            .background(MaterialTheme.colorScheme.background),
+            .background(MaterialTheme.colorScheme.background)
     ) {
         Column(modifier = Modifier.statusBarsPadding()) {
             if (isGuest) DemoStrip(onCreateAccountClick = actions.onCreateAccountClick)
@@ -136,7 +136,7 @@ private fun ProfileContent(
             Text(
                 text = stringResource(R.string.profile_title),
                 style = MaterialTheme.typography.headlineSmall,
-                modifier = Modifier.padding(start = 20.dp, end = 20.dp, top = 10.dp, bottom = 12.dp),
+                modifier = Modifier.padding(start = 20.dp, end = 20.dp, top = 10.dp, bottom = 12.dp)
             )
         }
 
@@ -145,7 +145,7 @@ private fun ProfileContent(
                 .weight(1f)
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = 18.dp)
-                .padding(bottom = 18.dp),
+                .padding(bottom = 18.dp)
         ) {
             if (isGuest) {
                 DemoCard(onCreateAccountClick = actions.onCreateAccountClick, onLoginClick = actions.onLoginClick)
@@ -176,10 +176,10 @@ private fun ProfileContent(
                                 checkedBorderColor = Color.Transparent,
                                 uncheckedTrackColor = MaterialTheme.petMateColors.line,
                                 uncheckedThumbColor = Color.White,
-                                uncheckedBorderColor = Color.Transparent,
-                            ),
+                                uncheckedBorderColor = Color.Transparent
+                            )
                         )
-                    },
+                    }
                 )
                 MenuDivider()
                 MenuItem(R.drawable.ic_pm_bell, stringResource(R.string.profile_reminders), actions.onRemindersClick)
@@ -190,19 +190,23 @@ private fun ProfileContent(
             Spacer(Modifier.height(14.dp))
             Menu {
                 if (isGuest) {
-                    MenuItem(R.drawable.ic_pm_logout, stringResource(R.string.profile_exit_demo), actions.onExitDemoClick)
+                    MenuItem(
+                        R.drawable.ic_pm_logout,
+                        stringResource(R.string.profile_exit_demo),
+                        actions.onExitDemoClick
+                    )
                 } else {
                     MenuItem(
                         icon = R.drawable.ic_pm_logout,
                         label = stringResource(R.string.home_logout),
-                        onClick = { if (!isLoggingOut) showLogoutDialog = true },
+                        onClick = { if (!isLoggingOut) showLogoutDialog = true }
                     )
                     MenuDivider()
                     MenuItem(
                         icon = R.drawable.ic_pm_trash,
                         label = stringResource(R.string.profile_delete_account),
                         onClick = actions.onDeleteAccountClick,
-                        danger = true,
+                        danger = true
                     )
                 }
             }
@@ -213,11 +217,17 @@ private fun ProfileContent(
                 fontSize = 12.sp,
                 color = MaterialTheme.petMateColors.ink3,
                 textAlign = TextAlign.Center,
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth()
             )
         }
 
-        if (bottomBar != null) bottomBar() else PetMateBottomBar(selected = OwnerTab.Profile, onTabSelected = actions.onTabSelected)
+        if (bottomBar !=
+            null
+        ) {
+            bottomBar()
+        } else {
+            PetMateBottomBar(selected = OwnerTab.Profile, onTabSelected = actions.onTabSelected)
+        }
     }
 
     if (showLogoutDialog) {
@@ -226,7 +236,7 @@ private fun ProfileContent(
                 showLogoutDialog = false
                 onConfirmLogout()
             },
-            onDismiss = { showLogoutDialog = false },
+            onDismiss = { showLogoutDialog = false }
         )
     }
 }
@@ -241,15 +251,20 @@ private fun DemoCard(onCreateAccountClick: () -> Unit, onLoginClick: () -> Unit)
             .fillMaxWidth()
             .cardShadow()
             .background(extra.sunSoft, CardShape)
-            .padding(20.dp),
+            .padding(20.dp)
     ) {
         Box(
             contentAlignment = Alignment.Center,
             modifier = Modifier
                 .size(64.dp)
-                .background(extra.sun, RoundedCornerShape(20.dp)),
+                .background(extra.sun, RoundedCornerShape(20.dp))
         ) {
-            Icon(painterResource(R.drawable.ic_pm_user), contentDescription = null, tint = extra.onSun, modifier = Modifier.size(32.dp))
+            Icon(
+                painterResource(R.drawable.ic_pm_user),
+                contentDescription = null,
+                tint = extra.onSun,
+                modifier = Modifier.size(32.dp)
+            )
         }
         Spacer(Modifier.height(12.dp))
         Text(
@@ -257,27 +272,27 @@ private fun DemoCard(onCreateAccountClick: () -> Unit, onLoginClick: () -> Unit)
             fontSize = 18.sp,
             fontWeight = FontWeight.Bold,
             color = MaterialTheme.colorScheme.onSurface,
-            textAlign = TextAlign.Center,
+            textAlign = TextAlign.Center
         )
         Spacer(Modifier.height(4.dp))
         Text(
             text = stringResource(R.string.profile_demo_body),
             fontSize = 14.sp,
             color = extra.ink2,
-            textAlign = TextAlign.Center,
+            textAlign = TextAlign.Center
         )
         Spacer(Modifier.height(16.dp))
         PetMateButton(
             text = stringResource(R.string.welcome_register),
             onClick = onCreateAccountClick,
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier.fillMaxWidth()
         )
         Spacer(Modifier.height(10.dp))
         PetMateButton(
             text = stringResource(R.string.welcome_login),
             onClick = onLoginClick,
             style = PetMateButtonStyle.Outline,
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier.fillMaxWidth()
         )
     }
 }
@@ -293,18 +308,21 @@ private fun UserCard(name: String, email: String) {
             .fillMaxWidth()
             .cardShadow()
             .background(colors.surface, CardShape)
-            .padding(16.dp),
+            .padding(16.dp)
     ) {
         Box(
             contentAlignment = Alignment.Center,
             modifier = Modifier
                 .size(62.dp)
-                .background(colors.primary, RoundedCornerShape(20.dp)),
+                .background(colors.primary, RoundedCornerShape(20.dp))
         ) {
             Text(
                 text = initials(name),
-                style = MaterialTheme.typography.headlineSmall.copy(fontSize = 24.sp, fontWeight = FontWeight.ExtraBold),
-                color = colors.onPrimary,
+                style = MaterialTheme.typography.headlineSmall.copy(
+                    fontSize = 24.sp,
+                    fontWeight = FontWeight.ExtraBold
+                ),
+                color = colors.onPrimary
             )
         }
         Column(modifier = Modifier.weight(1f)) {
@@ -314,7 +332,7 @@ private fun UserCard(name: String, email: String) {
                 fontWeight = FontWeight.Bold,
                 color = colors.onSurface,
                 maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
+                overflow = TextOverflow.Ellipsis
             )
             if (email.isNotBlank()) {
                 Text(
@@ -322,7 +340,7 @@ private fun UserCard(name: String, email: String) {
                     fontSize = 14.sp,
                     color = MaterialTheme.petMateColors.ink2,
                     maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
+                    overflow = TextOverflow.Ellipsis
                 )
             }
         }
@@ -341,31 +359,31 @@ private fun UserCard(name: String, email: String) {
             .shadow(8.dp, shape)
             .background(colors.primary, shape)
             .clickable(onClick = onClick)
-            .padding(horizontal = 18.dp, vertical = 22.dp),
+            .padding(horizontal = 18.dp, vertical = 22.dp)
     ) {
         Box(
             contentAlignment = Alignment.Center,
-            modifier = Modifier.size(68.dp).background(colors.onPrimary, RoundedCornerShape(20.dp)),
+            modifier = Modifier.size(68.dp).background(colors.onPrimary, RoundedCornerShape(20.dp))
         ) {
             Icon(
                 painterResource(if (businessMode) R.drawable.ic_pm_paw else R.drawable.ic_pm_store),
                 contentDescription = null,
                 tint = colors.primary,
-                modifier = Modifier.size(32.dp),
+                modifier = Modifier.size(32.dp)
             )
         }
         Column(modifier = Modifier.weight(1f)) {
             Text(
                 text = if (businessMode) "Ir a mis mascotas" else "Ir a mi negocio",
                 style = MaterialTheme.typography.headlineSmall.copy(fontSize = 20.sp, lineHeight = 24.sp),
-                color = colors.onPrimary,
+                color = colors.onPrimary
             )
             Text(
                 text = if (businessMode) "Ver el carnet de tus mascotas" else "Escanear QR y ver tu panel",
                 fontSize = 14.sp,
                 fontWeight = FontWeight.SemiBold,
                 color = colors.onPrimary,
-                modifier = Modifier.alpha(0.85f),
+                modifier = Modifier.alpha(0.85f)
             )
         }
     }
@@ -384,28 +402,33 @@ private fun AffiliateCard(onClick: () -> Unit) {
             .shadow(8.dp, shape, ambientColor = extra.sun, spotColor = extra.sun)
             .background(extra.sun, shape)
             .clickable(onClick = onClick)
-            .padding(horizontal = 18.dp, vertical = 22.dp),
+            .padding(horizontal = 18.dp, vertical = 22.dp)
     ) {
         Box(
             contentAlignment = Alignment.Center,
             modifier = Modifier
                 .size(68.dp)
-                .background(extra.onSun, RoundedCornerShape(20.dp)),
+                .background(extra.onSun, RoundedCornerShape(20.dp))
         ) {
-            Icon(painterResource(R.drawable.ic_pm_store), contentDescription = null, tint = extra.sun, modifier = Modifier.size(32.dp))
+            Icon(
+                painterResource(R.drawable.ic_pm_store),
+                contentDescription = null,
+                tint = extra.sun,
+                modifier = Modifier.size(32.dp)
+            )
         }
         Column(modifier = Modifier.weight(1f)) {
             Text(
                 text = stringResource(R.string.profile_affiliate_title),
                 style = MaterialTheme.typography.headlineSmall.copy(fontSize = 20.sp, lineHeight = 24.sp),
-                color = extra.onSun,
+                color = extra.onSun
             )
             Text(
                 text = stringResource(R.string.profile_affiliate_body),
                 fontSize = 14.sp,
                 fontWeight = FontWeight.SemiBold,
                 color = extra.onSun,
-                modifier = Modifier.alpha(0.85f),
+                modifier = Modifier.alpha(0.85f)
             )
         }
     }
@@ -417,7 +440,7 @@ private fun SectionTitle(text: String) {
     Text(
         text = text,
         style = MaterialTheme.typography.headlineSmall.copy(fontSize = 19.sp, fontWeight = FontWeight.Bold),
-        modifier = Modifier.padding(top = 20.dp, bottom = 10.dp),
+        modifier = Modifier.padding(top = 20.dp, bottom = 10.dp)
     )
 }
 
@@ -428,7 +451,7 @@ private fun Menu(content: @Composable () -> Unit) {
         shape = CardShape,
         color = MaterialTheme.colorScheme.surface,
         shadowElevation = 2.dp,
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier.fillMaxWidth()
     ) {
         Column { content() }
     }
@@ -444,7 +467,7 @@ private fun MenuItem(
     label: String,
     onClick: () -> Unit,
     danger: Boolean = false,
-    trailing: (@Composable () -> Unit)? = null,
+    trailing: (@Composable () -> Unit)? = null
 ) {
     val extra = MaterialTheme.petMateColors
     val tint = if (danger) extra.alert else extra.ink2
@@ -453,13 +476,13 @@ private fun MenuItem(
         modifier = Modifier
             .fillMaxWidth()
             .clickable(onClick = onClick)
-            .padding(14.dp),
+            .padding(14.dp)
     ) {
         Box(
             contentAlignment = Alignment.Center,
             modifier = Modifier
                 .size(38.dp)
-                .background(if (danger) extra.alertSoft else extra.surface2, RoundedCornerShape(12.dp)),
+                .background(if (danger) extra.alertSoft else extra.surface2, RoundedCornerShape(12.dp))
         ) {
             Icon(painterResource(icon), contentDescription = null, tint = tint, modifier = Modifier.size(20.dp))
         }
@@ -469,12 +492,17 @@ private fun MenuItem(
             fontSize = 15.sp,
             fontWeight = FontWeight.SemiBold,
             color = if (danger) extra.alert else MaterialTheme.colorScheme.onSurface,
-            modifier = Modifier.weight(1f),
+            modifier = Modifier.weight(1f)
         )
         if (trailing != null) {
             trailing()
         } else {
-            Icon(painterResource(R.drawable.ic_pm_chevron), contentDescription = null, tint = extra.ink3, modifier = Modifier.size(20.dp))
+            Icon(
+                painterResource(R.drawable.ic_pm_chevron),
+                contentDescription = null,
+                tint = extra.ink3,
+                modifier = Modifier.size(20.dp)
+            )
         }
     }
 }
@@ -490,49 +518,65 @@ private fun LogoutDialog(onConfirm: () -> Unit, onDismiss: () -> Unit) {
                 contentAlignment = Alignment.Center,
                 modifier = Modifier
                     .size(56.dp)
-                    .background(extra.brandSoft, RoundedCornerShape(18.dp)),
+                    .background(extra.brandSoft, RoundedCornerShape(18.dp))
             ) {
                 Icon(
                     painterResource(R.drawable.ic_pm_logout),
                     contentDescription = null,
                     tint = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.size(28.dp),
+                    modifier = Modifier.size(28.dp)
                 )
             }
         },
         title = {
-            Text(stringResource(R.string.profile_logout_title), style = MaterialTheme.typography.headlineSmall, textAlign = TextAlign.Center)
+            Text(
+                stringResource(R.string.profile_logout_title),
+                style = MaterialTheme.typography.headlineSmall,
+                textAlign = TextAlign.Center
+            )
         },
         text = {
-            Text(stringResource(R.string.profile_logout_body), fontSize = 14.sp, color = extra.ink2, textAlign = TextAlign.Center)
+            Text(
+                stringResource(R.string.profile_logout_body),
+                fontSize = 14.sp,
+                color = extra.ink2,
+                textAlign = TextAlign.Center
+            )
         },
         confirmButton = {
             Column(modifier = Modifier.fillMaxWidth()) {
-                PetMateButton(text = stringResource(R.string.home_logout), onClick = onConfirm, modifier = Modifier.fillMaxWidth())
+                PetMateButton(
+                    text = stringResource(R.string.home_logout),
+                    onClick = onConfirm,
+                    modifier = Modifier.fillMaxWidth()
+                )
                 Spacer(Modifier.height(8.dp))
                 PetMateButton(
                     text = stringResource(R.string.profile_cancel),
                     onClick = onDismiss,
                     style = PetMateButtonStyle.Ghost,
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier.fillMaxWidth()
                 )
             }
         },
         containerColor = MaterialTheme.colorScheme.surface,
-        shape = RoundedCornerShape(24.dp),
+        shape = RoundedCornerShape(24.dp)
     )
 }
 
 private val CardShape = RoundedCornerShape(20.dp)
 
 @Composable
-private fun Modifier.cardShadow(): Modifier =
-    shadow(2.dp, CardShape, ambientColor = MaterialTheme.colorScheme.primary, spotColor = MaterialTheme.colorScheme.primary)
+private fun Modifier.cardShadow(): Modifier = shadow(
+    2.dp,
+    CardShape,
+    ambientColor = MaterialTheme.colorScheme.primary,
+    spotColor = MaterialTheme.colorScheme.primary
+)
 
-internal fun initials(name: String): String =
-    name.trim().split(Regex("\\s+")).filter { it.isNotEmpty() }.take(2)
-        .joinToString("") { it.first().uppercase() }
-        .ifEmpty { "?" }
+internal fun initials(name: String): String = name.trim().split(Regex("\\s+")).filter { it.isNotEmpty() }.take(2)
+    .joinToString("") { it.first().uppercase() }
+    .ifEmpty { "?" }
 
 @Preview(showBackground = true, heightDp = 900)
 @Composable
@@ -545,7 +589,7 @@ private fun ProfileSignedInPreview() {
             isAffiliate = false,
             isLoggingOut = false,
             actions = ProfileActions(),
-            onConfirmLogout = {},
+            onConfirmLogout = {}
         )
     }
 }
@@ -561,7 +605,7 @@ private fun ProfileDemoPreview() {
             isAffiliate = false,
             isLoggingOut = false,
             actions = ProfileActions(),
-            onConfirmLogout = {},
+            onConfirmLogout = {}
         )
     }
 }

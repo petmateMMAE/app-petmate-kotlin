@@ -58,7 +58,7 @@ private fun SecondaryHeader(
     @StringRes title: Int,
     onBackClick: () -> Unit,
     isGuest: Boolean,
-    onCreateAccountClick: () -> Unit,
+    onCreateAccountClick: () -> Unit
 ) {
     Column(modifier = Modifier.statusBarsPadding()) {
         if (isGuest) DemoStrip(onCreateAccountClick = onCreateAccountClick)
@@ -69,7 +69,7 @@ private fun SecondaryHeader(
                 style = MaterialTheme.typography.headlineSmall,
                 modifier = Modifier
                     .align(Alignment.Center)
-                    .padding(horizontal = 72.dp),
+                    .padding(horizontal = 72.dp)
             )
         }
     }
@@ -81,13 +81,13 @@ fun LegalScreen(
     onBackClick: () -> Unit,
     modifier: Modifier = Modifier,
     isGuest: Boolean = false,
-    onCreateAccountClick: () -> Unit = {},
+    onCreateAccountClick: () -> Unit = {}
 ) {
     val extra = MaterialTheme.petMateColors
     Column(
         modifier = modifier
             .fillMaxSize()
-            .background(MaterialTheme.colorScheme.background),
+            .background(MaterialTheme.colorScheme.background)
     ) {
         SecondaryHeader(R.string.legal_title, onBackClick, isGuest, onCreateAccountClick)
         Column(
@@ -95,7 +95,7 @@ fun LegalScreen(
                 .weight(1f)
                 .verticalScroll(rememberScrollState())
                 .navigationBarsPadding()
-                .padding(horizontal = 18.dp, vertical = 8.dp),
+                .padding(horizontal = 18.dp, vertical = 8.dp)
         ) {
             // .tip: aviso de vigencia del documento legal dentro de la app.
             Row(
@@ -103,10 +103,20 @@ fun LegalScreen(
                 modifier = Modifier
                     .fillMaxWidth()
                     .background(extra.brandSoft, RoundedCornerShape(16.dp))
-                    .padding(14.dp),
+                    .padding(14.dp)
             ) {
-                Icon(painterResource(R.drawable.ic_pm_info), contentDescription = null, tint = extra.brandText, modifier = Modifier.size(20.dp))
-                Text(stringResource(R.string.legal_tip_current), fontSize = 14.sp, color = extra.brandText, fontWeight = FontWeight.SemiBold)
+                Icon(
+                    painterResource(R.drawable.ic_pm_info),
+                    contentDescription = null,
+                    tint = extra.brandText,
+                    modifier = Modifier.size(20.dp)
+                )
+                Text(
+                    stringResource(R.string.legal_tip_current),
+                    fontSize = 14.sp,
+                    color = extra.brandText,
+                    fontWeight = FontWeight.SemiBold
+                )
             }
             LegalSection(R.string.legal_data_title, R.string.legal_data_body)
             LegalSection(R.string.legal_card_title, R.string.legal_card_body)
@@ -123,7 +133,7 @@ private fun LegalSection(@StringRes title: Int, @StringRes body: Int) {
     Text(
         text = stringResource(title),
         style = MaterialTheme.typography.headlineSmall.copy(fontSize = 19.sp, fontWeight = FontWeight.Bold),
-        modifier = Modifier.padding(top = 20.dp, bottom = 6.dp),
+        modifier = Modifier.padding(top = 20.dp, bottom = 6.dp)
     )
     Text(text = stringResource(body), fontSize = 15.sp, color = MaterialTheme.petMateColors.ink2, lineHeight = 22.sp)
 }
@@ -140,7 +150,7 @@ fun DeleteAccountScreen(
     onBackClick: () -> Unit,
     modifier: Modifier = Modifier,
     onDeleted: () -> Unit = {},
-    viewModel: DeleteAccountViewModel = hiltViewModel(),
+    viewModel: DeleteAccountViewModel = hiltViewModel()
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
 
@@ -155,7 +165,7 @@ fun DeleteAccountScreen(
         onRequestConfirmation = viewModel::requestConfirmation,
         onConfirmDeletion = viewModel::confirmDeletion,
         onDismissConfirmation = viewModel::dismissConfirmation,
-        modifier = modifier,
+        modifier = modifier
     )
 }
 
@@ -167,7 +177,7 @@ fun DeleteAccountContent(
     onRequestConfirmation: () -> Unit,
     onConfirmDeletion: () -> Unit,
     onDismissConfirmation: () -> Unit,
-    modifier: Modifier = Modifier,
+    modifier: Modifier = Modifier
 ) {
     val extra = MaterialTheme.petMateColors
 
@@ -181,7 +191,7 @@ fun DeleteAccountContent(
                     Text(
                         text = stringResource(R.string.delete_confirm_dialog_action),
                         color = extra.alert,
-                        fontWeight = FontWeight.Bold,
+                        fontWeight = FontWeight.Bold
                     )
                 }
             },
@@ -189,14 +199,14 @@ fun DeleteAccountContent(
                 TextButton(onClick = onDismissConfirmation) {
                     Text(stringResource(R.string.profile_cancel))
                 }
-            },
+            }
         )
     }
 
     Column(
         modifier = modifier
             .fillMaxSize()
-            .background(MaterialTheme.colorScheme.background),
+            .background(MaterialTheme.colorScheme.background)
     ) {
         SecondaryHeader(R.string.profile_delete_account, onBackClick, isGuest = false, onCreateAccountClick = {})
         Column(
@@ -204,22 +214,35 @@ fun DeleteAccountContent(
                 .weight(1f)
                 .verticalScroll(rememberScrollState())
                 .navigationBarsPadding()
-                .padding(horizontal = 18.dp, vertical = 8.dp),
+                .padding(horizontal = 18.dp, vertical = 8.dp)
         ) {
             Box(
                 contentAlignment = Alignment.Center,
                 modifier = Modifier
                     .size(64.dp)
-                    .background(extra.alertSoft, RoundedCornerShape(20.dp)),
+                    .background(extra.alertSoft, RoundedCornerShape(20.dp))
             ) {
-                Icon(painterResource(R.drawable.ic_pm_trash), contentDescription = null, tint = extra.alert, modifier = Modifier.size(32.dp))
+                Icon(
+                    painterResource(R.drawable.ic_pm_trash),
+                    contentDescription = null,
+                    tint = extra.alert,
+                    modifier = Modifier.size(32.dp)
+                )
             }
             Spacer(Modifier.height(14.dp))
-            Text(stringResource(R.string.delete_title), style = MaterialTheme.typography.headlineSmall.copy(fontSize = 24.sp))
+            Text(
+                stringResource(R.string.delete_title),
+                style = MaterialTheme.typography.headlineSmall.copy(fontSize = 24.sp)
+            )
             Spacer(Modifier.height(6.dp))
             Text(stringResource(R.string.delete_lead_immediate), fontSize = 15.sp, color = extra.ink2)
             Spacer(Modifier.height(10.dp))
-            listOf(R.string.delete_item_account, R.string.delete_item_pets, R.string.delete_item_qr, R.string.delete_item_business)
+            listOf(
+                R.string.delete_item_account,
+                R.string.delete_item_pets,
+                R.string.delete_item_qr,
+                R.string.delete_item_business
+            )
                 .forEach { item ->
                     Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(vertical = 4.dp)) {
                         Box(Modifier.size(8.dp).background(extra.alert, CircleShape))
@@ -237,7 +260,7 @@ fun DeleteAccountContent(
                 isPassword = true,
                 imeAction = ImeAction.Done,
                 error = state.passwordError,
-                enabled = !state.isDeleting,
+                enabled = !state.isDeleting
             )
             Button(
                 onClick = onRequestConfirmation,
@@ -247,14 +270,18 @@ fun DeleteAccountContent(
                     containerColor = extra.alert,
                     contentColor = Color.White,
                     disabledContainerColor = extra.alertSoft,
-                    disabledContentColor = extra.alert,
+                    disabledContentColor = extra.alert
                 ),
                 modifier = Modifier
                     .fillMaxWidth()
-                    .heightIn(min = 52.dp),
+                    .heightIn(min = 52.dp)
             ) {
                 if (state.isDeleting) {
-                    CircularProgressIndicator(modifier = Modifier.size(22.dp), strokeWidth = 2.5.dp, color = extra.alert)
+                    CircularProgressIndicator(
+                        modifier = Modifier.size(22.dp),
+                        strokeWidth = 2.5.dp,
+                        color = extra.alert
+                    )
                 } else {
                     Text(stringResource(R.string.delete_confirm), fontWeight = FontWeight.Bold, fontSize = 16.sp)
                 }
@@ -265,7 +292,7 @@ fun DeleteAccountContent(
                 onClick = onBackClick,
                 style = PetMateButtonStyle.Ghost,
                 enabled = !state.isDeleting,
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth()
             )
         }
     }
@@ -287,7 +314,7 @@ private fun DeleteAccountPreview() {
             onPasswordChanged = {},
             onRequestConfirmation = {},
             onConfirmDeletion = {},
-            onDismissConfirmation = {},
+            onDismissConfirmation = {}
         )
     }
 }

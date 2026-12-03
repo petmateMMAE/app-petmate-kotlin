@@ -18,7 +18,7 @@ enum class NotificationCategory(val key: String) {
     News("news"),
 
     /** Inicio de sesion nuevo, cambio de contrasena, eliminacion de cuenta. No se puede apagar (A-09). */
-    Security("security"),
+    Security("security")
     ;
 
     companion object {

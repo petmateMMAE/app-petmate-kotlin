@@ -3,6 +3,7 @@ package mx.petmate.app.ui.ajustes
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -14,7 +15,6 @@ import mx.petmate.app.domain.model.LegalLinks
 import mx.petmate.app.domain.push.NotificationCategory
 import mx.petmate.app.domain.repository.SettingsRepository
 import mx.petmate.app.domain.usecase.LogoutUseCase
-import javax.inject.Inject
 
 /**
  * Ajustes del usuario (spec 017, T-006 y T-008).
@@ -25,7 +25,7 @@ import javax.inject.Inject
 @HiltViewModel
 class SettingsViewModel @Inject constructor(
     private val settings: SettingsRepository,
-    private val logout: LogoutUseCase,
+    private val logout: LogoutUseCase
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(SettingsUiState())

@@ -1,5 +1,7 @@
 package mx.petmate.app.data.push
 
+import javax.inject.Inject
+import javax.inject.Singleton
 import mx.petmate.app.core.log.Logger
 import mx.petmate.app.core.result.AppResult
 import mx.petmate.app.data.remote.AuthorizedCaller
@@ -7,8 +9,6 @@ import mx.petmate.app.data.remote.NotificationSettingsApiService
 import mx.petmate.app.data.remote.NotificationSettingsDto
 import mx.petmate.app.domain.push.NotificationCategory
 import mx.petmate.app.domain.push.NotificationPreferences
-import javax.inject.Inject
-import javax.inject.Singleton
 
 /**
  * Manda al servidor las preferencias de notificacion y las trae de vuelta (spec 006, T-008; C-03).
@@ -27,7 +27,7 @@ class PreferencesSync @Inject constructor(
     private val api: NotificationSettingsApiService,
     private val caller: AuthorizedCaller,
     private val store: NotificationPreferencesStore,
-    private val logger: Logger,
+    private val logger: Logger
 ) {
 
     /** Lo ultimo que se leyo del servidor, para no pisar los campos que la app no modela. */

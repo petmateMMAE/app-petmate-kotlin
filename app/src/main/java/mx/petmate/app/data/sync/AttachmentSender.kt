@@ -40,8 +40,7 @@ class AttachmentSender(
     private val photos: PhotoRepository,
     private val currentUserId: suspend () -> String?
 ) {
-    fun handles(type: SyncEntityType): Boolean =
-        type == SyncEntityType.ChatMessage || type == SyncEntityType.PetPhoto
+    fun handles(type: SyncEntityType): Boolean = type == SyncEntityType.ChatMessage || type == SyncEntityType.PetPhoto
 
     suspend fun send(item: QueuedOperation): AppResult<String?> {
         val body = Json.parseToJsonElement(item.operation.payload).jsonObject

@@ -2,6 +2,7 @@ package mx.petmate.app.data.repository
 
 import io.mockk.coEvery
 import io.mockk.mockk
+import java.io.File
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -23,7 +24,6 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import java.io.File
 
 /** Seguimiento legible sin conexion y separado por sesion (spec 015, T-007 y T-008, R-10). */
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -51,7 +51,7 @@ class OfflineFirstFollowUpRepositoryTest {
         notes = listOf(FollowupNote("2026-11-17T10:00:00Z", "Come mejor")),
         conversationId = null,
         createdAt = null,
-        updatedAt = null,
+        updatedAt = null
     )
 
     @Test
@@ -96,20 +96,19 @@ class OfflineFirstFollowUpRepositoryTest {
     // ---- Lectura observable (spec 015, T-007 "el DAO expone Flow" y T-008) ----
 
     @Test
-    fun `la lectura observable refleja lo que el servidor confirmo, sin volver a preguntar`() =
-        runTest(dispatcher) {
-            // Esto es lo que hace que la veterinaria vea su cambio aplicado: el repositorio escribe
-            // en Room y el flujo reemite. Sin esto habria que recargar la pantalla a mano.
-            coEvery { remote.getFollowupByConsultation("c-1") } returns AppResult.Success(followup)
-            repository.getFollowupByConsultation("c-1")
-            assertEquals("Improving", repository.observeFollowup("c-1").first()?.status)
+    fun `la lectura observable refleja lo que el servidor confirmo, sin volver a preguntar`() = runTest(dispatcher) {
+        // Esto es lo que hace que la veterinaria vea su cambio aplicado: el repositorio escribe
+        // en Room y el flujo reemite. Sin esto habria que recargar la pantalla a mano.
+        coEvery { remote.getFollowupByConsultation("c-1") } returns AppResult.Success(followup)
+        repository.getFollowupByConsultation("c-1")
+        assertEquals("Improving", repository.observeFollowup("c-1").first()?.status)
 
-            val alta = followup.copy(status = "Discharged")
-            coEvery { remote.updateFollowup("f-1", "Discharged", null) } returns AppResult.Success(alta)
-            repository.updateFollowup("f-1", "Discharged", null)
+        val alta = followup.copy(status = "Discharged")
+        coEvery { remote.updateFollowup("f-1", "Discharged", null) } returns AppResult.Success(alta)
+        repository.updateFollowup("f-1", "Discharged", null)
 
-            assertEquals("Discharged", repository.observeFollowup("c-1").first()?.status)
-        }
+        assertEquals("Discharged", repository.observeFollowup("c-1").first()?.status)
+    }
 
     @Test
     fun `la lectura observable trae las notas, no solo el estado`() = runTest(dispatcher) {
@@ -120,12 +119,11 @@ class OfflineFirstFollowUpRepositoryTest {
     }
 
     @Test
-    fun `sin nada guardado la lectura observable emite null, no se queda callada`() =
-        runTest(dispatcher) {
-            // La pantalla necesita una emision para poder mostrar su estado vacio. Un flujo que no
-            // emite deja el indicador de carga girando para siempre.
-            assertNull(repository.observeFollowup("c-1").first())
-        }
+    fun `sin nada guardado la lectura observable emite null, no se queda callada`() = runTest(dispatcher) {
+        // La pantalla necesita una emision para poder mostrar su estado vacio. Un flujo que no
+        // emite deja el indicador de carga girando para siempre.
+        assertNull(repository.observeFollowup("c-1").first())
+    }
 
     @Test
     fun `sin sesion la lectura observable no devuelve datos de nadie`() = runTest(dispatcher) {
@@ -147,23 +145,22 @@ class OfflineFirstFollowUpRepositoryTest {
 
         assertNull(
             "El filtro por ownerId vale igual para el flujo que para el get",
-            repository.observeFollowup("c-1").first(),
+            repository.observeFollowup("c-1").first()
         )
     }
 
     @Test
-    fun `la bandeja sale ordenada por fecha de revision y los sin fecha al final`() =
-        runTest(dispatcher) {
-            // El orden lo decide el DAO para que no se repita en cada pantalla: es el orden en que
-            // hay que atender los seguimientos.
-            guarda(followup.copy(consultationId = "c-lejos", id = "f-2", nextReviewOn = "2026-12-10"))
-            guarda(followup.copy(consultationId = "c-sin", id = "f-3", nextReviewOn = null))
-            guarda(followup.copy(consultationId = "c-cerca", id = "f-4", nextReviewOn = "2026-11-28"))
+    fun `la bandeja sale ordenada por fecha de revision y los sin fecha al final`() = runTest(dispatcher) {
+        // El orden lo decide el DAO para que no se repita en cada pantalla: es el orden en que
+        // hay que atender los seguimientos.
+        guarda(followup.copy(consultationId = "c-lejos", id = "f-2", nextReviewOn = "2026-12-10"))
+        guarda(followup.copy(consultationId = "c-sin", id = "f-3", nextReviewOn = null))
+        guarda(followup.copy(consultationId = "c-cerca", id = "f-4", nextReviewOn = "2026-11-28"))
 
-            val ids = repository.observeFollowups().first().map { it.consultationId }
+        val ids = repository.observeFollowups().first().map { it.consultationId }
 
-            assertEquals(listOf("c-cerca", "c-lejos", "c-sin"), ids)
-        }
+        assertEquals(listOf("c-cerca", "c-lejos", "c-sin"), ids)
+    }
 
     // ---- D-05: el cambio de estado exige conexion y NO se encola ----
 
@@ -182,7 +179,7 @@ class OfflineFirstFollowUpRepositoryTest {
         assertEquals(
             "Un cambio que no llego al servidor no puede verse como aplicado",
             "Improving",
-            repository.observeFollowup("c-1").first()?.status,
+            repository.observeFollowup("c-1").first()?.status
         )
     }
 
@@ -210,7 +207,7 @@ class OfflineFirstFollowUpRepositoryTest {
         assertEquals(
             "Una nota sin confirmar no es parte de la bitacora clinica",
             listOf("Come mejor"),
-            repository.observeFollowup("c-1").first()?.notes?.map { it.text },
+            repository.observeFollowup("c-1").first()?.notes?.map { it.text }
         )
     }
 
@@ -227,7 +224,7 @@ class OfflineFirstFollowUpRepositoryTest {
             assertFalse(
                 "D-05: el cambio de estado del seguimiento exige conexion y no se encola. " +
                     "El repositorio no debe mencionar '$marca'.",
-                texto.contains(marca),
+                texto.contains(marca)
             )
         }
     }
@@ -254,12 +251,11 @@ private class InMemoryFollowUpDao : FollowUpDao {
     override fun observe(ownerId: String, consultationId: String): Flow<FollowUpEntity?> =
         rows.map { it[ownerId to consultationId] }
 
-    override fun observeAll(ownerId: String): Flow<List<FollowUpEntity>> =
-        rows.map { filas ->
-            filas.values
-                .filter { it.ownerId == ownerId }
-                .sortedWith(compareBy({ it.nextReviewOn == null }, { it.nextReviewOn }))
-        }
+    override fun observeAll(ownerId: String): Flow<List<FollowUpEntity>> = rows.map { filas ->
+        filas.values
+            .filter { it.ownerId == ownerId }
+            .sortedWith(compareBy({ it.nextReviewOn == null }, { it.nextReviewOn }))
+    }
 
     override suspend fun upsert(followup: FollowUpEntity) {
         rows.value = rows.value + ((followup.ownerId to followup.consultationId) to followup)

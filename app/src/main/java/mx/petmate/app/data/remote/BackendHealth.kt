@@ -14,7 +14,7 @@ enum class BackendState {
     Starting,
 
     /** No contestó, o contestó un error. Puede ser el servidor o puede ser la red del teléfono. */
-    Unreachable,
+    Unreachable
 }
 
 /**
@@ -41,7 +41,7 @@ enum class BackendState {
 class BackendHealth(
     private val api: HealthApiService,
     private val dispatchers: DispatcherProvider,
-    private val logger: Logger,
+    private val logger: Logger
 ) {
 
     /**

@@ -11,5 +11,5 @@ enum class PermissionStatus {
     Denied,
 
     /** El sistema ya no muestra el dialogo: solo se puede conceder desde los ajustes de la app (R-04). */
-    PermanentlyDenied,
+    PermanentlyDenied
 }

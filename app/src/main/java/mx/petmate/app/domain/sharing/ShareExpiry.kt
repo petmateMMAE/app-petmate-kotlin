@@ -104,7 +104,7 @@ object ShareExpiry {
     }
 
     private val ISO = Regex(
-        """^(\d{4})-(\d{2})-(\d{2})[Tt ](\d{2}):(\d{2}):(\d{2})(?:\.\d+)?(Z|z|[+-]\d{2}:?\d{2})?$""",
+        """^(\d{4})-(\d{2})-(\d{2})[Tt ](\d{2}):(\d{2}):(\d{2})(?:\.\d+)?(Z|z|[+-]\d{2}:?\d{2})?$"""
     )
 
     private const val OFFSET_GROUP = 7

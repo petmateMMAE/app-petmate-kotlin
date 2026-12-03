@@ -38,11 +38,20 @@ import mx.petmate.app.ui.home.ProfileActions
 fun BusinessGraph(user: User, onSwitchToOwner: () -> Unit, modifier: Modifier = Modifier) {
     val navController = rememberNavController()
     val back: () -> Unit = { navController.popBackStack() }
-    val bar: @Composable (BusinessTab) -> Unit = { tab -> BusinessBottomBar(selected = tab, onTabSelected = { navController.openBusinessTab(it) }) }
+    val bar: @Composable (
+        BusinessTab
+    ) -> Unit = { tab -> BusinessBottomBar(selected = tab, onTabSelected = { navController.openBusinessTab(it) }) }
 
     Column(modifier = modifier.fillMaxSize()) {
         ModeSwitcher(onSwitchToOwner = onSwitchToOwner, unread = unreadTotal())
-        BusinessHost(navController, user, onSwitchToOwner, back, bar, Modifier.weight(1f).consumeWindowInsets(WindowInsets.statusBars))
+        BusinessHost(
+            navController,
+            user,
+            onSwitchToOwner,
+            back,
+            bar,
+            Modifier.weight(1f).consumeWindowInsets(WindowInsets.statusBars)
+        )
     }
 }
 
@@ -63,7 +72,7 @@ private fun BusinessHost(
                 onServicesClick = { navController.navigate(Route.BIZ_SERVICES) },
                 onScanClick = { navController.openBusinessTab(BusinessTab.Scanner) },
                 onAttendedClick = { navController.openBusinessTab(BusinessTab.Attended) },
-                bottomBar = { bar(BusinessTab.Panel) },
+                bottomBar = { bar(BusinessTab.Panel) }
             )
         }
         composable(Route.BIZ_SCANNER) {
@@ -73,7 +82,7 @@ private fun BusinessHost(
             AttendedScreen(
                 viewModel = hiltViewModel(),
                 bottomBar = { bar(BusinessTab.Attended) },
-                onPetClick = { navController.openBusinessTab(BusinessTab.Scanner) },
+                onPetClick = { navController.openBusinessTab(BusinessTab.Scanner) }
             )
         }
         composable(Route.BIZ_PROFILE_TAB) {
@@ -87,14 +96,16 @@ private fun BusinessHost(
                 actions = ProfileActions(
                     onPrivacyClick = { navController.navigate(Route.LEGAL) },
                     onDeleteAccountClick = { navController.navigate(Route.DELETE_ACCOUNT) },
-                    onSwitchModeClick = onSwitchToOwner,
-                ),
+                    onSwitchModeClick = onSwitchToOwner
+                )
             )
         }
         composable(Route.LEGAL) { LegalScreen(onBackClick = back, isGuest = false, onCreateAccountClick = {}) }
         composable(Route.DELETE_ACCOUNT) { DeleteAccountScreen(onBackClick = back) }
         composable(Route.BIZ_EDIT) {
-            BizEditScreen(viewModel = hiltViewModel(), onBackClick = back, onEditLocationClick = { navController.navigate(Route.BIZ_LOCATION) })
+            BizEditScreen(viewModel = hiltViewModel(), onBackClick = back, onEditLocationClick = {
+                navController.navigate(Route.BIZ_LOCATION)
+            })
         }
         composable(Route.BIZ_LOCATION) { EditLocationScreen(viewModel = hiltViewModel(), onBackClick = back) }
         composable(Route.BIZ_SERVICES) {
@@ -102,14 +113,25 @@ private fun BusinessHost(
                 viewModel = hiltViewModel(),
                 onBackClick = back,
                 onAddClick = { navController.navigate(Route.serviceForm()) },
-                onEditClick = { navController.navigate(Route.serviceForm(it)) },
+                onEditClick = { navController.navigate(Route.serviceForm(it)) }
             )
         }
         composable(
             Route.BIZ_SERVICE_FORM,
-            arguments = listOf(navArgument(Route.ARG_SERVICE_ID) { type = NavType.StringType; nullable = true; defaultValue = null }),
+            arguments = listOf(
+                navArgument(Route.ARG_SERVICE_ID) {
+                    type = NavType.StringType
+                    nullable = true
+                    defaultValue =
+                        null
+                }
+            )
         ) { entry ->
-            ServiceFormScreen(viewModel = hiltViewModel(), serviceId = entry.arguments?.getString(Route.ARG_SERVICE_ID), onBackClick = back)
+            ServiceFormScreen(
+                viewModel = hiltViewModel(),
+                serviceId = entry.arguments?.getString(Route.ARG_SERVICE_ID),
+                onBackClick = back
+            )
         }
     }
 }

@@ -40,7 +40,7 @@ import androidx.room.Index
 @Entity(
     tableName = "messages",
     primaryKeys = ["ownerId", "id"],
-    indices = [Index(value = ["ownerId", "conversationId", "seq"])],
+    indices = [Index(value = ["ownerId", "conversationId", "seq"])]
 )
 data class MessageEntity(
     val ownerId: String,
@@ -57,7 +57,7 @@ data class MessageEntity(
     /** `Pending`, `Sent`, `Delivered` o `Failed`; los dos primeros y el ultimo son estados locales. */
     val status: String,
     /** Clave de idempotencia de un mensaje aun no confirmado; `null` en los que vinieron del servidor. */
-    val localId: String?,
+    val localId: String?
 ) {
     companion object {
         /** Secuencia de un mensaje que todavia no confirma el servidor. */

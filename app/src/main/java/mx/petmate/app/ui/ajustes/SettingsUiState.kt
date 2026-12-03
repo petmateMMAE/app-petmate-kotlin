@@ -11,11 +11,7 @@ import mx.petmate.app.domain.push.NotificationPreferences
  * [canBeDisabled] viaja en el estado y no se recalcula en la vista: la pantalla dibuja lo que el estado dice,
  * y la regla de que Seguridad no se apaga (A-09) vive en el dominio.
  */
-data class NotificationToggle(
-    val category: NotificationCategory,
-    val isOn: Boolean,
-    val canBeDisabled: Boolean,
-)
+data class NotificationToggle(val category: NotificationCategory, val isOn: Boolean, val canBeDisabled: Boolean)
 
 /** Estado de la pantalla de ajustes (spec 017, T-006). */
 data class SettingsUiState(
@@ -26,7 +22,7 @@ data class SettingsUiState(
     val isLoggingOut: Boolean = false,
     /** Cerrada la sesion, la pantalla pide volver al grafo de identidad. */
     val loggedOut: Boolean = false,
-    @param:StringRes val error: Int? = null,
+    @param:StringRes val error: Int? = null
 ) {
     companion object {
         /** Orden estable: el mismo de [NotificationCategory], para que los interruptores no se muevan. */
@@ -35,7 +31,7 @@ data class SettingsUiState(
                 NotificationToggle(
                     category = category,
                     isOn = preferences.isEnabled(category),
-                    canBeDisabled = NotificationPreferences.canBeDisabled(category),
+                    canBeDisabled = NotificationPreferences.canBeDisabled(category)
                 )
             }
     }

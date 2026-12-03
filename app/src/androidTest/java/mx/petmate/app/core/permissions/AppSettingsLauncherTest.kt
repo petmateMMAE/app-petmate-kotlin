@@ -61,7 +61,7 @@ class AppSettingsLauncherTest {
 
         assertTrue(
             "falta FLAG_ACTIVITY_NEW_TASK",
-            flags and Intent.FLAG_ACTIVITY_NEW_TASK == Intent.FLAG_ACTIVITY_NEW_TASK,
+            flags and Intent.FLAG_ACTIVITY_NEW_TASK == Intent.FLAG_ACTIVITY_NEW_TASK
         )
     }
 
@@ -85,7 +85,7 @@ class AppSettingsLauncherTest {
 
         assertFalse(
             "una accion inventada no deberia resolverse",
-            inventado.resolveActivity(context.packageManager) != null,
+            inventado.resolveActivity(context.packageManager) != null
         )
     }
 }

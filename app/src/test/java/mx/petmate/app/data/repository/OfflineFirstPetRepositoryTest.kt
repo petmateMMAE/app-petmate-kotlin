@@ -71,7 +71,7 @@ class OfflineFirstPetRepositoryTest {
 
     private fun onlineWith(
         pets: List<Pet>,
-        carnet: Carnet = Carnet(vaccines = listOf(rabia), allergies = listOf(alergia)),
+        carnet: Carnet = Carnet(vaccines = listOf(rabia), allergies = listOf(alergia))
     ) {
         coEvery { remote.getPets() } returns AppResult.Success(pets)
         coEvery { remote.getCarnet(any()) } returns AppResult.Success(carnet)
@@ -213,7 +213,7 @@ class OfflineFirstPetRepositoryTest {
             dispatchers = dispatchers,
             now = { 10L },
             outbox = outbox,
-            newId = { "local-pet-1" },
+            newId = { "local-pet-1" }
         )
         val draft = PetDraft("Sol", PetSpecies.Dog, "Labrador", "2024-01-01", PetSex.Female)
         coEvery { remote.createPet(draft) } returns AppResult.Failure(AppError.Network)
@@ -241,7 +241,7 @@ class OfflineFirstPetRepositoryTest {
             dispatchers = dispatchers,
             now = { 20L },
             outbox = outbox,
-            newId = { "local-h-1" },
+            newId = { "local-h-1" }
         )
         offlineRepo.refreshPets()
         val vacDraft = VaccineDraft("Parvo", "2026-10-10", "B1", "Dr. Ana", null)
@@ -274,7 +274,7 @@ class OfflineFirstPetRepositoryTest {
             dispatchers = dispatchers,
             now = { 30L },
             outbox = outbox,
-            tombstones = tombstones,
+            tombstones = tombstones
         )
         offlineRepo.refreshPets()
         coEvery { remote.deletePet("p-1") } returns AppResult.Failure(AppError.Network)
@@ -298,7 +298,7 @@ class OfflineFirstPetRepositoryTest {
             healthDao = healthDao,
             currentUserId = { user },
             dispatchers = dispatchers,
-            outbox = outbox,
+            outbox = outbox
         )
         val draft = PetDraft("Sol", PetSpecies.Dog, "", null, PetSex.Unknown)
 
@@ -328,8 +328,7 @@ private class InMemorySyncOperationDao : SyncOperationDao {
 
     override suspend fun rewritePayload(oldFragment: String, newFragment: String) = Unit
 
-    override suspend fun getByState(state: String): List<SyncOperationEntity> =
-        items.value.filter { it.state == state }
+    override suspend fun getByState(state: String): List<SyncOperationEntity> = items.value.filter { it.state == state }
 
     override suspend fun updateState(localId: Long, state: String, attempts: Int, lastError: String?) {
         items.value = items.value.map {
@@ -366,8 +365,7 @@ private class InMemoryTombstoneDao : TombstoneDao {
     override suspend fun find(type: String, id: String) =
         rows.firstOrNull { it.entityType == type && it.entityId == id }
 
-    override suspend fun idsOfType(type: String) =
-        rows.filter { it.entityType == type }.map { it.entityId }
+    override suspend fun idsOfType(type: String) = rows.filter { it.entityType == type }.map { it.entityId }
 
     override suspend fun markConfirmed(type: String, id: String) {
         rows.replaceAll {

@@ -76,7 +76,7 @@ class RegenerateShareTest {
 
     private fun responder(code: Int, data: String) = server.enqueue(
         MockResponse().setResponseCode(code).setHeader("Content-Type", "application/json")
-            .setBody("""{"statusCode":$code,"message":"ok","data":$data}"""),
+            .setBody("""{"statusCode":$code,"message":"ok","data":$data}""")
     )
 
     private fun qrJson(token: String, code: String) = """{"petId":"p-1","qrToken":"$token","qrCode":"$code"}"""
@@ -116,7 +116,14 @@ class RegenerateShareTest {
 
     @Test
     fun `si la regeneracion falla no se devuelve ningun QR`() = runTest(dispatcher) {
-        server.enqueue(MockResponse().setResponseCode(500).setHeader("Content-Type", "application/json").setBody("""{"statusCode":500,"message":"error","data":null}"""))
+        server.enqueue(
+            MockResponse().setResponseCode(
+                500
+            ).setHeader(
+                "Content-Type",
+                "application/json"
+            ).setBody("""{"statusCode":500,"message":"error","data":null}""")
+        )
 
         val resultado = repository.regenerateQr("p-1")
 

@@ -43,7 +43,7 @@ class PetsViewModelTest {
     @Test
     fun `las mascotas guardadas llegan a la pantalla`() = runTest(mainDispatcher.dispatcher) {
         repository.mascotas = AppResult.Success(
-            listOf(mascotaFalsa(id = "p-1", name = "Firulais"), mascotaFalsa(id = "p-2", name = "Pelusa")),
+            listOf(mascotaFalsa(id = "p-1", name = "Firulais"), mascotaFalsa(id = "p-2", name = "Pelusa"))
         )
         val vm = viewModel()
 
@@ -67,7 +67,7 @@ class PetsViewModelTest {
         assertTrue(repository.seLlamo("refreshPets"))
         assertTrue(
             "Se lee la base antes y despues de la red",
-            repository.vecesQueSeLlamo("getPets") >= 2,
+            repository.vecesQueSeLlamo("getPets") >= 2
         )
     }
 
@@ -116,25 +116,24 @@ class PetsViewModelTest {
     }
 
     @Test
-    fun `la etiqueta del proximo evento sale del carnet de esa mascota`() =
-        runTest(mainDispatcher.dispatcher) {
-            repository.mascotas = AppResult.Success(
-                listOf(mascotaFalsa(id = "p-1", name = "Firulais"), mascotaFalsa(id = "p-2", name = "Pelusa")),
-            )
-            repository.carnetPorMascota["p-1"] = AppResult.Success(
-                carnetFalso(vaccines = listOf(vacunaFalsa(name = "Rabia", nextDoseOn = enElFuturo))),
-            )
-            repository.carnetPorMascota["p-2"] = AppResult.Success(carnetFalso())
-            val vm = viewModel()
+    fun `la etiqueta del proximo evento sale del carnet de esa mascota`() = runTest(mainDispatcher.dispatcher) {
+        repository.mascotas = AppResult.Success(
+            listOf(mascotaFalsa(id = "p-1", name = "Firulais"), mascotaFalsa(id = "p-2", name = "Pelusa"))
+        )
+        repository.carnetPorMascota["p-1"] = AppResult.Success(
+            carnetFalso(vaccines = listOf(vacunaFalsa(name = "Rabia", nextDoseOn = enElFuturo)))
+        )
+        repository.carnetPorMascota["p-2"] = AppResult.Success(carnetFalso())
+        val vm = viewModel()
 
-            vm.refresh()
-            advanceUntilIdle()
+        vm.refresh()
+        advanceUntilIdle()
 
-            val resumenes = vm.uiState.value.pets.associateBy { it.pet.name }
-            assertEquals("Rabia", resumenes.getValue("Firulais").next?.name)
-            assertTrue(resumenes.getValue("Firulais").next?.isVaccine == true)
-            assertNull("Pelusa no tiene nada pendiente", resumenes.getValue("Pelusa").next)
-        }
+        val resumenes = vm.uiState.value.pets.associateBy { it.pet.name }
+        assertEquals("Rabia", resumenes.getValue("Firulais").next?.name)
+        assertTrue(resumenes.getValue("Firulais").next?.isVaccine == true)
+        assertNull("Pelusa no tiene nada pendiente", resumenes.getValue("Pelusa").next)
+    }
 
     @Test
     fun `solo se cuentan las alergias activas`() = runTest(mainDispatcher.dispatcher) {
@@ -145,9 +144,9 @@ class PetsViewModelTest {
                 allergies = listOf(
                     alergiaFalsa(id = "a-1", active = true),
                     alergiaFalsa(id = "a-2", active = true),
-                    alergiaFalsa(id = "a-3", active = false),
-                ),
-            ),
+                    alergiaFalsa(id = "a-3", active = false)
+                )
+            )
         )
         val vm = viewModel()
 
@@ -158,32 +157,30 @@ class PetsViewModelTest {
     }
 
     @Test
-    fun `si el carnet de una mascota falla, la lista sigue apareciendo`() =
-        runTest(mainDispatcher.dispatcher) {
-            // Perder una etiqueta es molesto; perder la lista de mascotas es inaceptable.
-            repository.mascotas = AppResult.Success(listOf(mascotaFalsa(id = "p-1", name = "Firulais")))
-            repository.carnetPorMascota["p-1"] = AppResult.Failure(AppError.Timeout)
-            val vm = viewModel()
+    fun `si el carnet de una mascota falla, la lista sigue apareciendo`() = runTest(mainDispatcher.dispatcher) {
+        // Perder una etiqueta es molesto; perder la lista de mascotas es inaceptable.
+        repository.mascotas = AppResult.Success(listOf(mascotaFalsa(id = "p-1", name = "Firulais")))
+        repository.carnetPorMascota["p-1"] = AppResult.Failure(AppError.Timeout)
+        val vm = viewModel()
 
-            vm.refresh()
-            advanceUntilIdle()
+        vm.refresh()
+        advanceUntilIdle()
 
-            assertEquals(listOf("Firulais"), vm.uiState.value.pets.map { it.pet.name })
-            assertNull(vm.uiState.value.pets.single().next)
-            assertEquals(0, vm.uiState.value.pets.single().activeAllergies)
-        }
+        assertEquals(listOf("Firulais"), vm.uiState.value.pets.map { it.pet.name })
+        assertNull(vm.uiState.value.pets.single().next)
+        assertEquals(0, vm.uiState.value.pets.single().activeAllergies)
+    }
 
     @Test
-    fun `si la base local falla y la red no arregla nada, se avisa`() =
-        runTest(mainDispatcher.dispatcher) {
-            repository.mascotas = AppResult.Failure(AppError.Unknown())
-            repository.recarga = AppResult.Success(Unit)
-            val vm = viewModel()
+    fun `si la base local falla y la red no arregla nada, se avisa`() = runTest(mainDispatcher.dispatcher) {
+        repository.mascotas = AppResult.Failure(AppError.Unknown())
+        repository.recarga = AppResult.Success(Unit)
+        val vm = viewModel()
 
-            vm.refresh()
-            advanceUntilIdle()
+        vm.refresh()
+        advanceUntilIdle()
 
-            assertNotNull(vm.uiState.value.error)
-            assertFalse(vm.uiState.value.isLoading)
-        }
+        assertNotNull(vm.uiState.value.error)
+        assertFalse(vm.uiState.value.isLoading)
+    }
 }

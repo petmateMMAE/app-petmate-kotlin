@@ -39,7 +39,7 @@ class MessageMapperTest {
         kind: String = MessageDto.KIND_TEXT,
         text: String = "hola",
         isMine: Boolean = false,
-        hasPhoto: Boolean = false,
+        hasPhoto: Boolean = false
     ) = """{"id":"$id","conversationId":"c1","seq":$seq,"kind":"$kind",""" +
         """"isMine":$isMine,"text":"$text","createdAt":"$createdAt","hasPhoto":$hasPhoto}"""
 
@@ -53,7 +53,7 @@ class MessageMapperTest {
         val items = listOf(
             mensajeJson(id = "m3", seq = "3", createdAt = "2026-11-27T10:00:00Z", text = "tercero"),
             mensajeJson(id = "m1", seq = "1", createdAt = "2026-11-27T12:00:00Z", text = "primero"),
-            mensajeJson(id = "m2", seq = "2", createdAt = "2026-11-27T11:00:00Z", text = "segundo"),
+            mensajeJson(id = "m2", seq = "2", createdAt = "2026-11-27T11:00:00Z", text = "segundo")
         )
         server.encolarSobre(200, """{"items":[${items.joinToString(",")}],"hasMore":true}""")
 
@@ -62,7 +62,7 @@ class MessageMapperTest {
         assertEquals(listOf("m1", "m2", "m3"), mensajes.map { it.id })
         assertEquals(
             listOf("primero", "segundo", "tercero"),
-            mensajes.map { (it.content as MessageContent.Text).text },
+            mensajes.map { (it.content as MessageContent.Text).text }
         )
     }
 
@@ -78,7 +78,7 @@ class MessageMapperTest {
             """{"items":[""" +
                 mensajeJson(id = "b", seq = "\"20\"", createdAt = "2026-11-27T10:00:00Z") + "," +
                 mensajeJson(id = "a", seq = "3", createdAt = "2026-11-27T10:00:01Z") +
-                """],"hasMore":false}""",
+                """],"hasMore":false}"""
         )
 
         val pagina = api.getMessages("Bearer t", "c1").data!!
@@ -96,9 +96,9 @@ class MessageMapperTest {
         val pagina = MessageListDto(
             items = listOf(
                 MessageDto("m1", "c1", "1", MessageDto.KIND_TEXT, false, "a", "2026-11-27T10:00:00Z"),
-                MessageDto("m9", "c1", "9", MessageDto.KIND_TEXT, false, "b", "2026-11-27T09:00:00Z"),
+                MessageDto("m9", "c1", "9", MessageDto.KIND_TEXT, false, "b", "2026-11-27T09:00:00Z")
             ),
-            hasMore = true,
+            hasMore = true
         )
 
         assertEquals("m9", pagina.nextCursor())
@@ -120,9 +120,9 @@ class MessageMapperTest {
                     createdAt = "2026-11-27T10:00:00Z",
                     kind = MessageDto.KIND_PHOTO,
                     text = "mira la herida",
-                    hasPhoto = true,
+                    hasPhoto = true
                 ) +
-                """],"hasMore":false}""",
+                """],"hasMore":false}"""
         )
 
         val contenido = api.getMessages("Bearer t", "c1").data!!.toDomainList().single().content
@@ -145,7 +145,7 @@ class MessageMapperTest {
             kind = MessageDto.KIND_SYSTEM,
             isMine = false,
             text = "El seguimiento se dio de alta",
-            createdAt = "2026-11-27T10:00:00Z",
+            createdAt = "2026-11-27T10:00:00Z"
         )
 
         val contenido = dto.toDomain().content
@@ -176,7 +176,7 @@ class MessageMapperTest {
             followupId = "f1",
             isClosed = false,
             unreadCount = "7",
-            updatedAt = "2026-11-27T10:00:00Z",
+            updatedAt = "2026-11-27T10:00:00Z"
         )
 
         val conversacion = dto.toDomain(participantIds = setOf("u1", "u2"))
@@ -209,7 +209,7 @@ class MessageMapperTest {
         assertEquals("/api/v1/conversations/mark-read", leido.path)
         assertEquals(
             """{"conversationId":"c1","upToMessageId":"m9"}""",
-            leido.body.readUtf8(),
+            leido.body.readUtf8()
         )
 
         server.encolarSobre(200, "null")

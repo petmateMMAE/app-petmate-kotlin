@@ -65,12 +65,16 @@ class HealthFormsTest {
         override suspend fun getCarnet(petId: String) = AppResult.Success(carnet)
         override suspend fun addVaccine(petId: String, draft: VaccineDraft): AppResult<Vaccine> {
             vaccines += draft
-            return AppResult.Success(Vaccine("v", draft.name, draft.appliedOn, null, null, draft.nextDoseOn, RecordOrigin.Owner))
+            return AppResult.Success(
+                Vaccine("v", draft.name, draft.appliedOn, null, null, draft.nextDoseOn, RecordOrigin.Owner)
+            )
         }
         override suspend fun deleteVaccine(id: String): AppResult<Unit> = error("no se usa")
         override suspend fun addDeworming(petId: String, draft: DewormingDraft): AppResult<Deworming> {
             dewormings += draft
-            return AppResult.Success(Deworming("d", draft.product, draft.appliedOn, draft.type, null, null, RecordOrigin.Owner))
+            return AppResult.Success(
+                Deworming("d", draft.product, draft.appliedOn, draft.type, null, null, RecordOrigin.Owner)
+            )
         }
         override suspend fun deleteDeworming(id: String): AppResult<Unit> = error("no se usa")
         override suspend fun addWeight(petId: String, measuredOn: String, kilograms: Double): AppResult<WeightRecord> {
@@ -164,13 +168,15 @@ class HealthFormsTest {
             Carnet(
                 weights = listOf(
                     WeightRecord("w1", "2026-01-10", 8.0, RecordOrigin.Owner),
-                    WeightRecord("w2", "2026-03-10", 8.4, RecordOrigin.Owner),
-                ),
-            ),
+                    WeightRecord("w2", "2026-03-10", 8.4, RecordOrigin.Owner)
+                )
+            )
         )
         compose.setContent { PetMateEdelTheme { WeightScreen(viewModel(repo), false, {}, {}) } }
 
-        compose.waitUntil(5_000) { compose.onAllNodes(hasText(text(R.string.weight_save))).fetchSemanticsNodes().isNotEmpty() }
+        compose.waitUntil(5_000) {
+            compose.onAllNodes(hasText(text(R.string.weight_save))).fetchSemanticsNodes().isNotEmpty()
+        }
         compose.onNodeWithContentDescription(text(R.string.weight_more)).performClick()
         compose.onNodeWithText(text(R.string.weight_save)).performScrollTo().performClick()
 
@@ -197,7 +203,10 @@ class HealthFormsTest {
 
     @Test
     fun al_editar_una_alergia_se_carga_y_se_actualiza_la_misma() {
-        val repo = FakeRepo(Carnet(allergies = listOf(Allergy("a9", "Polen", AllergyKind.Allergy, null, true, RecordOrigin.Owner))))
+        val repo =
+            FakeRepo(
+                Carnet(allergies = listOf(Allergy("a9", "Polen", AllergyKind.Allergy, null, true, RecordOrigin.Owner)))
+            )
         var saved = 0
         compose.setContent { PetMateEdelTheme { AllergyFormScreen(viewModel(repo), "a9", {}, { saved++ }) } }
 

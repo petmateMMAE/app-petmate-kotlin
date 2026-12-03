@@ -30,7 +30,7 @@ class OutboxSyncRunner(
     private val currentUserId: suspend () -> String?,
     private val logger: Logger,
     private val policy: SyncRetryPolicy = SyncRetryPolicy(),
-    private val attachments: AttachmentSender? = null,
+    private val attachments: AttachmentSender? = null
 ) {
 
     /** @return cuantas operaciones se enviaron bien en esta pasada. */

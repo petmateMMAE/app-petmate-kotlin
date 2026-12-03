@@ -22,22 +22,22 @@ class HealthTimelineTest {
     private val carnet = Carnet(
         vaccines = listOf(
             Vaccine("v1", "Rabia", "2026-03-10", null, null, "2027-03-10", owner),
-            Vaccine("v2", "Moquillo", "2026-01-05", null, null, null, owner),
+            Vaccine("v2", "Moquillo", "2026-01-05", null, null, null, owner)
         ),
         dewormings = listOf(
-            Deworming("d1", "Pipeta", "2026-02-20", DewormingType.External, null, null, owner),
+            Deworming("d1", "Pipeta", "2026-02-20", DewormingType.External, null, null, owner)
         ),
         weights = listOf(
-            WeightRecord("w1", "2026-03-10", 12.5, owner),
+            WeightRecord("w1", "2026-03-10", 12.5, owner)
         ),
         allergies = listOf(
             Allergy("a1", "Polen", AllergyKind.Allergy, null, true, owner),
-            Allergy("c1", "Displasia", AllergyKind.Condition, null, true, owner),
-        ),
+            Allergy("c1", "Displasia", AllergyKind.Condition, null, true, owner)
+        )
     )
 
     private val consultations = listOf(
-        ConsultationSummary("k1", "2026-02-28", "Veterinaria Centro", "Tos", "Traqueobronquitis"),
+        ConsultationSummary("k1", "2026-02-28", "Veterinaria Centro", "Tos", "Traqueobronquitis")
     )
 
     // ---- C-03: una sola linea con las seis secciones ----
@@ -56,7 +56,7 @@ class HealthTimelineTest {
 
         assertEquals(
             listOf("a1", "c1", "v1", "w1", "k1", "d1", "v2"),
-            events.map(HealthEvent::id),
+            events.map(HealthEvent::id)
         )
     }
 
@@ -89,7 +89,7 @@ class HealthTimelineTest {
         val events = HealthTimeline.of(
             carnet,
             consultations,
-            HealthFilter(from = "2026-02-20", to = "2026-02-28"),
+            HealthFilter(from = "2026-02-20", to = "2026-02-28")
         )
 
         // a1 y c1 no tienen fecha: el rango no los descarta.
@@ -108,7 +108,7 @@ class HealthTimelineTest {
         val events = HealthTimeline.of(
             carnet,
             consultations,
-            HealthFilter(types = setOf(HealthEventType.Weight), from = "2026-03-01", to = "2026-03-31"),
+            HealthFilter(types = setOf(HealthEventType.Weight), from = "2026-03-01", to = "2026-03-31")
         )
 
         assertTrue("la alergia debe seguir ahi (R-06)", events.any { it.id == "a1" })
@@ -122,7 +122,7 @@ class HealthTimelineTest {
         val history = listOf(
             HistoryItem("Vaccine", "v1", "2026-01-05", "Moquillo", owner),
             HistoryItem("Consultation", "k1", "2026-04-01", "Tos", owner),
-            HistoryItem("Otro", "x1", "2026-05-01", "Desconocido", owner),
+            HistoryItem("Otro", "x1", "2026-05-01", "Desconocido", owner)
         )
 
         assertEquals(listOf("k1", "v1"), HealthTimeline.of(history).map(HealthEvent::id))

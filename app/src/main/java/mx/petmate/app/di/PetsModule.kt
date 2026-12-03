@@ -63,14 +63,14 @@ object PetsModule {
         healthDao: HealthDao,
         syncOutbox: SyncOutbox,
         tombstoneStore: TombstoneStore,
-        @ApplicationContext context: Context,
+        @ApplicationContext context: Context
     ): PetRepository {
         val sample = SamplePetRepository()
         if (BuildConfig.USE_FAKE_BACKEND) return sample
         val session = authRepository.sessionState.stateIn(
             scope = CoroutineScope(SupervisorJob() + dispatchers.default),
             started = SharingStarted.Eagerly,
-            initialValue = SessionState.Checking,
+            initialValue = SessionState.Checking
         )
         // Sesion real: Room es la fuente de verdad y el backend la actualiza (specs 007/T-004 y 008/T-005, P4).
         val offlineFirst = OfflineFirstPetRepository(
@@ -81,12 +81,12 @@ object PetsModule {
             dispatchers = dispatchers,
             outbox = syncOutbox,
             tombstones = tombstoneStore,
-            onQueued = { OutboxSyncWorker.kick(context) },
+            onQueued = { OutboxSyncWorker.kick(context) }
         )
         return PetRepositoryRouter(
             remote = offlineFirst,
             demo = sample,
-            isGuest = { session.value == SessionState.Guest },
+            isGuest = { session.value == SessionState.Guest }
         )
     }
 
@@ -106,7 +106,7 @@ object PetsModule {
         logger: Logger,
         chatApi: ChatApiService,
         messageDao: MessageDao,
-        photos: PhotoRepository,
+        photos: PhotoRepository
     ): OutboxSyncRunner = OutboxSyncRunner(
         outbox = syncOutbox,
         planner = SyncScheduler(),
@@ -124,7 +124,7 @@ object PetsModule {
         logger = logger,
         attachments = AttachmentSender(chatApi, caller, messageDao, photos) {
             (authRepository.sessionState.first { it !is SessionState.Checking } as? SessionState.SignedIn)?.user?.id
-        },
+        }
     )
 
     private const val SESSION_WAIT_MILLIS = 5_000L

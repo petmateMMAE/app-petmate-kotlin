@@ -142,19 +142,18 @@ class ScanViewModelTest {
     }
 
     @Test
-    fun `un 403 explica que el dueno no compartio, no que el codigo este mal`() =
-        runTest(mainDispatcher.dispatcher) {
-            // Es la diferencia entre que el negocio pida el QR otra vez o que acuse al dueno de
-            // haberlo escrito mal.
-            repository.ficha = AppResult.Failure(AppError.Server(403))
-            val vm = viewModel()
+    fun `un 403 explica que el dueno no compartio, no que el codigo este mal`() = runTest(mainDispatcher.dispatcher) {
+        // Es la diferencia entre que el negocio pida el QR otra vez o que acuse al dueno de
+        // haberlo escrito mal.
+        repository.ficha = AppResult.Failure(AppError.Server(403))
+        val vm = viewModel()
 
-            vm.resolve("ABCD1234")
-            advanceUntilIdle()
+        vm.resolve("ABCD1234")
+        advanceUntilIdle()
 
-            assertTrue(vm.state.value.error.orEmpty().contains("no ha compartido"))
-            assertNull(vm.state.value.ficha)
-        }
+        assertTrue(vm.state.value.error.orEmpty().contains("no ha compartido"))
+        assertNull(vm.state.value.ficha)
+    }
 
     @Test
     fun `un 404 habla del codigo`() = runTest(mainDispatcher.dispatcher) {
@@ -232,17 +231,16 @@ class ScanViewModelTest {
     }
 
     @Test
-    fun `lo que el dueno no compartio llega en nulo, no en lista vacia`() =
-        runTest(mainDispatcher.dispatcher) {
-            // pm-123: "no compartido" y "no tiene registros" se ven distinto en la pantalla, y la
-            // diferencia tiene que sobrevivir el viaje hasta aqui.
-            repository.ficha = AppResult.Success(fichaFalsa(vaccines = null, dewormings = emptyList()))
-            val vm = viewModel()
+    fun `lo que el dueno no compartio llega en nulo, no en lista vacia`() = runTest(mainDispatcher.dispatcher) {
+        // pm-123: "no compartido" y "no tiene registros" se ven distinto en la pantalla, y la
+        // diferencia tiene que sobrevivir el viaje hasta aqui.
+        repository.ficha = AppResult.Success(fichaFalsa(vaccines = null, dewormings = emptyList()))
+        val vm = viewModel()
 
-            vm.resolve("ABCD1234")
-            advanceUntilIdle()
+        vm.resolve("ABCD1234")
+        advanceUntilIdle()
 
-            assertNull(vm.state.value.ficha?.vaccines)
-            assertEquals(emptyList<Any>(), vm.state.value.ficha?.dewormings)
-        }
+        assertNull(vm.state.value.ficha?.vaccines)
+        assertEquals(emptyList<Any>(), vm.state.value.ficha?.dewormings)
+    }
 }

@@ -31,7 +31,7 @@ class ShareAuditLoggerTest {
         kind = AllergyKind.Allergy,
         notes = "NOTA-CLINICA-CONFIDENCIAL: reaccion severa en 2025",
         active = true,
-        origin = RecordOrigin(false, null),
+        origin = RecordOrigin(false, null)
     )
 
     private val condicionSecreta = Allergy(
@@ -40,12 +40,12 @@ class ShareAuditLoggerTest {
         kind = AllergyKind.Condition,
         notes = "OTRA-NOTA-CLINICA",
         active = true,
-        origin = RecordOrigin(true, "NOMBRE-DE-VETERINARIA"),
+        origin = RecordOrigin(true, "NOMBRE-DE-VETERINARIA")
     )
 
     private fun contenido(vararg secciones: ShareSection) = ShareContent.of(
         selection = ShareSelection(secciones.toSet()),
-        criticalAllergies = listOf(alergiaSecreta, condicionSecreta),
+        criticalAllergies = listOf(alergiaSecreta, condicionSecreta)
     )
 
     private val registro: String get() = logger.mensajes.joinToString(" | ")
@@ -58,7 +58,7 @@ class ShareAuditLoggerTest {
             petId = "p-1",
             businessId = "b-9",
             content = contenido(ShareSection.Vaccines, ShareSection.Weights),
-            expiresAt = "2026-11-27T10:00:00Z",
+            expiresAt = "2026-11-27T10:00:00Z"
         )
 
         assertEquals(1, logger.mensajes.size)
@@ -100,7 +100,7 @@ class ShareAuditLoggerTest {
             id = "g-77",
             businessId = "b-9",
             data = listOf(SharedData.Consultations, SharedData.Vaccines),
-            expiresAt = "2026-11-27T10:00:00Z",
+            expiresAt = "2026-11-27T10:00:00Z"
         )
 
         auditor.issued("p-1", grant)
@@ -133,7 +133,12 @@ class ShareAuditLoggerTest {
     fun `el historial clinico no aparece en el registro`() {
         // Esta es C-11. Se llama a todo lo que registra, con el contenido clinico mas
         // distinguible posible, y despues se exige que nada de eso este en el registro.
-        auditor.issued("p-1", "b-9", contenido(ShareSection.Vaccines, ShareSection.Consultations), "2026-11-27T10:00:00Z")
+        auditor.issued(
+            "p-1",
+            "b-9",
+            contenido(ShareSection.Vaccines, ShareSection.Consultations),
+            "2026-11-27T10:00:00Z"
+        )
         auditor.issued("p-1", AccessGrant("g-77", "b-9", listOf(SharedData.Vaccines), "2026-11-27T10:00:00Z"))
         auditor.revoked("p-1", "g-77")
         auditor.issueFailed("p-1", "b-9", "sin_red")
@@ -144,11 +149,11 @@ class ShareAuditLoggerTest {
             "NOTA-CLINICA-CONFIDENCIAL",
             "OTRA-NOTA-CLINICA",
             "NOMBRE-DE-VETERINARIA",
-            "reaccion severa",
+            "reaccion severa"
         ).forEach { secreto ->
             assertTrue(
                 "Se filtro contenido clinico al registro: \"$secreto\" aparece en: $registro",
-                logger.noRegistro(secreto),
+                logger.noRegistro(secreto)
             )
         }
     }

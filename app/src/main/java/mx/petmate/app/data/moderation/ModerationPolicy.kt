@@ -41,14 +41,10 @@ object ModerationPolicy {
     fun fromFailure(): ModerationVerdict = ModerationVerdict.NotValidated
 
     /** Rechazo por el archivo en si, sin consultar al moderador. */
-    fun forFile(
-        sizeBytes: Long,
-        mimeType: String,
-        maxBytes: Long,
-        allowedTypes: Set<String>,
-    ): ModerationVerdict = when {
-        mimeType.lowercase() !in allowedTypes -> ModerationVerdict.Rejected(ModerationRejection.UnsupportedFormat)
-        sizeBytes > maxBytes -> ModerationVerdict.Rejected(ModerationRejection.FileTooLarge)
-        else -> ModerationVerdict.Approved
-    }
+    fun forFile(sizeBytes: Long, mimeType: String, maxBytes: Long, allowedTypes: Set<String>): ModerationVerdict =
+        when {
+            mimeType.lowercase() !in allowedTypes -> ModerationVerdict.Rejected(ModerationRejection.UnsupportedFormat)
+            sizeBytes > maxBytes -> ModerationVerdict.Rejected(ModerationRejection.FileTooLarge)
+            else -> ModerationVerdict.Approved
+        }
 }

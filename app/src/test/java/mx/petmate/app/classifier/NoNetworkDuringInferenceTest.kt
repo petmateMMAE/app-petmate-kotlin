@@ -21,7 +21,7 @@ class NoNetworkDuringInferenceTest {
     private val inferenceSources: List<File> by lazy {
         val roots = listOf(
             File("src/main/java/mx/petmate/app/domain/classifier"),
-            File("src/main/java/mx/petmate/app/data/classifier"),
+            File("src/main/java/mx/petmate/app/data/classifier")
         )
         val models = listOf("PetImage", "BreedSuggestion", "ClassificationResult", "ModelAvailability")
             .mapNotNull { name ->
@@ -42,7 +42,7 @@ class NoNetworkDuringInferenceTest {
         "io.ktor.client",
         "ApiService",
         "HttpClient",
-        "WebView",
+        "WebView"
     )
 
     @Test
@@ -50,7 +50,7 @@ class NoNetworkDuringInferenceTest {
         assertTrue(
             "No se encontro ningun archivo del clasificador. Si se movieron de carpeta, actualiza esta " +
                 "prueba: sin archivos que mirar, no esta comprobando nada.",
-            inferenceSources.isNotEmpty(),
+            inferenceSources.isNotEmpty()
         )
 
         val offenders = inferenceSources.mapNotNull { file ->
@@ -61,7 +61,7 @@ class NoNetworkDuringInferenceTest {
         assertTrue(
             "La foto de la mascota no puede salir del telefono (G-07). Estos archivos de la ruta de " +
                 "inferencia tienen con que enviarla:\n" + offenders.joinToString("\n"),
-            offenders.isEmpty(),
+            offenders.isEmpty()
         )
     }
 
@@ -83,7 +83,7 @@ class NoNetworkDuringInferenceTest {
 
         assertTrue(
             "El clasificador no debe recibir nada que hable con la red:\n" + offenders.joinToString("\n"),
-            offenders.isEmpty(),
+            offenders.isEmpty()
         )
     }
 
@@ -98,13 +98,13 @@ class NoNetworkDuringInferenceTest {
         val text = petImage.readText()
         assertTrue(
             "PetImage debe llevar los bytes de la foto (ByteArray).",
-            Regex("""class PetImage\([^)]*ByteArray""").containsMatchIn(text),
+            Regex("""class PetImage\([^)]*ByteArray""").containsMatchIn(text)
         )
         listOf("android.graphics.Bitmap", "android.net.Uri", "java.io.File").forEach { tipo ->
             assertTrue(
                 "El contrato del clasificador no debe usar $tipo: domain no conoce Android (D-01), y una " +
                     "referencia a un archivo es algo que otro componente puede leer y subir.",
-                !text.contains(tipo),
+                !text.contains(tipo)
             )
         }
     }

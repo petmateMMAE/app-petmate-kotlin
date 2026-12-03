@@ -20,10 +20,7 @@ class SubmitAffiliationUseCase(private val repository: BusinessRepository) {
 
     sealed interface Submission {
         /** El negocio quedo afiliado. [servicesFailed] son los servicios que el backend no acepto. */
-        data class Affiliated(
-            val business: OwnBusiness,
-            val servicesFailed: List<String> = emptyList(),
-        ) : Submission
+        data class Affiliated(val business: OwnBusiness, val servicesFailed: List<String> = emptyList()) : Submission
 
         /** Falta algo en alguno de los tres pasos: no se envio nada. */
         data class Incomplete(val issues: List<AffiliationRules.Issue>) : Submission
@@ -35,10 +32,14 @@ class SubmitAffiliationUseCase(private val repository: BusinessRepository) {
 
         // allIssues ya garantizo que el pin existe.
         val latitude = draft.latitude ?: return AppResult.Success(
-            Submission.Incomplete(listOf(AffiliationRules.Issue(AffiliationRules.Field.Pin, AffiliationRules.Problem.Required))),
+            Submission.Incomplete(
+                listOf(AffiliationRules.Issue(AffiliationRules.Field.Pin, AffiliationRules.Problem.Required))
+            )
         )
         val longitude = draft.longitude ?: return AppResult.Success(
-            Submission.Incomplete(listOf(AffiliationRules.Issue(AffiliationRules.Field.Pin, AffiliationRules.Problem.Required))),
+            Submission.Incomplete(
+                listOf(AffiliationRules.Issue(AffiliationRules.Field.Pin, AffiliationRules.Problem.Required))
+            )
         )
 
         val created = repository.createBusiness(draft.business, latitude, longitude)

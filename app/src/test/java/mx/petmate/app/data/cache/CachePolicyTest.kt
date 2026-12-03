@@ -40,7 +40,7 @@ class CachePolicyTest {
         assertEquals(
             "Ya vencido, no le queda vigencia",
             0L,
-            policy.vigenciaRestante(guardado, CachedData.Carnet),
+            policy.vigenciaRestante(guardado, CachedData.Carnet)
         )
     }
 
@@ -56,7 +56,7 @@ class CachePolicyTest {
         assertEquals(
             "La lista de mascotas sigue vigente con la misma edad",
             CacheDecision.ServeCache,
-            policy.decide(guardado, CachedData.Pets),
+            policy.decide(guardado, CachedData.Pets)
         )
     }
 
@@ -94,7 +94,7 @@ class CachePolicyTest {
         CachedData.entries.forEach { dato ->
             assertTrue(
                 "$dato tiene que declarar una vigencia mayor que cero",
-                dato.vigenciaMillis > 0,
+                dato.vigenciaMillis > 0
             )
         }
     }

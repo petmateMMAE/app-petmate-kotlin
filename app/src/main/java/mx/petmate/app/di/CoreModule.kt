@@ -6,6 +6,7 @@ import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
+import javax.inject.Singleton
 import mx.petmate.app.core.connectivity.AndroidConnectivityObserver
 import mx.petmate.app.core.connectivity.ConnectivityObserver
 import mx.petmate.app.core.coroutines.DefaultDispatcherProvider
@@ -15,7 +16,6 @@ import mx.petmate.app.core.log.Logger
 import mx.petmate.app.core.time.Clock
 import mx.petmate.app.data.cache.CachePolicy
 import mx.petmate.app.data.session.SessionStore
-import javax.inject.Singleton
 
 @Module
 @InstallIn(SingletonComponent::class)
@@ -37,10 +37,8 @@ object CoreModule {
 
     @Provides
     @Singleton
-    fun provideSessionStore(
-        @ApplicationContext context: Context,
-        logger: Logger,
-    ): SessionStore = SessionStore(context, logger)
+    fun provideSessionStore(@ApplicationContext context: Context, logger: Logger): SessionStore =
+        SessionStore(context, logger)
 
     /**
      * El reloj, inyectable (spec 001, T-018).

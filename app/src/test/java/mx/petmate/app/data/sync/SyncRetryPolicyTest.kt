@@ -24,7 +24,7 @@ class SyncRetryPolicyTest {
                 assertFalse("$error falló por el camino, no por el dato", policy.esPermanente(error))
                 assertTrue(
                     "$error debería reintentarse en el primer intento",
-                    policy.decide(error, attempts = 1) is SyncRetryDecision.Retry,
+                    policy.decide(error, attempts = 1) is SyncRetryDecision.Retry
                 )
             }
     }
@@ -39,7 +39,7 @@ class SyncRetryPolicyTest {
                 assertTrue("$error no debería reintentarse", decision is SyncRetryDecision.Permanent)
                 assertTrue(
                     "El motivo tiene que quedar visible para que el usuario corrija o descarte",
-                    (decision as SyncRetryDecision.Permanent).reason.isNotBlank(),
+                    (decision as SyncRetryDecision.Permanent).reason.isNotBlank()
                 )
             }
     }
@@ -53,7 +53,7 @@ class SyncRetryPolicyTest {
         assertTrue(decision is SyncRetryDecision.Permanent)
         assertTrue(
             "El motivo debe nombrar el campo para que la pantalla sepa dónde mandar al usuario",
-            (decision as SyncRetryDecision.Permanent).reason.contains("email"),
+            (decision as SyncRetryDecision.Permanent).reason.contains("email")
         )
     }
 
@@ -74,7 +74,7 @@ class SyncRetryPolicyTest {
         assertEquals(
             "Sin tope, un intento alto dejaría al usuario esperando horas",
             SyncRetryPolicy.DEFAULT_MAX_DELAY_MILLIS,
-            policy.esperaPara(99),
+            policy.esperaPara(99)
         )
     }
 }

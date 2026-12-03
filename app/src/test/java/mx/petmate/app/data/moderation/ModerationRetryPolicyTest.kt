@@ -20,7 +20,7 @@ class ModerationRetryPolicyTest {
         assertFalse("Ningun fallo puede dejar publicar.", verdict.isPublishable)
         assertTrue(
             "Todo tipo de fallo existente debe acabar aqui.",
-            ModerationRetryPolicy.Failure.entries.isNotEmpty(),
+            ModerationRetryPolicy.Failure.entries.isNotEmpty()
         )
     }
 
@@ -43,7 +43,7 @@ class ModerationRetryPolicyTest {
         assertTrue(ModerationRetryPolicy.shouldRetry(ultimo - 1, ModerationRetryPolicy.Failure.Timeout))
         assertFalse(
             "En el ultimo intento ya no se reintenta.",
-            ModerationRetryPolicy.shouldRetry(ultimo, ModerationRetryPolicy.Failure.Timeout),
+            ModerationRetryPolicy.shouldRetry(ultimo, ModerationRetryPolicy.Failure.Timeout)
         )
     }
 

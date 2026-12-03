@@ -15,10 +15,9 @@ import mx.petmate.app.domain.sync.SyncStatusRepository
  */
 class SyncStatusRepositoryImpl(private val outbox: SyncOutbox) : SyncStatusRepository {
 
-    override fun observeStatus(ref: SyncEntityRef): Flow<SyncStatus> =
-        outbox.observe()
-            .map { queue -> statusOf(queue.filter { it.operation.target == ref }) }
-            .distinctUntilChanged()
+    override fun observeStatus(ref: SyncEntityRef): Flow<SyncStatus> = outbox.observe()
+        .map { queue -> statusOf(queue.filter { it.operation.target == ref }) }
+        .distinctUntilChanged()
 
     override suspend fun retry(ref: SyncEntityRef) {
         outbox.observe().first()

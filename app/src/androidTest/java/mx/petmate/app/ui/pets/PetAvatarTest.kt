@@ -36,7 +36,7 @@ class PetAvatarTest {
         breed = "Criollo",
         birthDate = "2023-01-15",
         sex = PetSex.Female,
-        photoUrl = photoUrl,
+        photoUrl = photoUrl
     )
 
     private fun showAvatar(photoUrl: String?) {
@@ -82,7 +82,7 @@ class PetAvatarTest {
                 PetsContent(
                     state = PetsUiState(
                         isLoading = false,
-                        pets = listOf(PetSummary(pet("https://petmate.mx/fotos/luna.jpg"), null, activeAllergies = 0)),
+                        pets = listOf(PetSummary(pet("https://petmate.mx/fotos/luna.jpg"), null, activeAllergies = 0))
                     ),
                     userName = "Eduardo Olvera",
                     isGuest = false,
@@ -90,7 +90,7 @@ class PetAvatarTest {
                     onPetClick = {},
                     onAddPet = {},
                     onNeedAccount = {},
-                    onRetry = {},
+                    onRetry = {}
                 )
             }
         }

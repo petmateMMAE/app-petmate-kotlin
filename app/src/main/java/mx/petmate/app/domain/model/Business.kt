@@ -8,11 +8,12 @@ package mx.petmate.app.domain.model
 enum class BusinessKind(val apiValue: String) {
     Veterinary("Veterinary"),
     Store("Store"),
-    Grooming("Grooming"),
+    Grooming("Grooming")
     ;
 
     companion object {
-        fun fromApi(value: String?): BusinessKind? = entries.firstOrNull { it.apiValue.equals(value, ignoreCase = true) }
+        fun fromApi(value: String?): BusinessKind? =
+            entries.firstOrNull { it.apiValue.equals(value, ignoreCase = true) }
     }
 }
 
@@ -34,7 +35,7 @@ data class OwnBusiness(
     val latitude: Double,
     val longitude: Double,
     val licenseNumber: String?,
-    val schedule: Map<String, List<TimeRange>>,
+    val schedule: Map<String, List<TimeRange>>
 )
 
 /** Lo que llena el formulario de "Afilia tu negocio" o "Mi negocio". */
@@ -46,7 +47,7 @@ data class BusinessDraft(
     val address: String,
     val description: String,
     val licenseNumber: String,
-    val schedule: Map<String, List<TimeRange>>,
+    val schedule: Map<String, List<TimeRange>>
 )
 
 data class BusinessService(val id: String, val name: String, val description: String?, val price: Double?)
@@ -64,7 +65,7 @@ data class NearbyBusiness(
     val latitude: Double? = null,
     val longitude: Double? = null,
     val phone: String? = null,
-    val whatsApp: String? = null,
+    val whatsApp: String? = null
 )
 
 /** Perfil publico del negocio (nunca trae la cedula). */
@@ -81,20 +82,37 @@ data class PublicBusiness(
     val address: String,
     val phone: String?,
     val whatsApp: String?,
-    val services: List<BusinessService>,
+    val services: List<BusinessService>
 )
 
 /** Lo que el dueno comparte ademas de las alergias, que siempre van (pm-123). */
-enum class SharedData(val apiValue: String) { Vaccines("Vaccines"), Dewormings("Dewormings"), Weights("Weights"), Consultations("Consultations") }
+enum class SharedData(val apiValue: String) {
+    Vaccines("Vaccines"),
+    Dewormings("Dewormings"),
+    Weights("Weights"),
+    Consultations("Consultations")
+}
 
 /** Duraciones que acepta el backend. */
 enum class ShareDuration(val minutes: Int) { ThirtyMinutes(30), OneDay(1440), SevenDays(10080) }
 
 data class AccessGrant(val id: String, val businessId: String?, val data: List<SharedData>, val expiresAt: String)
 
-data class Medication(val name: String, val dose: String, val frequency: String, val duration: String, val instructions: String?)
+data class Medication(
+    val name: String,
+    val dose: String,
+    val frequency: String,
+    val duration: String,
+    val instructions: String?
+)
 
-data class FichaConsultation(val date: String, val businessName: String?, val reason: String, val diagnosis: String, val medications: List<Medication>)
+data class FichaConsultation(
+    val date: String,
+    val businessName: String?,
+    val reason: String,
+    val diagnosis: String,
+    val medications: List<Medication>
+)
 
 /** Ficha que ve el negocio al escanear. Las listas son null cuando el negocio no las puede ver. */
 data class ScanFicha(
@@ -108,5 +126,5 @@ data class ScanFicha(
     val vaccines: List<Vaccine>?,
     val dewormings: List<Deworming>?,
     val weights: List<WeightRecord>?,
-    val consultations: List<FichaConsultation>?,
+    val consultations: List<FichaConsultation>?
 )

@@ -13,6 +13,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import dagger.hilt.android.testing.HiltAndroidRule
 import dagger.hilt.android.testing.HiltAndroidTest
+import javax.inject.Inject
 import mx.petmate.app.MainActivity
 import mx.petmate.app.R
 import mx.petmate.app.data.session.SessionStore
@@ -24,7 +25,6 @@ import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
-import javax.inject.Inject
 
 /**
  * Guardas de sesion con la actividad real y Hilt de pruebas (spec 002, T-016, C-07).
@@ -45,7 +45,8 @@ class SessionGateHiltTest {
     private var scenario: ActivityScenario<MainActivity>? = null
     private val context = InstrumentationRegistry.getInstrumentation().targetContext
     private fun text(id: Int) = context.getString(id)
-    private fun present(id: Int) = runCatching { compose.onAllNodes(hasText(text(id))).fetchSemanticsNodes().isNotEmpty() }.getOrDefault(false)
+    private fun present(id: Int) =
+        runCatching { compose.onAllNodes(hasText(text(id))).fetchSemanticsNodes().isNotEmpty() }.getOrDefault(false)
 
     @Before
     fun setUp() {

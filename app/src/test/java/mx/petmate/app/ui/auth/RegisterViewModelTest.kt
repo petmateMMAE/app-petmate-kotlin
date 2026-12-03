@@ -35,7 +35,7 @@ class RegisterViewModelTest {
     private val repository = AuthRepositoryFalso()
 
     private fun viewModel() = RegisterViewModel(
-        register = RegisterUseCase(repository, ValidateCredentialsUseCase()),
+        register = RegisterUseCase(repository, ValidateCredentialsUseCase())
     )
 
     /** Llena el formulario con datos que el validador acepta. */
@@ -44,7 +44,7 @@ class RegisterViewModelTest {
         email: String = "ana@petmate.mx",
         password: String = "contrasena-segura",
         confirmacion: String = "contrasena-segura",
-        privacidad: Boolean = true,
+        privacidad: Boolean = true
     ) {
         onNameChanged(name)
         onEmailChanged(email)
@@ -126,17 +126,16 @@ class RegisterViewModelTest {
     }
 
     @Test
-    fun `una confirmacion que no coincide se reclama en su propio campo`() =
-        runTest(mainDispatcher.dispatcher) {
-            val vm = viewModel()
-            vm.llenarBien(password = "contrasena-segura", confirmacion = "otra-cosa")
+    fun `una confirmacion que no coincide se reclama en su propio campo`() = runTest(mainDispatcher.dispatcher) {
+        val vm = viewModel()
+        vm.llenarBien(password = "contrasena-segura", confirmacion = "otra-cosa")
 
-            vm.onSubmit()
-            advanceUntilIdle()
+        vm.onSubmit()
+        advanceUntilIdle()
 
-            assertNotNull(vm.uiState.value.passwordConfirmationError)
-            assertFalse(repository.seLlamo("register"))
-        }
+        assertNotNull(vm.uiState.value.passwordConfirmationError)
+        assertFalse(repository.seLlamo("register"))
+    }
 
     @Test
     fun `un nombre vacio se reclama en el campo del nombre`() = runTest(mainDispatcher.dispatcher) {

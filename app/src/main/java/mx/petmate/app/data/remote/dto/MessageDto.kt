@@ -28,7 +28,7 @@ data class MessageDto(
     val isMine: Boolean,
     val text: String = "",
     val createdAt: String,
-    val hasPhoto: Boolean = false,
+    val hasPhoto: Boolean = false
 ) {
     companion object {
         /** Valores de `kind` en el backend (`MessageKind`: Text = 1, System = 2, Photo = 3). */
@@ -40,16 +40,10 @@ data class MessageDto(
 
 /** Pagina de mensajes. [hasMore] lo calcula el backend pidiendo un elemento extra. */
 @Serializable
-data class MessageListDto(
-    val items: List<MessageDto> = emptyList(),
-    val hasMore: Boolean = false,
-)
+data class MessageListDto(val items: List<MessageDto> = emptyList(), val hasMore: Boolean = false)
 
 @Serializable
-data class SendMessageRequestDto(
-    val conversationId: String,
-    val text: String,
-)
+data class SendMessageRequestDto(val conversationId: String, val text: String)
 
 /**
  * Marcar como leido. **`upToMessageId` es obligatorio** en el contrato: no se marca
@@ -57,15 +51,10 @@ data class SendMessageRequestDto(
  * mientras el usuario leia no se da por leido sin haberse visto.
  */
 @Serializable
-data class MarkReadRequestDto(
-    val conversationId: String,
-    val upToMessageId: String,
-)
+data class MarkReadRequestDto(val conversationId: String, val upToMessageId: String)
 
 @Serializable
-data class ReopenConversationRequestDto(
-    val conversationId: String,
-)
+data class ReopenConversationRequestDto(val conversationId: String)
 
 /**
  * Resumen de una conversacion. `unreadCount` es `int64` y viaja como entero o cadena,
@@ -79,7 +68,7 @@ data class ConversationSummaryDto(
     val lastMessage: MessageDto? = null,
     @Serializable(with = Int64AsStringSerializer::class)
     val unreadCount: String = "0",
-    val updatedAt: String,
+    val updatedAt: String
 )
 
 /**
@@ -88,8 +77,4 @@ data class ConversationSummaryDto(
  * referencia, no la imagen).
  */
 @Serializable
-data class MessagePhotoDto(
-    val messageId: String,
-    val url: String,
-    val expiresAt: String,
-)
+data class MessagePhotoDto(val messageId: String, val url: String, val expiresAt: String)

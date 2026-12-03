@@ -71,7 +71,7 @@ fun SettingsScreen(
             Column(
                 modifier = Modifier.fillMaxSize(),
                 verticalArrangement = Arrangement.Center,
-                horizontalAlignment = Alignment.CenterHorizontally,
+                horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 CircularProgressIndicator()
             }
@@ -83,12 +83,12 @@ fun SettingsScreen(
                 .fillMaxSize()
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = 20.dp, vertical = 12.dp),
-            verticalArrangement = Arrangement.spacedBy(4.dp),
+            verticalArrangement = Arrangement.spacedBy(4.dp)
         ) {
             Text(
                 text = stringResource(R.string.settings_title),
                 style = MaterialTheme.typography.headlineSmall,
-                modifier = Modifier.padding(bottom = 12.dp),
+                modifier = Modifier.padding(bottom = 12.dp)
             )
 
             SectionHeader(stringResource(R.string.settings_notifications_header))
@@ -129,7 +129,7 @@ fun SettingsScreen(
                 modifier = Modifier
                     .fillMaxWidth()
                     .clickable(enabled = !state.isLoggingOut) { viewModel.logOut() }
-                    .padding(vertical = 14.dp),
+                    .padding(vertical = 14.dp)
             )
 
             if (onDeleteAccount != null) {
@@ -140,7 +140,7 @@ fun SettingsScreen(
                     modifier = Modifier
                         .fillMaxWidth()
                         .clickable(onClick = onDeleteAccount)
-                        .padding(vertical = 14.dp),
+                        .padding(vertical = 14.dp)
                 )
             }
 
@@ -149,7 +149,7 @@ fun SettingsScreen(
                     text = stringResource(error),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.error,
-                    modifier = Modifier.padding(top = 4.dp),
+                    modifier = Modifier.padding(top = 4.dp)
                 )
             }
         }
@@ -162,23 +162,17 @@ private fun SectionHeader(text: String) {
         text = text,
         style = MaterialTheme.typography.titleSmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
-        modifier = Modifier.padding(top = 4.dp, bottom = 8.dp),
+        modifier = Modifier.padding(top = 4.dp, bottom = 8.dp)
     )
 }
 
 @Composable
-private fun CategoryRow(
-    label: String,
-    caption: String?,
-    isOn: Boolean,
-    enabled: Boolean,
-    onChange: (Boolean) -> Unit,
-) {
+private fun CategoryRow(label: String, caption: String?, isOn: Boolean, enabled: Boolean, onChange: (Boolean) -> Unit) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
             .padding(vertical = 8.dp),
-        verticalAlignment = Alignment.CenterVertically,
+        verticalAlignment = Alignment.CenterVertically
     ) {
         Column(modifier = Modifier.weight(1f)) {
             Text(text = label, style = MaterialTheme.typography.bodyLarge)
@@ -186,14 +180,14 @@ private fun CategoryRow(
                 Text(
                     text = it,
                     style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
         }
         Switch(
             checked = isOn,
             onCheckedChange = onChange,
-            enabled = enabled,
+            enabled = enabled
         )
     }
 }
@@ -206,7 +200,7 @@ private fun LegalSection(links: LegalLinks, onOpenLegal: (String) -> Unit) {
             text = stringResource(R.string.settings_legal_pending),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.padding(vertical = 8.dp),
+            modifier = Modifier.padding(vertical = 8.dp)
         )
         return
     }
@@ -223,7 +217,7 @@ private fun LegalLink(label: String, onClick: () -> Unit) {
         modifier = Modifier
             .fillMaxWidth()
             .clickable(onClick = onClick)
-            .padding(vertical = 12.dp),
+            .padding(vertical = 12.dp)
     )
 }
 

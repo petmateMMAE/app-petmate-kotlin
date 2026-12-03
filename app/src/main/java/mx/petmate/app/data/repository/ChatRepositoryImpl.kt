@@ -77,8 +77,7 @@ class ChatRepositoryImpl(
 
     override fun observeUnread(conversationId: String): Flow<Int> = unread.map { mine(it)[conversationId] ?: 0 }
 
-    private fun mine(counts: UnreadCounts) =
-        if (counts.owner == currentUserId()) counts.byConversation else emptyMap()
+    private fun mine(counts: UnreadCounts) = if (counts.owner == currentUserId()) counts.byConversation else emptyMap()
 
     // shortcut: solo la primera pagina (50 conversaciones); paginar si una cuenta llega a tener mas.
     override suspend fun refreshUnread(): AppResult<Unit> = io { owner ->
@@ -304,7 +303,7 @@ internal fun MessageDto.toEntity(ownerId: String): MessageEntity = MessageEntity
     createdAt = createdAt,
     hasPhoto = hasPhoto || kind == MessageDto.KIND_PHOTO,
     status = MessageStatus.Sent.name,
-    localId = null,
+    localId = null
 )
 
 internal fun MessageEntity.toDomain(): Message = Message(
@@ -317,5 +316,5 @@ internal fun MessageEntity.toDomain(): Message = Message(
         MessageContent.Text(text)
     },
     sentAt = createdAt,
-    status = runCatching { MessageStatus.valueOf(status) }.getOrDefault(MessageStatus.Sent),
+    status = runCatching { MessageStatus.valueOf(status) }.getOrDefault(MessageStatus.Sent)
 )

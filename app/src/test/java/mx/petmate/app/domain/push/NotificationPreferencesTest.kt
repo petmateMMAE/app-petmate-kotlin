@@ -12,7 +12,7 @@ class NotificationPreferencesTest {
     fun `son exactamente las cinco categorias de la spec`() {
         assertEquals(
             setOf("health", "followup", "chat", "news", "security"),
-            NotificationCategory.entries.map { it.key }.toSet(),
+            NotificationCategory.entries.map { it.key }.toSet()
         )
     }
 

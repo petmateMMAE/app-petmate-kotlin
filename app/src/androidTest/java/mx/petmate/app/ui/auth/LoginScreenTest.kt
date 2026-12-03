@@ -102,7 +102,9 @@ class LoginScreenTest {
         compose.waitForIdle()
 
         assertEquals(0, repo.logins.size)
-        compose.onAllNodes(androidx.compose.ui.test.hasText(text(R.string.error_required))).fetchSemanticsNodes().isNotEmpty()
+        compose.onAllNodes(
+            androidx.compose.ui.test.hasText(text(R.string.error_required))
+        ).fetchSemanticsNodes().isNotEmpty()
             .also { assertEquals(true, it) }
     }
 
@@ -116,7 +118,9 @@ class LoginScreenTest {
         compose.onNodeWithText(text(R.string.login_submit)).performClick()
 
         compose.waitUntil(5_000) {
-            compose.onAllNodes(androidx.compose.ui.test.hasText(text(R.string.error_unauthorized))).fetchSemanticsNodes().isNotEmpty()
+            compose.onAllNodes(
+                androidx.compose.ui.test.hasText(text(R.string.error_unauthorized))
+            ).fetchSemanticsNodes().isNotEmpty()
         }
         assertEquals(0, signedIn)
     }
@@ -130,7 +134,9 @@ class LoginScreenTest {
         compose.onNodeWithText(text(R.string.login_submit)).performClick()
 
         compose.waitUntil(5_000) {
-            compose.onAllNodes(androidx.compose.ui.test.hasText(text(R.string.error_network))).fetchSemanticsNodes().isNotEmpty()
+            compose.onAllNodes(
+                androidx.compose.ui.test.hasText(text(R.string.error_network))
+            ).fetchSemanticsNodes().isNotEmpty()
         }
         compose.onAllNodes(hasSetTextAction())[0].assertIsEnabled()
     }

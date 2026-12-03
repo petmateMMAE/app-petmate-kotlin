@@ -12,7 +12,7 @@ enum class ModerationRejection {
     FileTooLarge,
 
     /** El formato del archivo no se acepta. */
-    UnsupportedFormat,
+    UnsupportedFormat
 }
 
 /**

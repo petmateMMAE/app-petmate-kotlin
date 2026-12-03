@@ -17,7 +17,7 @@ data class BusinessDashboard(
     val photoUrl: String? = null,
     val summary: DashboardSummary = DashboardSummary(),
     val alerts: List<FollowUpAlert> = emptyList(),
-    val attended: List<AttendedPet> = emptyList(),
+    val attended: List<AttendedPet> = emptyList()
 ) {
     val isEmpty: Boolean get() = alerts.isEmpty() && attended.isEmpty()
 }
@@ -26,17 +26,13 @@ data class BusinessDashboard(
  * Conteos de la portada (spec 012, A-02 y C-06): atrasadas, proximas y mensajes
  * sin leer.
  */
-data class DashboardSummary(
-    val overdue: Int = 0,
-    val soon: Int = 0,
-    val unreadMessages: Int = 0,
-) {
+data class DashboardSummary(val overdue: Int = 0, val soon: Int = 0, val unreadMessages: Int = 0) {
     companion object {
         /** Cuenta el resumen a partir de las alertas ya clasificadas. */
         fun of(alerts: List<FollowUpAlert>) = DashboardSummary(
             overdue = alerts.count(FollowUpAlert::isOverdue),
             soon = alerts.count(FollowUpAlert::isSoon),
-            unreadMessages = alerts.sumOf(FollowUpAlert::unreadMessages),
+            unreadMessages = alerts.sumOf(FollowUpAlert::unreadMessages)
         )
     }
 }

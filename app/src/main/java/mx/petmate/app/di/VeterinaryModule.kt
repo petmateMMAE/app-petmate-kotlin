@@ -4,6 +4,7 @@ import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
+import javax.inject.Singleton
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.SharingStarted
@@ -23,7 +24,6 @@ import mx.petmate.app.domain.repository.AuthRepository
 import mx.petmate.app.domain.repository.ConsultationDraftRepository
 import mx.petmate.app.domain.repository.VeterinaryRepository
 import retrofit2.Retrofit
-import javax.inject.Singleton
 
 /** Consultas veterinarias, historial clinico y seguimiento (backend 0.4.0). */
 @Module
@@ -43,19 +43,19 @@ object VeterinaryModule {
         followUpDao: FollowUpDao,
         json: Json,
         authRepository: AuthRepository,
-        dispatchers: DispatcherProvider,
+        dispatchers: DispatcherProvider
     ): VeterinaryRepository {
         val session = authRepository.sessionState.stateIn(
             scope = CoroutineScope(SupervisorJob() + dispatchers.default),
             started = SharingStarted.Eagerly,
-            initialValue = SessionState.Checking,
+            initialValue = SessionState.Checking
         )
         return OfflineFirstFollowUpRepository(
             remote = impl,
             dao = followUpDao,
             json = json,
             currentUserId = { (session.value as? SessionState.SignedIn)?.user?.id },
-            dispatchers = dispatchers,
+            dispatchers = dispatchers
         )
     }
 
@@ -72,7 +72,6 @@ object VeterinaryModule {
         sessionStore: SessionStore,
         dispatchers: DispatcherProvider,
         json: Json,
-        logger: Logger,
-    ): ConsultationDraftRepository =
-        ConsultationDraftRepositoryImpl(dao, sessionStore, dispatchers, json, logger)
+        logger: Logger
+    ): ConsultationDraftRepository = ConsultationDraftRepositoryImpl(dao, sessionStore, dispatchers, json, logger)
 }

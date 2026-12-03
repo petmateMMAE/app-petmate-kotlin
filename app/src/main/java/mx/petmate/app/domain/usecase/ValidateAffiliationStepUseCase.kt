@@ -31,7 +31,7 @@ class ValidateAffiliationStepUseCase {
     operator fun invoke(
         draft: AffiliationDraft,
         step: AffiliationStep,
-        editing: Boolean = false,
+        editing: Boolean = false
     ): List<AffiliationRules.Issue> {
         val issues = AffiliationRules.issues(draft, step)
         return if (editing) issues.filterNot { it.field in NOT_EDITABLE } else issues
@@ -58,7 +58,7 @@ class ValidateAffiliationStepUseCase {
         val NOT_EDITABLE = setOf(
             AffiliationRules.Field.Kind,
             AffiliationRules.Field.Address,
-            AffiliationRules.Field.License,
+            AffiliationRules.Field.License
         )
     }
 }

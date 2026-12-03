@@ -44,7 +44,7 @@ class FollowUpDaoTest {
         owner: String = "u1",
         consultation: String = "c1",
         status: String = "Pending",
-        notes: String = """[{"author":"Vet","text":"Revisar la herida"}]""",
+        notes: String = """[{"author":"Vet","text":"Revisar la herida"}]"""
     ) = FollowUpEntity(
         ownerId = owner,
         consultationId = consultation,
@@ -57,7 +57,7 @@ class FollowUpDaoTest {
         notesJson = notes,
         conversationId = "conv-1",
         createdAt = "2026-11-20T10:00:00Z",
-        updatedAt = "2026-11-20T10:00:00Z",
+        updatedAt = "2026-11-20T10:00:00Z"
     )
 
     @Test
@@ -121,7 +121,6 @@ class FollowUpDaoTest {
         assertNull(stored.conversationId)
     }
 
-
     // ---- El DAO expone Flow (criterio de T-007) ----
 
     @Test
@@ -155,7 +154,7 @@ class FollowUpDaoTest {
         val prohibidas = listOf(
             "diagnosis", "diagnostico", "prescription", "receta", "medication", "medicamento",
             "dosage", "dosis", "treatment", "tratamiento", "weight", "peso", "allergy", "alergia",
-            "vaccine", "vacuna", "symptom", "sintoma",
+            "vaccine", "vacuna", "symptom", "sintoma"
         )
 
         val columnas = mutableListOf<String>()
@@ -172,7 +171,7 @@ class FollowUpDaoTest {
         }
         assertTrue(
             "La tabla followups no puede guardar contenido clinico (D-06). Columnas: $ofensoras",
-            ofensoras.isEmpty(),
+            ofensoras.isEmpty()
         )
     }
 
@@ -182,7 +181,7 @@ class FollowUpDaoTest {
         // a proposito y a justificarla, en vez de que entre sin que nadie la vea.
         val esperadas = setOf(
             "ownerId", "consultationId", "id", "petId", "petName", "status",
-            "nextReviewOn", "isOverdue", "notesJson", "conversationId", "createdAt", "updatedAt",
+            "nextReviewOn", "isOverdue", "notesJson", "conversationId", "createdAt", "updatedAt"
         )
 
         val columnas = mutableSetOf<String>()

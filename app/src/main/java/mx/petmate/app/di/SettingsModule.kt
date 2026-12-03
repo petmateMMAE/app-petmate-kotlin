@@ -4,9 +4,9 @@ import dagger.Binds
 import dagger.Module
 import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
+import javax.inject.Singleton
 import mx.petmate.app.data.repository.SettingsRepositoryImpl
 import mx.petmate.app.domain.repository.SettingsRepository
-import javax.inject.Singleton
 
 /** Ajustes reversibles del usuario (spec 017, T-005). */
 @Module

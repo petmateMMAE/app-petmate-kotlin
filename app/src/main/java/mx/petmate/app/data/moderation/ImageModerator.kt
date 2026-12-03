@@ -24,13 +24,13 @@ class ImageModerator(
     private val gateway: ModerationGateway,
     private val store: TemporaryFileStore,
     private val audit: ModerationAuditLogger,
-    private val clock: () -> Long = System::currentTimeMillis,
+    private val clock: () -> Long = System::currentTimeMillis
 ) {
 
     suspend fun moderateThenUpload(
         bytes: ByteArray,
         mimeType: String,
-        onApproved: suspend (File) -> Unit,
+        onApproved: suspend (File) -> Unit
     ): ModerationVerdict {
         val start = clock()
         val temporary = store.write(bytes, extensionFor(mimeType))

@@ -3,6 +3,8 @@ package mx.petmate.app.ui.map
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
+import java.util.Locale
+import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -17,17 +19,13 @@ import mx.petmate.app.domain.model.NearbyBusiness
 import mx.petmate.app.domain.model.SessionState
 import mx.petmate.app.domain.repository.AuthRepository
 import mx.petmate.app.domain.repository.BusinessRepository
-import java.util.Locale
-import javax.inject.Inject
 
 /**
  * Mapa de inicio (spec 010). Con cuenta usa `businesses/get-nearby` del backend; en la demo, los negocios de ejemplo.
  */
 @HiltViewModel
-class MapViewModel @Inject constructor(
-    private val businesses: BusinessRepository,
-    private val auth: AuthRepository,
-) : ViewModel() {
+class MapViewModel @Inject constructor(private val businesses: BusinessRepository, private val auth: AuthRepository) :
+    ViewModel() {
 
     private val _state = MutableStateFlow(MapUiState(isLoading = true))
     val state: StateFlow<MapUiState> = _state.asStateFlow()
@@ -100,7 +98,9 @@ class MapViewModel @Inject constructor(
                 is AppResult.Success -> _state.update {
                     it.copy(isLoading = false, businesses = result.data.mapNotNull { b -> b.toMapBusiness() })
                 }
-                is AppResult.Failure -> _state.update { it.copy(isLoading = false, error = UiText.Resource(R.string.map_error)) }
+                is AppResult.Failure -> _state.update {
+                    it.copy(isLoading = false, error = UiText.Resource(R.string.map_error))
+                }
             }
         }
     }
@@ -145,6 +145,6 @@ private fun NearbyBusiness.toMapBusiness(): MapBusiness? {
         phone = phone.orEmpty(),
         hasWhatsApp = !whatsApp.isNullOrBlank(),
         photo = type.defaultPhoto(),
-        whatsApp = whatsApp,
+        whatsApp = whatsApp
     )
 }

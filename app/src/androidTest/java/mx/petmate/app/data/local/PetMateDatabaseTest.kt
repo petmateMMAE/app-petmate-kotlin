@@ -3,6 +3,7 @@ package mx.petmate.app.data.local
 import androidx.room.Room
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import java.util.Date
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import mx.petmate.app.data.local.entity.ProbeEntity
@@ -11,7 +12,6 @@ import org.junit.Assert.assertEquals
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
-import java.util.Date
 
 /** Base en memoria que escribe, lee y observa cambios (spec 001, T-011, C-05). */
 @RunWith(AndroidJUnit4::class)

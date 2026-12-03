@@ -26,7 +26,7 @@ data class ConsultationDraftEntity(
     val diagnosis: String,
     val weightKg: Double?,
     val medicationsJson: String,
-    val savedAtMillis: Long,
+    val savedAtMillis: Long
 )
 
 /** Medicamento del borrador, para el JSON de [ConsultationDraftEntity.medicationsJson]. */
@@ -36,5 +36,5 @@ data class DraftMedicationJson(
     val dose: String = "",
     val frequency: String = "",
     val duration: String = "",
-    val instructions: String? = null,
+    val instructions: String? = null
 )

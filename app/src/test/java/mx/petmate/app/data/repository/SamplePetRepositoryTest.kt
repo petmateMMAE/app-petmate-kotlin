@@ -35,7 +35,11 @@ class SamplePetRepositoryTest {
 
     @Test
     fun `crear, regenerar el QR y borrar una mascota en cascada`() = runTest {
-        val pet = (repo.createPet(PetDraft("Rocky", PetSpecies.Dog, "", null, PetSex.Unknown)) as AppResult.Success).data
+        val pet = (
+            repo.createPet(
+                PetDraft("Rocky", PetSpecies.Dog, "", null, PetSex.Unknown)
+            ) as AppResult.Success
+            ).data
         repo.addVaccine(pet.id, VaccineDraft("Rabia", "2026-11-01", "", "", null))
         val qr = (repo.getQr(pet.id) as AppResult.Success).data
         val renewed = (repo.regenerateQr(pet.id) as AppResult.Success).data

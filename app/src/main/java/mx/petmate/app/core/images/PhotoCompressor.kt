@@ -17,29 +17,27 @@ private const val MIN_QUALITY = 35
 private const val QUALITY_STEP = 10
 
 /** La imagen de [uri] como JPEG derecho y de no mas de [maxBytes]; null si no se puede leer o no cabe. */
-suspend fun readPhotoAsJpeg(
-    context: Context,
-    uri: Uri,
-    maxBytes: Int,
-    dispatcher: CoroutineDispatcher
-): ByteArray? = withContext(dispatcher) {
-    runCatching {
-        val source = context.contentResolver.openInputStream(uri)?.use { it.readBytes() } ?: return@runCatching null
-        val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
-        BitmapFactory.decodeByteArray(source, 0, source.size, bounds)
-        var sample = 1
-        while (maxOf(bounds.outWidth, bounds.outHeight) / sample > MAX_SIDE) sample *= 2
-        val options = BitmapFactory.Options().apply { inSampleSize = sample }
-        val decoded = BitmapFactory.decodeByteArray(source, 0, source.size, options) ?: return@runCatching null
-        val upright = rotate(decoded, source)
-        generateSequence(FIRST_QUALITY) { it - QUALITY_STEP }
-            .takeWhile { it >= MIN_QUALITY }
-            .map { quality ->
-                ByteArrayOutputStream().also { upright.compress(Bitmap.CompressFormat.JPEG, quality, it) }.toByteArray()
-            }
-            .firstOrNull { it.size <= maxBytes }
-    }.getOrNull()
-}
+suspend fun readPhotoAsJpeg(context: Context, uri: Uri, maxBytes: Int, dispatcher: CoroutineDispatcher): ByteArray? =
+    withContext(dispatcher) {
+        runCatching {
+            val source = context.contentResolver.openInputStream(uri)?.use { it.readBytes() } ?: return@runCatching null
+            val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+            BitmapFactory.decodeByteArray(source, 0, source.size, bounds)
+            var sample = 1
+            while (maxOf(bounds.outWidth, bounds.outHeight) / sample > MAX_SIDE) sample *= 2
+            val options = BitmapFactory.Options().apply { inSampleSize = sample }
+            val decoded = BitmapFactory.decodeByteArray(source, 0, source.size, options) ?: return@runCatching null
+            val upright = rotate(decoded, source)
+            generateSequence(FIRST_QUALITY) { it - QUALITY_STEP }
+                .takeWhile { it >= MIN_QUALITY }
+                .map { quality ->
+                    ByteArrayOutputStream().also {
+                        upright.compress(Bitmap.CompressFormat.JPEG, quality, it)
+                    }.toByteArray()
+                }
+                .firstOrNull { it.size <= maxBytes }
+        }.getOrNull()
+    }
 
 /** Las fotos de camara suelen venir acostadas, con el giro anotado en EXIF, que se pierde al recomprimir. */
 private fun rotate(bitmap: Bitmap, source: ByteArray): Bitmap {

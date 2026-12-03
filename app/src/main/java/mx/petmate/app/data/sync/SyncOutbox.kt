@@ -16,7 +16,7 @@ data class QueuedOperation(
     val idempotencyKey: String,
     val state: SyncOperationState,
     val attempts: Int,
-    val lastError: String?,
+    val lastError: String?
 )
 
 /**
@@ -35,7 +35,7 @@ class SyncOutbox(
      * misma escritura, la clave vuelve a ser la misma y el servidor la reconoce como repetida en
      * vez de aplicarla dos veces (spec 005, T-004, R-04). Se deja inyectable para las pruebas.
      */
-    private val newKey: (SyncOperation) -> String = SyncIdempotencyKey::of,
+    private val newKey: (SyncOperation) -> String = SyncIdempotencyKey::of
 ) {
 
     /** Toda la cola en orden FIFO, para pintar el estado de cada elemento. */
@@ -107,7 +107,7 @@ private fun SyncOperation.toEntity(idempotencyKey: String) = SyncOperationEntity
     state = SyncOperationState.Pending.name,
     attempts = 0,
     lastError = null,
-    createdAtMillis = createdAtMillis,
+    createdAtMillis = createdAtMillis
 )
 
 private fun SyncOperationEntity.toQueued(): QueuedOperation {
@@ -123,11 +123,11 @@ private fun SyncOperationEntity.toQueued(): QueuedOperation {
             action = SyncAction.valueOf(action),
             payload = payload,
             dependsOn = parent,
-            createdAtMillis = createdAtMillis,
+            createdAtMillis = createdAtMillis
         ),
         idempotencyKey = idempotencyKey,
         state = SyncOperationState.valueOf(state),
         attempts = attempts,
-        lastError = lastError,
+        lastError = lastError
     )
 }

@@ -39,7 +39,7 @@ class HomeViewModelTest {
         getProfile = GetProfileUseCase(repository),
         // 001/T-039: el logout da de baja el dispositivo para push. Aqui no se prueba eso, solo
         // se satisface la dependencia con una que no hace nada.
-        logout = LogoutUseCase(repository, NoDeviceRegistration),
+        logout = LogoutUseCase(repository, NoDeviceRegistration)
     )
 
     // ---- start ----
@@ -103,18 +103,17 @@ class HomeViewModelTest {
     // ---- refresh ----
 
     @Test
-    fun `un fallo del servidor deja un mensaje y apaga el cargando`() =
-        runTest(mainDispatcher.dispatcher) {
-            repository.responderPerfilCon(AppResult.Failure(AppError.Timeout))
-            val vm = viewModel()
+    fun `un fallo del servidor deja un mensaje y apaga el cargando`() = runTest(mainDispatcher.dispatcher) {
+        repository.responderPerfilCon(AppResult.Failure(AppError.Timeout))
+        val vm = viewModel()
 
-            vm.refresh()
-            advanceUntilIdle()
+        vm.refresh()
+        advanceUntilIdle()
 
-            assertFalse(vm.uiState.value.isLoading)
-            assertNotNull("La pantalla necesita algo que ensenar", vm.uiState.value.error)
-            assertNull(vm.uiState.value.profile)
-        }
+        assertFalse(vm.uiState.value.isLoading)
+        assertNotNull("La pantalla necesita algo que ensenar", vm.uiState.value.error)
+        assertNull(vm.uiState.value.profile)
+    }
 
     @Test
     fun `mientras carga no se encima otra peticion`() = runTest(mainDispatcher.dispatcher) {
@@ -158,30 +157,28 @@ class HomeViewModelTest {
     // ---- cerrar sesion ----
 
     @Test
-    fun `cerrar sesion llama al repositorio y no navega por su cuenta`() =
-        runTest(mainDispatcher.dispatcher) {
-            // Quien navega es el grafo al observar el estado de sesion: si esta pantalla navegara
-            // tambien, habria dos dueños de la misma decision.
-            val vm = viewModel()
+    fun `cerrar sesion llama al repositorio y no navega por su cuenta`() = runTest(mainDispatcher.dispatcher) {
+        // Quien navega es el grafo al observar el estado de sesion: si esta pantalla navegara
+        // tambien, habria dos dueños de la misma decision.
+        val vm = viewModel()
 
-            vm.onLogoutClicked()
-            advanceUntilIdle()
+        vm.onLogoutClicked()
+        advanceUntilIdle()
 
-            assertTrue(repository.seLlamo("logout"))
-            assertFalse(vm.uiState.value.isLoggingOut)
-        }
+        assertTrue(repository.seLlamo("logout"))
+        assertFalse(vm.uiState.value.isLoggingOut)
+    }
 
     @Test
-    fun `dos toques al boton de cerrar sesion cierran una sola vez`() =
-        runTest(mainDispatcher.dispatcher) {
-            val vm = viewModel()
+    fun `dos toques al boton de cerrar sesion cierran una sola vez`() = runTest(mainDispatcher.dispatcher) {
+        val vm = viewModel()
 
-            vm.onLogoutClicked()
-            vm.onLogoutClicked()
-            advanceUntilIdle()
+        vm.onLogoutClicked()
+        vm.onLogoutClicked()
+        advanceUntilIdle()
 
-            assertEquals(1, repository.vecesQueSeLlamo("logout"))
-        }
+        assertEquals(1, repository.vecesQueSeLlamo("logout"))
+    }
 
     @Test
     fun `mientras cierra sesion se avisa en el estado`() = runTest(mainDispatcher.dispatcher) {
@@ -195,18 +192,17 @@ class HomeViewModelTest {
     }
 
     @Test
-    fun `si el servidor falla al cerrar sesion la pantalla no se queda colgada`() =
-        runTest(mainDispatcher.dispatcher) {
-            // El repositorio borra lo local aunque el servidor falle (spec 002, C-11); lo que no
-            // puede pasar es que el boton se quede girando para siempre.
-            repository.responderCierreDeSesionCon(AppResult.Failure(AppError.Network))
-            val vm = viewModel()
+    fun `si el servidor falla al cerrar sesion la pantalla no se queda colgada`() = runTest(mainDispatcher.dispatcher) {
+        // El repositorio borra lo local aunque el servidor falle (spec 002, C-11); lo que no
+        // puede pasar es que el boton se quede girando para siempre.
+        repository.responderCierreDeSesionCon(AppResult.Failure(AppError.Network))
+        val vm = viewModel()
 
-            vm.onLogoutClicked()
-            advanceUntilIdle()
+        vm.onLogoutClicked()
+        advanceUntilIdle()
 
-            assertFalse(vm.uiState.value.isLoggingOut)
-        }
+        assertFalse(vm.uiState.value.isLoggingOut)
+    }
 }
 
 /** `DeviceRegistration` que no hace nada, para las pruebas que no van de push. */

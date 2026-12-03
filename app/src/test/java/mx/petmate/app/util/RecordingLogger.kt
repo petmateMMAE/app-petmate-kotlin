@@ -12,12 +12,7 @@ import mx.petmate.app.core.log.Logger
  */
 class RecordingLogger : Logger {
 
-    data class Entrada(
-        val nivel: Nivel,
-        val tag: String,
-        val message: String,
-        val throwable: Throwable? = null,
-    )
+    data class Entrada(val nivel: Nivel, val tag: String, val message: String, val throwable: Throwable? = null)
 
     enum class Nivel { DEBUG, ERROR }
 

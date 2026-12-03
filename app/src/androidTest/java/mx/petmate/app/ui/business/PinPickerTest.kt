@@ -35,9 +35,10 @@ class PinPickerTest {
         Text("MAPA-FALSO")
     }
 
-    private fun show(lat: Double, lng: Double, address: String, commands: MapCommands = FakeCommands()) = compose.setContent {
-        PetMateEdelTheme { PinPicker(lat, lng, address, commands, hint = "Mueve el mapa", mapSurface = fakeMap) }
-    }
+    private fun show(lat: Double, lng: Double, address: String, commands: MapCommands = FakeCommands()) =
+        compose.setContent {
+            PetMateEdelTheme { PinPicker(lat, lng, address, commands, hint = "Mueve el mapa", mapSurface = fakeMap) }
+        }
 
     @Test
     fun monta_el_mapa_en_modo_seleccion_centrado_en_el_punto_recibido() {

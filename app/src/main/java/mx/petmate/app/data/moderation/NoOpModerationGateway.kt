@@ -1,11 +1,11 @@
 package mx.petmate.app.data.moderation
 
+import javax.inject.Inject
+import javax.inject.Singleton
 import mx.petmate.app.core.log.Logger
 import mx.petmate.app.domain.moderation.ModerationGateway
 import mx.petmate.app.domain.moderation.ModerationRequest
 import mx.petmate.app.domain.moderation.ModerationVerdict
-import javax.inject.Inject
-import javax.inject.Singleton
 
 /**
  * Moderacion que todavia no modera (spec 001, T-037, D-18).

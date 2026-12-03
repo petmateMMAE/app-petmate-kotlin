@@ -43,26 +43,23 @@ class AffiliationDraftDaoTest {
         database.close()
     }
 
-    private fun draft(
-        ownerId: String,
-        name: String = "Estetica Luna",
-        step: String = "Services",
-    ) = AffiliationDraftEntity(
-        ownerId = ownerId,
-        kind = "Grooming",
-        name = name,
-        phone = "5512345678",
-        whatsApp = "",
-        address = "Calle 2, Centro",
-        description = "Bano y corte",
-        licenseNumber = "",
-        scheduleJson = """{"monday":[{"open":"09:00","close":"18:00"}]}""",
-        servicesJson = """[{"name":"Bano","price":250.0}]""",
-        latitude = 19.43,
-        longitude = -99.13,
-        step = step,
-        savedAtMillis = 1_763_400_000_000L,
-    )
+    private fun draft(ownerId: String, name: String = "Estetica Luna", step: String = "Services") =
+        AffiliationDraftEntity(
+            ownerId = ownerId,
+            kind = "Grooming",
+            name = name,
+            phone = "5512345678",
+            whatsApp = "",
+            address = "Calle 2, Centro",
+            description = "Bano y corte",
+            licenseNumber = "",
+            scheduleJson = """{"monday":[{"open":"09:00","close":"18:00"}]}""",
+            servicesJson = """[{"name":"Bano","price":250.0}]""",
+            latitude = 19.43,
+            longitude = -99.13,
+            step = step,
+            savedAtMillis = 1_763_400_000_000L
+        )
 
     // ---- Guardar y leer ----
 

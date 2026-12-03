@@ -34,8 +34,8 @@ class PushMessageRouterTest {
     private fun newStore(scope: CoroutineScope) = NotificationPreferencesStore(
         PreferenceDataStoreFactory.create(
             scope = scope,
-            produceFile = { folder.newFolder().resolve("prefs.preferences_pb") },
-        ),
+            produceFile = { folder.newFolder().resolve("prefs.preferences_pb") }
+        )
     )
 
     private fun payload(category: String, targetId: String? = null, eventKey: String? = null) = buildMap {

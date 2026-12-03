@@ -31,7 +31,7 @@ data class TombstoneEntity(
      * dato entraria de nuevo a la base local. La limpieza la hace [TombstoneStore.pruneConfirmed]
      * cuando ya paso tiempo suficiente.
      */
-    val confirmed: Boolean = false,
+    val confirmed: Boolean = false
 )
 
 /** Acceso a las lapidas (spec 005, T-007). */

@@ -40,23 +40,20 @@ class RetryInterceptorTest {
         server.shutdown()
     }
 
-    private fun cliente(
-        maxAttempts: Int = 3,
-        baseDelayMillis: Long = 10,
-        maxDelayMillis: Long = 1_000,
-    ): OkHttpClient = OkHttpClient.Builder()
-        .readTimeout(TIMEOUT_CORTO_MS, TimeUnit.MILLISECONDS)
-        .addInterceptor(
-            RetryInterceptor(maxAttempts, baseDelayMillis, maxDelayMillis) { esperas += it },
-        )
-        .build()
+    private fun cliente(maxAttempts: Int = 3, baseDelayMillis: Long = 10, maxDelayMillis: Long = 1_000): OkHttpClient =
+        OkHttpClient.Builder()
+            .readTimeout(TIMEOUT_CORTO_MS, TimeUnit.MILLISECONDS)
+            .addInterceptor(
+                RetryInterceptor(maxAttempts, baseDelayMillis, maxDelayMillis) { esperas += it }
+            )
+            .build()
 
     private fun pedir(cliente: OkHttpClient, metodo: String = "GET") = cliente
         .newCall(
             Request.Builder()
                 .url(server.url("/pets"))
                 .apply { if (metodo != "GET") method(metodo, "".toRequestBody()) }
-                .build(),
+                .build()
         )
         .execute()
 
@@ -132,7 +129,7 @@ class RetryInterceptorTest {
             assertEquals(
                 "Tras agotar los intentos se devuelve la respuesta, no una excepcion",
                 503,
-                respuesta.code,
+                respuesta.code
             )
         }
         assertEquals(3, server.requestCount)
@@ -192,7 +189,7 @@ class RetryInterceptorTest {
         val interceptor = RetryInterceptor(
             maxAttempts = 6,
             baseDelayMillis = 100,
-            maxDelayMillis = 250,
+            maxDelayMillis = 250
         ) { }
 
         assertEquals(100L, interceptor.esperaPara(1))

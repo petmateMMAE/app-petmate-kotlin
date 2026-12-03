@@ -50,7 +50,7 @@ class PetStorageTest {
     @Test
     fun la_lista_filtra_por_dueno_y_por_activa() = runBlocking {
         pets.upsertAll(
-            listOf(pet("ana", "p-1", "Luna"), pet("ana", "p-2", "Rocky", active = false), pet("beto", "p-3", "Michi")),
+            listOf(pet("ana", "p-1", "Luna"), pet("ana", "p-2", "Rocky", active = false), pet("beto", "p-3", "Michi"))
         )
 
         assertEquals(listOf("Luna"), pets.observeActive("ana").first().map { it.name })
@@ -111,7 +111,7 @@ class PetStorageTest {
                     PetMateDatabase.MIGRATION_2_3,
                     PetMateDatabase.MIGRATION_3_4,
                     PetMateDatabase.MIGRATION_4_5,
-                    PetMateDatabase.MIGRATION_5_6,
+                    PetMateDatabase.MIGRATION_5_6
                 )
                 .build()
             antes.petDao().upsertAll(listOf(pet("ana", "p-1", "Luna"), pet("beto", "p-2", "Rocky")))
@@ -124,7 +124,7 @@ class PetStorageTest {
                     PetMateDatabase.MIGRATION_2_3,
                     PetMateDatabase.MIGRATION_3_4,
                     PetMateDatabase.MIGRATION_4_5,
-                    PetMateDatabase.MIGRATION_5_6,
+                    PetMateDatabase.MIGRATION_5_6
                 )
                 .build()
             assertEquals(listOf("Luna"), despues.petDao().getActive("ana").map { it.name })

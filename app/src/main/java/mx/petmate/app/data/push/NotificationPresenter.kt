@@ -18,7 +18,7 @@ data class PushNotification(
     val category: NotificationCategory,
     @StringRes val titleRes: Int,
     @StringRes val bodyRes: Int,
-    val targetId: String?,
+    val targetId: String?
 )
 
 /**
@@ -61,13 +61,12 @@ object NotificationPresenter {
             category = category,
             titleRes = titleOf(category),
             bodyRes = bodyOf(category),
-            targetId = payload[KEY_TARGET_ID]?.trim()?.takeIf { it.isNotEmpty() },
+            targetId = payload[KEY_TARGET_ID]?.trim()?.takeIf { it.isNotEmpty() }
         )
     }
 
     /** Clave de deduplicacion del payload, si viene (la usa T-005). */
-    fun eventKeyOf(payload: Map<String, String>): String? =
-        payload[KEY_EVENT_KEY]?.trim()?.takeIf { it.isNotEmpty() }
+    fun eventKeyOf(payload: Map<String, String>): String? = payload[KEY_EVENT_KEY]?.trim()?.takeIf { it.isNotEmpty() }
 
     @StringRes
     fun titleOf(category: NotificationCategory): Int = when (category) {

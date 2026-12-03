@@ -43,7 +43,7 @@ object PushModule {
     @Singleton
     fun provideNotificationPreferencesStore(@ApplicationContext context: Context): NotificationPreferencesStore {
         val dataStore: DataStore<Preferences> = PreferenceDataStoreFactory.create(
-            produceFile = { context.preferencesDataStoreFile("notification_preferences") },
+            produceFile = { context.preferencesDataStoreFile("notification_preferences") }
         )
         return NotificationPreferencesStore(dataStore)
     }
@@ -55,7 +55,7 @@ object PushModule {
         store: NotificationPreferencesStore,
         sessionStore: SessionStore,
         dispatchers: DispatcherProvider,
-        @ApplicationContext context: Context,
+        @ApplicationContext context: Context
     ): LocalDataWiper = DeviceDataWiper(database, store, sessionStore, dispatchers) {
         File(context.filesDir, PENDING_PHOTOS_DIR).deleteRecursively()
     }
@@ -79,7 +79,7 @@ object PushModule {
         deviceApi: DeviceApiService,
         caller: AuthorizedCaller,
         dispatchers: DispatcherProvider,
-        logger: Logger,
+        logger: Logger
     ): PushRegistrar = PushRegistrar(tokenProvider, deviceApi, caller, dispatchers, logger)
 
     /** Lo que ven `LoginUseCase` y `LogoutUseCase`; `domain` no puede importar `data` (regla 3). */
@@ -89,15 +89,13 @@ object PushModule {
 
     @Provides
     @Singleton
-    fun providePushMessageRouter(
-        store: NotificationPreferencesStore,
-        logger: Logger,
-    ): PushMessageRouter = PushMessageRouter(store, logger)
+    fun providePushMessageRouter(store: NotificationPreferencesStore, logger: Logger): PushMessageRouter =
+        PushMessageRouter(store, logger)
 
     @Provides
     @Singleton
     fun provideNotificationActivation(
         store: NotificationPreferencesStore,
-        permissions: PermissionGateway,
+        permissions: PermissionGateway
     ): NotificationActivation = NotificationActivation(store, permissions)
 }

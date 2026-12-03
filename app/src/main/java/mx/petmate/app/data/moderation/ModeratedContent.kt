@@ -32,9 +32,7 @@ import mx.petmate.app.domain.moderation.ModerationVerdict
  * ```
  */
 @Singleton
-class ModeratedContent @Inject constructor(
-    private val gateway: ModerationGateway,
-) {
+class ModeratedContent @Inject constructor(private val gateway: ModerationGateway) {
 
     /**
      * Modera [request] y, si aprueba, ejecuta [onApproved] y devuelve su resultado.
@@ -44,7 +42,7 @@ class ModeratedContent @Inject constructor(
      */
     suspend fun <T> publish(
         request: ModerationRequest,
-        onApproved: suspend (ModerationApproval) -> AppResult<T>,
+        onApproved: suspend (ModerationApproval) -> AppResult<T>
     ): AppResult<T> {
         val veredicto = moderar(request)
 
@@ -71,6 +69,5 @@ class ModeratedContent @Inject constructor(
         ModerationVerdict.NotValidated
     }
 
-    private fun rechazo(causa: ModerationRejected): AppResult<Nothing> =
-        AppResult.Failure(AppError.Unknown(causa))
+    private fun rechazo(causa: ModerationRejected): AppResult<Nothing> = AppResult.Failure(AppError.Unknown(causa))
 }

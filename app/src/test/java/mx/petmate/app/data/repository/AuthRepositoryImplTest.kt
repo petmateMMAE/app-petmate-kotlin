@@ -45,7 +45,10 @@ class AuthRepositoryImplTest {
     @Before
     fun setUp() {
         server = MockWebServer().apply { start() }
-        val json = Json { ignoreUnknownKeys = true; explicitNulls = false }
+        val json = Json {
+            ignoreUnknownKeys = true
+            explicitNulls = false
+        }
         api = Retrofit.Builder()
             .baseUrl(server.url("/api/v1/"))
             .addConverterFactory(json.asConverterFactory("application/json".toMediaType()))
@@ -63,7 +66,7 @@ class AuthRepositoryImplTest {
         role: String = "Owner",
         access: String = "acc-1",
         refresh: String = "ref-1",
-        name: String? = null,
+        name: String? = null
     ) = """
         {"statusCode":$code,"message":"ok","data":{
           "accessToken":"$access","tokenType":"Bearer","accessTokenExpiresAt":"2026-11-06T17:15:00Z",
@@ -84,7 +87,7 @@ class AuthRepositoryImplTest {
         server.enqueue(json(201, authBody(201, name = "Ana")))
 
         val result = repository().register(
-            RegisterData(" Ana ", " ana@petmate.mx ", "contrasena-segura", "contrasena-segura", true),
+            RegisterData(" Ana ", " ana@petmate.mx ", "contrasena-segura", "contrasena-segura", true)
         )
 
         val request = server.takeRequest()
@@ -104,7 +107,7 @@ class AuthRepositoryImplTest {
         server.enqueue(json(201, authBody(201)))
 
         val result = repository().register(
-            RegisterData("Ana", "ana@petmate.mx", "contrasena-segura", "contrasena-segura", true),
+            RegisterData("Ana", "ana@petmate.mx", "contrasena-segura", "contrasena-segura", true)
         )
 
         assertEquals("Ana", (result as AppResult.Success).data.name)
@@ -220,26 +223,27 @@ class AuthRepositoryImplTest {
     }
 
     @Test
-    fun `si el access token expiro el logout renueva, reintenta una vez y no guarda los tokens nuevos`() = runTest(dispatcher) {
-        every { sessionStore.readAccessToken() } returns "acc-viejo"
-        every { sessionStore.readRefreshToken() } returns "ref-viejo"
-        server.enqueue(json(401, """{"statusCode":401,"message":"No autenticado.","data":null}"""))
-        server.enqueue(json(200, authBody(200, access = "acc-nuevo", refresh = "ref-nuevo")))
-        server.enqueue(json(200, """{"statusCode":200,"message":"Sesión cerrada.","data":null}"""))
+    fun `si el access token expiro el logout renueva, reintenta una vez y no guarda los tokens nuevos`() =
+        runTest(dispatcher) {
+            every { sessionStore.readAccessToken() } returns "acc-viejo"
+            every { sessionStore.readRefreshToken() } returns "ref-viejo"
+            server.enqueue(json(401, """{"statusCode":401,"message":"No autenticado.","data":null}"""))
+            server.enqueue(json(200, authBody(200, access = "acc-nuevo", refresh = "ref-nuevo")))
+            server.enqueue(json(200, """{"statusCode":200,"message":"Sesión cerrada.","data":null}"""))
 
-        repository().logout()
+            repository().logout()
 
-        assertEquals("/api/v1/auth/logout", server.takeRequest().path)
-        val refresh = server.takeRequest()
-        assertEquals("/api/v1/auth/refresh", refresh.path)
-        assertEquals("""{"refreshToken":"ref-viejo"}""", refresh.body.readUtf8())
-        val retry = server.takeRequest()
-        assertEquals("Bearer acc-nuevo", retry.getHeader("Authorization"))
-        assertEquals("""{"refreshToken":"ref-nuevo"}""", retry.body.readUtf8())
-        // Los tokens renovados solo sirven para revocar: guardarlos dejaria viva una sesion que se esta cerrando.
-        verify(exactly = 0) { sessionStore.updateTokens(any(), any()) }
-        verify { sessionStore.clear() }
-    }
+            assertEquals("/api/v1/auth/logout", server.takeRequest().path)
+            val refresh = server.takeRequest()
+            assertEquals("/api/v1/auth/refresh", refresh.path)
+            assertEquals("""{"refreshToken":"ref-viejo"}""", refresh.body.readUtf8())
+            val retry = server.takeRequest()
+            assertEquals("Bearer acc-nuevo", retry.getHeader("Authorization"))
+            assertEquals("""{"refreshToken":"ref-nuevo"}""", retry.body.readUtf8())
+            // Los tokens renovados solo sirven para revocar: guardarlos dejaria viva una sesion que se esta cerrando.
+            verify(exactly = 0) { sessionStore.updateTokens(any(), any()) }
+            verify { sessionStore.clear() }
+        }
 
     @Test
     fun `el logout borra lo local ANTES de hablar con el servidor`() = runTest(dispatcher) {

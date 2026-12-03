@@ -13,7 +13,7 @@ enum class MarkerKind {
     Spa,
 
     /** Dónde está el usuario. No se puede seleccionar. */
-    UserLocation,
+    UserLocation
     ;
 
     val isSelectable: Boolean get() = this != UserLocation
@@ -31,7 +31,7 @@ data class MapMarker(
     val latitude: Double,
     val longitude: Double,
     val kind: MarkerKind,
-    val isSelected: Boolean = false,
+    val isSelected: Boolean = false
 ) {
     companion object {
         /** Identificador reservado del marcador de la posición del usuario. */
@@ -41,7 +41,7 @@ data class MapMarker(
             id = USER_LOCATION_ID,
             latitude = latitude,
             longitude = longitude,
-            kind = MarkerKind.UserLocation,
+            kind = MarkerKind.UserLocation
         )
     }
 }
@@ -59,7 +59,7 @@ fun MapBusiness.toMarker(isSelected: Boolean = false) = MapMarker(
     latitude = latitude,
     longitude = longitude,
     kind = type.toMarkerKind(),
-    isSelected = isSelected,
+    isSelected = isSelected
 )
 
 /** Marcadores de una lista de negocios, con el seleccionado marcado. */

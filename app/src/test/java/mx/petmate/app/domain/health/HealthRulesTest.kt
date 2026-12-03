@@ -35,7 +35,7 @@ class HealthRulesTest {
         id: String,
         kind: AllergyKind = AllergyKind.Allergy,
         active: Boolean = true,
-        origin: RecordOrigin = owner,
+        origin: RecordOrigin = owner
     ) = Allergy(id = id, name = "Polen $id", kind = kind, notes = null, active = active, origin = origin)
 
     // ---- C-06: alergias criticas ----
@@ -46,8 +46,8 @@ class HealthRulesTest {
             allergies = listOf(
                 allergy("1"),
                 allergy("2", origin = vet),
-                allergy("3", active = false),
-            ),
+                allergy("3", active = false)
+            )
         )
 
         assertEquals(listOf("1", "2"), critical(carnet).map(Allergy::id))
@@ -96,7 +96,7 @@ class HealthRulesTest {
 
         assertEquals(
             EditHealthRecordUseCase.Outcome.VeterinaryRecord,
-            edit.updateAllergy(allergy("a1", origin = vet), draft),
+            edit.updateAllergy(allergy("a1", origin = vet), draft)
         )
         coVerify(exactly = 0) { repository.updateAllergy(any(), any()) }
     }
@@ -117,7 +117,7 @@ class HealthRulesTest {
 
         assertEquals(
             EditHealthRecordUseCase.Outcome.Failed(AppError.Network),
-            edit.deleteVaccine(vaccine),
+            edit.deleteVaccine(vaccine)
         )
     }
 }

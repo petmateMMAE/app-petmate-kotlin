@@ -23,9 +23,9 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -65,7 +65,7 @@ fun BusinessHeader(
     photoUrl: String?,
     summary: DashboardSummary,
     modifier: Modifier = Modifier,
-    subtitle: String? = null,
+    subtitle: String? = null
 ) {
     val extra = MaterialTheme.petMateColors
     val primaryKind = kinds.firstOrNull() ?: BusinessKind.Store
@@ -77,7 +77,7 @@ fun BusinessHeader(
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(220.dp),
+                .height(220.dp)
         ) {
             if (!photoUrl.isNullOrBlank()) {
                 val fallback = painterResource(primaryKind.style().photo)
@@ -87,49 +87,49 @@ fun BusinessHeader(
                     placeholder = fallback,
                     error = fallback,
                     contentScale = ContentScale.Crop,
-                    modifier = photoModifier,
+                    modifier = photoModifier
                 )
             } else {
                 BusinessPhoto(
                     kind = primaryKind,
                     modifier = photoModifier,
-                    radius = 0.dp,
+                    radius = 0.dp
                 )
             }
             Box(
                 modifier = Modifier
                     .fillMaxSize()
                     .background(
-                        Brush.verticalGradient(0f to Color.Transparent, 1f to Color.Black.copy(alpha = 0.72f)),
-                    ),
+                        Brush.verticalGradient(0f to Color.Transparent, 1f to Color.Black.copy(alpha = 0.72f))
+                    )
             )
             Column(
                 modifier = Modifier
                     .align(Alignment.BottomStart)
                     .padding(18.dp)
-                    .statusBarsPadding(),
+                    .statusBarsPadding()
             ) {
                 Text(
                     text = stringResource(R.string.dashboard_header_section),
                     color = Color.White.copy(alpha = 0.85f),
                     fontWeight = FontWeight.Bold,
-                    fontSize = 14.sp,
+                    fontSize = 14.sp
                 )
                 Text(
                     text = name,
                     color = Color.White,
                     style = MaterialTheme.typography.headlineSmall.copy(
                         fontSize = 26.sp,
-                        fontWeight = FontWeight.ExtraBold,
+                        fontWeight = FontWeight.ExtraBold
                     ),
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.testTag(BusinessHeaderTags.NAME),
+                    modifier = Modifier.testTag(BusinessHeaderTags.NAME)
                 )
                 FlowRow(
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                     verticalArrangement = Arrangement.spacedBy(6.dp),
-                    modifier = Modifier.padding(top = 6.dp),
+                    modifier = Modifier.padding(top = 6.dp)
                 ) {
                     kinds.forEach { kind ->
                         KindBadge(kind)
@@ -141,7 +141,7 @@ fun BusinessHeader(
                             fontSize = 13.sp,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
-                            modifier = Modifier.align(Alignment.CenterVertically),
+                            modifier = Modifier.align(Alignment.CenterVertically)
                         )
                     }
                 }
@@ -152,7 +152,7 @@ fun BusinessHeader(
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 18.dp, vertical = 12.dp),
+                .padding(horizontal = 18.dp, vertical = 12.dp)
         ) {
             SummaryCounterChip(
                 count = summary.overdue,
@@ -161,7 +161,7 @@ fun BusinessHeader(
                 containerColor = if (summary.overdue > 0) extra.alertSoft else extra.surface2,
                 modifier = Modifier
                     .weight(1f)
-                    .testTag(BusinessHeaderTags.COUNTER_OVERDUE),
+                    .testTag(BusinessHeaderTags.COUNTER_OVERDUE)
             )
             SummaryCounterChip(
                 count = summary.soon,
@@ -170,7 +170,7 @@ fun BusinessHeader(
                 containerColor = if (summary.soon > 0) extra.sunSoft else extra.surface2,
                 modifier = Modifier
                     .weight(1f)
-                    .testTag(BusinessHeaderTags.COUNTER_SOON),
+                    .testTag(BusinessHeaderTags.COUNTER_SOON)
             )
             SummaryCounterChip(
                 count = summary.unreadMessages,
@@ -179,7 +179,7 @@ fun BusinessHeader(
                 containerColor = if (summary.unreadMessages > 0) extra.brandSoft else extra.surface2,
                 modifier = Modifier
                     .weight(1f)
-                    .testTag(BusinessHeaderTags.COUNTER_UNREAD),
+                    .testTag(BusinessHeaderTags.COUNTER_UNREAD)
             )
         }
     }
@@ -191,30 +191,30 @@ private fun SummaryCounterChip(
     label: String,
     highlightColor: Color,
     containerColor: Color,
-    modifier: Modifier = Modifier,
+    modifier: Modifier = Modifier
 ) {
     Surface(
         color = containerColor,
         shape = RoundedCornerShape(14.dp),
         // Un contador es UNA cosa para quien lo oye: "3, atrasadas". Sin fusionar, TalkBack lee dos nodos sueltos
         // ("3" y luego "Atrasadas") y la prueba no puede leer el numero junto a su etiqueta.
-        modifier = modifier.semantics(mergeDescendants = true) {},
+        modifier = modifier.semantics(mergeDescendants = true) {}
     ) {
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,
-            modifier = Modifier.padding(horizontal = 8.dp, vertical = 10.dp),
+            modifier = Modifier.padding(horizontal = 8.dp, vertical = 10.dp)
         ) {
             Text(
                 text = count.toString(),
                 style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.ExtraBold),
-                color = highlightColor,
+                color = highlightColor
             )
             Text(
                 text = label,
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.onSurface,
                 maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
+                overflow = TextOverflow.Ellipsis
             )
         }
     }
@@ -229,7 +229,7 @@ private fun BusinessHeaderPreview() {
             kinds = listOf(BusinessKind.Veterinary, BusinessKind.Store),
             photoUrl = null,
             summary = DashboardSummary(overdue = 2, soon = 4, unreadMessages = 0),
-            subtitle = "Lun a Vie 09:00–18:00",
+            subtitle = "Lun a Vie 09:00–18:00"
         )
     }
 }

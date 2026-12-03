@@ -45,7 +45,7 @@ class MessageBubbleTest {
             MessageStatus.Pending to R.string.chat_status_pending,
             MessageStatus.Sent to R.string.chat_status_sent,
             MessageStatus.Delivered to R.string.chat_status_delivered,
-            MessageStatus.Failed to R.string.chat_status_failed,
+            MessageStatus.Failed to R.string.chat_status_failed
         ).forEach { (next, label) ->
             status = next
             compose.waitForIdle()

@@ -5,13 +5,13 @@ import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.emptyPreferences
 import androidx.datastore.preferences.core.stringSetPreferencesKey
+import java.io.IOException
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import mx.petmate.app.domain.push.NotificationCategory
 import mx.petmate.app.domain.push.NotificationPreferences
-import java.io.IOException
 
 /**
  * Preferencias de notificacion guardadas en el telefono (spec 006, T-007, R-03). Sobreviven al cierre de la
@@ -42,12 +42,11 @@ class NotificationPreferencesStore(private val dataStore: DataStore<Preferences>
         dataStore.edit { it.clear() }
     }
 
-    private fun read(prefs: Preferences): NotificationPreferences =
-        prefs[ENABLED]
-            ?.mapNotNull(NotificationCategory::fromKey)
-            ?.toSet()
-            ?.let(NotificationPreferences::of)
-            ?: NotificationPreferences.DEFAULT
+    private fun read(prefs: Preferences): NotificationPreferences = prefs[ENABLED]
+        ?.mapNotNull(NotificationCategory::fromKey)
+        ?.toSet()
+        ?.let(NotificationPreferences::of)
+        ?: NotificationPreferences.DEFAULT
 
     private companion object {
         val ENABLED = stringSetPreferencesKey("enabled_categories")

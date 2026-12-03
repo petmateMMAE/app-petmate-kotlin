@@ -49,8 +49,7 @@ class DashboardRepositoryImplTest {
             changes.value += 1
         }
 
-        override fun observeDashboard(ownerId: String): Flow<DashboardEntity?> =
-            changes.map { dashboards[ownerId] }
+        override fun observeDashboard(ownerId: String): Flow<DashboardEntity?> = changes.map { dashboards[ownerId] }
 
         override fun observeAlerts(ownerId: String): Flow<List<DashboardAlertEntity>> =
             changes.map { alerts.filter { it.ownerId == ownerId } }
@@ -151,12 +150,12 @@ class DashboardRepositoryImplTest {
         latitude = 19.43,
         longitude = -99.13,
         licenseNumber = "CED-100",
-        schedule = emptyMap(),
+        schedule = emptyMap()
     )
 
     private val attendedFromServer = listOf(
         AttendedPet("Nube", "2026-11-26T10:00:00Z"),
-        AttendedPet("Rocco", "2026-11-24T18:30:00Z"),
+        AttendedPet("Rocco", "2026-11-24T18:30:00Z")
     )
 
     private fun signedInAs(user: User?) {
@@ -205,7 +204,7 @@ class DashboardRepositoryImplTest {
         assertEquals(
             "lo guardado debe seguir ahi",
             listOf("Nube", "Rocco"),
-            dashboard?.attended?.map(AttendedPet::name),
+            dashboard?.attended?.map(AttendedPet::name)
         )
     }
 
@@ -277,9 +276,11 @@ class DashboardRepositoryImplTest {
         signedInAs(beto)
 
         assertNull(repository.observeDashboard().first())
-        assertTrue(repository.getAttendedPets(DateRange("2026-11-01", "2026-11-30")).let {
-            (it as AppResult.Success).data.isEmpty()
-        })
+        assertTrue(
+            repository.getAttendedPets(DateRange("2026-11-01", "2026-11-30")).let {
+                (it as AppResult.Success).data.isEmpty()
+            }
+        )
     }
 
     @Test

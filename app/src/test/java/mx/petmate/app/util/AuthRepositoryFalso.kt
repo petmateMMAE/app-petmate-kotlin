@@ -33,7 +33,7 @@ class AuthRepositoryFalso(
     private var perfil: AppResult<UserProfile> = AppResult.Success(perfilFalso()),
     private var registro: AppResult<User> = AppResult.Success(usuarioFalso()),
     private var inicioDeSesion: AppResult<User> = AppResult.Success(usuarioFalso()),
-    private var cierreDeSesion: AppResult<Unit> = AppResult.Success(Unit),
+    private var cierreDeSesion: AppResult<Unit> = AppResult.Success(Unit)
 ) : AuthRepository {
 
     private val _sessionState = MutableStateFlow<SessionState>(SessionState.Checking)

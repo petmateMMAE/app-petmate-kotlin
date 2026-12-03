@@ -15,7 +15,7 @@ enum class ShareSection(val data: SharedData) {
     Vaccines(SharedData.Vaccines),
     Dewormings(SharedData.Dewormings),
     Weights(SharedData.Weights),
-    Consultations(SharedData.Consultations),
+    Consultations(SharedData.Consultations)
     ;
 
     companion object {
@@ -87,10 +87,7 @@ object ShareSections {
  *
  * Se construye con [of] para que no haya forma de armarlo sin las alergias.
  */
-data class ShareContent(
-    val selection: ShareSelection,
-    val allergies: List<Allergy>,
-) {
+data class ShareContent(val selection: ShareSelection, val allergies: List<Allergy>) {
     /** Lo que viaja al backend, con las alergias implicitas. */
     fun toSharedData(): Set<SharedData> = selection.toSharedData()
 

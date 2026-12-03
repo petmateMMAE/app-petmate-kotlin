@@ -44,7 +44,7 @@ fun PermissionRationale(
     type: PermissionType,
     onContinue: () -> Unit,
     onNotNow: () -> Unit,
-    modifier: Modifier = Modifier,
+    modifier: Modifier = Modifier
 ) {
     PermissionDialog(
         title = stringResource(type.rationaleTitle()),
@@ -52,24 +52,20 @@ fun PermissionRationale(
         confirm = stringResource(R.string.permission_continue),
         onConfirm = onContinue,
         onDismiss = onNotNow,
-        modifier = modifier.testTag(PermissionRationaleTags.RATIONALE),
+        modifier = modifier.testTag(PermissionRationaleTags.RATIONALE)
     )
 }
 
 /** Tras dos negativas o una permanente: se ofrecen los ajustes de la app en vez de otro dialogo (R-04). */
 @Composable
-fun PermissionSettingsPrompt(
-    onOpenSettings: () -> Unit,
-    onNotNow: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
+fun PermissionSettingsPrompt(onOpenSettings: () -> Unit, onNotNow: () -> Unit, modifier: Modifier = Modifier) {
     PermissionDialog(
         title = stringResource(R.string.permission_settings_title),
         body = stringResource(R.string.permission_settings_body),
         confirm = stringResource(R.string.permission_open_settings),
         onConfirm = onOpenSettings,
         onDismiss = onNotNow,
-        modifier = modifier.testTag(PermissionRationaleTags.SETTINGS),
+        modifier = modifier.testTag(PermissionRationaleTags.SETTINGS)
     )
 }
 
@@ -80,7 +76,7 @@ private fun PermissionDialog(
     confirm: String,
     onConfirm: () -> Unit,
     onDismiss: () -> Unit,
-    modifier: Modifier,
+    modifier: Modifier
 ) {
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -96,6 +92,6 @@ private fun PermissionDialog(
                 Text(stringResource(R.string.permission_not_now))
             }
         },
-        modifier = modifier,
+        modifier = modifier
     )
 }

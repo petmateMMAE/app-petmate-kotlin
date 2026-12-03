@@ -20,7 +20,7 @@ internal object MapSampleData {
             scheduleTime = "20:00",
             phone = "771 123 4567",
             hasWhatsApp = true,
-            photo = R.drawable.sample_business_vet,
+            photo = R.drawable.sample_business_vet
         ),
         MapBusiness(
             id = "b2",
@@ -33,7 +33,7 @@ internal object MapSampleData {
             scheduleTime = "19:00",
             phone = "771 222 0190",
             hasWhatsApp = true,
-            photo = R.drawable.sample_business_spa,
+            photo = R.drawable.sample_business_spa
         ),
         MapBusiness(
             id = "b3",
@@ -46,7 +46,7 @@ internal object MapSampleData {
             scheduleTime = "21:00",
             phone = "771 300 4411",
             hasWhatsApp = true,
-            photo = R.drawable.sample_business_shop,
+            photo = R.drawable.sample_business_shop
         ),
         MapBusiness(
             id = "b4",
@@ -59,7 +59,7 @@ internal object MapSampleData {
             isOpen = true,
             scheduleTime = null,
             phone = "771 555 0001",
-            hasWhatsApp = true,
+            hasWhatsApp = true
         ),
         MapBusiness(
             id = "b5",
@@ -72,7 +72,7 @@ internal object MapSampleData {
             isOpen = false,
             scheduleTime = "10:00",
             phone = "771 410 7788",
-            hasWhatsApp = false,
+            hasWhatsApp = false
         ),
         MapBusiness(
             id = "b6",
@@ -85,7 +85,7 @@ internal object MapSampleData {
             isOpen = true,
             scheduleTime = "20:30",
             phone = "771 610 2233",
-            hasWhatsApp = true,
+            hasWhatsApp = true
         ),
         MapBusiness(
             id = "b7",
@@ -98,12 +98,12 @@ internal object MapSampleData {
             isOpen = false,
             scheduleTime = "9:00",
             phone = "771 700 8899",
-            hasWhatsApp = false,
-        ),
+            hasWhatsApp = false
+        )
     )
 
     val state = MapUiState(
         businesses = businesses,
-        remindersCount = 3,
+        remindersCount = 3
     )
 }

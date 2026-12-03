@@ -23,12 +23,7 @@ import mx.petmate.app.domain.moderation.ModerationVerdict
  */
 class ModerationAuditLogger(private val logger: Logger) {
 
-    fun record(
-        type: ModerationContentType,
-        verdict: ModerationVerdict,
-        durationMillis: Long,
-        content: String,
-    ) {
+    fun record(type: ModerationContentType, verdict: ModerationVerdict, durationMillis: Long, content: String) {
         logger.debug(TAG, line(type, verdict, durationMillis, opaqueId(content)))
     }
 
@@ -37,7 +32,7 @@ class ModerationAuditLogger(private val logger: Logger) {
         type: ModerationContentType,
         verdict: ModerationVerdict,
         durationMillis: Long,
-        id: String,
+        id: String
     ): String = "type=${type.name} result=${result(verdict)} ms=$durationMillis id=$id"
 
     /** Solo el nombre del caso, nunca la razon: "rechazado" basta, "rechazado por X" ya es una pista. */
@@ -53,10 +48,9 @@ class ModerationAuditLogger(private val logger: Logger) {
         /** Longitud del identificador: suficiente para correlacionar, inutil para reconstruir. */
         const val ID_LENGTH = 12
 
-        fun opaqueId(content: String): String =
-            MessageDigest.getInstance("SHA-256")
-                .digest(content.toByteArray())
-                .joinToString("") { "%02x".format(it) }
-                .take(ID_LENGTH)
+        fun opaqueId(content: String): String = MessageDigest.getInstance("SHA-256")
+            .digest(content.toByteArray())
+            .joinToString("") { "%02x".format(it) }
+            .take(ID_LENGTH)
     }
 }

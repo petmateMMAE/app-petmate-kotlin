@@ -105,7 +105,7 @@ class FakeMapController(initial: MapCamera = MapCamera.Default) : MapController 
 fun FakeMapView(
     controller: FakeMapController,
     callbacks: MapCallbacks = MapCallbacks(),
-    modifier: Modifier = Modifier,
+    modifier: Modifier = Modifier
 ) {
     val colors = MaterialTheme.petMateColors
     Column(
@@ -115,7 +115,7 @@ fun FakeMapView(
             .background(colors.surface2)
             .testTag(FakeMapViewTags.MAP)
             .clickable { callbacks.onMapClick() }
-            .padding(8.dp),
+            .padding(8.dp)
     ) {
         controller.markers.forEach { marker ->
             Text(
@@ -126,7 +126,7 @@ fun FakeMapView(
                     .testTag(FakeMapViewTags.marker(marker.id))
                     .clickable(enabled = marker.kind.isSelectable) {
                         callbacks.onMarkerClick(marker.id)
-                    },
+                    }
             )
         }
     }

@@ -43,11 +43,7 @@ object NextHealthCardTags {
  *
  * [daysAway] es negativo si la fecha ya pasó.
  */
-data class NextHealthEvent(
-    val pet: Pet,
-    val event: NextEvent,
-    val daysAway: Int,
-) {
+data class NextHealthEvent(val pet: Pet, val event: NextEvent, val daysAway: Int) {
     val level: ReviewDateClass get() = mx.petmate.app.domain.usecase.DueThresholds.level(daysAway)
 }
 
@@ -88,7 +84,7 @@ fun NextHealthCard(
     onOpenCarnet: (String) -> Unit,
     onRegisterPet: () -> Unit,
     modifier: Modifier = Modifier,
-    today: String = PetDates.today(),
+    today: String = PetDates.today()
 ) {
     val nearest = nearestHealthEvent(pets, today)
     if (nearest == null) {
@@ -105,41 +101,41 @@ fun NextHealthCard(
         modifier = modifier
             .fillMaxWidth()
             .testTag(NextHealthCardTags.CARD)
-            .clickable { onOpenCarnet(nearest.pet.id) },
+            .clickable { onOpenCarnet(nearest.pet.id) }
     ) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(10.dp),
-            modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp),
+            modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp)
         ) {
             Column(
                 verticalArrangement = Arrangement.spacedBy(2.dp),
-                modifier = Modifier.weight(1f),
+                modifier = Modifier.weight(1f)
             ) {
                 Text(
                     text = stringResource(R.string.home_next_health_title),
                     style = MaterialTheme.typography.labelMedium,
-                    color = colors.ink3,
+                    color = colors.ink3
                 )
                 Text(
                     text = eventLabel(nearest),
                     style = MaterialTheme.typography.titleSmall,
                     color = MaterialTheme.colorScheme.onSurface,
                     fontWeight = FontWeight.SemiBold,
-                    maxLines = 1,
+                    maxLines = 1
                 )
                 Text(
                     text = nearest.event.name,
                     style = MaterialTheme.typography.bodySmall,
                     color = colors.ink2,
-                    maxLines = 1,
+                    maxLines = 1
                 )
             }
 
             PetMateBadge(
                 text = whenLabel(nearest),
                 container = due.container,
-                content = due.content,
+                content = due.content
             )
         }
     }
@@ -153,7 +149,7 @@ private fun eventLabel(nearest: NextHealthEvent): String = stringResource(
     } else {
         R.string.home_next_health_deworming
     },
-    nearest.pet.name,
+    nearest.pet.name
 )
 
 /** Cuánto falta, en palabras. Lo atrasado se dice, no solo se pinta de rojo. */
@@ -175,27 +171,27 @@ private fun NextHealthEmpty(onRegisterPet: () -> Unit, modifier: Modifier = Modi
         modifier = modifier
             .fillMaxWidth()
             .testTag(NextHealthCardTags.EMPTY)
-            .clickable(onClick = onRegisterPet),
+            .clickable(onClick = onRegisterPet)
     ) {
         Column(
             verticalArrangement = Arrangement.spacedBy(2.dp),
-            modifier = Modifier.padding(horizontal = 14.dp, vertical = 14.dp),
+            modifier = Modifier.padding(horizontal = 14.dp, vertical = 14.dp)
         ) {
             Text(
                 text = stringResource(R.string.home_next_health_empty_title),
                 style = MaterialTheme.typography.titleSmall,
-                color = colors.ink2,
+                color = colors.ink2
             )
             Text(
                 text = stringResource(R.string.home_next_health_empty_body),
                 style = MaterialTheme.typography.bodySmall,
-                color = colors.ink3,
+                color = colors.ink3
             )
             Text(
                 text = stringResource(R.string.home_next_health_empty_action),
                 style = MaterialTheme.typography.labelLarge,
                 color = colors.brandText,
-                modifier = Modifier.padding(top = 4.dp),
+                modifier = Modifier.padding(top = 4.dp)
             )
         }
     }
@@ -212,7 +208,7 @@ private fun NextHealthCardPreview() {
             onOpenCarnet = {},
             onRegisterPet = {},
             today = "2026-11-27",
-            modifier = Modifier.padding(16.dp),
+            modifier = Modifier.padding(16.dp)
         )
     }
 }
@@ -226,7 +222,7 @@ private fun NextHealthCardEmptyPreview() {
             pets = emptyList(),
             onOpenCarnet = {},
             onRegisterPet = {},
-            modifier = Modifier.padding(16.dp),
+            modifier = Modifier.padding(16.dp)
         )
     }
 }

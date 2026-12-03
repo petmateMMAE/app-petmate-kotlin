@@ -139,7 +139,11 @@ fun ShareContent(
         bottom = {
             PetBottomAction {
                 if (done) {
-                    PetMateButton(stringResource(R.string.share_done_close), callbacks.onDone, modifier = Modifier.fillMaxWidth())
+                    PetMateButton(
+                        stringResource(R.string.share_done_close),
+                        callbacks.onDone,
+                        modifier = Modifier.fillMaxWidth()
+                    )
                 } else {
                     ShareActions(state, callbacks)
                 }
@@ -257,7 +261,12 @@ private fun ShareResult(state: ShareUiState, petName: String, qr: PetQr?) {
     ) {
         Text(stringResource(R.string.share_done_title), style = MaterialTheme.typography.headlineSmall)
         Text(
-            stringResource(R.string.share_success_body, state.sharedWith.orEmpty(), stringResource(state.duration.label()), name),
+            stringResource(
+                R.string.share_success_body,
+                state.sharedWith.orEmpty(),
+                stringResource(state.duration.label()),
+                name
+            ),
             textAlign = TextAlign.Center,
             color = extra.ink2
         )

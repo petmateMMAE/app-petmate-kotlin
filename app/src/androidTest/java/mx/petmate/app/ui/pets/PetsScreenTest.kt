@@ -39,7 +39,7 @@ class PetsScreenTest {
         species = species,
         breed = breed,
         birthDate = "2023-01-15",
-        sex = PetSex.Female,
+        sex = PetSex.Female
     )
 
     private class Clicks {
@@ -62,15 +62,14 @@ class PetsScreenTest {
                     onPetClick = { clicks.pets += it },
                     onAddPet = { clicks.add += 1 },
                     onNeedAccount = { clicks.needAccount += 1 },
-                    onRetry = { clicks.retry += 1 },
+                    onRetry = { clicks.retry += 1 }
                 )
             }
         }
         return clicks
     }
 
-    private fun loaded(vararg summaries: PetSummary) =
-        PetsUiState(isLoading = false, pets = summaries.toList())
+    private fun loaded(vararg summaries: PetSummary) = PetsUiState(isLoading = false, pets = summaries.toList())
 
     // ---- T-007: la lista y la tarjeta ----
 
@@ -78,7 +77,7 @@ class PetsScreenTest {
     fun la_lista_pinta_una_tarjeta_por_mascota() {
         val state = loaded(
             PetSummary(pet("p1", "Nube"), next = null, activeAllergies = 0),
-            PetSummary(pet("p2", "Simba", PetSpecies.Cat), next = null, activeAllergies = 0),
+            PetSummary(pet("p2", "Simba", PetSpecies.Cat), next = null, activeAllergies = 0)
         )
         show(state)
 
@@ -101,8 +100,8 @@ class PetsScreenTest {
         val clicks = show(
             loaded(
                 PetSummary(pet("p1", "Nube"), null, 0),
-                PetSummary(pet("p2", "Simba"), null, 0),
-            ),
+                PetSummary(pet("p2", "Simba"), null, 0)
+            )
         )
 
         compose.onNodeWithTag(PetsTags.card("p2")).performClick()
@@ -192,7 +191,7 @@ class PetsScreenTest {
     @Test
     fun el_reintento_del_error_funciona() {
         val clicks = show(
-            PetsUiState(isLoading = false, pets = emptyList(), error = UiText.Resource(R.string.error_network)),
+            PetsUiState(isLoading = false, pets = emptyList(), error = UiText.Resource(R.string.error_network))
         )
 
         compose.onNodeWithText(context.getString(R.string.action_retry), substring = true).performClick()
@@ -208,8 +207,8 @@ class PetsScreenTest {
             PetsUiState(
                 isLoading = false,
                 pets = listOf(PetSummary(pet("p1", "Nube"), null, 0)),
-                error = UiText.Resource(R.string.error_network),
-            ),
+                error = UiText.Resource(R.string.error_network)
+            )
         )
 
         compose.onNodeWithTag(PetsTags.LIST).assertExists()

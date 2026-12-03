@@ -92,7 +92,8 @@ class PetMateMessagingService : FirebaseMessagingService() {
 
     private fun show(title: String, body: String, link: String?) {
         val canNotify = Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU ||
-            ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
+            ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) ==
+            PackageManager.PERMISSION_GRANTED
         if (!canNotify) return
 
         ensureNotificationChannel(this)
@@ -114,5 +115,4 @@ class PetMateMessagingService : FirebaseMessagingService() {
             .build()
         NotificationManagerCompat.from(this).notify(System.currentTimeMillis().toInt(), notification)
     }
-
 }

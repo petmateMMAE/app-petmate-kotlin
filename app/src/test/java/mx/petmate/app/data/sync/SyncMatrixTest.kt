@@ -131,7 +131,7 @@ class SyncMatrixTest {
             nombre = "Rabia",
             updatedAtMillis = 1_000L,
             parent = madre.ref,
-            tipo = SyncEntityType.Vaccine,
+            tipo = SyncEntityType.Vaccine
         )
         // La vacuna se encola primero: si el orden fuera solo FIFO, saldria antes y fallaria.
         outbox.enqueue(vacuna.toOperation(SyncAction.Create, 1_000L))
@@ -169,7 +169,7 @@ class SyncMatrixTest {
             server = "vacuna del servidor",
             localUpdatedAt = "2026-11-30T12:00:00Z",
             serverUpdatedAt = "2026-11-29T12:00:00Z",
-            entityId = "v-1",
+            entityId = "v-1"
         )
 
         // Gana el servidor AUNQUE la marca local sea mas nueva: lo clinico lo registra la
@@ -187,7 +187,7 @@ class SyncMatrixTest {
             server = "nombre del servidor",
             localUpdatedAt = "2026-11-30T12:00:00Z",
             serverUpdatedAt = "2026-11-29T12:00:00Z",
-            entityId = "p-1",
+            entityId = "p-1"
         )
         assertEquals("nombre local", masReciente.winner)
         assertEquals("gana el usuario: no hay nada que avisar", null, masReciente.notice)
@@ -200,7 +200,7 @@ class SyncMatrixTest {
             server = "nombre del servidor",
             localUpdatedAt = "2026-11-30T12:00:00Z",
             serverUpdatedAt = "2026-11-30T12:00:00Z",
-            entityId = "p-1",
+            entityId = "p-1"
         )
         assertEquals("nombre del servidor", empate.winner)
     }

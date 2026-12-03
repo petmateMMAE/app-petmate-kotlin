@@ -93,7 +93,7 @@ class VeterinaryRepositoryFalso : VeterinaryRepository {
         name: String,
         appliedOn: String,
         batch: String?,
-        nextDoseOn: String?,
+        nextDoseOn: String?
     ): AppResult<Vaccine> {
         llamadas += "createVaccineByBusiness"
         ultimoIdDeMascota = petId
@@ -105,7 +105,7 @@ class VeterinaryRepositoryFalso : VeterinaryRepository {
         product: String,
         appliedOn: String,
         type: DewormingType?,
-        nextOn: String?,
+        nextOn: String?
     ): AppResult<Deworming> {
         llamadas += "createDewormingByBusiness"
         ultimoIdDeMascota = petId

@@ -24,8 +24,8 @@ class ShareSectionsTest {
             allergy("a1"),
             allergy("a2"),
             allergy("c1", kind = AllergyKind.Condition),
-            allergy("a3", active = false),
-        ),
+            allergy("a3", active = false)
+        )
     )
 
     private val critical = GetCriticalAllergiesUseCase()(carnet)
@@ -112,7 +112,7 @@ class ShareSectionsTest {
     fun `todo marcado manda las cuatro secciones`() {
         assertEquals(
             setOf(SharedData.Vaccines, SharedData.Dewormings, SharedData.Weights, SharedData.Consultations),
-            ShareSelection.All.toSharedData(),
+            ShareSelection.All.toSharedData()
         )
     }
 

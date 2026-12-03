@@ -25,11 +25,11 @@ class ManifestSecurityTest {
         // Sin esto, cualquier http:// mal escrito en una URL viajaría sin cifrar y nadie se enteraría.
         assertTrue(
             "El manifiesto debe declarar android:usesCleartextTraffic=\"false\".",
-            manifest.contains("android:usesCleartextTraffic=\"false\""),
+            manifest.contains("android:usesCleartextTraffic=\"false\"")
         )
         assertTrue(
             "No debe habilitarse el tráfico en claro.",
-            !manifest.contains("android:usesCleartextTraffic=\"true\""),
+            !manifest.contains("android:usesCleartextTraffic=\"true\"")
         )
     }
 
@@ -39,7 +39,7 @@ class ManifestSecurityTest {
         // con el carnet de salud de las mascotas y los tokens de sesión.
         assertTrue(
             "El manifiesto debe declarar android:allowBackup=\"false\".",
-            manifest.contains("android:allowBackup=\"false\""),
+            manifest.contains("android:allowBackup=\"false\"")
         )
     }
 
@@ -52,12 +52,12 @@ class ManifestSecurityTest {
             "Solo MainActivity puede estar exportada. Si agregas otro componente exported, documenta por qué " +
                 "y actualiza esta prueba a propósito.",
             1,
-            exported,
+            exported
         )
         assertTrue(
             "El único exported debe ser MainActivity.",
             manifest.substringAfter("android:name=\".MainActivity\"").substringBefore("</activity>")
-                .contains("android:exported=\"true\""),
+                .contains("android:exported=\"true\"")
         )
     }
 
@@ -66,7 +66,10 @@ class ManifestSecurityTest {
         // StrandHogg 2.0: sin launchMode singleInstance y taskAffinity vacío, una app maliciosa puede colocar
         // su pantalla encima de la nuestra dentro de la misma pila y cosechar la contraseña.
         val activity = manifest.substringAfter("android:name=\".MainActivity\"").substringBefore("</activity>")
-        assertTrue("MainActivity debe usar launchMode=\"singleInstance\".", activity.contains("android:launchMode=\"singleInstance\""))
+        assertTrue(
+            "MainActivity debe usar launchMode=\"singleInstance\".",
+            activity.contains("android:launchMode=\"singleInstance\"")
+        )
         assertTrue("MainActivity debe declarar taskAffinity vacío.", activity.contains("android:taskAffinity=\"\""))
     }
 
@@ -86,7 +89,7 @@ class ManifestSecurityTest {
             "android.permission.WRITE_EXTERNAL_STORAGE",
             "android.permission.ACCESS_WIFI_STATE",
             "android.permission.FOREGROUND_SERVICE",
-            "android.permission.VIBRATE",
+            "android.permission.VIBRATE"
         )
         val pedidos = Regex("<uses-permission android:name=\"([^\"]+)\"").findAll(manifest)
             .map { it.groupValues[1] }
@@ -95,7 +98,7 @@ class ManifestSecurityTest {
         assertTrue(
             "Permisos fuera del catálogo: $desconocidos. Si uno es legítimo, agrégalo a esta lista y " +
                 "documéntalo en la spec 003.",
-            desconocidos.isEmpty(),
+            desconocidos.isEmpty()
         )
     }
 
@@ -108,7 +111,7 @@ class ManifestSecurityTest {
                 "Si se declara CAMERA, debe ir con <uses-feature android:name=\"android.hardware.camera\" " +
                     "android:required=\"false\" /> para no excluir teléfonos sin cámara.",
                 Regex("android.hardware.camera\"[^>]*android:required=\"false\"").containsMatchIn(manifest) ||
-                    Regex("android:required=\"false\"[^>]*android.hardware.camera\"").containsMatchIn(manifest),
+                    Regex("android:required=\"false\"[^>]*android.hardware.camera\"").containsMatchIn(manifest)
             )
         }
     }

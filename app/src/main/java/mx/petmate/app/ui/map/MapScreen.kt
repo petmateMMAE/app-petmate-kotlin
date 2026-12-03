@@ -29,11 +29,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
-import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.testTag
-import androidx.hilt.navigation.compose.hiltViewModel
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -42,6 +37,8 @@ import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -54,6 +51,8 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
+import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import mx.petmate.app.R
 import mx.petmate.app.core.ui.UiText
 import mx.petmate.app.ui.components.IconButtonStyle
@@ -130,7 +129,7 @@ fun MapScreen(
         onTabSelected = onTabSelected,
         modifier = modifier,
         camera = MapCamera(center.first, center.second),
-        mapCommands = commands,
+        mapCommands = commands
     )
 }
 
@@ -162,17 +161,17 @@ internal fun MapContent(
      */
     mapSurface: MapSurface = { state, mapModifier -> OsmMapSurface(state, mapModifier) },
     camera: MapCamera = MapCamera.Default,
-    mapCommands: MapCommands? = null,
+    mapCommands: MapCommands? = null
 ) {
     Column(
         modifier = modifier
             .fillMaxSize()
-            .background(MaterialTheme.colorScheme.background),
+            .background(MaterialTheme.colorScheme.background)
     ) {
         Box(
             modifier = Modifier
                 .weight(1f)
-                .fillMaxWidth(),
+                .fillMaxWidth()
         ) {
             val businessesOnMap =
                 if (uiState.isLoading) emptyList() else uiState.visibleBusinesses
@@ -184,16 +183,16 @@ internal fun MapContent(
                     showUserLocation = uiState.isLocationAvailable,
                     camera = camera,
                     callbacks = MapCallbacks(onMarkerClick = onBusinessClick),
-                    commands = mapCommands,
+                    commands = mapCommands
                 ),
-                Modifier,
+                Modifier
             )
 
             Column(
                 verticalArrangement = Arrangement.spacedBy(8.dp),
                 modifier = Modifier
                     .statusBarsPadding()
-                    .padding(start = 12.dp, end = 12.dp, top = 6.dp),
+                    .padding(start = 12.dp, end = 12.dp, top = 6.dp)
             ) {
                 SearchBar(query = uiState.query, onQueryChange = onQueryChange)
                 TypeFilters(visibleTypes = uiState.visibleTypes, onTypeToggle = onTypeToggle)
@@ -207,14 +206,14 @@ internal fun MapContent(
                 modifier = Modifier
                     .align(Alignment.BottomCenter)
                     .fillMaxWidth()
-                    .padding(start = 10.dp, end = 10.dp, bottom = 10.dp),
+                    .padding(start = 10.dp, end = 10.dp, bottom = 10.dp)
             ) {
                 MapControls(
                     onHelpClick = onHelpClick,
                     onZoomInClick = onZoomInClick,
                     onZoomOutClick = onZoomOutClick,
                     onMyLocationClick = onMyLocationClick,
-                    modifier = Modifier.padding(end = 2.dp, bottom = 8.dp),
+                    modifier = Modifier.padding(end = 2.dp, bottom = 8.dp)
                 )
                 val selected = uiState.selectedBusiness
                 when {
@@ -226,7 +225,7 @@ internal fun MapContent(
                         title = uiState.error.asString(),
                         body = null,
                         action = stringResource(R.string.action_retry),
-                        onActionClick = onRetryClick,
+                        onActionClick = onRetryClick
                     )
                     selected != null -> BusinessSheet(
                         modifier = Modifier.testTag(MapScreenTags.BUSINESS_SHEET),
@@ -235,7 +234,7 @@ internal fun MapContent(
                         onCallClick = { onCallClick(selected) },
                         onWhatsAppClick = { onWhatsAppClick(selected) },
                         onDirectionsClick = { onDirectionsClick(selected) },
-                        onDetailsClick = { onBusinessDetailsClick(selected.id) },
+                        onDetailsClick = { onBusinessDetailsClick(selected.id) }
                     )
                     uiState.isEmpty -> MessageBanner(
                         modifier = Modifier.testTag(MapScreenTags.EMPTY),
@@ -243,7 +242,7 @@ internal fun MapContent(
                         iconBackground = MaterialTheme.petMateColors.brandSoft,
                         iconTint = MaterialTheme.petMateColors.brandText,
                         title = stringResource(R.string.map_empty_title),
-                        body = stringResource(R.string.map_empty_body),
+                        body = stringResource(R.string.map_empty_body)
                     )
                     !uiState.isLocationAvailable -> MessageBanner(
                         modifier = Modifier.testTag(MapScreenTags.NO_LOCATION),
@@ -253,7 +252,7 @@ internal fun MapContent(
                         title = stringResource(R.string.map_no_location_title),
                         body = stringResource(R.string.map_no_location_body),
                         action = stringResource(R.string.map_no_location_action),
-                        onActionClick = onEnableLocationClick,
+                        onActionClick = onEnableLocationClick
                     )
                 }
             }
@@ -262,7 +261,7 @@ internal fun MapContent(
         PetMateBottomBar(
             selected = OwnerTab.Map,
             onTabSelected = onTabSelected,
-            remindersCount = uiState.remindersCount,
+            remindersCount = uiState.remindersCount
         )
     }
 }
@@ -282,13 +281,13 @@ private fun SearchBar(query: String, onQueryChange: (String) -> Unit, modifier: 
             .shadow(4.dp, shape)
             .background(MaterialTheme.colorScheme.surface, shape)
             .defaultMinSize(minHeight = 50.dp)
-            .padding(horizontal = 14.dp),
+            .padding(horizontal = 14.dp)
     ) {
         Icon(
             painter = painterResource(R.drawable.ic_pm_search),
             contentDescription = null,
             tint = extra.ink2,
-            modifier = Modifier.size(20.dp),
+            modifier = Modifier.size(20.dp)
         )
         Box(contentAlignment = Alignment.CenterStart, modifier = Modifier.weight(1f)) {
             if (query.isEmpty()) {
@@ -297,7 +296,7 @@ private fun SearchBar(query: String, onQueryChange: (String) -> Unit, modifier: 
                     style = MaterialTheme.typography.bodyMedium,
                     color = extra.ink2,
                     maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
+                    overflow = TextOverflow.Ellipsis
                 )
             }
             BasicTextField(
@@ -309,7 +308,7 @@ private fun SearchBar(query: String, onQueryChange: (String) -> Unit, modifier: 
                 keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
                 modifier = Modifier
                     .fillMaxWidth()
-                    .semantics { contentDescription = placeholder },
+                    .semantics { contentDescription = placeholder }
             )
         }
     }
@@ -320,7 +319,7 @@ private fun SearchBar(query: String, onQueryChange: (String) -> Unit, modifier: 
 private fun TypeFilters(
     visibleTypes: Set<BusinessType>,
     onTypeToggle: (BusinessType) -> Unit,
-    modifier: Modifier = Modifier,
+    modifier: Modifier = Modifier
 ) {
     val extra = MaterialTheme.petMateColors
     Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = modifier.fillMaxWidth()) {
@@ -339,19 +338,19 @@ private fun TypeFilters(
                     .clip(CircleShape)
                     .toggleable(value = on, role = Role.Switch, onValueChange = { onTypeToggle(type) })
                     .defaultMinSize(minHeight = 48.dp)
-                    .padding(horizontal = 6.dp),
+                    .padding(horizontal = 6.dp)
             ) {
                 Box(
                     contentAlignment = Alignment.Center,
                     modifier = Modifier
                         .size(22.dp)
-                        .background(if (on) style.pin else extra.ink3, CircleShape),
+                        .background(if (on) style.pin else extra.ink3, CircleShape)
                 ) {
                     Icon(
                         painter = painterResource(style.icon),
                         contentDescription = null,
                         tint = extra.onPin,
-                        modifier = Modifier.size(13.dp),
+                        modifier = Modifier.size(13.dp)
                     )
                 }
                 Text(
@@ -359,7 +358,7 @@ private fun TypeFilters(
                     style = MaterialTheme.typography.labelLarge,
                     color = extra.ink2,
                     maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
+                    overflow = TextOverflow.Ellipsis
                 )
             }
         }
@@ -374,17 +373,17 @@ private fun LoadingPill(modifier: Modifier = Modifier) {
         modifier = modifier
             .shadow(4.dp, CircleShape)
             .background(MaterialTheme.colorScheme.surface, CircleShape)
-            .padding(horizontal = 14.dp, vertical = 10.dp),
+            .padding(horizontal = 14.dp, vertical = 10.dp)
     ) {
         CircularProgressIndicator(
             modifier = Modifier.size(18.dp),
             strokeWidth = 2.dp,
-            color = MaterialTheme.colorScheme.primary,
+            color = MaterialTheme.colorScheme.primary
         )
         Text(
             text = stringResource(R.string.map_loading),
             style = MaterialTheme.typography.labelLarge,
-            color = MaterialTheme.colorScheme.onSurface,
+            color = MaterialTheme.colorScheme.onSurface
         )
     }
 }
@@ -399,18 +398,18 @@ private fun HelpTip(modifier: Modifier = Modifier) {
             .fillMaxWidth()
             .shadow(4.dp, MaterialTheme.shapes.medium)
             .background(extra.sunSoft, MaterialTheme.shapes.medium)
-            .padding(horizontal = 14.dp, vertical = 12.dp),
+            .padding(horizontal = 14.dp, vertical = 12.dp)
     ) {
         Icon(
             painter = painterResource(R.drawable.ic_pm_help),
             contentDescription = null,
             tint = extra.sunInk,
-            modifier = Modifier.size(20.dp),
+            modifier = Modifier.size(20.dp)
         )
         Text(
             text = stringResource(R.string.map_help),
             style = MaterialTheme.typography.bodyMedium.copy(fontSize = MaterialTheme.typography.titleSmall.fontSize),
-            color = MaterialTheme.colorScheme.onSurface,
+            color = MaterialTheme.colorScheme.onSurface
         )
     }
 }
@@ -423,30 +422,30 @@ private fun MapControls(
     onZoomInClick: () -> Unit,
     onZoomOutClick: () -> Unit,
     onMyLocationClick: () -> Unit,
-    modifier: Modifier = Modifier,
+    modifier: Modifier = Modifier
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp), modifier = modifier) {
         PetMateIconButton(
             icon = R.drawable.ic_pm_help,
             contentDescription = stringResource(R.string.action_help),
             onClick = onHelpClick,
-            style = IconButtonStyle.Help,
+            style = IconButtonStyle.Help
         )
         PetMateIconButton(
             icon = R.drawable.ic_pm_plus,
             contentDescription = stringResource(R.string.map_zoom_in),
-            onClick = onZoomInClick,
+            onClick = onZoomInClick
         )
         PetMateIconButton(
             icon = R.drawable.ic_pm_minus,
             contentDescription = stringResource(R.string.map_zoom_out),
-            onClick = onZoomOutClick,
+            onClick = onZoomOutClick
         )
         PetMateIconButton(
             icon = R.drawable.ic_pm_locate,
             contentDescription = stringResource(R.string.map_my_location),
             onClick = onMyLocationClick,
-            tint = MaterialTheme.petMateColors.userLocation,
+            tint = MaterialTheme.petMateColors.userLocation
         )
     }
 }
@@ -463,7 +462,7 @@ private fun MessageBanner(
     body: String?,
     modifier: Modifier = Modifier,
     action: String? = null,
-    onActionClick: () -> Unit = {},
+    onActionClick: () -> Unit = {}
 ) {
     val shape = MaterialTheme.shapes.medium
     Row(
@@ -473,13 +472,13 @@ private fun MessageBanner(
             .fillMaxWidth()
             .shadow(4.dp, shape)
             .background(MaterialTheme.colorScheme.surface, shape)
-            .padding(12.dp),
+            .padding(12.dp)
     ) {
         Box(
             contentAlignment = Alignment.Center,
             modifier = Modifier
                 .size(40.dp)
-                .background(iconBackground, RoundedCornerShape(12.dp)),
+                .background(iconBackground, RoundedCornerShape(12.dp))
         ) {
             Icon(painterResource(icon), contentDescription = null, tint = iconTint, modifier = Modifier.size(20.dp))
         }
@@ -493,7 +492,7 @@ private fun MessageBanner(
             },
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurface,
-            modifier = Modifier.weight(1f),
+            modifier = Modifier.weight(1f)
         )
         if (action != null) {
             PetMateSmallButton(text = action, onClick = onActionClick)
@@ -510,7 +509,7 @@ private fun BusinessSheet(
     onWhatsAppClick: () -> Unit,
     onDirectionsClick: () -> Unit,
     onDetailsClick: () -> Unit,
-    modifier: Modifier = Modifier,
+    modifier: Modifier = Modifier
 ) {
     val extra = MaterialTheme.petMateColors
     val style = business.type.style()
@@ -521,7 +520,7 @@ private fun BusinessSheet(
             .fillMaxWidth()
             .shadow(16.dp, shape)
             .background(MaterialTheme.colorScheme.surface, shape)
-            .padding(12.dp),
+            .padding(12.dp)
     ) {
         Column {
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -530,13 +529,13 @@ private fun BusinessSheet(
                     verticalArrangement = Arrangement.spacedBy(2.dp),
                     modifier = Modifier
                         .weight(1f)
-                        .padding(end = 30.dp),
+                        .padding(end = 30.dp)
                 ) {
                     PetMateBadge(
                         text = stringResource(style.label),
                         container = style.soft,
                         content = style.text,
-                        icon = style.icon,
+                        icon = style.icon
                     )
                     Text(
                         text = business.name,
@@ -544,20 +543,23 @@ private fun BusinessSheet(
                         color = MaterialTheme.colorScheme.onSurface,
                         maxLines = 2,
                         overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.padding(top = 2.dp, bottom = 2.dp),
+                        modifier = Modifier.padding(top = 2.dp, bottom = 2.dp)
                     )
                     OpenStatus(business = business)
-                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(4.dp)
+                    ) {
                         Icon(
                             painter = painterResource(R.drawable.ic_pm_navigation),
                             contentDescription = null,
                             tint = extra.ink2,
-                            modifier = Modifier.size(13.dp),
+                            modifier = Modifier.size(13.dp)
                         )
                         Text(
                             text = stringResource(R.string.map_distance_from_you, business.distance),
                             style = MaterialTheme.typography.bodySmall,
-                            color = extra.ink2,
+                            color = extra.ink2
                         )
                     }
                 }
@@ -567,7 +569,7 @@ private fun BusinessSheet(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(top = 12.dp),
+                    .padding(top = 12.dp)
             ) {
                 SheetAction(
                     text = stringResource(R.string.map_action_call),
@@ -575,7 +577,7 @@ private fun BusinessSheet(
                     container = extra.okSoft,
                     content = extra.ok,
                     onClick = onCallClick,
-                    modifier = Modifier.weight(1f),
+                    modifier = Modifier.weight(1f)
                 )
                 if (business.hasWhatsApp) {
                     SheetAction(
@@ -584,7 +586,7 @@ private fun BusinessSheet(
                         container = extra.whatsApp,
                         content = extra.whatsAppInk,
                         onClick = onWhatsAppClick,
-                        modifier = Modifier.weight(1f),
+                        modifier = Modifier.weight(1f)
                     )
                 } else {
                     SheetAction(
@@ -594,7 +596,7 @@ private fun BusinessSheet(
                         content = extra.ink3,
                         onClick = {},
                         enabled = false,
-                        modifier = Modifier.weight(1f),
+                        modifier = Modifier.weight(1f)
                     )
                 }
                 SheetAction(
@@ -603,7 +605,7 @@ private fun BusinessSheet(
                     container = extra.brandSoft,
                     content = extra.brandText,
                     onClick = onDirectionsClick,
-                    modifier = Modifier.weight(1f),
+                    modifier = Modifier.weight(1f)
                 )
             }
 
@@ -612,26 +614,26 @@ private fun BusinessSheet(
                 text = stringResource(R.string.map_action_details),
                 onClick = onDetailsClick,
                 style = PetMateButtonStyle.Ghost,
-                trailingIcon = R.drawable.ic_pm_next,
+                trailingIcon = R.drawable.ic_pm_next
             )
         }
 
         // La "x" se dibuja de 32 dp, pero su area tactil es de 48 dp.
         IconButton(
             onClick = onDismiss,
-            modifier = Modifier.align(Alignment.TopEnd),
+            modifier = Modifier.align(Alignment.TopEnd)
         ) {
             Box(
                 contentAlignment = Alignment.Center,
                 modifier = Modifier
                     .size(32.dp)
-                    .background(extra.surface2, RoundedCornerShape(10.dp)),
+                    .background(extra.surface2, RoundedCornerShape(10.dp))
             ) {
                 Icon(
                     painter = painterResource(R.drawable.ic_pm_close),
                     contentDescription = stringResource(R.string.action_close),
                     tint = extra.ink2,
-                    modifier = Modifier.size(18.dp),
+                    modifier = Modifier.size(18.dp)
                 )
             }
         }
@@ -650,20 +652,20 @@ private fun BusinessThumb(business: MapBusiness, modifier: Modifier = Modifier) 
             contentScale = ContentScale.Crop,
             modifier = modifier
                 .size(84.dp)
-                .clip(shape),
+                .clip(shape)
         )
     } else {
         Box(
             contentAlignment = Alignment.Center,
             modifier = modifier
                 .size(84.dp)
-                .background(style.soft, shape),
+                .background(style.soft, shape)
         ) {
             Icon(
                 painter = painterResource(style.icon),
                 contentDescription = null,
                 tint = style.text,
-                modifier = Modifier.size(36.dp),
+                modifier = Modifier.size(36.dp)
             )
         }
     }
@@ -689,7 +691,7 @@ private fun OpenStatus(business: MapBusiness) {
             append(" ")
             withStyle(SpanStyle(color = extra.ink2)) { append(scheduleText) }
         },
-        style = MaterialTheme.typography.bodySmall,
+        style = MaterialTheme.typography.bodySmall
     )
 }
 
@@ -702,7 +704,7 @@ private fun SheetAction(
     content: Color,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
-    enabled: Boolean = true,
+    enabled: Boolean = true
 ) {
     Surface(
         onClick = onClick,
@@ -710,12 +712,12 @@ private fun SheetAction(
         shape = RoundedCornerShape(14.dp),
         color = container,
         contentColor = content,
-        modifier = modifier.defaultMinSize(minHeight = 56.dp),
+        modifier = modifier.defaultMinSize(minHeight = 56.dp)
     ) {
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(3.dp, Alignment.CenterVertically),
-            modifier = Modifier.padding(vertical = 8.dp, horizontal = 4.dp),
+            modifier = Modifier.padding(vertical = 8.dp, horizontal = 4.dp)
         ) {
             Icon(painterResource(icon), contentDescription = null, modifier = Modifier.size(20.dp))
             Text(text = text, style = MaterialTheme.typography.labelMedium, maxLines = 1)
@@ -745,7 +747,7 @@ private fun MapPreview(uiState: MapUiState) {
             onHelpClick = {},
             onRetryClick = {},
             onTabSelected = {},
-            mapSurface = { state, mapModifier -> IllustratedMapSurface(state, mapModifier) },
+            mapSurface = { state, mapModifier -> IllustratedMapSurface(state, mapModifier) }
         )
     }
 }
@@ -765,7 +767,7 @@ private fun MapClosedBusinessPreview() = MapPreview(MapSampleData.state.copy(sel
 @PetMatePreviews
 @Composable
 private fun MapOnlySpasPreview() = MapPreview(
-    MapSampleData.state.copy(visibleTypes = setOf(BusinessType.Spa), selectedBusinessId = "b2"),
+    MapSampleData.state.copy(visibleTypes = setOf(BusinessType.Spa), selectedBusinessId = "b2")
 )
 
 @PetMatePreviews
@@ -787,5 +789,5 @@ private fun MapEmptyPreview() = MapPreview(MapSampleData.state.copy(query = "Acu
 @PetMatePreviews
 @Composable
 private fun MapErrorPreview() = MapPreview(
-    MapUiState(error = UiText.Resource(R.string.map_error), remindersCount = 3),
+    MapUiState(error = UiText.Resource(R.string.map_error), remindersCount = 3)
 )

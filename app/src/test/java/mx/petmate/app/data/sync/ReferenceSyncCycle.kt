@@ -15,7 +15,7 @@ internal class ReferenceSyncCycle(
     private val scheduler: SyncScheduler,
     private val tombstones: TombstoneStore,
     /** El servidor: devuelve `null` si acepto o el error con el que rechazo. */
-    private val send: (QueuedOperation) -> AppError?,
+    private val send: (QueuedOperation) -> AppError?
 ) {
 
     suspend fun run(policy: SyncRetryPolicy = SyncRetryPolicy()) {

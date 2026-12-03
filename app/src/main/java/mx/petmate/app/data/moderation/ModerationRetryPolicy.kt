@@ -37,8 +37,7 @@ object ModerationRetryPolicy {
     const val TIMEOUT_MILLIS = 10_000L
 
     /** Si un fallo merece otro intento. Solo los transitorios. */
-    fun shouldRetry(attempt: Int, failure: Failure): Boolean =
-        attempt < MAX_ATTEMPTS - 1 && failure.isTransient
+    fun shouldRetry(attempt: Int, failure: Failure): Boolean = attempt < MAX_ATTEMPTS - 1 && failure.isTransient
 
     /** Cuanto esperar antes del intento numero [attempt], contando desde 0. */
     fun delayFor(attempt: Int): Long = BASE_DELAY_MILLIS * (1L shl attempt)
@@ -49,11 +48,10 @@ object ModerationRetryPolicy {
      * Lleva el usuario ademas del contenido para que dos personas que escriben lo mismo —"Vacunado hoy", por
      * ejemplo— no compartan clave y una no reciba el veredicto de la otra.
      */
-    fun idempotencyKey(userId: String, content: String): String =
-        MessageDigest.getInstance("SHA-256")
-            .digest("$userId:$content".toByteArray())
-            .joinToString("") { "%02x".format(it) }
-            .take(KEY_LENGTH)
+    fun idempotencyKey(userId: String, content: String): String = MessageDigest.getInstance("SHA-256")
+        .digest("$userId:$content".toByteArray())
+        .joinToString("") { "%02x".format(it) }
+        .take(KEY_LENGTH)
 
     /** Tipos de fallo, y si vale la pena reintentar. */
     enum class Failure(val isTransient: Boolean) {
@@ -70,7 +68,7 @@ object ModerationRetryPolicy {
         Ambiguous(false),
 
         /** 4xx: la peticion esta mal. Reintentarla da el mismo error y gasta cuota. */
-        ClientError(false),
+        ClientError(false)
     }
 
     /**

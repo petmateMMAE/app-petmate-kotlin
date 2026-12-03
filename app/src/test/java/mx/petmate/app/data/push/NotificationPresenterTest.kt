@@ -25,7 +25,7 @@ class NotificationPresenterTest {
         "petName" to "Nube",
         "ownerEmail" to "ana@petmate.mx",
         "body" to "Texto crudo que el servidor quiso mostrar",
-        "title" to "Titulo crudo del servidor",
+        "title" to "Titulo crudo del servidor"
     )
 
     // ---- Cada categoria tiene su texto fijo ----
@@ -104,7 +104,7 @@ class NotificationPresenterTest {
     fun `dos payloads de la misma categoria dan exactamente el mismo texto`() {
         val first = NotificationPresenter.present(clinicalPayload)!!
         val second = NotificationPresenter.present(
-            mapOf("category" to "followup", "targetId" to "f2", "diagnosis" to "Otra cosa"),
+            mapOf("category" to "followup", "targetId" to "f2", "diagnosis" to "Otra cosa")
         )!!
 
         assertEquals(first.titleRes, second.titleRes)
@@ -153,7 +153,7 @@ class NotificationPresenterTest {
     fun `la categoria tolera espacios alrededor`() {
         assertEquals(
             NotificationCategory.Health,
-            NotificationPresenter.present(mapOf("category" to "  health  "))?.category,
+            NotificationPresenter.present(mapOf("category" to "  health  "))?.category
         )
     }
 

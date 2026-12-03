@@ -1,10 +1,10 @@
 package mx.petmate.app.domain.usecase
 
+import javax.inject.Inject
 import mx.petmate.app.core.result.AppError
 import mx.petmate.app.core.result.ValidationReason
 import mx.petmate.app.domain.model.LoginCredentials
 import mx.petmate.app.domain.model.RegisterData
-import javax.inject.Inject
 
 /**
  * Reglas de validacion de los formularios de identidad.
@@ -45,8 +45,8 @@ class ValidateCredentialsUseCase @Inject constructor() {
             add(
                 AppError.Validation(
                     FIELD_PASSWORD_CONFIRMATION,
-                    ValidationReason.PASSWORDS_DO_NOT_MATCH,
-                ),
+                    ValidationReason.PASSWORDS_DO_NOT_MATCH
+                )
             )
         }
     }

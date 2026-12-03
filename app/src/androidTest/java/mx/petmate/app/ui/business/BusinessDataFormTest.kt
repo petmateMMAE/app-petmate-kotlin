@@ -55,7 +55,7 @@ class BusinessDataFormTest {
                     onForm = { cambio -> form = cambio(form) },
                     onToggleDay = { dia -> form = form.copy(days = form.days.toggle(dia)) },
                     editing = editing,
-                    onKind = { tipo -> form = form.copy(kind = tipo) },
+                    onKind = { tipo -> form = form.copy(kind = tipo) }
                 )
             }
         }
@@ -113,11 +113,17 @@ class BusinessDataFormTest {
 
         // Subcadena: al ser obligatorio la etiqueta lleva un asterisco y la coincidencia exacta no la encuentra, lo que
         // haria pasar esta comprobacion previa por la razon equivocada (no la encontraria ni despues).
-        compose.onNodeWithText(context.getString(R.string.business_form_license_label), substring = true).assertDoesNotExist()
+        compose.onNodeWithText(
+            context.getString(R.string.business_form_license_label),
+            substring = true
+        ).assertDoesNotExist()
         compose.onNodeWithText(context.getString(R.string.business_kind_veterinary)).performScrollTo().performClick()
 
         // Solo las veterinarias registran consultas y vacunas, y para eso se les pide la cedula.
-        compose.onNodeWithText(context.getString(R.string.business_form_license_label), substring = true).performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText(
+            context.getString(R.string.business_form_license_label),
+            substring = true
+        ).performScrollTo().assertIsDisplayed()
     }
 
     @Test

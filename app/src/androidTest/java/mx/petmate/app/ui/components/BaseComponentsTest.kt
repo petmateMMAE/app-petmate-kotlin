@@ -76,7 +76,7 @@ class BaseComponentsTest {
                     value = "",
                     onValueChange = {},
                     label = "Correo",
-                    error = UiText.Dynamic("Correo invalido"),
+                    error = UiText.Dynamic("Correo invalido")
                 )
             }
         }
@@ -115,7 +115,7 @@ class BaseComponentsTest {
                     title = "Sin mascotas",
                     message = "Agrega una mascota para empezar.",
                     actionLabel = "Agregar",
-                    onAction = { toques++ },
+                    onAction = { toques++ }
                 )
             }
         }
@@ -135,7 +135,7 @@ class BaseComponentsTest {
             PetMateEdelTheme {
                 RetryErrorState(
                     message = "Sin conexion al servidor.",
-                    onRetry = { reintentos++ },
+                    onRetry = { reintentos++ }
                 )
             }
         }

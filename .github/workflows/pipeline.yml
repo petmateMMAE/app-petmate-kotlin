@@ -686,7 +686,7 @@ jobs:
             echo "### Estilo (ktlint + detekt)"
             echo ""
             echo "Cero advertencias nuevas (constitucion parrafo 5). Lo que ya existia el 27/11/2026"
-            echo "esta en la linea base: 6002 avisos de ktlint y 500 de detekt, todos de formato."
+            echo "esta en la linea base: 0 de ktlint y 157 de detekt (02/12/2026, tras `ktlintFormat`)."
             echo ""
             echo "La linea base solo debe encoger. Si crece, entro codigo sin formatear."
           } >> "$GITHUB_STEP_SUMMARY"

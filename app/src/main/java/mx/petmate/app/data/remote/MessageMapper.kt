@@ -33,7 +33,7 @@ fun MessageDto.toDomain(): Message = Message(
     authorId = if (isMine) AUTHOR_ME else AUTHOR_OTHER,
     content = toContent(),
     sentAt = createdAt,
-    status = MessageStatus.Sent,
+    status = MessageStatus.Sent
 )
 
 /**
@@ -52,8 +52,7 @@ private fun MessageDto.toContent(): MessageContent = when {
 }
 
 /** Mensajes ordenados por secuencia del servidor, del mas viejo al mas nuevo. */
-fun MessageListDto.toDomainList(): List<Message> =
-    items.sortedBy { it.sequence() }.map { it.toDomain() }
+fun MessageListDto.toDomainList(): List<Message> = items.sortedBy { it.sequence() }.map { it.toDomain() }
 
 /**
  * Id del ultimo mensaje de la pagina, que es el cursor para pedir la siguiente
@@ -66,7 +65,7 @@ fun ConversationSummaryDto.toDomain(participantIds: Set<String> = emptySet()): C
     id = id,
     followupId = followupId,
     participantIds = participantIds,
-    unreadCount = unreadCount.trim().toLongOrNull()?.coerceIn(0L, Int.MAX_VALUE.toLong())?.toInt() ?: 0,
+    unreadCount = unreadCount.trim().toLongOrNull()?.coerceIn(0L, Int.MAX_VALUE.toLong())?.toInt() ?: 0
 )
 
 /**

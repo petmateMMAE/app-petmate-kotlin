@@ -14,8 +14,7 @@ import mx.petmate.app.domain.repository.BusinessRepository
 class SaveAffiliationDraftUseCase(private val repository: BusinessRepository) {
 
     /** Guarda el borrador tal cual. */
-    suspend operator fun invoke(draft: AffiliationDraft): AppResult<Unit> =
-        repository.saveAffiliationDraft(draft)
+    suspend operator fun invoke(draft: AffiliationDraft): AppResult<Unit> = repository.saveAffiliationDraft(draft)
 
     /** Guarda el borrador anotando en que paso se quedo el usuario. */
     suspend operator fun invoke(draft: AffiliationDraft, step: AffiliationStep): AppResult<Unit> =

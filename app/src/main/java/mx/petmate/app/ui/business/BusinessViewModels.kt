@@ -5,11 +5,11 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
-import mx.petmate.app.domain.model.SessionState
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import mx.petmate.app.core.result.AppError
@@ -18,13 +18,14 @@ import mx.petmate.app.domain.model.AffiliationRules
 import mx.petmate.app.domain.model.AttendedPet
 import mx.petmate.app.domain.model.BusinessDraft
 import mx.petmate.app.domain.model.BusinessKind
-import mx.petmate.app.domain.model.DraftedService
 import mx.petmate.app.domain.model.BusinessService
+import mx.petmate.app.domain.model.DraftedService
 import mx.petmate.app.domain.model.NearbyBusiness
 import mx.petmate.app.domain.model.OwnBusiness
 import mx.petmate.app.domain.model.PublicBusiness
 import mx.petmate.app.domain.model.SCHEDULE_DAYS
 import mx.petmate.app.domain.model.ScanFicha
+import mx.petmate.app.domain.model.SessionState
 import mx.petmate.app.domain.model.ShareDuration
 import mx.petmate.app.domain.model.SharedData
 import mx.petmate.app.domain.model.TimeRange
@@ -32,7 +33,6 @@ import mx.petmate.app.domain.repository.AuthRepository
 import mx.petmate.app.domain.repository.BusinessRepository
 import mx.petmate.app.domain.usecase.ValidateAffiliationStepUseCase
 import mx.petmate.app.ui.map.MapViewModel
-import javax.inject.Inject
 
 /** Mensaje para el usuario segun el error del backend (docs/api/endpoints.md). */
 fun AppError.businessMessage(): String = when (this) {
@@ -72,11 +72,20 @@ data class BusinessForm(
     val open: String = "09:00",
     val close: String = "18:00",
     /** Error de cada campo como recurso de `strings.xml`; nunca texto incrustado (spec 011, T-003). */
-    val errors: Map<String, Int> = emptyMap(),
+    val errors: Map<String, Int> = emptyMap()
 ) {
     fun schedule(): Map<String, List<TimeRange>> = days.associateWith { listOf(TimeRange(open, close)) }
 
-    fun toDraft() = BusinessDraft(kind, name, cleanPhone(phone), cleanPhone(whatsApp), address, description, licenseNumber, schedule())
+    fun toDraft() = BusinessDraft(
+        kind,
+        name,
+        cleanPhone(phone),
+        cleanPhone(whatsApp),
+        address,
+        description,
+        licenseNumber,
+        schedule()
+    )
 
     /**
      * Errores por campo; vacio si todo esta bien. [editing] = el tipo, la
@@ -104,7 +113,7 @@ data class BusinessForm(
                 licenseNumber = b.licenseNumber.orEmpty(),
                 days = withHours.keys.toSet(),
                 open = first?.open ?: "09:00",
-                close = first?.close ?: "18:00",
+                close = first?.close ?: "18:00"
             )
         }
     }
@@ -114,9 +123,21 @@ data class BusinessForm(
 data class DraftService(val name: String, val price: String, val selected: Boolean)
 
 fun suggestedServices(kind: BusinessKind?): List<DraftService> = when (kind) {
-    BusinessKind.Veterinary -> listOf(DraftService("Consulta general", "350", true), DraftService("Vacunación", "250", false), DraftService("Desparasitación", "150", false))
-    BusinessKind.Store -> listOf(DraftService("Alimento", "", true), DraftService("Accesorios", "", false), DraftService("Juguetes", "", false))
-    BusinessKind.Grooming -> listOf(DraftService("Baño", "250", true), DraftService("Corte de pelo", "300", false), DraftService("Corte de uñas", "80", false))
+    BusinessKind.Veterinary -> listOf(
+        DraftService("Consulta general", "350", true),
+        DraftService("Vacunación", "250", false),
+        DraftService("Desparasitación", "150", false)
+    )
+    BusinessKind.Store -> listOf(
+        DraftService("Alimento", "", true),
+        DraftService("Accesorios", "", false),
+        DraftService("Juguetes", "", false)
+    )
+    BusinessKind.Grooming -> listOf(
+        DraftService("Baño", "250", true),
+        DraftService("Corte de pelo", "300", false),
+        DraftService("Corte de uñas", "80", false)
+    )
     null -> emptyList()
 }
 
@@ -136,19 +157,21 @@ data class AffiliateUiState(
     val longitude: Double = MapViewModel.DEFAULT_CENTER.second,
     val saving: Boolean = false,
     val error: String? = null,
-    val done: Boolean = false,
+    val done: Boolean = false
 )
 
 @HiltViewModel
 class AffiliateViewModel @Inject constructor(
     private val repository: BusinessRepository,
-    private val auth: AuthRepository,
+    private val auth: AuthRepository
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(AffiliateUiState())
     val state: StateFlow<AffiliateUiState> = _state.asStateFlow()
 
-    fun onForm(change: (BusinessForm) -> BusinessForm) = _state.update { it.copy(form = change(it.form).copy(errors = emptyMap()), error = null) }
+    fun onForm(change: (BusinessForm) -> BusinessForm) = _state.update {
+        it.copy(form = change(it.form).copy(errors = emptyMap()), error = null)
+    }
 
     fun onKind(kind: BusinessKind) = _state.update {
         it.copy(form = it.form.copy(kind = kind, errors = emptyMap()), services = suggestedServices(kind))
@@ -157,7 +180,18 @@ class AffiliateViewModel @Inject constructor(
     fun toggleDay(day: String) = onForm { f -> f.copy(days = if (day in f.days) f.days - day else f.days + day) }
 
     fun toggleService(index: Int) = _state.update {
-        it.copy(services = it.services.mapIndexed { i, s -> if (i == index) s.copy(selected = !s.selected) else s }, servicesError = null)
+        it.copy(
+            services = it.services.mapIndexed { i, s ->
+                if (i ==
+                    index
+                ) {
+                    s.copy(selected = !s.selected)
+                } else {
+                    s
+                }
+            },
+            servicesError = null
+        )
     }
 
     fun onServicePrice(index: Int, price: String) = _state.update {
@@ -173,12 +207,16 @@ class AffiliateViewModel @Inject constructor(
     }
 
     fun addService() = _state.update {
-        if (it.newServiceName.isBlank()) it else it.copy(
-            services = it.services + DraftService(it.newServiceName.trim(), it.newServicePrice, true),
-            newServiceName = "",
-            newServicePrice = "",
-            servicesError = null,
-        )
+        if (it.newServiceName.isBlank()) {
+            it
+        } else {
+            it.copy(
+                services = it.services + DraftService(it.newServiceName.trim(), it.newServicePrice, true),
+                newServiceName = "",
+                newServicePrice = "",
+                servicesError = null
+            )
+        }
     }
 
     fun onLocation(latitude: Double?, longitude: Double?) {
@@ -187,7 +225,9 @@ class AffiliateViewModel @Inject constructor(
 
     fun next() = _state.update { s ->
         when (s.step) {
-            1 -> s.form.validate().let { errors -> if (errors.isEmpty()) s.copy(step = 2) else s.copy(form = s.form.copy(errors = errors)) }
+            1 -> s.form.validate().let { errors ->
+                if (errors.isEmpty()) s.copy(step = 2) else s.copy(form = s.form.copy(errors = errors))
+            }
             2 -> validateServices(s)
             else -> s
         }
@@ -223,9 +263,13 @@ class AffiliateViewModel @Inject constructor(
         _state.update { it.copy(saving = true, error = null, latitude = latitude, longitude = longitude) }
         viewModelScope.launch {
             when (val created = repository.createBusiness(s.form.toDraft(), latitude, longitude)) {
-                is AppResult.Failure -> _state.update { it.copy(saving = false, error = created.error.businessMessage()) }
+                is AppResult.Failure -> _state.update {
+                    it.copy(saving = false, error = created.error.businessMessage())
+                }
                 is AppResult.Success -> {
-                    s.services.filter { it.selected }.forEach { repository.createService(it.name, null, parsePrice(it.price)) }
+                    s.services.filter {
+                        it.selected
+                    }.forEach { repository.createService(it.name, null, parsePrice(it.price)) }
                     // La sesion trae el tipo de negocio hasta renovarla (pm-107).
                     auth.refreshSession()
                     _state.update { it.copy(saving = false, done = true) }
@@ -249,13 +293,13 @@ data class MyBusinessUiState(
     val saving: Boolean = false,
     val message: String? = null,
     val error: String? = null,
-    val deleted: Boolean = false,
+    val deleted: Boolean = false
 )
 
 @HiltViewModel
 class MyBusinessViewModel @Inject constructor(
     private val repository: BusinessRepository,
-    private val auth: AuthRepository,
+    private val auth: AuthRepository
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(MyBusinessUiState())
@@ -268,9 +312,18 @@ class MyBusinessViewModel @Inject constructor(
     fun reload() {
         val cached = repository.cachedOwnBusiness()
         viewModelScope.launch {
-            val kind = cached?.kind ?: (auth.sessionState.first() as? SessionState.SignedIn)?.user?.businessType.let(BusinessKind::fromApi)
+            val kind =
+                cached?.kind
+                    ?: (auth.sessionState.first() as? SessionState.SignedIn)?.user?.businessType.let(
+                        BusinessKind::fromApi
+                    )
             _state.update {
-                it.copy(business = cached, kind = kind, form = cached?.let(BusinessForm::from) ?: it.form.copy(kind = kind))
+                it.copy(
+                    business = cached,
+                    kind = kind,
+                    form =
+                    cached?.let(BusinessForm::from) ?: it.form.copy(kind = kind)
+                )
             }
             loadServices()
         }
@@ -281,12 +334,16 @@ class MyBusinessViewModel @Inject constructor(
         viewModelScope.launch {
             when (val r = repository.getServices()) {
                 is AppResult.Success -> _state.update { it.copy(services = r.data, loadingServices = false) }
-                is AppResult.Failure -> _state.update { it.copy(loadingServices = false, error = r.error.businessMessage()) }
+                is AppResult.Failure -> _state.update {
+                    it.copy(loadingServices = false, error = r.error.businessMessage())
+                }
             }
         }
     }
 
-    fun onForm(change: (BusinessForm) -> BusinessForm) = _state.update { it.copy(form = change(it.form).copy(errors = emptyMap()), error = null, message = null) }
+    fun onForm(change: (BusinessForm) -> BusinessForm) = _state.update {
+        it.copy(form = change(it.form).copy(errors = emptyMap()), error = null, message = null)
+    }
 
     fun toggleDay(day: String) = onForm { f -> f.copy(days = if (day in f.days) f.days - day else f.days + day) }
 
@@ -335,10 +392,19 @@ class MyBusinessViewModel @Inject constructor(
 
     fun saveService(id: String?, name: String, description: String, price: String, onSaved: () -> Unit) {
         if (name.isBlank()) return _state.update { it.copy(error = "Escribe el nombre del servicio.") }
-        val parsed = price.takeIf { it.isNotBlank() }?.let { parsePrice(it) ?: return _state.update { s -> s.copy(error = "El precio debe ser un número, por ejemplo 300.") } }
+        val parsed = price.takeIf { it.isNotBlank() }?.let {
+            parsePrice(it)
+                ?: return _state.update { s -> s.copy(error = "El precio debe ser un número, por ejemplo 300.") }
+        }
         _state.update { it.copy(saving = true, error = null) }
         viewModelScope.launch {
-            val r = if (id == null) repository.createService(name, description, parsed) else repository.updateService(id, name, description, parsed)
+            val r = if (id ==
+                null
+            ) {
+                repository.createService(name, description, parsed)
+            } else {
+                repository.updateService(id, name, description, parsed)
+            }
             when (r) {
                 is AppResult.Success -> {
                     _state.update { it.copy(saving = false) }
@@ -372,14 +438,12 @@ data class ScanUiState(
     val error: String? = null,
     val ficha: ScanFicha? = null,
     val isVet: Boolean = false,
-    val lastCode: String? = null,
+    val lastCode: String? = null
 )
 
 @HiltViewModel
-class ScanViewModel @Inject constructor(
-    private val repository: BusinessRepository,
-    private val auth: AuthRepository,
-) : ViewModel() {
+class ScanViewModel @Inject constructor(private val repository: BusinessRepository, private val auth: AuthRepository) :
+    ViewModel() {
 
     private val _state = MutableStateFlow(ScanUiState())
     val state: StateFlow<ScanUiState> = _state.asStateFlow()
@@ -391,12 +455,20 @@ class ScanViewModel @Inject constructor(
         // El QR trae el token de 43 caracteres (base64url, puede llevar - y _); el codigo corto se escribe a mano.
         val trimmed = raw.trim().substringAfterLast('/')
         val code = if (trimmed.length == 43) trimmed else trimmed.filter { it.isLetterOrDigit() }.uppercase()
-        if (code.length != 8 && code.length != 43) return _state.update { it.copy(error = "El código tiene 8 caracteres (o escanea el QR).") }
+        if (code.length != 8 &&
+            code.length != 43
+        ) {
+            return _state.update { it.copy(error = "El código tiene 8 caracteres (o escanea el QR).") }
+        }
         _state.update { it.copy(resolving = true, error = null, lastCode = code) }
         viewModelScope.launch {
             when (val r = repository.resolveScan(code)) {
                 is AppResult.Success -> {
-                    val isVet = (auth.sessionState.first() as? SessionState.SignedIn)?.user?.businessType.let(BusinessKind::fromApi) == BusinessKind.Veterinary
+                    val isVet =
+                        (auth.sessionState.first() as? SessionState.SignedIn)?.user?.businessType.let(
+                            BusinessKind::fromApi
+                        ) ==
+                            BusinessKind.Veterinary
                     _state.update {
                         it.copy(resolving = false, ficha = r.data, code = "", isVet = isVet, lastCode = code)
                     }
@@ -405,10 +477,14 @@ class ScanViewModel @Inject constructor(
                     it.copy(
                         resolving = false,
                         error = when ((r.error as? AppError.Server)?.code) {
-                            403 -> "El dueño no ha compartido el historial con tu negocio, o ya venció. Pídele que genere el QR para compartir."
-                            404 -> "No encontramos ese código. Revisa que esté bien escrito o que el QR no se haya cambiado."
+                            403 ->
+                                "El dueño no ha compartido el historial con tu negocio, o ya venció. " +
+                                    "Pídele que genere el QR para compartir."
+                            404 ->
+                                "No encontramos ese código. Revisa que esté bien escrito o que el QR " +
+                                    "no se haya cambiado."
                             else -> r.error.businessMessage()
-                        },
+                        }
                     )
                 }
             }
@@ -428,7 +504,7 @@ data class AttendedUiState(
     val items: List<AttendedPet> = emptyList(),
     val error: String? = null,
     /** Dia concreto (`yyyy-MM-dd`, hora local) dentro de la semana; null sin filtro por dia. */
-    val day: String? = null,
+    val day: String? = null
 ) {
     val visible: List<AttendedPet> get() = if (day == null) items else items.filter { localDay(it.scannedAt) == day }
 }
@@ -468,12 +544,16 @@ class AttendedViewModel @Inject constructor(private val repository: BusinessRepo
 
 // ---------- Perfil publico del negocio (bizProfile) ----------
 
-data class BizProfileUiState(val loading: Boolean = true, val business: PublicBusiness? = null, val error: String? = null)
+data class BizProfileUiState(
+    val loading: Boolean = true,
+    val business: PublicBusiness? = null,
+    val error: String? = null
+)
 
 @HiltViewModel
 class BizProfileViewModel @Inject constructor(
     savedState: SavedStateHandle,
-    private val repository: BusinessRepository,
+    private val repository: BusinessRepository
 ) : ViewModel() {
     private val id: String = checkNotNull(savedState[ARG_BUSINESS_ID])
     private val _state = MutableStateFlow(BizProfileUiState())
@@ -517,20 +597,24 @@ data class ShareUiState(
     /** Vencimiento que mando el servidor para la ultima autorizacion. */
     val expiresAt: String? = null,
     /** Otra mascota elegida en la pantalla; null es aquella desde la que se entro. */
-    val selectedPetId: String? = null,
+    val selectedPetId: String? = null
 )
 
 @HiltViewModel
-class ShareViewModel @Inject constructor(
-    savedState: SavedStateHandle,
-    private val repository: BusinessRepository,
-) : ViewModel() {
+class ShareViewModel @Inject constructor(savedState: SavedStateHandle, private val repository: BusinessRepository) :
+    ViewModel() {
     val petId: String = checkNotNull(savedState[mx.petmate.app.ui.navigation.Route.ARG_PET_ID])
     private val _state = MutableStateFlow(ShareUiState())
     val state: StateFlow<ShareUiState> = _state.asStateFlow()
 
     fun loadVets(latitude: Double?, longitude: Double?) {
-        val (lat, lng) = if (latitude != null && longitude != null) latitude to longitude else MapViewModel.DEFAULT_CENTER
+        val (lat, lng) = if (latitude != null &&
+            longitude != null
+        ) {
+            latitude to longitude
+        } else {
+            MapViewModel.DEFAULT_CENTER
+        }
         viewModelScope.launch {
             val result = repository.getNearby(lat, lng)
             val vets = (result as? AppResult.Success)?.data.orEmpty().filter { it.kind == BusinessKind.Veterinary }
@@ -542,7 +626,17 @@ class ShareViewModel @Inject constructor(
 
     fun selectBusiness(id: String?) = _state.update { it.copy(businessId = id) }
 
-    fun toggle(item: SharedData) = _state.update { it.copy(data = if (item in it.data) it.data - item else it.data + item) }
+    fun toggle(item: SharedData) = _state.update {
+        it.copy(
+            data = if (item in
+                it.data
+            ) {
+                it.data - item
+            } else {
+                it.data + item
+            }
+        )
+    }
 
     fun duration(value: ShareDuration) = _state.update { it.copy(duration = value) }
 
@@ -555,8 +649,9 @@ class ShareViewModel @Inject constructor(
                 is AppResult.Success -> _state.update {
                     it.copy(
                         saving = false,
-                        sharedWith = s.vets.firstOrNull { v -> v.id == s.businessId }?.name ?: "Cualquier negocio que escanee",
-                        expiresAt = r.data.expiresAt,
+                        sharedWith =
+                        s.vets.firstOrNull { v -> v.id == s.businessId }?.name ?: "Cualquier negocio que escanee",
+                        expiresAt = r.data.expiresAt
                     )
                 }
                 is AppResult.Failure -> _state.update {

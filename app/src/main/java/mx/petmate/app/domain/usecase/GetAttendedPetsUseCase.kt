@@ -16,7 +16,7 @@ import mx.petmate.app.domain.repository.DashboardRepository
  */
 class GetAttendedPetsUseCase(
     private val repository: DashboardRepository,
-    private val today: () -> String = PetDates::today,
+    private val today: () -> String = PetDates::today
 ) {
 
     suspend operator fun invoke(filter: DayFilter): AppResult<List<AttendedPet>> =

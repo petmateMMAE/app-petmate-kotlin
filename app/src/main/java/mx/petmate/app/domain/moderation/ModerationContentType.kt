@@ -4,5 +4,5 @@ package mx.petmate.app.domain.moderation
 enum class ModerationContentType {
     Text,
     Image,
-    Video,
+    Video
 }

@@ -35,26 +35,26 @@ fun PhotoFallback(name: String, onPickAgain: () -> Unit, modifier: Modifier = Mo
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(8.dp),
-        modifier = modifier,
+        modifier = modifier
     ) {
         Box(
             contentAlignment = Alignment.Center,
             modifier = Modifier
                 .size(88.dp)
                 .background(colors.brandSoft, CircleShape)
-                .testTag(PHOTO_FALLBACK_INITIALS_TAG),
+                .testTag(PHOTO_FALLBACK_INITIALS_TAG)
         ) {
             Text(initialsOf(name), style = MaterialTheme.typography.headlineMedium, color = colors.brandText)
         }
         Text(
             stringResource(R.string.permission_fallback_photo_body),
             style = MaterialTheme.typography.bodySmall,
-            color = colors.ink2,
+            color = colors.ink2
         )
         PetMateSmallButton(
             text = stringResource(R.string.permission_fallback_photo_action),
             onClick = onPickAgain,
-            modifier = Modifier.testTag(PermissionFallbackTags.ACTION),
+            modifier = Modifier.testTag(PermissionFallbackTags.ACTION)
         )
     }
 }

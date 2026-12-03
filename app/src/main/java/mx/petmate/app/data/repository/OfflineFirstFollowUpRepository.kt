@@ -29,7 +29,7 @@ class OfflineFirstFollowUpRepository(
     private val dao: FollowUpDao,
     private val json: Json,
     private val currentUserId: () -> String?,
-    private val dispatchers: DispatcherProvider,
+    private val dispatchers: DispatcherProvider
 ) : VeterinaryRepository by remote {
 
     override suspend fun getFollowupByConsultation(consultationId: String): AppResult<Followup?> {
@@ -100,7 +100,7 @@ class OfflineFirstFollowUpRepository(
         notesJson = json.encodeToString(NOTES, notes.map { FollowupNoteResponseDto(it.at, it.text) }),
         conversationId = conversationId,
         createdAt = createdAt,
-        updatedAt = updatedAt,
+        updatedAt = updatedAt
     )
 
     private fun FollowUpEntity.toDomain() = Followup(
@@ -114,7 +114,7 @@ class OfflineFirstFollowUpRepository(
         notes = json.decodeFromString(NOTES, notesJson).map { FollowupNote(it.at, it.text) },
         conversationId = conversationId,
         createdAt = createdAt,
-        updatedAt = updatedAt,
+        updatedAt = updatedAt
     )
 
     private companion object {

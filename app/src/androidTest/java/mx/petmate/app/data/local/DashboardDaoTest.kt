@@ -56,7 +56,7 @@ class DashboardDaoTest {
         overdue = 1,
         soon = 2,
         unreadMessages = 3,
-        syncedAtMillis = 1_763_400_000_000L,
+        syncedAtMillis = 1_763_400_000_000L
     )
 
     private fun alert(ownerId: String, id: String, reviewOn: String?) = DashboardAlertEntity(
@@ -66,7 +66,7 @@ class DashboardDaoTest {
         petName = "Nube",
         nextReviewOn = reviewOn,
         severity = "Urgent",
-        unreadMessages = 0,
+        unreadMessages = 0
     )
 
     private fun attended(ownerId: String, name: String, at: String) = AttendedPetEntity(
@@ -74,7 +74,7 @@ class DashboardDaoTest {
         name = name,
         scannedAt = at,
         scannedOn = at.take(10),
-        petId = null,
+        petId = null
     )
 
     /** Columnas reales de una tabla, segun SQLite. */
@@ -96,7 +96,7 @@ class DashboardDaoTest {
         val forbidden = listOf(
             "diagnosis", "diagnostico", "prescription", "receta", "medication", "medicamento",
             "treatment", "tratamiento", "notes", "notas", "reason", "motivo", "weight", "peso",
-            "allergy", "alergia", "vaccine", "vacuna",
+            "allergy", "alergia", "vaccine", "vacuna"
         )
 
         listOf("dashboard", "dashboard_alerts", "dashboard_attended").forEach { table ->
@@ -104,7 +104,7 @@ class DashboardDaoTest {
             forbidden.forEach { word ->
                 assertTrue(
                     "la tabla $table no debe tener una columna con '$word': $columns",
-                    columns.none { it.contains(word) },
+                    columns.none { it.contains(word) }
                 )
             }
         }
@@ -115,17 +115,17 @@ class DashboardDaoTest {
         assertEquals(
             listOf(
                 "ownerId", "businessId", "businessName", "kind", "photoUrl",
-                "overdue", "soon", "unreadMessages", "syncedAtMillis",
+                "overdue", "soon", "unreadMessages", "syncedAtMillis"
             ).sorted(),
-            columnsOf("dashboard").sorted(),
+            columnsOf("dashboard").sorted()
         )
         assertEquals(
             listOf("ownerId", "followupId", "petId", "petName", "nextReviewOn", "severity", "unreadMessages").sorted(),
-            columnsOf("dashboard_alerts").sorted(),
+            columnsOf("dashboard_alerts").sorted()
         )
         assertEquals(
             listOf("ownerId", "name", "scannedAt", "scannedOn", "petId").sorted(),
-            columnsOf("dashboard_attended").sorted(),
+            columnsOf("dashboard_attended").sorted()
         )
     }
 
@@ -153,8 +153,8 @@ class DashboardDaoTest {
             listOf(
                 alert("u1", "f1", "2026-12-01"),
                 alert("u1", "f2", null),
-                alert("u1", "f3", "2026-11-20"),
-            ),
+                alert("u1", "f3", "2026-11-20")
+            )
         )
 
         val ids = dao.observeAlerts("u1").first().map(DashboardAlertEntity::followupId)
@@ -167,8 +167,8 @@ class DashboardDaoTest {
         dao.upsertAttended(
             listOf(
                 attended("u1", "Rocco", "2026-11-24T18:30:00Z"),
-                attended("u1", "Nube", "2026-11-26T10:00:00Z"),
-            ),
+                attended("u1", "Nube", "2026-11-26T10:00:00Z")
+            )
         )
 
         val names = dao.observeAttended("u1").first().map(AttendedPetEntity::name)
@@ -184,8 +184,8 @@ class DashboardDaoTest {
             listOf(
                 attended("u1", "Lunes", "2026-11-23T10:00:00Z"),
                 attended("u1", "Martes", "2026-11-24T10:00:00Z"),
-                attended("u1", "Miercoles", "2026-11-25T10:00:00Z"),
-            ),
+                attended("u1", "Miercoles", "2026-11-25T10:00:00Z")
+            )
         )
 
         val names = dao.attendedBetween("u1", "2026-11-23", "2026-11-25").map(AttendedPetEntity::name)
@@ -199,8 +199,8 @@ class DashboardDaoTest {
             listOf(
                 attended("u1", "Antes", "2026-11-19T10:00:00Z"),
                 attended("u1", "Dentro", "2026-11-24T10:00:00Z"),
-                attended("u1", "Despues", "2026-11-30T10:00:00Z"),
-            ),
+                attended("u1", "Despues", "2026-11-30T10:00:00Z")
+            )
         )
 
         val names = dao.attendedBetween("u1", "2026-11-20", "2026-11-26").map(AttendedPetEntity::name)
@@ -227,13 +227,13 @@ class DashboardDaoTest {
         dao.replace(
             dashboard("u1"),
             listOf(alert("u1", "f1", "2026-12-01"), alert("u1", "f2", "2026-12-02")),
-            listOf(attended("u1", "Nube", "2026-11-26T10:00:00Z")),
+            listOf(attended("u1", "Nube", "2026-11-26T10:00:00Z"))
         )
 
         dao.replace(
             dashboard("u1", name = "Veterinaria Centro Sur"),
             listOf(alert("u1", "f3", "2026-12-05")),
-            emptyList(),
+            emptyList()
         )
 
         assertEquals("Veterinaria Centro Sur", dao.observeDashboard("u1").first()?.businessName)
@@ -259,8 +259,8 @@ class DashboardDaoTest {
         dao.upsertAttended(
             listOf(
                 attended("u1", "De Ana", "2026-11-26T10:00:00Z"),
-                attended("u2", "De Beto", "2026-11-26T11:00:00Z"),
-            ),
+                attended("u2", "De Beto", "2026-11-26T11:00:00Z")
+            )
         )
 
         assertEquals(listOf("De Ana"), dao.attendedBetween("u1", "2026-11-26", "2026-11-26").map { it.name })
@@ -268,8 +268,16 @@ class DashboardDaoTest {
 
     @Test
     fun clear_borra_solo_la_cuenta_indicada() = runBlocking {
-        dao.replace(dashboard("u1"), listOf(alert("u1", "f1", null)), listOf(attended("u1", "Nube", "2026-11-26T10:00:00Z")))
-        dao.replace(dashboard("u2"), listOf(alert("u2", "f2", null)), listOf(attended("u2", "Rocco", "2026-11-26T10:00:00Z")))
+        dao.replace(
+            dashboard("u1"),
+            listOf(alert("u1", "f1", null)),
+            listOf(attended("u1", "Nube", "2026-11-26T10:00:00Z"))
+        )
+        dao.replace(
+            dashboard("u2"),
+            listOf(alert("u2", "f2", null)),
+            listOf(attended("u2", "Rocco", "2026-11-26T10:00:00Z"))
+        )
 
         dao.clear("u1")
 
@@ -282,8 +290,16 @@ class DashboardDaoTest {
 
     @Test
     fun clearOthers_deja_solo_la_cuenta_de_la_sesion() = runBlocking {
-        dao.replace(dashboard("u1"), listOf(alert("u1", "f1", null)), listOf(attended("u1", "Nube", "2026-11-26T10:00:00Z")))
-        dao.replace(dashboard("u2"), listOf(alert("u2", "f2", null)), listOf(attended("u2", "Rocco", "2026-11-26T10:00:00Z")))
+        dao.replace(
+            dashboard("u1"),
+            listOf(alert("u1", "f1", null)),
+            listOf(attended("u1", "Nube", "2026-11-26T10:00:00Z"))
+        )
+        dao.replace(
+            dashboard("u2"),
+            listOf(alert("u2", "f2", null)),
+            listOf(attended("u2", "Rocco", "2026-11-26T10:00:00Z"))
+        )
 
         dao.clearOthers("u2")
 
@@ -295,7 +311,11 @@ class DashboardDaoTest {
 
     @Test
     fun clearAll_no_deja_nada_de_nadie() = runBlocking {
-        dao.replace(dashboard("u1"), listOf(alert("u1", "f1", null)), listOf(attended("u1", "Nube", "2026-11-26T10:00:00Z")))
+        dao.replace(
+            dashboard("u1"),
+            listOf(alert("u1", "f1", null)),
+            listOf(attended("u1", "Nube", "2026-11-26T10:00:00Z"))
+        )
         dao.replace(dashboard("u2"), listOf(alert("u2", "f2", null)), emptyList())
 
         dao.clearAll()

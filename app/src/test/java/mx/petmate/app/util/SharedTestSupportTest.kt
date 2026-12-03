@@ -171,7 +171,7 @@ class SharedTestSupportTest {
 
         assertEquals(404, respuesta.code())
         val sobreDeError = jsonDePrueba.decodeFromString<SobreDePrueba>(
-            respuesta.errorBody()!!.string(),
+            respuesta.errorBody()!!.string()
         )
         assertEquals(404, sobreDeError.statusCode)
         assertEquals("No encontrado", sobreDeError.message)

@@ -43,13 +43,17 @@ class ShareScreenTest {
         loading: Boolean = false,
         failed: Boolean = false,
         onSelect: (String?) -> Unit = {},
-        onRetry: () -> Unit = {},
+        onRetry: () -> Unit = {}
     ) = compose.setContent {
         PetMateEdelTheme { BusinessSelector(businesses, selected, loading, failed, onSelect, onRetry) }
     }
 
-    private fun content(state: ShareUiState, callbacks: ShareCallbacks = ShareCallbacks(), petId: String = "p1", qr: PetQr? = null) =
-        compose.setContent { PetMateEdelTheme { ShareContent(state, petId, pets, qr, callbacks) } }
+    private fun content(
+        state: ShareUiState,
+        callbacks: ShareCallbacks = ShareCallbacks(),
+        petId: String = "p1",
+        qr: PetQr? = null
+    ) = compose.setContent { PetMateEdelTheme { ShareContent(state, petId, pets, qr, callbacks) } }
 
     @Test
     fun el_selector_muestra_los_negocios_y_la_opcion_de_cualquier_veterinaria() {
@@ -131,7 +135,7 @@ class ShareScreenTest {
         var current = 0
         content(
             ShareUiState(loadingVets = false, offline = true, error = "Sin conexion"),
-            ShareCallbacks(onShowCurrentQr = { current++ }),
+            ShareCallbacks(onShowCurrentQr = { current++ })
         )
 
         compose.onNodeWithText("Sin conexion").assertIsDisplayed()
@@ -144,7 +148,7 @@ class ShareScreenTest {
     fun al_compartir_muestra_el_qr_con_su_codigo_corto_y_la_cuenta_regresiva() {
         content(
             ShareUiState(loadingVets = false, sharedWith = "Vet Centro", expiresAt = "2099-01-01T00:00:00Z"),
-            qr = qr,
+            qr = qr
         )
 
         compose.onNodeWithText("PM-7K3Q").assertIsDisplayed()
@@ -156,16 +160,21 @@ class ShareScreenTest {
     fun una_autorizacion_vencida_deja_de_mostrar_el_qr() {
         content(
             ShareUiState(loadingVets = false, sharedWith = "Vet Centro", expiresAt = "2000-01-01T00:00:00Z"),
-            qr = qr,
+            qr = qr
         )
 
-        compose.waitUntil(5_000) { compose.onAllNodes(androidx.compose.ui.test.hasText("PM-7K3Q")).fetchSemanticsNodes().isEmpty() }
+        compose.waitUntil(5_000) {
+            compose.onAllNodes(androidx.compose.ui.test.hasText("PM-7K3Q")).fetchSemanticsNodes().isEmpty()
+        }
         assertTrue(compose.onAllNodes(androidx.compose.ui.test.hasText("PM-7K3Q")).fetchSemanticsNodes().isEmpty())
     }
 
     @Test
     fun sin_qr_cargado_avisa_que_se_abra_desde_el_carnet() {
-        content(ShareUiState(loadingVets = false, sharedWith = "Vet Centro", expiresAt = "2099-01-01T00:00:00Z"), qr = null)
+        content(
+            ShareUiState(loadingVets = false, sharedWith = "Vet Centro", expiresAt = "2099-01-01T00:00:00Z"),
+            qr = null
+        )
 
         compose.onNodeWithText(text(R.string.share_qr_unavailable)).assertIsDisplayed()
     }

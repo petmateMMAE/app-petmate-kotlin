@@ -79,10 +79,8 @@ class PushRegistrarTest {
         PushRegistrar(provider, deviceApi, caller, dispatchers, logger)
 
     /** Proveedor de prueba: devuelve [token] y anota si le pidieron borrar. */
-    private class FakeProvider(
-        private val token: String?,
-        private val throwOnToken: Boolean = false,
-    ) : PushTokenProvider {
+    private class FakeProvider(private val token: String?, private val throwOnToken: Boolean = false) :
+        PushTokenProvider {
         var deleteCalled = false
             private set
 

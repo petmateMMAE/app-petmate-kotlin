@@ -30,7 +30,7 @@ class ShareExpiryTest {
         id = "g1",
         businessId = null,
         data = listOf(SharedData.Vaccines),
-        expiresAt = expiresAt,
+        expiresAt = expiresAt
     )
 
     // ---- C-06: la cuenta regresiva usa la marca del servidor ----
@@ -147,7 +147,7 @@ class ShareExpiryTest {
     fun `ofrece las tres duraciones de menor a mayor`() {
         assertEquals(
             listOf(ShareDuration.ThirtyMinutes, ShareDuration.OneDay, ShareDuration.SevenDays),
-            ShareExpiry.durations,
+            ShareExpiry.durations
         )
     }
 }

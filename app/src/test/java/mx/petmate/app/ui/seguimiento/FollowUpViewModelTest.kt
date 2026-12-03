@@ -41,7 +41,7 @@ class FollowUpViewModelTest {
         notes = notes,
         conversationId = null,
         createdAt = null,
-        updatedAt = null,
+        updatedAt = null
     )
 
     @Before
@@ -91,7 +91,8 @@ class FollowUpViewModelTest {
     @Test
     fun `dar de alta cierra el seguimiento y ya no ofrece cambios`() {
         coEvery { repository.getFollowupByConsultation("c-1") } returns AppResult.Success(followup("Improving"))
-        coEvery { repository.updateFollowup("f-1", "Discharged", null) } returns AppResult.Success(followup("Discharged"))
+        coEvery { repository.updateFollowup("f-1", "Discharged", null) } returns
+            AppResult.Success(followup("Discharged"))
         viewModel.load("c-1")
 
         viewModel.changeTo(FollowUpStatus.Discharged)

@@ -72,7 +72,7 @@ class VeterinaryActionViewModelTest {
         diagnosis = "Traqueobronquitis",
         weightKg = 12.5,
         medications = emptyList(),
-        createdAt = null,
+        createdAt = null
     )
 
     private fun vaccine() = mx.petmate.app.domain.model.Vaccine(
@@ -82,7 +82,7 @@ class VeterinaryActionViewModelTest {
         batch = null,
         appliedBy = "Veterinaria Centro",
         nextDoseOn = null,
-        origin = RecordOrigin(byBusiness = true, businessName = "Veterinaria Centro"),
+        origin = RecordOrigin(byBusiness = true, businessName = "Veterinaria Centro")
     )
 
     private fun deworming() = mx.petmate.app.domain.model.Deworming(
@@ -92,11 +92,10 @@ class VeterinaryActionViewModelTest {
         type = DewormingType.External,
         appliedBy = "Veterinaria Centro",
         nextOn = null,
-        origin = RecordOrigin(byBusiness = true, businessName = "Veterinaria Centro"),
+        origin = RecordOrigin(byBusiness = true, businessName = "Veterinaria Centro")
     )
 
-    private fun fieldRes(key: String): Int? =
-        (viewModel.state.value.fieldErrors[key] as? UiText.Resource)?.id
+    private fun fieldRes(key: String): Int? = (viewModel.state.value.fieldErrors[key] as? UiText.Resource)?.id
 
     private fun generalRes(): Int? = (viewModel.state.value.error as? UiText.Resource)?.id
 
@@ -106,7 +105,7 @@ class VeterinaryActionViewModelTest {
         diagnosis: String = "Traqueobronquitis",
         weight: String = "12.5",
         medications: List<MedicationDraft> = emptyList(),
-        onSuccess: () -> Unit = {},
+        onSuccess: () -> Unit = {}
     ) = viewModel.createConsultation("p-1", reason, diagnosis, weight, medications, onSuccess)
 
     // ---- Ningún mensaje es texto incrustado ----
@@ -141,7 +140,7 @@ class VeterinaryActionViewModelTest {
             AppError.Network to R.string.veterinary_error_network,
             AppError.Timeout to R.string.veterinary_error_timeout,
             AppError.Unauthorized to R.string.veterinary_error_session,
-            AppError.Unknown() to R.string.veterinary_error_unknown,
+            AppError.Unknown() to R.string.veterinary_error_unknown
         )
 
         errores.forEach { (error, expected) ->

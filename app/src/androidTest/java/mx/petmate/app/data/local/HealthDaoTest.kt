@@ -46,10 +46,8 @@ class HealthDaoTest {
     private fun allergy(owner: String, pet: String, id: String, name: String, active: Boolean) =
         AllergyEntity(owner, pet, id, name, "Allergy", null, active, false, null)
 
-    private fun carnet(
-        vaccines: List<VaccineEntity> = emptyList(),
-        allergies: List<AllergyEntity> = emptyList(),
-    ) = CarnetRows(vaccines, emptyList(), emptyList(), allergies)
+    private fun carnet(vaccines: List<VaccineEntity> = emptyList(), allergies: List<AllergyEntity> = emptyList()) =
+        CarnetRows(vaccines, emptyList(), emptyList(), allergies)
 
     @Test
     fun cada_mascota_y_cada_cuenta_ven_solo_lo_suyo() = runBlocking {
@@ -57,13 +55,19 @@ class HealthDaoTest {
             listOf(
                 vaccine("u1", "p1", "v1"),
                 vaccine("u1", "p2", "v2"),
-                vaccine("u2", "p1", "v3"),
-            ),
+                vaccine("u2", "p1", "v3")
+            )
         )
 
         assertEquals(listOf("v1"), dao.vaccines("u1", "p1").map { it.id })
         assertEquals(listOf("v2"), dao.vaccines("u1", "p2").map { it.id })
-        assertEquals("Otra cuenta con el mismo petId no comparte filas.", listOf("v3"), dao.vaccines("u2", "p1").map { it.id })
+        assertEquals(
+            "Otra cuenta con el mismo petId no comparte filas.",
+            listOf("v3"),
+            dao.vaccines("u2", "p1").map {
+                it.id
+            }
+        )
     }
 
     @Test
@@ -72,8 +76,8 @@ class HealthDaoTest {
             listOf(
                 vaccine("u1", "p1", "vieja", on = "2025-01-10"),
                 vaccine("u1", "p1", "nueva", on = "2026-06-10"),
-                vaccine("u1", "p1", "media", on = "2025-12-01"),
-            ),
+                vaccine("u1", "p1", "media", on = "2025-12-01")
+            )
         )
 
         assertEquals(listOf("nueva", "media", "vieja"), dao.vaccines("u1", "p1").map { it.id })
@@ -85,8 +89,8 @@ class HealthDaoTest {
             listOf(
                 allergy("u1", "p1", "a1", "Zanahoria", active = false),
                 allergy("u1", "p1", "a2", "Pollo", active = true),
-                allergy("u1", "p1", "a3", "Atun", active = true),
-            ),
+                allergy("u1", "p1", "a3", "Atun", active = true)
+            )
         )
 
         val nombres = dao.allergies("u1", "p1").map { it.name }
@@ -97,7 +101,12 @@ class HealthDaoTest {
 
     @Test
     fun reemplazar_el_carnet_quita_lo_que_el_servidor_ya_no_tiene() = runBlocking {
-        dao.replaceCarnet("u1", "p1", carnet(vaccines = listOf(vaccine("u1", "p1", "v1"), vaccine("u1", "p1", "v2"))), 100L)
+        dao.replaceCarnet(
+            "u1",
+            "p1",
+            carnet(vaccines = listOf(vaccine("u1", "p1", "v1"), vaccine("u1", "p1", "v2"))),
+            100L
+        )
 
         dao.replaceCarnet("u1", "p1", carnet(vaccines = listOf(vaccine("u1", "p1", "v2"))), 200L)
 

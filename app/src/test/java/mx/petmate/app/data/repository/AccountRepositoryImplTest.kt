@@ -49,7 +49,10 @@ class AccountRepositoryImplTest {
     @Before
     fun setUp() {
         server = MockWebServer().apply { start() }
-        val json = Json { ignoreUnknownKeys = true; explicitNulls = false }
+        val json = Json {
+            ignoreUnknownKeys = true
+            explicitNulls = false
+        }
         val retrofit = Retrofit.Builder()
             .baseUrl(server.url("/api/v1/"))
             .addConverterFactory(json.asConverterFactory("application/json".toMediaType()))
@@ -114,7 +117,7 @@ class AccountRepositoryImplTest {
 
         assertEquals(
             AppResult.Failure(AppError.Validation("password", ValidationReason.REQUIRED)),
-            result,
+            result
         )
         // No se gasta uno de los cinco intentos que permite el backend por un campo vacio.
         assertEquals(0, server.requestCount)

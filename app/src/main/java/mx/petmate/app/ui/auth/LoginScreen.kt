@@ -26,9 +26,9 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import mx.petmate.app.BuildConfig
 import mx.petmate.app.R
 import mx.petmate.app.core.ui.UiText
+import mx.petmate.app.domain.model.DemoAccount
 import mx.petmate.app.ui.components.ErrorNotice
 import mx.petmate.app.ui.components.PetMateBackBar
-import mx.petmate.app.domain.model.DemoAccount
 import mx.petmate.app.ui.components.PetMateButton
 import mx.petmate.app.ui.components.PetMatePreviews
 import mx.petmate.app.ui.components.PetMateTextField
@@ -47,7 +47,7 @@ fun LoginScreen(
     onBackClick: () -> Unit,
     modifier: Modifier = Modifier,
     onForgotPasswordClick: (() -> Unit)? = null,
-    viewModel: LoginViewModel = hiltViewModel(),
+    viewModel: LoginViewModel = hiltViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
@@ -68,7 +68,7 @@ fun LoginScreen(
             viewModel.onEmailChanged(DemoAccount.EMAIL)
             viewModel.onPasswordChanged(DemoAccount.PASSWORD)
         },
-        modifier = modifier,
+        modifier = modifier
     )
 }
 
@@ -83,25 +83,25 @@ private fun LoginContent(
     onForgotPasswordClick: (() -> Unit)?,
     showDemoAccount: Boolean,
     modifier: Modifier = Modifier,
-    onUseDemoAccount: () -> Unit = {},
+    onUseDemoAccount: () -> Unit = {}
 ) {
     val enabled = !uiState.isSubmitting
     Column(
         modifier = modifier
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.background)
-            .safeDrawingPadding(),
+            .safeDrawingPadding()
     ) {
         PetMateBackBar(onBackClick = onBackClick)
         Column(
             modifier = Modifier
                 .fillMaxSize()
                 .verticalScroll(rememberScrollState())
-                .padding(start = 18.dp, end = 18.dp, bottom = 24.dp),
+                .padding(start = 18.dp, end = 18.dp, bottom = 24.dp)
         ) {
             AuthHeader(
                 title = stringResource(R.string.login_title),
-                lead = stringResource(R.string.login_lead),
+                lead = stringResource(R.string.login_lead)
             )
 
             uiState.generalError?.let { ErrorNotice(text = it.asString()) }
@@ -114,7 +114,7 @@ private fun LoginContent(
                 leadingIcon = R.drawable.ic_pm_mail,
                 error = uiState.emailError,
                 keyboardType = KeyboardType.Email,
-                enabled = enabled,
+                enabled = enabled
             )
             PetMateTextField(
                 value = uiState.password,
@@ -126,7 +126,7 @@ private fun LoginContent(
                 isPassword = true,
                 imeAction = ImeAction.Done,
                 enabled = enabled,
-                bottomSpacing = 0.dp,
+                bottomSpacing = 0.dp
             )
 
             if (onForgotPasswordClick != null) {
@@ -134,7 +134,7 @@ private fun LoginContent(
                     AuthLink(
                         text = stringResource(R.string.login_forgot_password),
                         onClick = onForgotPasswordClick,
-                        enabled = enabled,
+                        enabled = enabled
                     )
                 }
             } else {
@@ -144,7 +144,7 @@ private fun LoginContent(
             PetMateButton(
                 text = stringResource(R.string.login_submit),
                 onClick = onSubmit,
-                loading = uiState.isSubmitting,
+                loading = uiState.isSubmitting
             )
 
             if (showDemoAccount) {
@@ -156,7 +156,7 @@ private fun LoginContent(
                 action = stringResource(R.string.login_go_register),
                 onClick = onGoToRegister,
                 enabled = enabled,
-                modifier = Modifier.padding(top = 10.dp),
+                modifier = Modifier.padding(top = 10.dp)
             )
         }
     }
@@ -175,7 +175,7 @@ private fun LoginPreview(uiState: LoginUiState) {
             onGoToRegister = {},
             onBackClick = {},
             onForgotPasswordClick = {},
-            showDemoAccount = true,
+            showDemoAccount = true
         )
     }
 }
@@ -187,13 +187,13 @@ private fun LoginEmptyPreview() = LoginPreview(LoginUiState())
 @PetMatePreviews
 @Composable
 private fun LoginFilledPreview() = LoginPreview(
-    LoginUiState(email = "mariana@correo.com", password = "petmate123"),
+    LoginUiState(email = "mariana@correo.com", password = "petmate123")
 )
 
 @PetMatePreviews
 @Composable
 private fun LoginSubmittingPreview() = LoginPreview(
-    LoginUiState(email = "mariana@correo.com", password = "petmate123", isSubmitting = true),
+    LoginUiState(email = "mariana@correo.com", password = "petmate123", isSubmitting = true)
 )
 
 @PetMatePreviews
@@ -202,8 +202,8 @@ private fun LoginFieldErrorsPreview() = LoginPreview(
     LoginUiState(
         email = "mariana@correo",
         emailError = UiText.Resource(R.string.error_invalid_email),
-        passwordError = UiText.Resource(R.string.error_required),
-    ),
+        passwordError = UiText.Resource(R.string.error_required)
+    )
 )
 
 @PetMatePreviews
@@ -212,6 +212,6 @@ private fun LoginWrongCredentialsPreview() = LoginPreview(
     LoginUiState(
         email = "mariana@correo.com",
         password = "otra-clave",
-        generalError = UiText.Resource(R.string.error_unauthorized),
-    ),
+        generalError = UiText.Resource(R.string.error_unauthorized)
+    )
 )

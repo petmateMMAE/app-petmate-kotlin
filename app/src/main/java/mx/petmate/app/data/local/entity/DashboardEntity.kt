@@ -24,7 +24,7 @@ data class DashboardEntity(
     val overdue: Int,
     val soon: Int,
     val unreadMessages: Int,
-    val syncedAtMillis: Long,
+    val syncedAtMillis: Long
 )
 
 /**
@@ -36,7 +36,7 @@ data class DashboardEntity(
 @Entity(
     tableName = "dashboard_alerts",
     primaryKeys = ["ownerId", "followupId"],
-    indices = [Index(value = ["ownerId", "nextReviewOn"])],
+    indices = [Index(value = ["ownerId", "nextReviewOn"])]
 )
 data class DashboardAlertEntity(
     val ownerId: String,
@@ -45,7 +45,7 @@ data class DashboardAlertEntity(
     val petName: String,
     val nextReviewOn: String?,
     val severity: String,
-    val unreadMessages: Int,
+    val unreadMessages: Int
 )
 
 /**
@@ -58,12 +58,12 @@ data class DashboardAlertEntity(
 @Entity(
     tableName = "dashboard_attended",
     primaryKeys = ["ownerId", "scannedAt", "name"],
-    indices = [Index(value = ["ownerId", "scannedOn"])],
+    indices = [Index(value = ["ownerId", "scannedOn"])]
 )
 data class AttendedPetEntity(
     val ownerId: String,
     val name: String,
     val scannedAt: String,
     val scannedOn: String?,
-    val petId: String?,
+    val petId: String?
 )

@@ -13,9 +13,8 @@ import org.junit.Test
 /** Moderacion de texto en linea (spec 004, T-004, C-02 y C-03). */
 class InlineTextModeratorTest {
 
-    private class FakeGateway(
-        private val verdict: ModerationVerdict? = ModerationVerdict.Approved,
-    ) : ModerationGateway {
+    private class FakeGateway(private val verdict: ModerationVerdict? = ModerationVerdict.Approved) :
+        ModerationGateway {
         var calls = 0
         override suspend fun moderateText(text: String): ModerationVerdict {
             calls++

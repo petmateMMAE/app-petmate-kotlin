@@ -10,6 +10,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import dagger.hilt.android.testing.HiltAndroidRule
 import dagger.hilt.android.testing.HiltAndroidTest
+import javax.inject.Inject
 import mx.petmate.app.MainActivity
 import mx.petmate.app.R
 import mx.petmate.app.data.session.SessionStore
@@ -21,7 +22,6 @@ import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
-import javax.inject.Inject
 
 /** Enlaces `petmate://` que abren la app con sesion (spec 006, T-006, C-05, C-06). */
 @HiltAndroidTest
@@ -56,7 +56,10 @@ class DeepLinkHiltTest {
     }
 
     private fun open(link: String) {
-        val intent = Intent(Intent.ACTION_VIEW, Uri.parse(link)).setClassName(context.packageName, MainActivity::class.java.name)
+        val intent = Intent(
+            Intent.ACTION_VIEW,
+            Uri.parse(link)
+        ).setClassName(context.packageName, MainActivity::class.java.name)
         scenario = ActivityScenario.launch(intent)
     }
 

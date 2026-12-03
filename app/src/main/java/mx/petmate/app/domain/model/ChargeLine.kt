@@ -9,7 +9,7 @@ enum class ChargeType {
     Vaccine,
 
     /** Un medicamento surtido o aplicado. */
-    Medicine,
+    Medicine
 }
 
 /**
@@ -22,12 +22,7 @@ enum class ChargeType {
  * dosis, tres curaciones) y repetir el renglon obligaria a la interfaz a agruparlos para mostrar
  * algo legible.
  */
-data class ChargeLine(
-    val concept: String,
-    val type: ChargeType,
-    val unitPrice: Money,
-    val quantity: Int = 1,
-) {
+data class ChargeLine(val concept: String, val type: ChargeType, val unitPrice: Money, val quantity: Int = 1) {
 
     init {
         require(concept.isNotBlank()) { "El concepto del renglon no puede estar vacio" }
@@ -49,12 +44,7 @@ data class ChargeLine(
          * sirve: el formulario ensena el error en lugar de guardar un cobro inventado. El concepto
          * se recorta, porque un espacio al final no deberia crear un concepto distinto.
          */
-        fun from(
-            concept: String?,
-            type: ChargeType,
-            price: String?,
-            quantity: Int = 1,
-        ): ChargeLine? {
+        fun from(concept: String?, type: ChargeType, price: String?, quantity: Int = 1): ChargeLine? {
             val limpio = concept?.trim().orEmpty()
             if (limpio.isEmpty() || quantity < 1) return null
             val dinero = Money.parse(price) ?: return null

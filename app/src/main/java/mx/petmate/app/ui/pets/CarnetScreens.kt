@@ -151,10 +151,12 @@ internal fun CarnetContent(
         modifier = modifier
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.background)
-            .testTag(CarnetTags.CARNET),
+            .testTag(CarnetTags.CARNET)
     ) {
         when {
-            pet == null && state.isLoading -> Box(Modifier.statusBarsPadding().testTag(CarnetTags.LOADING)) { PetLoading() }
+            pet == null && state.isLoading -> Box(Modifier.statusBarsPadding().testTag(CarnetTags.LOADING)) {
+                PetLoading()
+            }
             pet == null -> Column(Modifier.statusBarsPadding().testTag(CarnetTags.ERROR)) {
                 PetTopBar(title = "", onBackClick = onBackClick)
                 PetError(state.error ?: UiText.Resource(R.string.error_unknown), onRetry = onRetry)
@@ -168,12 +170,21 @@ internal fun CarnetContent(
                         .clip(RoundedCornerShape(bottomStart = 32.dp, bottomEnd = 32.dp))
                         .background(heroColor(pet.species))
                         .statusBarsPadding()
-                        .padding(start = 18.dp, end = 18.dp, top = 6.dp, bottom = 40.dp),
+                        .padding(start = 18.dp, end = 18.dp, top = 6.dp, bottom = 40.dp)
                 ) {
-                    if (isGuest) DemoStrip(onCreateAccountClick = onNeedAccount, modifier = Modifier.padding(bottom = 6.dp))
+                    if (isGuest) {
+                        DemoStrip(
+                            onCreateAccountClick = onNeedAccount,
+                            modifier = Modifier.padding(bottom = 6.dp)
+                        )
+                    }
                     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                         PetMateIconButton(R.drawable.ic_pm_back, stringResource(R.string.action_back), onBackClick)
-                        PetMateIconButton(R.drawable.ic_pm_edit, stringResource(R.string.carnet_edit), if (isGuest) onNeedAccount else onEditClick)
+                        PetMateIconButton(
+                            R.drawable.ic_pm_edit,
+                            stringResource(R.string.carnet_edit),
+                            if (isGuest) onNeedAccount else onEditClick
+                        )
                     }
                     PetAvatar(
                         name = pet.name,
@@ -182,13 +193,16 @@ internal fun CarnetContent(
                         photoUrl = uploadedPhoto(pet.id) ?: pet.photoUrl,
                         size = 120.dp,
                         radius = 34.dp,
-                        modifier = Modifier.border(4.dp, Color.White, RoundedCornerShape(34.dp)),
+                        modifier = Modifier.border(4.dp, Color.White, RoundedCornerShape(34.dp))
                     )
                     Text(
                         pet.name,
-                        style = MaterialTheme.typography.headlineSmall.copy(fontSize = 34.sp, fontWeight = FontWeight.ExtraBold),
+                        style = MaterialTheme.typography.headlineSmall.copy(
+                            fontSize = 34.sp,
+                            fontWeight = FontWeight.ExtraBold
+                        ),
                         color = Color(0xFF1D1733),
-                        modifier = Modifier.padding(top = 12.dp, bottom = 4.dp),
+                        modifier = Modifier.padding(top = 12.dp, bottom = 4.dp)
                     )
                     val sub = listOfNotNull(pet.breed, ageText(pet.birthDate)).joinToString(" · ")
                     if (sub.isNotEmpty()) Text(sub, color = Color(0xFF4A4460), fontWeight = FontWeight.SemiBold)
@@ -206,29 +220,38 @@ internal fun CarnetContent(
                         text = stringResource(R.string.carnet_show_qr),
                         onClick = { onOpen(CarnetSection.Qr) },
                         icon = R.drawable.ic_pm_qr,
-                        modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp).offset(y = (-26).dp),
+                        modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp).offset(y = (-26).dp)
                     )
                     val today = PetDates.today()
                     val c = state.carnet
-                    val nextVaccine = c.vaccines.mapNotNull { v -> v.nextDoseOn?.let { v to it } }.filter { it.second >= today }.minByOrNull { it.second }
+                    val nextVaccine = c.vaccines.mapNotNull { v -> v.nextDoseOn?.let { v to it } }.filter {
+                        it.second >=
+                            today
+                    }.minByOrNull { it.second }
                     val nextDeworm = c.dewormings.mapNotNull { it.nextOn }.filter { it >= today }.minOrNull()
                     val lastWeight = c.weights.maxByOrNull { it.measuredOn }
                     val allergies = c.allergies.filter { it.active }
                     // .sum
-                    Column(verticalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.testTag(CarnetTags.SUMMARY)) {
+                    Column(
+                        verticalArrangement = Arrangement.spacedBy(10.dp),
+                        modifier = Modifier.testTag(CarnetTags.SUMMARY)
+                    ) {
                         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                             SummaryCard(
                                 icon = R.drawable.ic_pm_syringe,
                                 label = stringResource(R.string.carnet_next_vaccine),
-                                value = nextVaccine?.second?.let { formatDate(it) } ?: stringResource(R.string.carnet_none),
-                                sub = nextVaccine?.let { "${it.first.name} · ${whenText(it.second)}" } ?: stringResource(R.string.carnet_all_ok),
+                                value =
+                                nextVaccine?.second?.let { formatDate(it) } ?: stringResource(R.string.carnet_none),
+                                sub =
+                                nextVaccine?.let { "${it.first.name} · ${whenText(it.second)}" }
+                                    ?: stringResource(R.string.carnet_all_ok),
                                 background = dueColors(
                                     date = nextVaccine?.second,
                                     neutral = DueColors(MaterialTheme.colorScheme.surface, extra.ink2),
-                                    today = today,
+                                    today = today
                                 ).container,
                                 modifier = Modifier.weight(1f),
-                                onClick = { onOpen(CarnetSection.Vaccines) },
+                                onClick = { onOpen(CarnetSection.Vaccines) }
                             )
                             SummaryCard(
                                 icon = R.drawable.ic_pm_pill,
@@ -236,7 +259,7 @@ internal fun CarnetContent(
                                 value = nextDeworm?.let { formatDate(it) } ?: stringResource(R.string.carnet_none),
                                 sub = nextDeworm?.let { whenText(it) } ?: stringResource(R.string.carnet_all_ok),
                                 modifier = Modifier.weight(1f),
-                                onClick = { onOpen(CarnetSection.Deworm) },
+                                onClick = { onOpen(CarnetSection.Deworm) }
                             )
                         }
                         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -244,19 +267,39 @@ internal fun CarnetContent(
                                 icon = R.drawable.ic_pm_weight,
                                 label = stringResource(R.string.carnet_last_weight),
                                 value = lastWeight?.let { stringResource(R.string.weight_kg, it.kilograms) } ?: "—",
-                                sub = lastWeight?.let { formatDate(it.measuredOn) } ?: stringResource(R.string.carnet_no_record),
+                                sub =
+                                lastWeight?.let { formatDate(it.measuredOn) }
+                                    ?: stringResource(R.string.carnet_no_record),
                                 modifier = Modifier.weight(1f),
-                                onClick = { onOpen(CarnetSection.Weight) },
+                                onClick = { onOpen(CarnetSection.Weight) }
                             )
                             SummaryCard(
                                 icon = R.drawable.ic_pm_alert,
                                 label = stringResource(R.string.carnet_allergies),
-                                value = if (allergies.isEmpty()) stringResource(R.string.carnet_none) else allergies.joinToString(", ") { it.name },
-                                sub = stringResource(if (allergies.isEmpty()) R.string.carnet_no_active_allergies else R.string.allergy_active),
-                                background = if (allergies.isNotEmpty()) extra.alertSoft else MaterialTheme.colorScheme.surface,
+                                value = if (allergies.isEmpty()) {
+                                    stringResource(
+                                        R.string.carnet_none
+                                    )
+                                } else {
+                                    allergies.joinToString(", ") {
+                                        it.name
+                                    }
+                                },
+                                sub = stringResource(
+                                    if (allergies.isEmpty()) {
+                                        R.string.carnet_no_active_allergies
+                                    } else {
+                                        R.string.allergy_active
+                                    }
+                                ),
+                                background = if (allergies.isNotEmpty()) {
+                                    extra.alertSoft
+                                } else {
+                                    MaterialTheme.colorScheme.surface
+                                },
                                 labelColor = if (allergies.isNotEmpty()) extra.alert else extra.ink2,
                                 modifier = Modifier.weight(1f),
-                                onClick = { onOpen(CarnetSection.Allergies) },
+                                onClick = { onOpen(CarnetSection.Allergies) }
                             )
                         }
                     }
@@ -270,16 +313,73 @@ internal fun CarnetContent(
                     }
                     PetSectionTitle(stringResource(R.string.carnet_sections))
                     // .sections (Historial clinico llega con la consulta veterinaria, spec 014).
-                    Column(verticalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.testTag(CarnetTags.SECTIONS)) {
+                    Column(
+                        verticalArrangement = Arrangement.spacedBy(10.dp),
+                        modifier = Modifier.testTag(CarnetTags.SECTIONS)
+                    ) {
                         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                            SectionButton(R.drawable.ic_pm_syringe, stringResource(R.string.vaccines_title), c.vaccines.size, extra.brandSoft, MaterialTheme.colorScheme.primary, Modifier.weight(1f).testTag(CarnetTags.section(CarnetSection.Vaccines))) { onOpen(CarnetSection.Vaccines) }
-                            SectionButton(R.drawable.ic_pm_pill, stringResource(R.string.deworm_title), c.dewormings.size, extra.okSoft, extra.ok, Modifier.weight(1f).testTag(CarnetTags.section(CarnetSection.Deworm))) { onOpen(CarnetSection.Deworm) }
-                            SectionButton(R.drawable.ic_pm_weight, stringResource(R.string.weight_title), c.weights.size, extra.shopSoft, extra.shop, Modifier.weight(1f).testTag(CarnetTags.section(CarnetSection.Weight))) { onOpen(CarnetSection.Weight) }
+                            SectionButton(
+                                R.drawable.ic_pm_syringe,
+                                stringResource(R.string.vaccines_title),
+                                c.vaccines.size,
+                                extra.brandSoft,
+                                MaterialTheme.colorScheme.primary,
+                                Modifier.weight(1f).testTag(CarnetTags.section(CarnetSection.Vaccines))
+                            ) {
+                                onOpen(CarnetSection.Vaccines)
+                            }
+                            SectionButton(
+                                R.drawable.ic_pm_pill,
+                                stringResource(R.string.deworm_title),
+                                c.dewormings.size,
+                                extra.okSoft,
+                                extra.ok,
+                                Modifier.weight(1f).testTag(CarnetTags.section(CarnetSection.Deworm))
+                            ) {
+                                onOpen(CarnetSection.Deworm)
+                            }
+                            SectionButton(
+                                R.drawable.ic_pm_weight,
+                                stringResource(R.string.weight_title),
+                                c.weights.size,
+                                extra.shopSoft,
+                                extra.shop,
+                                Modifier.weight(1f).testTag(CarnetTags.section(CarnetSection.Weight))
+                            ) {
+                                onOpen(CarnetSection.Weight)
+                            }
                         }
                         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                            SectionButton(R.drawable.ic_pm_alert, stringResource(R.string.carnet_allergies), c.allergies.size, extra.alertSoft, extra.alert, Modifier.weight(1f).testTag(CarnetTags.section(CarnetSection.Allergies))) { onOpen(CarnetSection.Allergies) }
-                            SectionButton(R.drawable.ic_pm_qr, stringResource(R.string.carnet_qr), null, extra.sunSoft, extra.sunInk, Modifier.weight(1f).testTag(CarnetTags.section(CarnetSection.Qr))) { onOpen(CarnetSection.Qr) }
-                            SectionButton(R.drawable.ic_pm_calendar, "Historial", null, extra.brandSoft, MaterialTheme.colorScheme.primary, Modifier.weight(1f).testTag(CarnetTags.section(CarnetSection.History))) { onOpen(CarnetSection.History) }
+                            SectionButton(
+                                R.drawable.ic_pm_alert,
+                                stringResource(R.string.carnet_allergies),
+                                c.allergies.size,
+                                extra.alertSoft,
+                                extra.alert,
+                                Modifier.weight(1f).testTag(CarnetTags.section(CarnetSection.Allergies))
+                            ) {
+                                onOpen(CarnetSection.Allergies)
+                            }
+                            SectionButton(
+                                R.drawable.ic_pm_qr,
+                                stringResource(R.string.carnet_qr),
+                                null,
+                                extra.sunSoft,
+                                extra.sunInk,
+                                Modifier.weight(1f).testTag(CarnetTags.section(CarnetSection.Qr))
+                            ) {
+                                onOpen(CarnetSection.Qr)
+                            }
+                            SectionButton(
+                                R.drawable.ic_pm_calendar,
+                                "Historial",
+                                null,
+                                extra.brandSoft,
+                                MaterialTheme.colorScheme.primary,
+                                Modifier.weight(1f).testTag(CarnetTags.section(CarnetSection.History))
+                            ) {
+                                onOpen(CarnetSection.History)
+                            }
                         }
                     }
                     VSpace(24.dp)
@@ -296,9 +396,18 @@ private fun HeroChip(text: String, @DrawableRes icon: Int? = null) {
         horizontalArrangement = Arrangement.spacedBy(6.dp),
         modifier = Modifier
             .background(Color.White.copy(alpha = 0.75f), RoundedCornerShape(999.dp))
-            .padding(horizontal = 12.dp, vertical = 7.dp),
+            .padding(horizontal = 12.dp, vertical = 7.dp)
     ) {
-        if (icon != null) Icon(painterResource(icon), contentDescription = null, tint = Color(0xFF1D1733), modifier = Modifier.size(14.dp))
+        if (icon !=
+            null
+        ) {
+            Icon(
+                painterResource(icon),
+                contentDescription = null,
+                tint = Color(0xFF1D1733),
+                modifier = Modifier.size(14.dp)
+            )
+        }
         Text(text, fontWeight = FontWeight.Bold, fontSize = 13.sp, color = Color(0xFF1D1733))
     }
 }
@@ -313,23 +422,32 @@ private fun SummaryCard(
     modifier: Modifier = Modifier,
     background: Color = MaterialTheme.colorScheme.surface,
     labelColor: Color = MaterialTheme.petMateColors.ink2,
-    onClick: () -> Unit,
+    onClick: () -> Unit
 ) {
     val shape = RoundedCornerShape(20.dp)
     Column(
         verticalArrangement = Arrangement.spacedBy(6.dp),
         modifier = modifier
-            .shadow(2.dp, shape, ambientColor = MaterialTheme.colorScheme.primary, spotColor = MaterialTheme.colorScheme.primary)
+            .shadow(
+                2.dp,
+                shape,
+                ambientColor = MaterialTheme.colorScheme.primary,
+                spotColor = MaterialTheme.colorScheme.primary
+            )
             .clip(shape)
             .background(background)
             .clickable(onClick = onClick)
-            .padding(12.dp),
+            .padding(12.dp)
     ) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             Icon(painterResource(icon), contentDescription = null, tint = labelColor, modifier = Modifier.size(15.dp))
             Text(label, fontSize = 12.sp, fontWeight = FontWeight.Bold, color = labelColor)
         }
-        Text(value, style = MaterialTheme.typography.headlineSmall.copy(fontSize = 19.sp, lineHeight = 21.sp), maxLines = 2)
+        Text(
+            value,
+            style = MaterialTheme.typography.headlineSmall.copy(fontSize = 19.sp, lineHeight = 21.sp),
+            maxLines = 2
+        )
         Text(sub, fontSize = 12.sp, color = MaterialTheme.petMateColors.ink2, maxLines = 2)
     }
 }
@@ -343,24 +461,36 @@ private fun SectionButton(
     background: Color,
     tint: Color,
     modifier: Modifier = Modifier,
-    onClick: () -> Unit,
+    onClick: () -> Unit
 ) {
     val shape = RoundedCornerShape(18.dp)
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(8.dp),
         modifier = modifier
-            .shadow(2.dp, shape, ambientColor = MaterialTheme.colorScheme.primary, spotColor = MaterialTheme.colorScheme.primary)
+            .shadow(
+                2.dp,
+                shape,
+                ambientColor = MaterialTheme.colorScheme.primary,
+                spotColor = MaterialTheme.colorScheme.primary
+            )
             .clip(shape)
             .background(MaterialTheme.colorScheme.surface)
             .clickable(onClick = onClick)
-            .padding(start = 6.dp, end = 6.dp, top = 14.dp, bottom = 12.dp),
+            .padding(start = 6.dp, end = 6.dp, top = 14.dp, bottom = 12.dp)
     ) {
-        Box(contentAlignment = Alignment.Center, modifier = Modifier.size(46.dp).background(background, RoundedCornerShape(14.dp))) {
+        Box(
+            contentAlignment = Alignment.Center,
+            modifier = Modifier.size(46.dp).background(background, RoundedCornerShape(14.dp))
+        ) {
             Icon(painterResource(icon), contentDescription = null, tint = tint, modifier = Modifier.size(24.dp))
         }
         Text(label, fontWeight = FontWeight.Bold, fontSize = 13.sp, textAlign = TextAlign.Center, maxLines = 1)
-        if (count != null) PetMateBadge(count.toString(), MaterialTheme.petMateColors.surface2, MaterialTheme.petMateColors.ink2)
+        if (count !=
+            null
+        ) {
+            PetMateBadge(count.toString(), MaterialTheme.petMateColors.surface2, MaterialTheme.petMateColors.ink2)
+        }
     }
 }
 
@@ -376,7 +506,7 @@ fun QrScreen(
     onNeedAccount: () -> Unit,
     modifier: Modifier = Modifier,
     onShareClick: () -> Unit = {},
-    shareExpiresAt: String? = null,
+    shareExpiresAt: String? = null
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     LaunchedEffect(Unit) {
@@ -393,7 +523,7 @@ fun QrScreen(
         top = {
             if (isGuest) DemoStrip(onCreateAccountClick = onNeedAccount)
             PetTopBar(title = stringResource(R.string.qr_title, pet?.name.orEmpty()), onBackClick = onBackClick)
-        },
+        }
     ) {
         val qr = state.qr
         if (qr == null || pet == null) {
@@ -405,9 +535,15 @@ fun QrScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .verticalScroll(rememberScrollState())
-                .padding(horizontal = 18.dp),
+                .padding(horizontal = 18.dp)
         ) {
-            Text(stringResource(R.string.qr_lead), color = extra.ink2, fontSize = 15.sp, textAlign = TextAlign.Center, modifier = Modifier.padding(bottom = 8.dp))
+            Text(
+                stringResource(R.string.qr_lead),
+                color = extra.ink2,
+                fontSize = 15.sp,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.padding(bottom = 8.dp)
+            )
             // .qr-card: siempre blanco, el retrato al centro (corrección de errores alta).
             Box(
                 contentAlignment = Alignment.Center,
@@ -415,7 +551,7 @@ fun QrScreen(
                     .padding(top = 6.dp)
                     .shadow(4.dp, RoundedCornerShape(28.dp))
                     .background(extra.qrBackground, RoundedCornerShape(28.dp))
-                    .padding(20.dp),
+                    .padding(20.dp)
             ) {
                 PetQrCode(content = qr.token, size = 240.dp)
                 PetAvatar(
@@ -425,27 +561,49 @@ fun QrScreen(
                     photoUrl = pet.photoUrl,
                     size = 62.dp,
                     radius = 18.dp,
-                    modifier = Modifier.border(4.dp, Color.White, RoundedCornerShape(18.dp)),
+                    modifier = Modifier.border(4.dp, Color.White, RoundedCornerShape(18.dp))
                 )
             }
             Text(
                 qr.shortCode,
-                style = MaterialTheme.typography.headlineSmall.copy(fontSize = 34.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = 2.sp),
-                modifier = Modifier.padding(top = 16.dp),
+                style = MaterialTheme.typography.headlineSmall.copy(
+                    fontSize = 34.sp,
+                    fontWeight = FontWeight.ExtraBold,
+                    letterSpacing = 2.sp
+                ),
+                modifier = Modifier.padding(top = 16.dp)
             )
-            Text(stringResource(R.string.qr_code_hint), color = extra.ink2, fontSize = 14.sp, textAlign = TextAlign.Center)
+            Text(
+                stringResource(R.string.qr_code_hint),
+                color = extra.ink2,
+                fontSize = 14.sp,
+                textAlign = TextAlign.Center
+            )
             // Cuanto le queda a la ultima comparticion (spec 009, T-008).
             shareExpiresAt?.let { ShareCountdown(it, modifier = Modifier.padding(top = 10.dp)) }
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(top = 10.dp, bottom = 18.dp)) {
-                PetMateBadge(stringResource(R.string.qr_brightness), extra.sunSoft, extra.sunInk, icon = R.drawable.ic_pm_info)
-                PetMateBadge(stringResource(R.string.qr_only_yours), extra.okSoft, extra.ok, icon = R.drawable.ic_pm_shield)
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                modifier = Modifier.padding(top = 10.dp, bottom = 18.dp)
+            ) {
+                PetMateBadge(
+                    stringResource(R.string.qr_brightness),
+                    extra.sunSoft,
+                    extra.sunInk,
+                    icon = R.drawable.ic_pm_info
+                )
+                PetMateBadge(
+                    stringResource(R.string.qr_only_yours),
+                    extra.okSoft,
+                    extra.ok,
+                    icon = R.drawable.ic_pm_shield
+                )
             }
             // Compartir historial (pm-123): el dueno decide con quien, que y por cuanto tiempo.
             PetMateButton(
                 text = "Compartir historial",
                 onClick = { if (isGuest) onNeedAccount() else onShareClick() },
                 icon = R.drawable.ic_pm_shield,
-                modifier = Modifier.fillMaxWidth().padding(bottom = 10.dp),
+                modifier = Modifier.fillMaxWidth().padding(bottom = 10.dp)
             )
             PetMateButton(
                 text = stringResource(R.string.qr_regenerate),
@@ -453,14 +611,14 @@ fun QrScreen(
                 style = PetMateButtonStyle.Outline,
                 icon = R.drawable.ic_pm_refresh,
                 loading = state.isBusy,
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth()
             )
             Text(
                 stringResource(R.string.qr_regenerate_note),
                 fontSize = 13.sp,
                 color = extra.ink3,
                 textAlign = TextAlign.Center,
-                modifier = Modifier.padding(top = 10.dp, bottom = 24.dp),
+                modifier = Modifier.padding(top = 10.dp, bottom = 24.dp)
             )
         }
     }
@@ -475,7 +633,7 @@ fun QrScreen(
                 confirm = false
                 viewModel.regenerateQr()
             },
-            onDismiss = { confirm = false },
+            onDismiss = { confirm = false }
         )
     }
 }

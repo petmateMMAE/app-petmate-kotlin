@@ -4,6 +4,7 @@ import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.room.Room
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import java.io.File
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -28,7 +29,6 @@ import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
-import java.io.File
 
 /**
  * Tras la limpieza no queda nada del usuario en el telefono (spec 017, T-009, C-10, R-11).
@@ -78,7 +78,10 @@ class WipeLocalDataUseCaseTest {
 
     private fun rows(table: String): Int = database.openHelper.readableDatabase
         .query("SELECT COUNT(*) FROM `$table`")
-        .use { cursor -> cursor.moveToFirst(); cursor.getInt(0) }
+        .use { cursor ->
+            cursor.moveToFirst()
+            cursor.getInt(0)
+        }
 
     @Test
     fun la_limpieza_vacia_todas_las_tablas_las_preferencias_y_la_sesion() = runBlocking {

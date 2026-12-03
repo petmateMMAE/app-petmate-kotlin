@@ -32,7 +32,7 @@ class ServicesStepTest {
     private val services = listOf(
         DraftService("Consulta general", "350", true),
         DraftService("Vacunación", "250", false),
-        DraftService("Baño", "80.50", true),
+        DraftService("Baño", "80.50", true)
     )
 
     private fun show(state: AffiliateUiState, callbacks: ServicesCallbacks = ServicesCallbacks()) = compose.setContent {
@@ -69,7 +69,9 @@ class ServicesStepTest {
         val removed = mutableListOf<Int>()
         show(stateOf(), ServicesCallbacks(onRemove = { removed += it }))
 
-        compose.onNodeWithContentDescription(text(R.string.affiliate_service_remove, "Vacunación")).performScrollTo().performClick()
+        compose.onNodeWithContentDescription(
+            text(R.string.affiliate_service_remove, "Vacunación")
+        ).performScrollTo().performClick()
 
         assertEquals(listOf(1), removed)
     }
@@ -81,7 +83,7 @@ class ServicesStepTest {
         var added = 0
         show(
             stateOf(),
-            ServicesCallbacks(onNewName = { names += it }, onNewPrice = { newPrices += it }, onAdd = { added++ }),
+            ServicesCallbacks(onNewName = { names += it }, onNewPrice = { newPrices += it }, onAdd = { added++ })
         )
 
         val fields = compose.onAllNodes(hasSetTextAction())

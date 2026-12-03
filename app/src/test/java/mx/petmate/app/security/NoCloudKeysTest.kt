@@ -24,7 +24,7 @@ class NoCloudKeysTest {
     private val forbiddenNames = listOf(
         "AZURE_KEY", "AZURE_SUBSCRIPTION_KEY", "COGNITIVE_SERVICES_KEY", "CONTENT_SAFETY_KEY",
         "OCP_APIM_SUBSCRIPTION_KEY", "Ocp-Apim-Subscription-Key",
-        "AZURE_CLIENT_SECRET", "ACCOUNT_KEY", "SharedAccessSignature",
+        "AZURE_CLIENT_SECRET", "ACCOUNT_KEY", "SharedAccessSignature"
     )
 
     /** Dominios de servicio que la app nunca debe llamar directo: eso lo hace el backend. */
@@ -32,7 +32,7 @@ class NoCloudKeysTest {
         "cognitiveservices.azure.com",
         "api.cognitive.microsoft.com",
         "contentsafety.azure.com",
-        "blob.core.windows.net",
+        "blob.core.windows.net"
     )
 
     private fun kotlinSources(): List<File> =
@@ -47,13 +47,14 @@ class NoCloudKeysTest {
 
         val ofensores = campos.filter { campo ->
             forbiddenNames.any { campo.contains(it, ignoreCase = true) } ||
-                campo.contains("KEY", ignoreCase = false) && !campo.contains("USE_FAKE")
+                campo.contains("KEY", ignoreCase = false) &&
+                !campo.contains("USE_FAKE")
         }
 
         assertTrue(
             "BuildConfig no puede llevar llaves. La moderacion la hace el backend; la app solo manda " +
                 "contenido y recibe un veredicto. Campos: $ofensores",
-            ofensores.isEmpty(),
+            ofensores.isEmpty()
         )
     }
 
@@ -84,7 +85,7 @@ class NoCloudKeysTest {
         assertTrue(
             "La app no debe llamar directo a los servicios de nube; eso lo hace el backend:\n" +
                 ofensores.joinToString("\n"),
-            ofensores.isEmpty(),
+            ofensores.isEmpty()
         )
     }
 
@@ -95,12 +96,12 @@ class NoCloudKeysTest {
         // El criterio pide que la URL venga de la configuracion por entorno de 001, no incrustada a mano.
         assertTrue(
             "BASE_URL debe declararse como buildConfigField, una por variante.",
-            Regex("""buildConfigField\("String",\s*"BASE_URL"""").containsMatchIn(texto),
+            Regex("""buildConfigField\("String",\s*"BASE_URL"""").containsMatchIn(texto)
         )
         assertTrue(
             "La URL debe leerse de una propiedad del entorno (BASE_URL_DEBUG / BASE_URL_RELEASE), con un " +
                 "valor por omision solo como respaldo.",
-            texto.contains("BASE_URL_DEBUG") && texto.contains("BASE_URL_RELEASE"),
+            texto.contains("BASE_URL_DEBUG") && texto.contains("BASE_URL_RELEASE")
         )
     }
 
@@ -108,10 +109,10 @@ class NoCloudKeysTest {
     fun `no hay credenciales con forma de secreto en el codigo`() {
         // Formas que no tienen explicacion posible en codigo de produccion.
         val formas = listOf(
-            Regex("""eyJ[A-Za-z0-9_-]{20,}\.[A-Za-z0-9_-]{20,}"""),  // JWT
-            Regex("""AIza[0-9A-Za-z_-]{35}"""),                       // llave de Google
-            Regex("""-----BEGIN [A-Z ]*PRIVATE KEY-----"""),          // llave privada
-            Regex("""DefaultEndpointsProtocol=.*AccountKey="""),      // cadena de Azure Storage
+            Regex("""eyJ[A-Za-z0-9_-]{20,}\.[A-Za-z0-9_-]{20,}"""), // JWT
+            Regex("""AIza[0-9A-Za-z_-]{35}"""), // llave de Google
+            Regex("""-----BEGIN [A-Z ]*PRIVATE KEY-----"""), // llave privada
+            Regex("""DefaultEndpointsProtocol=.*AccountKey=""") // cadena de Azure Storage
         )
 
         val ofensores = kotlinSources().mapNotNull { archivo ->

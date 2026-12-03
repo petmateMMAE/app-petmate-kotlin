@@ -51,10 +51,10 @@ import mx.petmate.app.data.sync.TombstoneEntity
         DashboardAlertEntity::class,
         AttendedPetEntity::class,
         ConsultationDraftEntity::class,
-        MessageEntity::class,
+        MessageEntity::class
     ],
     version = 6,
-    exportSchema = false,
+    exportSchema = false
 )
 @TypeConverters(DateConverters::class)
 abstract class PetMateDatabase : RoomDatabase() {
@@ -112,7 +112,7 @@ abstract class PetMateDatabase : RoomDatabase() {
                         "`description` TEXT NOT NULL, `licenseNumber` TEXT NOT NULL, " +
                         "`scheduleJson` TEXT NOT NULL, `servicesJson` TEXT NOT NULL, " +
                         "`latitude` REAL, `longitude` REAL, `step` TEXT NOT NULL, " +
-                        "`savedAtMillis` INTEGER NOT NULL, PRIMARY KEY(`ownerId`))",
+                        "`savedAtMillis` INTEGER NOT NULL, PRIMARY KEY(`ownerId`))"
                 )
                 db.execSQL(
                     "CREATE TABLE IF NOT EXISTS `dashboard` (" +
@@ -120,26 +120,26 @@ abstract class PetMateDatabase : RoomDatabase() {
                         "`businessName` TEXT NOT NULL, `kind` TEXT, `photoUrl` TEXT, " +
                         "`overdue` INTEGER NOT NULL, `soon` INTEGER NOT NULL, " +
                         "`unreadMessages` INTEGER NOT NULL, `syncedAtMillis` INTEGER NOT NULL, " +
-                        "PRIMARY KEY(`ownerId`))",
+                        "PRIMARY KEY(`ownerId`))"
                 )
                 db.execSQL(
                     "CREATE TABLE IF NOT EXISTS `dashboard_alerts` (" +
                         "`ownerId` TEXT NOT NULL, `followupId` TEXT NOT NULL, `petId` TEXT NOT NULL, " +
                         "`petName` TEXT NOT NULL, `nextReviewOn` TEXT, `severity` TEXT NOT NULL, " +
-                        "`unreadMessages` INTEGER NOT NULL, PRIMARY KEY(`ownerId`, `followupId`))",
+                        "`unreadMessages` INTEGER NOT NULL, PRIMARY KEY(`ownerId`, `followupId`))"
                 )
                 db.execSQL(
                     "CREATE INDEX IF NOT EXISTS `index_dashboard_alerts_ownerId_nextReviewOn` " +
-                        "ON `dashboard_alerts` (`ownerId`, `nextReviewOn`)",
+                        "ON `dashboard_alerts` (`ownerId`, `nextReviewOn`)"
                 )
                 db.execSQL(
                     "CREATE TABLE IF NOT EXISTS `dashboard_attended` (" +
                         "`ownerId` TEXT NOT NULL, `name` TEXT NOT NULL, `scannedAt` TEXT NOT NULL, " +
-                        "`scannedOn` TEXT, `petId` TEXT, PRIMARY KEY(`ownerId`, `scannedAt`, `name`))",
+                        "`scannedOn` TEXT, `petId` TEXT, PRIMARY KEY(`ownerId`, `scannedAt`, `name`))"
                 )
                 db.execSQL(
                     "CREATE INDEX IF NOT EXISTS `index_dashboard_attended_ownerId_scannedOn` " +
-                        "ON `dashboard_attended` (`ownerId`, `scannedOn`)",
+                        "ON `dashboard_attended` (`ownerId`, `scannedOn`)"
                 )
             }
         }
@@ -159,7 +159,7 @@ abstract class PetMateDatabase : RoomDatabase() {
                         "`ownerId` TEXT NOT NULL, `petId` TEXT NOT NULL, `reason` TEXT NOT NULL, " +
                         "`diagnosis` TEXT NOT NULL, `weightKg` REAL, " +
                         "`medicationsJson` TEXT NOT NULL, `savedAtMillis` INTEGER NOT NULL, " +
-                        "PRIMARY KEY(`ownerId`, `petId`))",
+                        "PRIMARY KEY(`ownerId`, `petId`))"
                 )
             }
         }
@@ -179,7 +179,7 @@ abstract class PetMateDatabase : RoomDatabase() {
                         "`entityType` TEXT NOT NULL, `entityId` TEXT NOT NULL, " +
                         "`deletedAtMillis` INTEGER NOT NULL, " +
                         "`confirmed` INTEGER NOT NULL DEFAULT 0, " +
-                        "PRIMARY KEY(`entityType`, `entityId`))",
+                        "PRIMARY KEY(`entityType`, `entityId`))"
                 )
             }
         }
@@ -202,11 +202,11 @@ abstract class PetMateDatabase : RoomDatabase() {
                         "`seq` INTEGER NOT NULL, `kind` TEXT NOT NULL, `isMine` INTEGER NOT NULL, " +
                         "`text` TEXT NOT NULL, `createdAt` TEXT NOT NULL, " +
                         "`hasPhoto` INTEGER NOT NULL, `status` TEXT NOT NULL, `localId` TEXT, " +
-                        "PRIMARY KEY(`ownerId`, `id`))",
+                        "PRIMARY KEY(`ownerId`, `id`))"
                 )
                 db.execSQL(
                     "CREATE INDEX IF NOT EXISTS `index_messages_ownerId_conversationId_seq` " +
-                        "ON `messages` (`ownerId`, `conversationId`, `seq`)",
+                        "ON `messages` (`ownerId`, `conversationId`, `seq`)"
                 )
             }
         }

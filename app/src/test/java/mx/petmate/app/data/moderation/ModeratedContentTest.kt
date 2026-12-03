@@ -51,8 +51,7 @@ class ModeratedContentTest {
     private val almacen = AlmacenFalso()
     private val texto = ModerationRequest.Text("mi perro se llama Firulais")
 
-    private fun conVeredicto(veredicto: ModerationVerdict) =
-        ModeratedContent(GatewayFijo(veredicto))
+    private fun conVeredicto(veredicto: ModerationVerdict) = ModeratedContent(GatewayFijo(veredicto))
 
     private fun causaDe(resultado: AppResult<*>): Throwable? =
         ((resultado as AppResult.Failure).error as AppError.Unknown).cause
@@ -207,7 +206,7 @@ class ModeratedContentTest {
         val bytes = byteArrayOf(1, 2, 3)
         val peticiones = listOf(
             ModerationRequest.Image(bytes, "image/jpeg"),
-            ModerationRequest.Video(bytes, "video/mp4"),
+            ModerationRequest.Video(bytes, "video/mp4")
         )
 
         peticiones.forEach { peticion ->

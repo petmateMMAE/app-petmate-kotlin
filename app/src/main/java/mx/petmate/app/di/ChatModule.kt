@@ -30,8 +30,7 @@ object ChatModule {
 
     @Provides
     @Singleton
-    fun provideChatApiService(retrofit: Retrofit): ChatApiService =
-        retrofit.create(ChatApiService::class.java)
+    fun provideChatApiService(retrofit: Retrofit): ChatApiService = retrofit.create(ChatApiService::class.java)
 
     /**
      * Offline-first: la pantalla observa Room y la red solo la refresca.
@@ -48,12 +47,12 @@ object ChatModule {
         authRepository: AuthRepository,
         dispatchers: DispatcherProvider,
         syncOutbox: SyncOutbox,
-        @ApplicationContext context: Context,
+        @ApplicationContext context: Context
     ): ChatRepository {
         val session = authRepository.sessionState.stateIn(
             scope = CoroutineScope(SupervisorJob() + dispatchers.default),
             started = SharingStarted.Eagerly,
-            initialValue = SessionState.Checking,
+            initialValue = SessionState.Checking
         )
         return ChatRepositoryImpl(
             api = api,
@@ -62,7 +61,7 @@ object ChatModule {
             currentUserId = { (session.value as? SessionState.SignedIn)?.user?.id },
             dispatchers = dispatchers,
             syncQueue = syncOutbox,
-            onQueued = { OutboxSyncWorker.kick(context) },
+            onQueued = { OutboxSyncWorker.kick(context) }
         )
     }
 }

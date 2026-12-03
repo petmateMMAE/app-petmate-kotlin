@@ -106,9 +106,9 @@ class SyncEngineEndToEndTest {
             listOf(
                 SyncAction.Create to "e-1",
                 SyncAction.Update to "e-1",
-                SyncAction.Delete to "e-1",
+                SyncAction.Delete to "e-1"
             ),
-            servidor.recibidas,
+            servidor.recibidas
         )
         assertEquals("la cola quedo vacia", 0, outbox.pending().size)
     }
@@ -135,7 +135,7 @@ class SyncEngineEndToEndTest {
             nombre = "Rabia",
             updatedAtMillis = 1_000L,
             parent = mascota.ref,
-            tipo = SyncEntityType.Vaccine,
+            tipo = SyncEntityType.Vaccine
         )
 
         // La vacuna se encola ANTES que la mascota, para que el FIFO solo no baste.
@@ -147,7 +147,7 @@ class SyncEngineEndToEndTest {
         assertEquals(
             "la mascota primero, aunque se encolo despues",
             listOf(SyncAction.Create to "p-1", SyncAction.Create to "v-1"),
-            servidor.recibidas,
+            servidor.recibidas
         )
     }
 

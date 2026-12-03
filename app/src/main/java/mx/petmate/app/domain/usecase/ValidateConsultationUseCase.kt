@@ -38,8 +38,16 @@ class ValidateConsultationUseCase {
 
         if (medications.size > MEDICATIONS_MAX) errors["medications"] = ConsultationFieldError.TooManyMedications
         medications.forEachIndexed { index, med ->
-            val fields = mapOf("name" to med.name, "dose" to med.dose, "frequency" to med.frequency, "duration" to med.duration)
-            fields.filterValues { it.isBlank() }.keys.forEach { errors["med_${index}_$it"] = ConsultationFieldError.Required }
+            val fields = mapOf(
+                "name" to med.name,
+                "dose" to med.dose,
+                "frequency" to med.frequency,
+                "duration" to med.duration
+            )
+            fields.filterValues { it.isBlank() }.keys.forEach {
+                errors["med_${index}_$it"] =
+                    ConsultationFieldError.Required
+            }
         }
         return ConsultationCheck(errors, parsed)
     }

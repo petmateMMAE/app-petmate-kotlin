@@ -39,8 +39,7 @@ value class TaxRate(val basisPoints: Int) {
     }
 
     /** Formato para mostrar: `16%` o `16.5%`. Sin texto traducible: eso lo pone la interfaz. */
-    fun format(): String =
-        if (basisPoints % 100 == 0) "${basisPoints / 100}%" else "$percent%"
+    fun format(): String = if (basisPoints % 100 == 0) "${basisPoints / 100}%" else "$percent%"
 
     override fun toString(): String = format()
 

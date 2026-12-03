@@ -21,7 +21,7 @@ class NoPermissionsAtStartupTest {
     /** Lo que se ejecuta antes de que el usuario toque nada. */
     private val arranque = listOf(
         "src/main/java/mx/petmate/app/MainActivity.kt",
-        "src/main/java/mx/petmate/app/PetMateApplication.kt",
+        "src/main/java/mx/petmate/app/PetMateApplication.kt"
     ).map(::File).filter(File::exists)
 
     /** Formas de pedir un permiso en Android. */
@@ -30,7 +30,7 @@ class NoPermissionsAtStartupTest {
         "RequestMultiplePermissions",
         "requestPermissions",
         "ActivityCompat.requestPermissions",
-        "shouldShowRequestPermissionRationale",
+        "shouldShowRequestPermissionRationale"
     )
 
     @Test
@@ -47,7 +47,7 @@ class NoPermissionsAtStartupTest {
             "Nada que corra al arrancar puede pedir permisos (D-16). Una tanda de dialogos al abrir se " +
                 "contesta que no, y los que quedan en \"no volver a preguntar\" ya no se pueden recuperar.\n" +
                 ofensores.joinToString("\n"),
-            ofensores.isEmpty(),
+            ofensores.isEmpty()
         )
     }
 
@@ -64,7 +64,7 @@ class NoPermissionsAtStartupTest {
 
         assertTrue(
             "Alguna pantalla debe pedir permisos; si no, esta prueba y la anterior pasan en vacio.",
-            quienPide.isNotEmpty(),
+            quienPide.isNotEmpty()
         )
     }
 }

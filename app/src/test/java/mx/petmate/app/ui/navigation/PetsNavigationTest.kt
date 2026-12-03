@@ -40,7 +40,7 @@ class PetsNavigationTest {
     fun la_ruta_de_edicion_encaja_con_su_patron() {
         assertEquals(
             fill(Route.PET_FORM, Route.ARG_PET_ID to "p1"),
-            Route.petForm("p1"),
+            Route.petForm("p1")
         )
     }
 
@@ -48,7 +48,7 @@ class PetsNavigationTest {
     fun la_ruta_del_carnet_encaja_con_su_patron() {
         assertEquals(
             fill(Route.CARNET, Route.ARG_PET_ID to "p1"),
-            Route.carnet("p1"),
+            Route.carnet("p1")
         )
     }
 
@@ -74,13 +74,13 @@ class PetsNavigationTest {
             Route.ALLERGIES,
             Route.ALLERGY_FORM,
             Route.HISTORY,
-            Route.SHARE,
+            Route.SHARE
         )
 
         withPetId.forEach { pattern ->
             assertTrue(
                 "la ruta $pattern deberia declarar {${Route.ARG_PET_ID}}",
-                pattern.contains("{${Route.ARG_PET_ID}}"),
+                pattern.contains("{${Route.ARG_PET_ID}}")
             )
         }
     }
@@ -100,7 +100,7 @@ class PetsNavigationTest {
             Route.allergyForm("p1"),
             Route.allergyForm("p1", "a1"),
             Route.history("p1"),
-            Route.share("p1"),
+            Route.share("p1")
         )
 
         built.forEach { route ->
@@ -128,7 +128,7 @@ class PetsNavigationTest {
             Route.AFFILIATE, Route.BIZ_PROFILE, Route.SHARE, Route.BIZ_PANEL,
             Route.BIZ_SCANNER, Route.BIZ_ATTENDED, Route.BIZ_PROFILE_TAB,
             Route.BIZ_EDIT, Route.BIZ_LOCATION, Route.BIZ_SERVICES, Route.BIZ_SERVICE_FORM,
-            Route.HISTORY, Route.CONSULTATION,
+            Route.HISTORY, Route.CONSULTATION
         )
 
         assertEquals(routes.size, routes.distinct().size)
@@ -142,7 +142,7 @@ class PetsNavigationTest {
 
         assertTrue(
             "quedo una ruta de verificacion: $names",
-            names.none { it.contains("verif") || it.contains("check") },
+            names.none { it.contains("verif") || it.contains("check") }
         )
     }
 }

@@ -58,7 +58,7 @@ class PetSyncSender(private val remote: PetRepository, private val json: Json = 
                 SyncAction.Create -> remote.addWeight(
                     body.text("petId"),
                     body.text("measuredOn"),
-                    body!!.getValue("kilograms").jsonPrimitive.double,
+                    body!!.getValue("kilograms").jsonPrimitive.double
                 ).map { it.id }
                 else -> unsupported()
             }
@@ -89,7 +89,7 @@ class PetSyncSender(private val remote: PetRepository, private val json: Json = 
         species = optional("species")?.let { PetSpecies.fromApi(it) },
         breed = optional("breed").orEmpty(),
         birthDate = optional("birthDate"),
-        sex = PetSex.fromApi(optional("sex")),
+        sex = PetSex.fromApi(optional("sex"))
     )
 
     private fun JsonObject?.vaccineDraft() = VaccineDraft(
@@ -97,7 +97,7 @@ class PetSyncSender(private val remote: PetRepository, private val json: Json = 
         appliedOn = text("appliedOn"),
         batch = optional("batch").orEmpty(),
         appliedBy = optional("appliedBy").orEmpty(),
-        nextDoseOn = optional("nextDoseOn"),
+        nextDoseOn = optional("nextDoseOn")
     )
 
     private fun JsonObject?.dewormingDraft() = DewormingDraft(
@@ -105,14 +105,14 @@ class PetSyncSender(private val remote: PetRepository, private val json: Json = 
         appliedOn = text("appliedOn"),
         type = DewormingType.fromApi(optional("type")) ?: DewormingType.Internal,
         appliedBy = optional("appliedBy").orEmpty(),
-        nextOn = optional("nextOn"),
+        nextOn = optional("nextOn")
     )
 
     private fun JsonObject?.allergyDraft() = AllergyDraft(
         name = text("name"),
         kind = AllergyKind.fromApi(optional("kind")),
         notes = optional("notes").orEmpty(),
-        active = this?.get("active")?.jsonPrimitive?.boolean ?: true,
+        active = this?.get("active")?.jsonPrimitive?.boolean ?: true
     )
 
     companion object {

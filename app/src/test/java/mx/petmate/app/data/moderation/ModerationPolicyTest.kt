@@ -76,18 +76,21 @@ class ModerationPolicyTest {
         assertEquals(violencia, otraCategoria)
         assertEquals(
             ModerationMessages.forVerdict(violencia),
-            ModerationMessages.forVerdict(otraCategoria),
+            ModerationMessages.forVerdict(otraCategoria)
         )
     }
 
     @Test
     fun `el mensaje no revela el puntaje ni el proveedor`() {
         val mensaje = ModerationMessages.forVerdict(
-            ModerationPolicy.fromResponse(approved = false, highestScore = 0.97),
+            ModerationPolicy.fromResponse(approved = false, highestScore = 0.97)
         )
 
         // Es un id de recurso, no texto armado: no hay forma de colar un puntaje dentro.
-        assertTrue("El mensaje debe salir de strings.xml, no construirse con datos del proveedor.", mensaje is UiText.Resource)
+        assertTrue(
+            "El mensaje debe salir de strings.xml, no construirse con datos del proveedor.",
+            mensaje is UiText.Resource
+        )
         assertTrue("El mensaje no debe llevar argumentos del moderador.", (mensaje as UiText.Resource).args.isEmpty())
     }
 
@@ -112,7 +115,7 @@ class ModerationPolicyTest {
             sizeBytes = 1_000,
             mimeType = "image/bmp",
             maxBytes = 5_000_000,
-            allowedTypes = setOf("image/jpeg", "image/png"),
+            allowedTypes = setOf("image/jpeg", "image/png")
         )
 
         assertEquals(ModerationVerdict.Rejected(ModerationRejection.UnsupportedFormat), verdict)
@@ -124,7 +127,7 @@ class ModerationPolicyTest {
             sizeBytes = 9_000_000,
             mimeType = "image/jpeg",
             maxBytes = 5_000_000,
-            allowedTypes = setOf("image/jpeg", "image/png"),
+            allowedTypes = setOf("image/jpeg", "image/png")
         )
 
         assertEquals(ModerationVerdict.Rejected(ModerationRejection.FileTooLarge), verdict)

@@ -95,7 +95,12 @@ internal fun ShareOption(title: String, subtitle: String, selected: Boolean, onC
             if (subtitle.isNotEmpty()) Text(subtitle, color = extra.ink2, fontSize = 13.sp)
         }
         if (selected) {
-            Icon(painterResource(R.drawable.ic_pm_check), contentDescription = null, tint = primary, modifier = Modifier.size(22.dp))
+            Icon(
+                painterResource(R.drawable.ic_pm_check),
+                contentDescription = null,
+                tint = primary,
+                modifier = Modifier.size(22.dp)
+            )
         }
     }
 }

@@ -30,7 +30,7 @@ class SessionViewModelTest {
 
     private fun viewModel() = SessionViewModel(
         observeSession = ObserveSessionUseCase(repository),
-        repository = repository,
+        repository = repository
     )
 
     @Test
@@ -39,7 +39,7 @@ class SessionViewModelTest {
 
         assertTrue(
             "Sin esto la app abriria en el login aunque haya sesion guardada",
-            repository.seLlamo("restoreSession"),
+            repository.seLlamo("restoreSession")
         )
     }
 

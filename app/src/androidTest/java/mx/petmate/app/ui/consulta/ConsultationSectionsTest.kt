@@ -3,11 +3,10 @@ package mx.petmate.app.ui.consulta
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.test.performScrollTo
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasSetTextAction
@@ -15,6 +14,7 @@ import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
@@ -45,21 +45,26 @@ class ConsultationSectionsTest {
                 state = state,
                 onReason = { state = state.copy(reason = it) },
                 onDiagnosis = { state = state.copy(diagnosis = it) },
-                onWeight = { state = state.copy(weightKg = it) },
+                onWeight = { state = state.copy(weightKg = it) }
             )
         }
     }
 
     private fun showPrescription() = compose.setContent {
         PetMateEdelTheme {
-          Column(Modifier.verticalScroll(rememberScrollState())) {
-            PrescriptionSection(
-                state = state,
-                onAdd = { state = state.copy(medications = state.medications + MedicationDraft()) },
-                onChange = { i, med -> state = state.copy(medications = state.medications.mapIndexed { n, m -> if (n == i) med else m }) },
-                onRemove = { i -> state = state.copy(medications = state.medications.filterIndexed { n, _ -> n != i }) },
-            )
-          }
+            Column(Modifier.verticalScroll(rememberScrollState())) {
+                PrescriptionSection(
+                    state = state,
+                    onAdd = { state = state.copy(medications = state.medications + MedicationDraft()) },
+                    onChange = { i, med ->
+                        state =
+                            state.copy(medications = state.medications.mapIndexed { n, m -> if (n == i) med else m })
+                    },
+                    onRemove = { i ->
+                        state = state.copy(medications = state.medications.filterIndexed { n, _ -> n != i })
+                    }
+                )
+            }
         }
     }
 
@@ -94,7 +99,9 @@ class ConsultationSectionsTest {
         compose.onAllNodes(hasSetTextAction()).assertCountEquals(0)
 
         state = state.copy(
-            fieldErrors = mapOf("weightKg" to UiText.Resource(R.string.veterinary_error_weight_range, listOf("0.1", "200.0"))),
+            fieldErrors = mapOf(
+                "weightKg" to UiText.Resource(R.string.veterinary_error_weight_range, listOf("0.1", "200.0"))
+            )
         )
 
         compose.onAllNodes(hasSetTextAction()).assertCountEquals(3)
@@ -112,13 +119,17 @@ class ConsultationSectionsTest {
     @Test
     fun tres_medicamentos_se_agregan_se_editan_y_al_quitar_el_segundo_quedan_los_correctos() {
         showPrescription()
-        repeat(3) { compose.onNodeWithText(text(R.string.consultation_add_medication)).performScrollTo().performClick() }
+        repeat(3) {
+            compose.onNodeWithText(text(R.string.consultation_add_medication)).performScrollTo().performClick()
+        }
 
         compose.onNodeWithText(text(R.string.consultation_medication, 1)).assertExists()
         compose.onNodeWithText(text(R.string.consultation_medication, 3)).assertExists()
         // Cinco campos por medicamento: nombre, dosis, frecuencia, duracion e indicaciones.
         compose.onAllNodes(hasSetTextAction()).assertCountEquals(15)
-        listOf("A", "B", "C").forEachIndexed { i, name -> compose.onAllNodes(hasSetTextAction())[i * 5].performScrollTo().performTextInput(name) }
+        listOf("A", "B", "C").forEachIndexed { i, name ->
+            compose.onAllNodes(hasSetTextAction())[i * 5].performScrollTo().performTextInput(name)
+        }
         assertEquals(listOf("A", "B", "C"), state.medications.map { it.name })
 
         compose.onAllNodesWithText(text(R.string.consultation_remove))[1].performScrollTo().performClick()

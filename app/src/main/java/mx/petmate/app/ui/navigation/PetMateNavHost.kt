@@ -97,7 +97,7 @@ fun PetMateNavHost(
             target = authTarget,
             onTargetOpened = { authTarget = null },
             onDemoClick = viewModel::enterGuestMode,
-            modifier = modifier,
+            modifier = modifier
         )
 
         SessionState.Guest -> MainGraph(
@@ -106,12 +106,14 @@ fun PetMateNavHost(
                 authTarget = target
                 viewModel.exitGuestMode()
             },
-            modifier = modifier,
+            modifier = modifier
         )
 
         // Con negocio y en modo negocio se ve el grafo del vendedor (panel, escanear, atendidas).
         is SessionState.SignedIn -> if (state.businessMode) {
-            BusinessGraph(user = state.user, onSwitchToOwner = { viewModel.setBusinessMode(false) }, modifier = modifier)
+            BusinessGraph(user = state.user, onSwitchToOwner = {
+                viewModel.setBusinessMode(false)
+            }, modifier = modifier)
         } else {
             MainGraph(
                 user = state.user,
@@ -130,7 +132,7 @@ private fun AuthGraph(
     target: String?,
     onTargetOpened: () -> Unit,
     onDemoClick: () -> Unit,
-    modifier: Modifier = Modifier,
+    modifier: Modifier = Modifier
 ) {
     val navController = rememberNavController()
     // Se fija una sola vez: si cambiara, NavHost rearmaria el grafo y perderia la pila.
@@ -138,7 +140,7 @@ private fun AuthGraph(
     NavHost(
         navController = navController,
         startDestination = startDestination,
-        modifier = modifier,
+        modifier = modifier
     ) {
         composable(Route.SPLASH) {
             SplashScreen(
@@ -146,7 +148,7 @@ private fun AuthGraph(
                     navController.navigate(Route.WELCOME) {
                         popUpTo(Route.SPLASH) { inclusive = true }
                     }
-                },
+                }
             )
         }
         composable(Route.WELCOME) {
@@ -168,7 +170,7 @@ private fun AuthGraph(
                         popUpTo(Route.WELCOME)
                     }
                 },
-                onBackClick = { navController.popBackStack() },
+                onBackClick = { navController.popBackStack() }
             )
         }
         composable(Route.REGISTER) {
@@ -179,7 +181,7 @@ private fun AuthGraph(
                         popUpTo(Route.WELCOME)
                     }
                 },
-                onBackClick = { navController.popBackStack() },
+                onBackClick = { navController.popBackStack() }
             )
         }
     }
@@ -219,7 +221,7 @@ private fun MainGraph(
     NavHost(
         navController = navController,
         startDestination = Route.MAP,
-        modifier = modifier,
+        modifier = modifier
     ) {
         composable(Route.MAP) {
             if (isGuest) {
@@ -231,14 +233,14 @@ private fun MainGraph(
                         onTabSelected = { navController.openTab(it) },
                         onBusinessDetailsClick = { createAccount() },
                         remindersCount = remindersState.count,
-                        modifier = Modifier.weight(1f),
+                        modifier = Modifier.weight(1f)
                     )
                 }
             } else {
                 MapScreen(
                     onTabSelected = { navController.openTab(it) },
                     onBusinessDetailsClick = { navController.navigate(Route.bizProfile(it)) },
-                    remindersCount = remindersState.count,
+                    remindersCount = remindersState.count
                 )
             }
         }
@@ -264,8 +266,8 @@ private fun MainGraph(
                     onPrivacyClick = { navController.navigate(Route.LEGAL) },
                     onDeleteAccountClick = { navController.navigate(Route.DELETE_ACCOUNT) },
                     onAffiliateClick = { if (isGuest) createAccount() else navController.navigate(Route.AFFILIATE) },
-                    onSwitchModeClick = onSwitchToBusiness,
-                ),
+                    onSwitchModeClick = onSwitchToBusiness
+                )
             )
         }
         composable(Route.CHAT) { entry ->
@@ -279,7 +281,7 @@ private fun MainGraph(
             LegalScreen(
                 onBackClick = { navController.popBackStack() },
                 isGuest = isGuest,
-                onCreateAccountClick = createAccount,
+                onCreateAccountClick = createAccount
             )
         }
         composable(Route.DELETE_ACCOUNT) {
@@ -309,10 +311,24 @@ private fun MainGraph(
         composable(Route.AFFILIATE) {
             AffiliateScreen(viewModel = hiltViewModel(), onBackClick = { navController.popBackStack() })
         }
-        composable(Route.BIZ_PROFILE, arguments = listOf(navArgument(Route.ARG_BUSINESS_ID) { type = NavType.StringType })) {
+        composable(
+            Route.BIZ_PROFILE,
+            arguments = listOf(
+                navArgument(Route.ARG_BUSINESS_ID) {
+                    type = NavType.StringType
+                }
+            )
+        ) {
             BizProfileScreen(viewModel = hiltViewModel(), onBackClick = { navController.popBackStack() })
         }
-        composable(Route.SHARE, arguments = listOf(navArgument(Route.ARG_PET_ID) { type = NavType.StringType })) { entry ->
+        composable(
+            Route.SHARE,
+            arguments = listOf(
+                navArgument(Route.ARG_PET_ID) {
+                    type = NavType.StringType
+                }
+            )
+        ) { entry ->
             val pets: PetsViewModel = hiltViewModel(entry)
             val petsState by pets.uiState.collectAsStateWithLifecycle()
             LaunchedEffect(Unit) { pets.refresh() }
@@ -368,7 +384,14 @@ private fun NavGraphBuilder.petsGraph(
     }
     composable(
         Route.PET_FORM,
-        arguments = listOf(navArgument(Route.ARG_PET_ID) { type = NavType.StringType; nullable = true; defaultValue = null }),
+        arguments = listOf(
+            navArgument(Route.ARG_PET_ID) {
+                type = NavType.StringType
+                nullable = true
+                defaultValue =
+                    null
+            }
+        )
     ) {
         val editedId = it.arguments?.getString(Route.ARG_PET_ID)
         val photos: PetPhotoViewModel = hiltViewModel(it)
@@ -390,7 +413,7 @@ private fun NavGraphBuilder.petsGraph(
                     navController.popBackStack()
                 }
             },
-            onDeleted = { navController.popBackStack(Route.PETS, inclusive = false) },
+            onDeleted = { navController.popBackStack(Route.PETS, inclusive = false) }
         )
     }
     composable(Route.REMINDERS) {
@@ -427,10 +450,10 @@ private fun NavGraphBuilder.petsGraph(
                         CarnetSection.Allergies -> Route.allergies(petId)
                         CarnetSection.Qr -> Route.qr(petId)
                         CarnetSection.History -> Route.history(petId)
-                    },
+                    }
                 )
             },
-            onNeedAccount = onNeedAccount,
+            onNeedAccount = onNeedAccount
         )
     }
     composable(Route.HISTORY, arguments = petArg) { entry ->
@@ -441,33 +464,52 @@ private fun NavGraphBuilder.petsGraph(
             petId = pets.petId,
             petName = petState.pet?.name.orEmpty(),
             onBackClick = back,
-            onConsultationClick = { navController.navigate(Route.consultation(it)) },
+            onConsultationClick = { navController.navigate(Route.consultation(it)) }
         )
     }
-    composable(Route.CONSULTATION, arguments = listOf(navArgument(Route.ARG_CONSULTATION_ID) { type = NavType.StringType })) { entry ->
-        ConsultationDetailScreen(consultationId = entry.arguments?.getString(Route.ARG_CONSULTATION_ID).orEmpty(), onBackClick = back)
+    composable(
+        Route.CONSULTATION,
+        arguments = listOf(
+            navArgument(Route.ARG_CONSULTATION_ID) {
+                type = NavType.StringType
+            }
+        )
+    ) { entry ->
+        ConsultationDetailScreen(
+            consultationId = entry.arguments?.getString(Route.ARG_CONSULTATION_ID).orEmpty(),
+            onBackClick = back
+        )
     }
     composable(Route.QR, arguments = petArg) { entry ->
-        val shareExpiresAt by entry.savedStateHandle.getStateFlow<String?>(SHARE_EXPIRES_AT, null).collectAsStateWithLifecycle()
+        val shareExpiresAt by entry.savedStateHandle.getStateFlow<String?>(
+            SHARE_EXPIRES_AT,
+            null
+        ).collectAsStateWithLifecycle()
         QrScreen(
             shareExpiresAt = shareExpiresAt,
             viewModel = hiltViewModel(entry),
             isGuest = isGuest,
             onBackClick = back,
             onNeedAccount = onNeedAccount,
-            onShareClick = { entry.arguments?.getString(Route.ARG_PET_ID)?.let { navController.navigate(Route.share(it)) } },
+            onShareClick = {
+                entry.arguments?.getString(Route.ARG_PET_ID)?.let { navController.navigate(Route.share(it)) }
+            }
         )
     }
     composable(Route.VACCINES, arguments = petArg) { entry ->
         val viewModel: PetCarnetViewModel = hiltViewModel(entry)
-        VaccinesScreen(viewModel, isGuest, back, onAddClick = { navController.navigate(Route.vaccineForm(viewModel.petId)) }, onNeedAccount = onNeedAccount)
+        VaccinesScreen(viewModel, isGuest, back, onAddClick = {
+            navController.navigate(Route.vaccineForm(viewModel.petId))
+        }, onNeedAccount = onNeedAccount)
     }
     composable(Route.VACCINE_FORM, arguments = petArg) { entry ->
         VaccineFormScreen(hiltViewModel(entry), onBackClick = back, onSaved = back)
     }
     composable(Route.DEWORM, arguments = petArg) { entry ->
         val viewModel: PetCarnetViewModel = hiltViewModel(entry)
-        DewormScreen(viewModel, isGuest, back, onAddClick = { navController.navigate(Route.dewormForm(viewModel.petId)) }, onNeedAccount = onNeedAccount)
+        DewormScreen(viewModel, isGuest, back, onAddClick = {
+            navController.navigate(Route.dewormForm(viewModel.petId))
+        }, onNeedAccount = onNeedAccount)
     }
     composable(Route.DEWORM_FORM, arguments = petArg) { entry ->
         DewormFormScreen(hiltViewModel(entry), onBackClick = back, onSaved = back)
@@ -483,18 +525,24 @@ private fun NavGraphBuilder.petsGraph(
             onBackClick = back,
             onAddClick = { navController.navigate(Route.allergyForm(viewModel.petId)) },
             onEditClick = { navController.navigate(Route.allergyForm(viewModel.petId, it)) },
-            onNeedAccount = onNeedAccount,
+            onNeedAccount = onNeedAccount
         )
     }
     composable(
         Route.ALLERGY_FORM,
-        arguments = petArg + navArgument(Route.ARG_ALLERGY_ID) { type = NavType.StringType; nullable = true; defaultValue = null },
+        arguments =
+        petArg +
+            navArgument(Route.ARG_ALLERGY_ID) {
+                type = NavType.StringType
+                nullable = true
+                defaultValue = null
+            }
     ) { entry ->
         AllergyFormScreen(
             viewModel = hiltViewModel(entry),
             allergyId = entry.arguments?.getString(Route.ARG_ALLERGY_ID),
             onBackClick = back,
-            onSaved = back,
+            onSaved = back
         )
     }
 }

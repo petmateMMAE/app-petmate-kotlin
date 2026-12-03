@@ -41,14 +41,14 @@ interface ChatApiService {
         @Header("Authorization") bearer: String,
         @Query("conversationId") conversationId: String,
         @Query("after") after: String? = null,
-        @Query("pageSize") pageSize: Int = DEFAULT_PAGE_SIZE,
+        @Query("pageSize") pageSize: Int = DEFAULT_PAGE_SIZE
     ): ApiResponse<MessageListDto>
 
     /** Envia un mensaje de texto. La moderacion la aplica el backend (004). */
     @POST("messages/send")
     suspend fun sendMessage(
         @Header("Authorization") bearer: String,
-        @Body body: SendMessageRequestDto,
+        @Body body: SendMessageRequestDto
     ): ApiResponse<MessageDto>
 
     /**
@@ -59,7 +59,7 @@ interface ChatApiService {
     suspend fun getPhotoUrl(
         @Header("Authorization") bearer: String,
         @Query("conversationId") conversationId: String,
-        @Query("messageId") messageId: String,
+        @Query("messageId") messageId: String
     ): ApiResponse<MessagePhotoDto>
 
     /** Conversaciones del usuario, paginadas por pagina (no por cursor, a diferencia de los mensajes). */
@@ -67,21 +67,21 @@ interface ChatApiService {
     suspend fun getConversations(
         @Header("Authorization") bearer: String,
         @Query("page") page: Int = 1,
-        @Query("pageSize") pageSize: Int = DEFAULT_PAGE_SIZE,
+        @Query("pageSize") pageSize: Int = DEFAULT_PAGE_SIZE
     ): ApiResponse<PagedDto<ConversationSummaryDto>>
 
     /** Marca como leido hasta un mensaje concreto y devuelve el resumen con el contador ya actualizado. */
     @POST("conversations/mark-read")
     suspend fun markRead(
         @Header("Authorization") bearer: String,
-        @Body body: MarkReadRequestDto,
+        @Body body: MarkReadRequestDto
     ): ApiResponse<ConversationSummaryDto>
 
     /** Reabre una conversacion cerrada al dar de alta el seguimiento. Solo del lado del negocio. */
     @POST("conversations/reopen")
     suspend fun reopen(
         @Header("Authorization") bearer: String,
-        @Body body: ReopenConversationRequestDto,
+        @Body body: ReopenConversationRequestDto
     ): ApiResponse<Unit>
 
     companion object {

@@ -13,7 +13,7 @@ enum class SyncOperationState {
     Sending,
 
     /** El servidor la rechazo con un 4xx: no se reintenta y queda visible (R-06). */
-    PermanentError,
+    PermanentError
 }
 
 /**
@@ -24,7 +24,7 @@ enum class SyncOperationState {
  */
 @Entity(
     tableName = "sync_operations",
-    indices = [Index(value = ["targetType", "targetId"]), Index(value = ["idempotencyKey"], unique = true)],
+    indices = [Index(value = ["targetType", "targetId"]), Index(value = ["idempotencyKey"], unique = true)]
 )
 data class SyncOperationEntity(
     @PrimaryKey(autoGenerate = true) val localId: Long = 0,
@@ -38,5 +38,5 @@ data class SyncOperationEntity(
     val state: String,
     val attempts: Int,
     val lastError: String?,
-    val createdAtMillis: Long,
+    val createdAtMillis: Long
 )

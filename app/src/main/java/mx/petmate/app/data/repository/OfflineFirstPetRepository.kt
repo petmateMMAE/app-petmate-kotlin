@@ -64,7 +64,7 @@ class OfflineFirstPetRepository(
     private val tombstones: TombstoneStore? = null,
     private val newId: () -> String = { "local-${UUID.randomUUID()}" },
     /** Avisa que hay algo nuevo en la cola, para pedir una sincronizacion en cuanto haya red. */
-    private val onQueued: () -> Unit = {},
+    private val onQueued: () -> Unit = {}
 ) : PetRepository {
 
     // ---------------- Lecturas: solo Room ----------------
@@ -124,7 +124,7 @@ class OfflineFirstPetRepository(
             vaccines = vaccines.map { it.toEntity(owner, petId) },
             dewormings = dewormings.map { it.toEntity(owner, petId) },
             weights = carnet.weights.map { it.toEntity(owner, petId) },
-            allergies = carnet.allergies.map { it.toEntity(owner, petId) },
+            allergies = carnet.allergies.map { it.toEntity(owner, petId) }
         )
         withContext(dispatchers.io) { healthDao.replaceCarnet(owner, petId, rows, now()) }
         return AppResult.Success(Unit)
@@ -149,14 +149,14 @@ class OfflineFirstPetRepository(
             species = draft.species ?: PetSpecies.Dog,
             breed = draft.breed.trim().ifBlank { null },
             birthDate = draft.birthDate,
-            sex = draft.sex,
+            sex = draft.sex
         )
         withContext(dispatchers.io) { petDao.upsert(pet.toEntity(owner, now())) }
         queueOffline(
             type = SyncEntityType.Pet,
             id = pet.id,
             action = SyncAction.Create,
-            payload = petPayload(draft),
+            payload = petPayload(draft)
         )
         return AppResult.Success(pet)
     }
@@ -180,14 +180,14 @@ class OfflineFirstPetRepository(
             breed = draft.breed.trim().ifBlank { null },
             birthDate = draft.birthDate,
             sex = draft.sex,
-            photoUrl = existing?.photoUrl,
+            photoUrl = existing?.photoUrl
         )
         withContext(dispatchers.io) { petDao.upsert(updated.toEntity(owner, now())) }
         queueOffline(
             type = SyncEntityType.Pet,
             id = id,
             action = SyncAction.Update,
-            payload = petPayload(draft),
+            payload = petPayload(draft)
         )
         return AppResult.Success(updated)
     }
@@ -242,7 +242,7 @@ class OfflineFirstPetRepository(
             batch = draft.batch.trim().ifBlank { null },
             appliedBy = draft.appliedBy.trim().ifBlank { null },
             nextDoseOn = draft.nextDoseOn?.trim()?.ifBlank { null },
-            origin = RecordOrigin.Owner,
+            origin = RecordOrigin.Owner
         )
         withContext(dispatchers.io) {
             healthDao.upsertVaccines(listOf(saved.toEntity(owner, petId)))
@@ -260,7 +260,7 @@ class OfflineFirstPetRepository(
                 saved.appliedBy?.let { put("appliedBy", it) }
                 saved.nextDoseOn?.let { put("nextDoseOn", it) }
             }.toString(),
-            parentPetId = petId,
+            parentPetId = petId
         )
         return AppResult.Success(saved)
     }
@@ -304,7 +304,7 @@ class OfflineFirstPetRepository(
             type = draft.type,
             appliedBy = draft.appliedBy.trim().ifBlank { null },
             nextOn = draft.nextOn?.trim()?.ifBlank { null },
-            origin = RecordOrigin.Owner,
+            origin = RecordOrigin.Owner
         )
         withContext(dispatchers.io) {
             healthDao.upsertDewormings(listOf(saved.toEntity(owner, petId)))
@@ -322,7 +322,7 @@ class OfflineFirstPetRepository(
                 saved.appliedBy?.let { put("appliedBy", it) }
                 saved.nextOn?.let { put("nextOn", it) }
             }.toString(),
-            parentPetId = petId,
+            parentPetId = petId
         )
         return AppResult.Success(saved)
     }
@@ -363,7 +363,7 @@ class OfflineFirstPetRepository(
             id = newId(),
             measuredOn = measuredOn,
             kilograms = kilograms,
-            origin = RecordOrigin.Owner,
+            origin = RecordOrigin.Owner
         )
         withContext(dispatchers.io) {
             healthDao.upsertWeights(listOf(saved.toEntity(owner, petId)))
@@ -378,7 +378,7 @@ class OfflineFirstPetRepository(
                 put("measuredOn", measuredOn)
                 put("kilograms", kilograms)
             }.toString(),
-            parentPetId = petId,
+            parentPetId = petId
         )
         return AppResult.Success(saved)
     }
@@ -403,7 +403,7 @@ class OfflineFirstPetRepository(
             kind = draft.kind,
             notes = draft.notes.trim().ifBlank { null },
             active = draft.active,
-            origin = RecordOrigin.Owner,
+            origin = RecordOrigin.Owner
         )
         withContext(dispatchers.io) {
             healthDao.upsertAllergies(listOf(saved.toEntity(owner, petId)))
@@ -414,7 +414,7 @@ class OfflineFirstPetRepository(
             id = saved.id,
             action = SyncAction.Create,
             payload = allergyPayload(petId, draft),
-            parentPetId = petId,
+            parentPetId = petId
         )
         return AppResult.Success(saved)
     }
@@ -457,7 +457,7 @@ class OfflineFirstPetRepository(
             kind = draft.kind,
             notes = draft.notes.trim().ifBlank { null },
             active = draft.active,
-            origin = RecordOrigin.Owner,
+            origin = RecordOrigin.Owner
         )
         if (petId != null) {
             withContext(dispatchers.io) {
@@ -470,7 +470,7 @@ class OfflineFirstPetRepository(
             id = id,
             action = SyncAction.Update,
             payload = allergyPayload(petId, draft),
-            parentPetId = petId,
+            parentPetId = petId
         )
         return AppResult.Success(updated)
     }
@@ -491,7 +491,7 @@ class OfflineFirstPetRepository(
             vaccines = rows.vaccines.map { it.toDomain() },
             dewormings = rows.dewormings.map { it.toDomain() },
             weights = rows.weights.map { it.toDomain() },
-            allergies = rows.allergies.map { it.toDomain() },
+            allergies = rows.allergies.map { it.toDomain() }
         )
     }
 
@@ -516,7 +516,7 @@ class OfflineFirstPetRepository(
         id: String,
         action: SyncAction,
         payload: String,
-        parentPetId: String? = null,
+        parentPetId: String? = null
     ) {
         val queue = outbox ?: return
         val parentRef = parentPetId?.let { SyncEntityRef(SyncEntityType.Pet, it) }
@@ -526,8 +526,8 @@ class OfflineFirstPetRepository(
                 action = action,
                 payload = payload,
                 dependsOn = parentRef,
-                createdAtMillis = now(),
-            ),
+                createdAtMillis = now()
+            )
         )
         onQueued()
     }

@@ -14,6 +14,4 @@ import kotlinx.serialization.Serializable
  * aqui va la contrasena y nada mas.
  */
 @Serializable
-data class DeleteAccountRequestDto(
-    val password: String,
-)
+data class DeleteAccountRequestDto(val password: String)

@@ -29,7 +29,7 @@ data class FakeSyncableEntity(
      * el nivel raiz. Se deja cambiable para las pruebas que necesitan un hijo (una vacuna) y
      * comprobar que el padre sale primero.
      */
-    val tipo: SyncEntityType = SyncEntityType.Pet,
+    val tipo: SyncEntityType = SyncEntityType.Pet
 ) : SyncableEntity {
 
     override val ref: SyncEntityRef get() = SyncEntityRef(tipo, id)

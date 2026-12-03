@@ -9,7 +9,7 @@ package mx.petmate.app.domain.model
 enum class FollowUpStatus(val apiValue: String) {
     Treating("Treating"),
     Improving("Improving"),
-    Discharged("Discharged"),
+    Discharged("Discharged")
     ;
 
     companion object {

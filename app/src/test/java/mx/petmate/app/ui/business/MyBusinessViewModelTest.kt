@@ -83,7 +83,10 @@ class MyBusinessViewModelTest {
 
     @Test
     fun `los servicios llegan y apagan el indicador de carga`() = runTest(mainDispatcher.dispatcher) {
-        repository.servicios = AppResult.Success(listOf(servicioFalso(name = "Consulta general"), servicioFalso(id = "s-2", name = "Vacunación")))
+        repository.servicios =
+            AppResult.Success(
+                listOf(servicioFalso(name = "Consulta general"), servicioFalso(id = "s-2", name = "Vacunación"))
+            )
 
         val vm = viewModel()
         assertTrue(vm.state.value.loadingServices)
@@ -115,7 +118,10 @@ class MyBusinessViewModelTest {
         vm.save { aviso = true }
         advanceUntilIdle()
 
-        assertFalse("No tiene sentido mandar al servidor datos que ya sabemos que no acepta", repository.seLlamo("updateBusiness"))
+        assertFalse(
+            "No tiene sentido mandar al servidor datos que ya sabemos que no acepta",
+            repository.seLlamo("updateBusiness")
+        )
         assertFalse(aviso)
         assertEquals(R.string.affiliation_error_phone, vm.state.value.form.errors["phone"])
     }
@@ -368,7 +374,7 @@ class MyBusinessViewModelTest {
         assertEquals(
             "La sesion tiene que dejar de estar en modo negocio, no solo el repositorio",
             SessionState.SignedIn(usuarioFalso(isAffiliate = true), businessMode = false),
-            auth.sessionState.first(),
+            auth.sessionState.first()
         )
     }
 }

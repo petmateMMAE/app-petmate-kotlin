@@ -43,7 +43,7 @@ object NotificationSettingsMapper {
      */
     fun toPreferences(
         dto: NotificationSettingsDto,
-        locales: NotificationPreferences = NotificationPreferences.DEFAULT,
+        locales: NotificationPreferences = NotificationPreferences.DEFAULT
     ): NotificationPreferences {
         val encendidas = buildSet {
             if (dto.vaccines) add(NotificationCategory.Health)
@@ -63,15 +63,13 @@ object NotificationSettingsMapper {
      * `reminderDaysBefore`: si se mandaran valores inventados, cada cambio de una categoria pisaria
      * ajustes que la persona configuro en otro lado.
      */
-    fun toDto(
-        preferences: NotificationPreferences,
-        previo: NotificationSettingsDto? = null,
-    ): NotificationSettingsDto = NotificationSettingsDto(
-        vaccines = preferences.isEnabled(NotificationCategory.Health),
-        followups = preferences.isEnabled(NotificationCategory.FollowUp),
-        chat = preferences.isEnabled(NotificationCategory.Chat),
-        reviews = previo?.reviews ?: true,
-        sound = previo?.sound ?: SONIDO_POR_OMISION,
-        reminderDaysBefore = previo?.reminderDaysBefore ?: DIAS_AVISO_POR_OMISION,
-    )
+    fun toDto(preferences: NotificationPreferences, previo: NotificationSettingsDto? = null): NotificationSettingsDto =
+        NotificationSettingsDto(
+            vaccines = preferences.isEnabled(NotificationCategory.Health),
+            followups = preferences.isEnabled(NotificationCategory.FollowUp),
+            chat = preferences.isEnabled(NotificationCategory.Chat),
+            reviews = previo?.reviews ?: true,
+            sound = previo?.sound ?: SONIDO_POR_OMISION,
+            reminderDaysBefore = previo?.reminderDaysBefore ?: DIAS_AVISO_POR_OMISION
+        )
 }

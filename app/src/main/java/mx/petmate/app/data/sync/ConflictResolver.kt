@@ -10,18 +10,14 @@ import mx.petmate.app.domain.sync.SyncPolicy
  * Es un dato, no un texto: el mensaje lo elige la interfaz desde `strings.xml`. Si aquí viniera la
  * frase en español, la pantalla no podría traducirla ni darle formato.
  */
-data class ConflictNotice(
-    val type: SyncEntityType,
-    val entityId: String,
-    val rule: ConflictRule,
-)
+data class ConflictNotice(val type: SyncEntityType, val entityId: String, val rule: ConflictRule)
 
 /** Qué versión queda y si hay que avisar. */
 data class ConflictOutcome<T>(
     val winner: T,
     /** Cierto si lo que quedó es la versión del servidor y el usuario pierde su cambio. */
     val serverWon: Boolean,
-    val notice: ConflictNotice?,
+    val notice: ConflictNotice?
 )
 
 /**
@@ -59,12 +55,12 @@ class ConflictResolver {
         server: T,
         localUpdatedAt: String?,
         serverUpdatedAt: String?,
-        entityId: String,
+        entityId: String
     ): ConflictOutcome<T> = when (SyncPolicy.rulesFor(type).conflict) {
         ConflictRule.ServerWins -> ConflictOutcome(
             winner = server,
             serverWon = true,
-            notice = ConflictNotice(type, entityId, ConflictRule.ServerWins),
+            notice = ConflictNotice(type, entityId, ConflictRule.ServerWins)
         )
 
         ConflictRule.LatestWins -> {
@@ -73,7 +69,7 @@ class ConflictResolver {
                 winner = if (ganaLocal) local else server,
                 serverWon = !ganaLocal,
                 // Solo se avisa si el usuario pierde su cambio. Avisar cuando gana sería ruido.
-                notice = if (ganaLocal) null else ConflictNotice(type, entityId, ConflictRule.LatestWins),
+                notice = if (ganaLocal) null else ConflictNotice(type, entityId, ConflictRule.LatestWins)
             )
         }
     }

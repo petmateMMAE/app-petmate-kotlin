@@ -40,11 +40,11 @@ class ShareViewModelTest {
 
     private fun viewModel(petId: String = "p-1") = ShareViewModel(
         savedState = SavedStateHandle(mapOf(Route.ARG_PET_ID to petId)),
-        repository = repository,
+        repository = repository
     )
 
     private fun concedido() = AppResult.Success(
-        AccessGrant(id = "g-1", businessId = null, data = emptyList(), expiresAt = "2026-11-27T12:00:00Z"),
+        AccessGrant(id = "g-1", businessId = null, data = emptyList(), expiresAt = "2026-11-27T12:00:00Z")
     )
 
     // ---- Veterinarias cercanas ----
@@ -56,8 +56,8 @@ class ShareViewModelTest {
             listOf(
                 negocioCercanoFalso(id = "v-1", name = "Vet San Jorge", kind = BusinessKind.Veterinary),
                 negocioCercanoFalso(id = "t-1", name = "Croquetas El Perro", kind = BusinessKind.Store),
-                negocioCercanoFalso(id = "e-1", name = "Estetica Pelusa", kind = BusinessKind.Grooming),
-            ),
+                negocioCercanoFalso(id = "e-1", name = "Estetica Pelusa", kind = BusinessKind.Grooming)
+            )
         )
         val vm = viewModel()
 
@@ -69,31 +69,29 @@ class ShareViewModelTest {
     }
 
     @Test
-    fun `sin ubicacion usa el centro por omision en vez de no buscar nada`() =
-        runTest(mainDispatcher.dispatcher) {
-            val vm = viewModel()
+    fun `sin ubicacion usa el centro por omision en vez de no buscar nada`() = runTest(mainDispatcher.dispatcher) {
+        val vm = viewModel()
 
-            vm.loadVets(latitude = null, longitude = null)
-            advanceUntilIdle()
+        vm.loadVets(latitude = null, longitude = null)
+        advanceUntilIdle()
 
-            assertEquals(MapViewModel.DEFAULT_CENTER, repository.ultimasCoordenadas)
-        }
+        assertEquals(MapViewModel.DEFAULT_CENTER, repository.ultimasCoordenadas)
+    }
 
     @Test
-    fun `si falla la busqueda la lista queda vacia y deja de cargar`() =
-        runTest(mainDispatcher.dispatcher) {
-            // No es un error que merezca pantalla: el dueno todavia puede compartir con
-            // "cualquier negocio que escanee".
-            repository.cercanos = AppResult.Failure(AppError.Network)
-            val vm = viewModel()
+    fun `si falla la busqueda la lista queda vacia y deja de cargar`() = runTest(mainDispatcher.dispatcher) {
+        // No es un error que merezca pantalla: el dueno todavia puede compartir con
+        // "cualquier negocio que escanee".
+        repository.cercanos = AppResult.Failure(AppError.Network)
+        val vm = viewModel()
 
-            vm.loadVets(20.0, -99.0)
-            advanceUntilIdle()
+        vm.loadVets(20.0, -99.0)
+        advanceUntilIdle()
 
-            assertTrue(vm.state.value.vets.isEmpty())
-            assertFalse(vm.state.value.loadingVets)
-            assertNull(vm.state.value.error)
-        }
+        assertTrue(vm.state.value.vets.isEmpty())
+        assertFalse(vm.state.value.loadingVets)
+        assertNull(vm.state.value.error)
+    }
 
     // ---- Lo que el dueno elige ----
 
@@ -103,7 +101,7 @@ class ShareViewModelTest {
 
         assertEquals(
             setOf(SharedData.Vaccines, SharedData.Dewormings, SharedData.Weights),
-            vm.state.value.data,
+            vm.state.value.data
         )
     }
 
@@ -176,17 +174,16 @@ class ShareViewModelTest {
     }
 
     @Test
-    fun `sin negocio elegido se avisa que vale para cualquiera que escanee`() =
-        runTest(mainDispatcher.dispatcher) {
-            repository.comparticion = concedido()
-            val vm = viewModel()
+    fun `sin negocio elegido se avisa que vale para cualquiera que escanee`() = runTest(mainDispatcher.dispatcher) {
+        repository.comparticion = concedido()
+        val vm = viewModel()
 
-            vm.share()
-            advanceUntilIdle()
+        vm.share()
+        advanceUntilIdle()
 
-            assertNull(vm.state.value.businessId)
-            assertEquals("Cualquier negocio que escanee", vm.state.value.sharedWith)
-        }
+        assertNull(vm.state.value.businessId)
+        assertEquals("Cualquier negocio que escanee", vm.state.value.sharedWith)
+    }
 
     @Test
     fun `dos toques al boton comparten una sola vez`() = runTest(mainDispatcher.dispatcher) {

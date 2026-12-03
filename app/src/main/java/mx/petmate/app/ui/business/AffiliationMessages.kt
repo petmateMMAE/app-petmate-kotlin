@@ -49,5 +49,4 @@ fun AffiliationRules.Field.formKey(): String = when (this) {
 }
 
 /** Errores por campo, listos para la pantalla: clave del campo y recurso de texto. */
-fun List<AffiliationRules.Issue>.toFormErrors(): Map<String, Int> =
-    associate { it.field.formKey() to it.messageRes() }
+fun List<AffiliationRules.Issue>.toFormErrors(): Map<String, Int> = associate { it.field.formKey() to it.messageRes() }

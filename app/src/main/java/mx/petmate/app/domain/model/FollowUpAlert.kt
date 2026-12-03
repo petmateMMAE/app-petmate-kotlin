@@ -26,7 +26,7 @@ data class FollowUpAlert(
     val nextReviewOn: String?,
     val severity: AlertSeverity = ReviewDateClass.None,
     /** Mensajes del dueno sin leer en el chat de este seguimiento (spec 016). */
-    val unreadMessages: Int = 0,
+    val unreadMessages: Int = 0
 ) {
     val isOverdue: Boolean get() = severity == ReviewDateClass.Overdue
 

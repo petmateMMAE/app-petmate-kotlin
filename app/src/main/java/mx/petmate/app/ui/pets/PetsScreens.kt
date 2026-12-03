@@ -145,13 +145,19 @@ internal fun PetsContent(
             if (isGuest) DemoStrip(onCreateAccountClick = onNeedAccount)
             PetTopBar(
                 title = stringResource(if (isGuest) R.string.pets_title_demo else R.string.pets_title),
-                subtitle = if (isGuest) stringResource(R.string.pets_subtitle_demo) else stringResource(R.string.pets_hello, firstName),
-                onBackClick = null,
+                subtitle = if (isGuest) {
+                    stringResource(
+                        R.string.pets_subtitle_demo
+                    )
+                } else {
+                    stringResource(R.string.pets_hello, firstName)
+                },
+                onBackClick = null
             )
         },
         bottom = {
             PetMateBottomBar(selected = OwnerTab.Pets, onTabSelected = onTabSelected, remindersCount = remindersCount)
-        },
+        }
     ) {
         when {
             state.isLoading -> Box(Modifier.testTag(PetsTags.LOADING)) { PetLoading() }
@@ -168,20 +174,22 @@ internal fun PetsContent(
                         text = stringResource(R.string.pets_add_first),
                         onClick = if (isGuest) onNeedAccount else onAddPet,
                         icon = R.drawable.ic_pm_plus,
-                        modifier = Modifier.fillMaxWidth(),
+                        modifier = Modifier.fillMaxWidth()
                     )
                 },
-                modifier = Modifier.padding(horizontal = 18.dp).testTag(PetsTags.EMPTY),
+                modifier = Modifier.padding(horizontal = 18.dp).testTag(PetsTags.EMPTY)
             )
             else -> Column(
                 modifier = Modifier
                     .fillMaxSize()
                     .verticalScroll(rememberScrollState())
                     .padding(horizontal = 18.dp, vertical = 4.dp)
-                    .testTag(PetsTags.LIST),
+                    .testTag(PetsTags.LIST)
             ) {
                 val first = state.pets.first()
-                first.next?.let { NextStrip(petName = first.pet.name, event = it, onClick = { onPetClick(first.pet.id) }) }
+                first.next?.let {
+                    NextStrip(petName = first.pet.name, event = it, onClick = { onPetClick(first.pet.id) })
+                }
                 state.pets.forEach { summary ->
                     PetCard(
                         summary = summary,
@@ -211,13 +219,28 @@ private fun NextStrip(petName: String, event: NextEvent, onClick: () -> Unit) {
             .background(extra.sunSoft)
             .clickable(onClick = onClick)
             .padding(horizontal = 14.dp, vertical = 12.dp)
-            .testTag(PetsTags.NEXT_STRIP),
+            .testTag(PetsTags.NEXT_STRIP)
     ) {
-        Box(contentAlignment = Alignment.Center, modifier = Modifier.size(42.dp).background(extra.sun, RoundedCornerShape(12.dp))) {
-            Icon(painterResource(R.drawable.ic_pm_bell), contentDescription = null, tint = extra.onSun, modifier = Modifier.size(22.dp))
+        Box(
+            contentAlignment = Alignment.Center,
+            modifier = Modifier.size(42.dp).background(extra.sun, RoundedCornerShape(12.dp))
+        ) {
+            Icon(
+                painterResource(R.drawable.ic_pm_bell),
+                contentDescription = null,
+                tint = extra.onSun,
+                modifier = Modifier.size(22.dp)
+            )
         }
         Column {
-            val what = if (event.isVaccine) stringResource(R.string.pets_next_vaccine, event.name) else stringResource(R.string.pets_next_deworm)
+            val what = if (event.isVaccine) {
+                stringResource(
+                    R.string.pets_next_vaccine,
+                    event.name
+                )
+            } else {
+                stringResource(R.string.pets_next_deworm)
+            }
             Text("$what · $petName ${whenText(event.date)}", fontWeight = FontWeight.Bold, fontSize = 15.sp)
             Text(formatDate(event.date), fontSize = 13.sp, color = extra.ink2)
         }
@@ -236,43 +259,69 @@ private fun PetCard(summary: PetSummary, photoUrl: String?, onClick: () -> Unit)
         modifier = Modifier
             .fillMaxWidth()
             .padding(bottom = 12.dp)
-            .shadow(2.dp, shape, ambientColor = MaterialTheme.colorScheme.primary, spotColor = MaterialTheme.colorScheme.primary)
+            .shadow(
+                2.dp,
+                shape,
+                ambientColor = MaterialTheme.colorScheme.primary,
+                spotColor = MaterialTheme.colorScheme.primary
+            )
             .clip(shape)
             .background(MaterialTheme.colorScheme.surface)
             .clickable(onClick = onClick)
             .padding(12.dp)
-            .testTag(PetsTags.card(pet.id)),
+            .testTag(PetsTags.card(pet.id))
     ) {
         PetAvatar(name = pet.name, species = pet.species, size = 76.dp, petId = pet.id, photoUrl = photoUrl)
         Column(modifier = Modifier.weight(1f)) {
             Text(pet.name, style = MaterialTheme.typography.headlineSmall.copy(fontSize = 22.sp))
             val parts = listOfNotNull(speciesLabel(pet.species), pet.breed, ageText(pet.birthDate))
-            Text(parts.joinToString(" · "), fontSize = 14.sp, color = extra.ink2, modifier = Modifier.padding(top = 2.dp, bottom = 6.dp))
+            Text(
+                parts.joinToString(" · "),
+                fontSize = 14.sp,
+                color = extra.ink2,
+                modifier = Modifier.padding(top = 2.dp, bottom = 6.dp)
+            )
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 val next = summary.next
                 if (next != null) {
                     // Umbrales unicos de la app (DueThresholds): rojo <= 3 dias, amarillo <= 14.
                     val due = dueColors(next.date)
                     PetMateBadge(
-                        text = "${stringResource(if (next.isVaccine) R.string.pets_badge_vaccine else R.string.pets_badge_deworm)} ${whenText(next.date)}",
+                        text = "${stringResource(
+                            if (next.isVaccine) R.string.pets_badge_vaccine else R.string.pets_badge_deworm
+                        )} ${whenText(next.date)}",
                         container = due.container,
                         content = due.content,
-                        icon = if (next.isVaccine) R.drawable.ic_pm_syringe else R.drawable.ic_pm_pill,
+                        icon = if (next.isVaccine) R.drawable.ic_pm_syringe else R.drawable.ic_pm_pill
                     )
                 } else {
-                    PetMateBadge(stringResource(R.string.pets_badge_ok), extra.okSoft, extra.ok, icon = R.drawable.ic_pm_check)
+                    PetMateBadge(
+                        stringResource(R.string.pets_badge_ok),
+                        extra.okSoft,
+                        extra.ok,
+                        icon = R.drawable.ic_pm_check
+                    )
                 }
                 if (summary.activeAllergies > 0) {
                     PetMateBadge(
-                        pluralStringResource(R.plurals.pets_badge_allergies, summary.activeAllergies, summary.activeAllergies),
+                        pluralStringResource(
+                            R.plurals.pets_badge_allergies,
+                            summary.activeAllergies,
+                            summary.activeAllergies
+                        ),
                         extra.alertSoft,
                         extra.alert,
-                        icon = R.drawable.ic_pm_alert,
+                        icon = R.drawable.ic_pm_alert
                     )
                 }
             }
         }
-        Icon(painterResource(R.drawable.ic_pm_next), contentDescription = null, tint = extra.ink3, modifier = Modifier.size(24.dp))
+        Icon(
+            painterResource(R.drawable.ic_pm_next),
+            contentDescription = null,
+            tint = extra.ink3,
+            modifier = Modifier.size(24.dp)
+        )
     }
 }
 
@@ -289,11 +338,21 @@ private fun AddPetCard(onClick: () -> Unit) {
             .clip(RoundedCornerShape(22.dp))
             .border(2.dp, extra.line, RoundedCornerShape(22.dp))
             .clickable(onClick = onClick)
-            .testTag(PetsTags.ADD_CARD),
+            .testTag(PetsTags.ADD_CARD)
     ) {
-        Icon(painterResource(R.drawable.ic_pm_plus), contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(24.dp))
+        Icon(
+            painterResource(R.drawable.ic_pm_plus),
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.primary,
+            modifier = Modifier.size(24.dp)
+        )
         Spacer(Modifier.width(10.dp))
-        Text(stringResource(R.string.pets_add), color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold, fontSize = 16.sp)
+        Text(
+            stringResource(R.string.pets_add),
+            color = MaterialTheme.colorScheme.primary,
+            fontWeight = FontWeight.Bold,
+            fontSize = 16.sp
+        )
     }
 }
 
@@ -320,7 +379,7 @@ data class PetFormCallbacks(
     val onSex: (PetSex) -> Unit = {},
     val onBirthDate: (String?) -> Unit = {},
     val onSave: () -> Unit = {},
-    val onDelete: () -> Unit = {},
+    val onDelete: () -> Unit = {}
 )
 
 /**
@@ -362,7 +421,7 @@ fun PetFormScreen(
             onSex = viewModel::onSex,
             onBirthDate = viewModel::onBirthDate,
             onSave = viewModel::save,
-            onDelete = viewModel::delete,
+            onDelete = viewModel::delete
         ),
         modifier = modifier,
         photoSection = photoSection,
@@ -393,8 +452,15 @@ internal fun PetFormContent(
         modifier = modifier.fillMaxSize().testTag(PetsTags.FORM),
         top = {
             PetTopBar(
-                title = if (state.isEdit) stringResource(R.string.pet_form_edit_title, state.name) else stringResource(R.string.pet_form_new_title),
-                onBackClick = onBackClick,
+                title = if (state.isEdit) {
+                    stringResource(
+                        R.string.pet_form_edit_title,
+                        state.name
+                    )
+                } else {
+                    stringResource(R.string.pet_form_new_title)
+                },
+                onBackClick = onBackClick
             )
         },
         bottom = {
@@ -405,10 +471,10 @@ internal fun PetFormContent(
                     icon = R.drawable.ic_pm_check,
                     loading = state.isSaving,
                     enabled = !state.isLoading,
-                    modifier = Modifier.fillMaxWidth().testTag(PetsTags.FORM_SAVE),
+                    modifier = Modifier.fillMaxWidth().testTag(PetsTags.FORM_SAVE)
                 )
             }
-        },
+        }
     ) {
         if (state.isLoading) {
             Box(Modifier.testTag(PetsTags.FORM_LOADING)) { PetLoading() }
@@ -418,14 +484,24 @@ internal fun PetFormContent(
             modifier = Modifier
                 .fillMaxSize()
                 .verticalScroll(rememberScrollState())
-                .padding(horizontal = 18.dp),
+                .padding(horizontal = 18.dp)
         ) {
             // Foto de la mascota que se edita si ya tiene una (007/T-005); si no, la foto por defecto de la
             // especie elegida, o el recuadro punteado de la maqueta mientras no se elija especie.
-            Box(modifier = Modifier.fillMaxWidth().padding(top = 2.dp, bottom = 16.dp), contentAlignment = Alignment.Center) {
+            Box(
+                modifier = Modifier.fillMaxWidth().padding(top = 2.dp, bottom = 16.dp),
+                contentAlignment = Alignment.Center
+            ) {
                 val species = state.species
                 if (species != null) {
-                    PetAvatar(name = state.name, species = species, size = 116.dp, radius = 34.dp, photoUrl = uploadedPhotoUrl ?: state.photoUrl)
+                    PetAvatar(
+                        name = state.name,
+                        species = species,
+                        size = 116.dp,
+                        radius = 34.dp,
+                        photoUrl =
+                        uploadedPhotoUrl ?: state.photoUrl
+                    )
                 } else {
                     Box(
                         contentAlignment = Alignment.Center,
@@ -433,26 +509,49 @@ internal fun PetFormContent(
                             .size(116.dp)
                             .clip(RoundedCornerShape(34.dp))
                             .background(MaterialTheme.petMateColors.surface2)
-                            .border(3.dp, MaterialTheme.petMateColors.line, RoundedCornerShape(34.dp)),
+                            .border(3.dp, MaterialTheme.petMateColors.line, RoundedCornerShape(34.dp))
                     ) {
-                        Icon(painterResource(R.drawable.ic_pm_paw), contentDescription = null, tint = MaterialTheme.petMateColors.ink3, modifier = Modifier.size(40.dp))
+                        Icon(
+                            painterResource(R.drawable.ic_pm_paw),
+                            contentDescription = null,
+                            tint = MaterialTheme.petMateColors.ink3,
+                            modifier = Modifier.size(40.dp)
+                        )
                     }
                 }
             }
             photoSection()
             PetFieldLabel(stringResource(R.string.pet_form_species), required = true)
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
-                SpeciesTile(PetSpecies.Dog, state.species == PetSpecies.Dog, Modifier.weight(1f).testTag(PetsTags.SPECIES_DOG)) { callbacks.onSpecies(PetSpecies.Dog) }
-                SpeciesTile(PetSpecies.Cat, state.species == PetSpecies.Cat, Modifier.weight(1f).testTag(PetsTags.SPECIES_CAT)) { callbacks.onSpecies(PetSpecies.Cat) }
+                SpeciesTile(
+                    PetSpecies.Dog,
+                    state.species == PetSpecies.Dog,
+                    Modifier.weight(1f).testTag(PetsTags.SPECIES_DOG)
+                ) {
+                    callbacks.onSpecies(PetSpecies.Dog)
+                }
+                SpeciesTile(
+                    PetSpecies.Cat,
+                    state.species == PetSpecies.Cat,
+                    Modifier.weight(1f).testTag(PetsTags.SPECIES_CAT)
+                ) {
+                    callbacks.onSpecies(PetSpecies.Cat)
+                }
             }
             state.errors[PetRules.Field.Species]?.let {
-                Text(it.asString(), color = MaterialTheme.petMateColors.alert, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(top = 6.dp))
+                Text(
+                    it.asString(),
+                    color = MaterialTheme.petMateColors.alert,
+                    fontSize = 13.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    modifier = Modifier.padding(top = 6.dp)
+                )
             }
             Text(
                 stringResource(R.string.pet_form_species_hint),
                 fontSize = 13.sp,
                 color = MaterialTheme.petMateColors.ink2,
-                modifier = Modifier.padding(top = 6.dp, bottom = 14.dp),
+                modifier = Modifier.padding(top = 6.dp, bottom = 14.dp)
             )
             PetMateTextField(
                 value = state.name,
@@ -460,28 +559,31 @@ internal fun PetFormContent(
                 label = stringResource(R.string.pet_form_name),
                 placeholder = stringResource(R.string.pet_form_name_placeholder),
                 required = true,
-                error = state.errors[PetRules.Field.Name],
+                error = state.errors[PetRules.Field.Name]
             )
             PetMateTextField(
                 value = state.breed,
                 onValueChange = callbacks.onBreed,
                 label = stringResource(R.string.pet_form_breed),
                 placeholder = stringResource(R.string.pet_form_breed_placeholder),
-                error = state.errors[PetRules.Field.Breed],
+                error = state.errors[PetRules.Field.Breed]
             )
             PetFieldLabel(stringResource(R.string.pet_form_sex))
             PetSegmented(
-                options = listOf(PetSex.Male to stringResource(R.string.pets_sex_male), PetSex.Female to stringResource(R.string.pets_sex_female)),
+                options = listOf(
+                    PetSex.Male to stringResource(R.string.pets_sex_male),
+                    PetSex.Female to stringResource(R.string.pets_sex_female)
+                ),
                 selected = state.sex.takeIf { it != PetSex.Unknown },
                 onSelect = callbacks.onSex,
-                modifier = Modifier.padding(bottom = 14.dp),
+                modifier = Modifier.padding(bottom = 14.dp)
             )
             PetDateField(
                 label = stringResource(R.string.pet_form_birth),
                 value = state.birthDate,
                 onValueChange = callbacks.onBirthDate,
                 hint = stringResource(R.string.pet_form_birth_hint),
-                error = state.errors[PetRules.Field.BirthDate],
+                error = state.errors[PetRules.Field.BirthDate]
             )
             if (state.isEdit) {
                 PetMateButton(
@@ -489,7 +591,7 @@ internal fun PetFormContent(
                     onClick = { confirmDelete = true },
                     style = PetMateButtonStyle.Soft,
                     icon = R.drawable.ic_pm_trash,
-                    modifier = Modifier.fillMaxWidth().padding(top = 6.dp).testTag(PetsTags.FORM_DELETE),
+                    modifier = Modifier.fillMaxWidth().padding(top = 6.dp).testTag(PetsTags.FORM_DELETE)
                 )
             }
             VSpace(24.dp)
@@ -507,7 +609,7 @@ internal fun PetFormContent(
                 confirmDelete = false
                 callbacks.onDelete()
             },
-            onDismiss = { confirmDelete = false },
+            onDismiss = { confirmDelete = false }
         )
     }
 }
@@ -525,14 +627,14 @@ private fun SpeciesTile(species: PetSpecies, selected: Boolean, modifier: Modifi
             .background(if (selected) extra.brandSoft else MaterialTheme.colorScheme.surface)
             .border(2.dp, if (selected) MaterialTheme.colorScheme.primary else extra.line, shape)
             .clickable(onClick = onClick)
-            .padding(vertical = 12.dp, horizontal = 6.dp),
+            .padding(vertical = 12.dp, horizontal = 6.dp)
     ) {
         PetAvatar(name = speciesLabel(species), species = species, size = 52.dp, radius = 16.dp)
         Text(
             speciesLabel(species),
             fontWeight = FontWeight.Bold,
             fontSize = 14.sp,
-            color = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
+            color = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface
         )
     }
 }

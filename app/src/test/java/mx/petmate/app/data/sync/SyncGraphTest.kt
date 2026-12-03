@@ -17,7 +17,7 @@ class SyncGraphTest {
             SyncEntityType.Deworming,
             SyncEntityType.Weight,
             SyncEntityType.Allergy,
-            SyncEntityType.Condition,
+            SyncEntityType.Condition
         ).forEach { assertEquals("$it", 1, graph.level(it)) }
     }
 
@@ -26,8 +26,8 @@ class SyncGraphTest {
         SyncGraph(
             mapOf(
                 SyncEntityType.Pet to SyncEntityType.Vaccine,
-                SyncEntityType.Vaccine to SyncEntityType.Pet,
-            ),
+                SyncEntityType.Vaccine to SyncEntityType.Pet
+            )
         )
     }
 

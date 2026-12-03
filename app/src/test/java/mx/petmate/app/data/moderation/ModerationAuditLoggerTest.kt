@@ -15,8 +15,12 @@ class ModerationAuditLoggerTest {
     /** Captura todo lo que se escribiria, para poder buscarlo. */
     private class CapturingLogger : Logger {
         val lines = mutableListOf<String>()
-        override fun debug(tag: String, message: String) { lines += "$tag $message" }
-        override fun error(tag: String, message: String, throwable: Throwable?) { lines += "$tag $message" }
+        override fun debug(tag: String, message: String) {
+            lines += "$tag $message"
+        }
+        override fun error(tag: String, message: String, throwable: Throwable?) {
+            lines += "$tag $message"
+        }
     }
 
     private val logger = CapturingLogger()
@@ -29,7 +33,12 @@ class ModerationAuditLoggerTest {
         // salir del telefono en un reporte de errores.
         val texto = "insulto muy especifico que no debe aparecer en ningun log"
 
-        audit.record(ModerationContentType.Text, ModerationVerdict.Rejected(ModerationRejection.ContentNotAllowed), 120, texto)
+        audit.record(
+            ModerationContentType.Text,
+            ModerationVerdict.Rejected(ModerationRejection.ContentNotAllowed),
+            120,
+            texto
+        )
 
         val salida = logger.lines.joinToString("\n")
         assertFalse("El texto moderado se filtro al registro.", salida.contains(texto))
@@ -51,7 +60,12 @@ class ModerationAuditLoggerTest {
     @Test
     fun `no se registra el puntaje ni la categoria`() {
         // Con el puntaje y la categoria alguien podria calibrar un texto hasta pasar el filtro.
-        audit.record(ModerationContentType.Text, ModerationVerdict.Rejected(ModerationRejection.ContentNotAllowed), 90, "algo")
+        audit.record(
+            ModerationContentType.Text,
+            ModerationVerdict.Rejected(ModerationRejection.ContentNotAllowed),
+            90,
+            "algo"
+        )
 
         val linea = logger.lines.single()
         assertFalse("El resultado no debe llevar la razon del rechazo.", linea.contains("ContentNotAllowed"))

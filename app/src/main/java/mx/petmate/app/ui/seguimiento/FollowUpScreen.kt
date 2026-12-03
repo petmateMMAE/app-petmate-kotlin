@@ -46,7 +46,7 @@ fun FollowUpScreen(
     petName: String,
     onClose: () -> Unit,
     modifier: Modifier = Modifier,
-    viewModel: FollowUpViewModel = hiltViewModel(key = "followup-$consultationId"),
+    viewModel: FollowUpViewModel = hiltViewModel(key = "followup-$consultationId")
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val colors = MaterialTheme.petMateColors
@@ -63,7 +63,7 @@ fun FollowUpScreen(
         PetMateBackBar(onBackClick = onClose)
         Column(
             verticalArrangement = Arrangement.spacedBy(14.dp),
-            modifier = Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 20.dp),
+            modifier = Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 20.dp)
         ) {
             Text(stringResource(R.string.followup_title, petName), style = MaterialTheme.typography.headlineSmall)
             val followup = state.followup
@@ -76,13 +76,13 @@ fun FollowUpScreen(
                         stringResource(R.string.followup_open),
                         viewModel::open,
                         loading = state.isSaving,
-                        modifier = Modifier.fillMaxWidth(),
+                        modifier = Modifier.fillMaxWidth()
                     )
                     PetMateButton(
                         stringResource(R.string.followup_skip),
                         onClose,
                         style = PetMateButtonStyle.Outline,
-                        modifier = Modifier.fillMaxWidth(),
+                        modifier = Modifier.fillMaxWidth()
                     )
                 }
                 else -> {
@@ -102,14 +102,14 @@ fun FollowUpScreen(
                             value = state.note,
                             onValueChange = viewModel::onNote,
                             label = stringResource(R.string.followup_note),
-                            hint = stringResource(R.string.followup_note_hint),
+                            hint = stringResource(R.string.followup_note_hint)
                         )
                         PetMateButton(
                             stringResource(R.string.followup_add_note),
                             viewModel::addNote,
                             style = PetMateButtonStyle.Outline,
                             loading = state.isSaving,
-                            modifier = Modifier.fillMaxWidth(),
+                            modifier = Modifier.fillMaxWidth()
                         )
                     }
                     StatusTimeline(followup.notes)
@@ -135,6 +135,6 @@ private fun ReviewDaysField(value: String, onChange: (String) -> Unit) {
         onValueChange = onChange,
         label = stringResource(R.string.followup_review_days),
         hint = stringResource(R.string.followup_review_days_hint),
-        keyboardType = KeyboardType.Number,
+        keyboardType = KeyboardType.Number
     )
 }

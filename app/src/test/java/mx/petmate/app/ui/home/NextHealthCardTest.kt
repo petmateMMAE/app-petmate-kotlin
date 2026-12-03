@@ -21,15 +21,13 @@ class NextHealthCardTest {
 
     private val today = "2026-11-27"
 
-    private fun pet(id: String, name: String) =
-        Pet(id, name, PetSpecies.Dog, "Criollo", "2022-03-01", PetSex.Female)
+    private fun pet(id: String, name: String) = Pet(id, name, PetSpecies.Dog, "Criollo", "2022-03-01", PetSex.Female)
 
-    private fun summary(id: String, name: String, date: String?, isVaccine: Boolean = true) =
-        PetSummary(
-            pet = pet(id, name),
-            next = date?.let { NextEvent(isVaccine, if (isVaccine) "Rabia" else "Pipeta", it) },
-            activeAllergies = 0,
-        )
+    private fun summary(id: String, name: String, date: String?, isVaccine: Boolean = true) = PetSummary(
+        pet = pet(id, name),
+        next = date?.let { NextEvent(isVaccine, if (isVaccine) "Rabia" else "Pipeta", it) },
+        activeAllergies = 0
+    )
 
     // ---- Elección entre mascotas ----
 
@@ -38,7 +36,7 @@ class NextHealthCardTest {
         val pets = listOf(
             summary("p1", "Nube", "2026-12-20"),
             summary("p2", "Rocco", "2026-11-29"),
-            summary("p3", "Luna", "2027-01-10"),
+            summary("p3", "Luna", "2027-01-10")
         )
 
         val nearest = nearestHealthEvent(pets, today)
@@ -70,7 +68,7 @@ class NextHealthCardTest {
     fun `a igual fecha gana el nombre menor y el orden no cambia`() {
         val pets = listOf(
             summary("p1", "Rocco", "2026-11-29"),
-            summary("p2", "Luna", "2026-11-29"),
+            summary("p2", "Luna", "2026-11-29")
         )
 
         val first = nearestHealthEvent(pets, today)?.pet?.name
@@ -91,7 +89,7 @@ class NextHealthCardTest {
     fun `tambien considera las desparasitaciones`() {
         val pets = listOf(
             summary("p1", "Nube", "2026-12-20", isVaccine = true),
-            summary("p2", "Rocco", "2026-11-28", isVaccine = false),
+            summary("p2", "Rocco", "2026-11-28", isVaccine = false)
         )
 
         val nearest = nearestHealthEvent(pets, today)
@@ -129,7 +127,7 @@ class NextHealthCardTest {
     fun `una fecha atrasada gana sobre una proxima`() {
         val pets = listOf(
             summary("p1", "Nube", "2026-11-20"),
-            summary("p2", "Rocco", "2026-11-28"),
+            summary("p2", "Rocco", "2026-11-28")
         )
 
         assertEquals("lo atrasado es lo mas urgente", "Nube", nearestHealthEvent(pets, today)?.pet?.name)

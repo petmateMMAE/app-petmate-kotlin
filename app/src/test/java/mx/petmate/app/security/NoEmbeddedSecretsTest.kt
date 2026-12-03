@@ -36,13 +36,13 @@ class NoEmbeddedSecretsTest {
         Patron("credencial de AWS", Regex("\\b(AKIA|ASIA)[0-9A-Z]{16}\\b")),
         Patron("token de GitHub", Regex("\\b(ghp|gho|ghs|ghu)_[A-Za-z0-9]{36}\\b")),
         Patron("token de Slack", Regex("xox[baprs]-[0-9A-Za-z-]{10,}")),
-        Patron("cadena de conexion con contrasena", Regex("[a-z+]{2,}://[^\\s:/@\"]+:[^\\s:/@\"]+@")),
+        Patron("cadena de conexion con contrasena", Regex("[a-z+]{2,}://[^\\s:/@\"]+:[^\\s:/@\"]+@"))
     )
 
     /** `nombre = "valor"` escrito a mano, sin interpolacion. */
     private val credencialLiteral = Regex(
         "(?i)\\b(password|passwd|pwd|secret|api_?key|client_?secret|access_?token|refresh_?token)" +
-            "\\s*=\\s*\"([^\"\\\\]{6,})\"",
+            "\\s*=\\s*\"([^\"\\\\]{6,})\""
     )
 
     private val raizProduccion = File("src/main")
@@ -50,8 +50,7 @@ class NoEmbeddedSecretsTest {
     private fun archivosKotlin(): List<File> =
         raizProduccion.walkTopDown().filter { it.isFile && it.extension == "kt" }.toList()
 
-    private fun File.rutaRelativa(): String =
-        relativeTo(raizProduccion).path.replace('\\', '/')
+    private fun File.rutaRelativa(): String = relativeTo(raizProduccion).path.replace('\\', '/')
 
     @Test
     fun `el escaneo encuentra archivos y los patrones funcionan`() {
@@ -61,12 +60,12 @@ class NoEmbeddedSecretsTest {
         assertTrue(
             "El escaneo no encontro codigo Kotlin en ${raizProduccion.absolutePath}. Si esto falla, " +
                 "las otras pruebas de este archivo estan pasando en vacio.",
-            archivos.size > 50,
+            archivos.size > 50
         )
         val cebo = "AIzaSyA0000000000000000000000000000000x"
         assertTrue(
             "El patron de clave de Google no reconoce ni un ejemplo de juguete: la expresion esta mal.",
-            patronesDeSecreto.first().regex.containsMatchIn(cebo),
+            patronesDeSecreto.first().regex.containsMatchIn(cebo)
         )
     }
 
@@ -87,7 +86,7 @@ class NoEmbeddedSecretsTest {
                 hallazgos.joinToString("\n") { "  $it" } +
                 "\n\nUn secreto en el APK es publico: cualquiera lo saca con apktool. Saquenlo a " +
                 "local.properties o a un buildConfigField y rotenlo, porque ya estuvo en el repositorio.",
-            hallazgos.isEmpty(),
+            hallazgos.isEmpty()
         )
     }
 
@@ -123,7 +122,7 @@ class NoEmbeddedSecretsTest {
                 hallazgos.joinToString("\n") { "  $it" } +
                 "\n\nSi alguna es legitima, agregala a EXCEPCIONES con el motivo escrito. No la " +
                 "borres de la prueba sin dejar dicho por que.",
-            hallazgos.isEmpty(),
+            hallazgos.isEmpty()
         )
     }
 
@@ -144,7 +143,7 @@ class NoEmbeddedSecretsTest {
             "El host de produccion aparece escrito en el codigo:\n" +
                 hallazgos.joinToString("\n") { "  $it" } +
                 "\n\nDebe entrar por BASE_URL (local.properties -> buildConfigField), no a mano.",
-            hallazgos.isEmpty(),
+            hallazgos.isEmpty()
         )
     }
 
@@ -160,7 +159,7 @@ class NoEmbeddedSecretsTest {
         assertTrue(
             "local.properties debe estar en .gitignore: ahi se guardan BASE_URL y las credenciales " +
                 "de firma.",
-            ignorado,
+            ignorado
         )
     }
 
@@ -179,8 +178,8 @@ class NoEmbeddedSecretsTest {
                 motivo = "Cuenta de demostracion publica (DemoAccount), documentada en el propio archivo: " +
                     "existe con las mismas credenciales en el backend real y en el simulado, y no tiene " +
                     "datos reales. Si algun dia deja de ser publica, quitala de esta lista y saca la " +
-                    "constante del codigo.",
-            ),
+                    "constante del codigo."
+            )
         )
     }
 

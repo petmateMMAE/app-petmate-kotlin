@@ -1,9 +1,9 @@
 package mx.petmate.app.domain.usecase
 
+import javax.inject.Inject
 import mx.petmate.app.core.result.AppResult
 import mx.petmate.app.domain.repository.AccountRepository
 import mx.petmate.app.domain.repository.AuthRepository
-import javax.inject.Inject
 
 /**
  * Elimina la cuenta y deja el telefono limpio (spec 017, T-010).
@@ -22,7 +22,7 @@ import javax.inject.Inject
 class DeleteAccountUseCase @Inject constructor(
     private val accounts: AccountRepository,
     private val wipeLocalData: WipeLocalDataUseCase,
-    private val authRepository: AuthRepository,
+    private val authRepository: AuthRepository
 ) {
     suspend operator fun invoke(password: String): AppResult<Unit> {
         val baja = accounts.deleteAccount(password)

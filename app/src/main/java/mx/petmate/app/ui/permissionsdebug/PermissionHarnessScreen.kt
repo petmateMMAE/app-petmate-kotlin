@@ -45,7 +45,7 @@ fun PermissionHarnessScreen(modifier: Modifier = Modifier) {
     }
     Column(
         verticalArrangement = Arrangement.spacedBy(12.dp),
-        modifier = modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
+        modifier = modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp)
     ) {
         Text(stringResource(R.string.permission_harness_title), style = MaterialTheme.typography.titleLarge)
         PermissionType.entries.forEach { type ->
@@ -54,7 +54,7 @@ fun PermissionHarnessScreen(modifier: Modifier = Modifier) {
                 Switch(
                     checked = granted.getValue(type),
                     onCheckedChange = { granted[type] = it },
-                    modifier = Modifier.testTag(permissionSwitchTag(type)),
+                    modifier = Modifier.testTag(permissionSwitchTag(type))
                 )
             }
             if (!granted.getValue(type)) {

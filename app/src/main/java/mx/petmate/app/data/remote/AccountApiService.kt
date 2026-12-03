@@ -27,6 +27,6 @@ interface AccountApiService {
     @HTTP(method = "DELETE", path = "users/me/delete", hasBody = true)
     suspend fun deleteAccount(
         @Header("Authorization") authorization: String,
-        @Body body: DeleteAccountRequestDto,
+        @Body body: DeleteAccountRequestDto
     ): ApiResponse<JsonElement>
 }

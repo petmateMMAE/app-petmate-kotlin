@@ -32,7 +32,9 @@ class ModeSwitcherTest {
     fun con_mensajes_sin_leer_los_cuenta_junto_al_modo() {
         compose.setContent { PetMateEdelTheme { ModeSwitcher(onSwitchToOwner = {}, unread = 3) } }
 
-        compose.onNodeWithText(context.getString(R.string.mode_business) + " · " + context.getString(R.string.mode_unread, 3)).assertExists()
+        compose.onNodeWithText(
+            context.getString(R.string.mode_business) + " · " + context.getString(R.string.mode_unread, 3)
+        ).assertExists()
     }
 
     @Test

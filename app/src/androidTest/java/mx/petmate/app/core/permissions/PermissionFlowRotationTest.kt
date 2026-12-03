@@ -1,15 +1,15 @@
 package mx.petmate.app.core.permissions
 
+import androidx.compose.material3.Text
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.Saver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.material3.Text
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
-import androidx.compose.ui.test.assertIsDisplayed
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import mx.petmate.app.domain.permissions.PermissionStatus
 import org.junit.Assert.assertEquals
@@ -34,7 +34,7 @@ class PermissionFlowRotationTest {
     /** El mismo saver que `PermissionRequest.kt` usa en producción, que allí es privado. */
     private val saver = Saver<PermissionFlowState, List<Any>>(
         save = { it.toSaved() },
-        restore = { PermissionFlowState.fromSaved(it) },
+        restore = { PermissionFlowState.fromSaved(it) }
     )
 
     private fun restorationOf(initial: PermissionFlowState): Pair<StateRestorationTester, () -> PermissionFlowState> {

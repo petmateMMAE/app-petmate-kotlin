@@ -28,13 +28,11 @@ data class VeterinaryActionUiState(
     /** Error de cada campo, por su clave. Tambien [UiText]. */
     val fieldErrors: Map<String, UiText> = emptyMap(),
     /** Id de la ultima consulta creada, para ofrecer abrir su seguimiento (spec 015, R-01). */
-    val lastConsultationId: String? = null,
+    val lastConsultationId: String? = null
 )
 
 @HiltViewModel
-class VeterinaryActionViewModel @Inject constructor(
-    private val repository: VeterinaryRepository,
-) : ViewModel() {
+class VeterinaryActionViewModel @Inject constructor(private val repository: VeterinaryRepository) : ViewModel() {
 
     private val _state = MutableStateFlow(VeterinaryActionUiState())
     val state: StateFlow<VeterinaryActionUiState> = _state.asStateFlow()
@@ -47,7 +45,7 @@ class VeterinaryActionViewModel @Inject constructor(
         diagnosis: String,
         weightKgText: String,
         medications: List<MedicationDraft>,
-        onSuccess: () -> Unit,
+        onSuccess: () -> Unit
     ) {
         val check = ValidateConsultationUseCase()(reason, diagnosis, weightKgText, medications)
         val errors = check.errors.mapValues { (key, error) -> consultationError(key, error) }
@@ -67,7 +65,7 @@ class VeterinaryActionViewModel @Inject constructor(
                 reason = trimmedReason,
                 diagnosis = trimmedDiagnosis,
                 weightKg = weightKg,
-                medications = medications,
+                medications = medications
             )
             when (val r = repository.createConsultation(draft)) {
                 is AppResult.Success -> {
@@ -85,15 +83,18 @@ class VeterinaryActionViewModel @Inject constructor(
         appliedOn: String,
         batch: String,
         nextDoseOn: String?,
-        onSuccess: () -> Unit,
+        onSuccess: () -> Unit
     ) {
         val errors = mutableMapOf<String, UiText>()
         val trimmedName = name.trim()
         val today = PetDates.today()
 
         if (trimmedName.isBlank()) errors["name"] = res(R.string.veterinary_error_vaccine_name)
-        if (appliedOn.isBlank()) errors["appliedOn"] = res(R.string.veterinary_error_applied_required)
-        else if (appliedOn > today) errors["appliedOn"] = res(R.string.veterinary_error_applied_future)
+        if (appliedOn.isBlank()) {
+            errors["appliedOn"] = res(R.string.veterinary_error_applied_required)
+        } else if (appliedOn > today) {
+            errors["appliedOn"] = res(R.string.veterinary_error_applied_future)
+        }
 
         val next = nextDoseOn?.trim()?.ifEmpty { null }
         if (next != null && next <= appliedOn) {
@@ -107,7 +108,17 @@ class VeterinaryActionViewModel @Inject constructor(
 
         _state.update { it.copy(isSubmitting = true, error = null, fieldErrors = emptyMap()) }
         viewModelScope.launch {
-            when (val r = repository.createVaccineByBusiness(petId, trimmedName, appliedOn, batch.trim().ifEmpty { null }, next)) {
+            when (
+                val r = repository.createVaccineByBusiness(
+                    petId,
+                    trimmedName,
+                    appliedOn,
+                    batch.trim().ifEmpty {
+                        null
+                    },
+                    next
+                )
+            ) {
                 is AppResult.Success -> {
                     _state.update { it.copy(isSubmitting = false) }
                     onSuccess()
@@ -123,15 +134,18 @@ class VeterinaryActionViewModel @Inject constructor(
         appliedOn: String,
         type: DewormingType,
         nextOn: String?,
-        onSuccess: () -> Unit,
+        onSuccess: () -> Unit
     ) {
         val errors = mutableMapOf<String, UiText>()
         val trimmedProduct = product.trim()
         val today = PetDates.today()
 
         if (trimmedProduct.isBlank()) errors["product"] = res(R.string.veterinary_error_product_required)
-        if (appliedOn.isBlank()) errors["appliedOn"] = res(R.string.veterinary_error_applied_required)
-        else if (appliedOn > today) errors["appliedOn"] = res(R.string.veterinary_error_applied_future)
+        if (appliedOn.isBlank()) {
+            errors["appliedOn"] = res(R.string.veterinary_error_applied_required)
+        } else if (appliedOn > today) {
+            errors["appliedOn"] = res(R.string.veterinary_error_applied_future)
+        }
 
         val next = nextOn?.trim()?.ifEmpty { null }
         if (next != null && next <= today) {

@@ -28,7 +28,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -67,11 +66,7 @@ import mx.petmate.app.ui.theme.petMateColors
 /* Afiliar negocio en tres pasos: datos, servicios y ubicacion (SCREENS.affiliate, affServices y affPin). */
 
 @Composable
-fun AffiliateScreen(
-    viewModel: AffiliateViewModel,
-    onBackClick: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
+fun AffiliateScreen(viewModel: AffiliateViewModel, onBackClick: () -> Unit, modifier: Modifier = Modifier) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val handle = rememberMapCommands()
     val requestLocation = rememberLocationRequest(viewModel::onLocation)
@@ -93,8 +88,18 @@ fun AffiliateScreen(
                 Column {
                     state.error?.let { ErrorNotice(it, modifier = Modifier.padding(bottom = 10.dp)) }
                     when (state.step) {
-                        1 -> PetMateButton("Siguiente: tus servicios", viewModel::next, icon = R.drawable.ic_pm_next, modifier = Modifier.fillMaxWidth())
-                        2 -> PetMateButton("Siguiente: ubicación", viewModel::next, icon = R.drawable.ic_pm_pin, modifier = Modifier.fillMaxWidth())
+                        1 -> PetMateButton(
+                            "Siguiente: tus servicios",
+                            viewModel::next,
+                            icon = R.drawable.ic_pm_next,
+                            modifier = Modifier.fillMaxWidth()
+                        )
+                        2 -> PetMateButton(
+                            "Siguiente: ubicación",
+                            viewModel::next,
+                            icon = R.drawable.ic_pm_pin,
+                            modifier = Modifier.fillMaxWidth()
+                        )
                         else -> PetMateButton(
                             "Confirmar y terminar",
                             onClick = {
@@ -103,12 +108,12 @@ fun AffiliateScreen(
                             },
                             icon = R.drawable.ic_pm_check,
                             loading = state.saving,
-                            modifier = Modifier.fillMaxWidth(),
+                            modifier = Modifier.fillMaxWidth()
                         )
                     }
                 }
             }
-        },
+        }
     ) {
         when (state.step) {
             1 -> BusinessDataForm(
@@ -116,7 +121,7 @@ fun AffiliateScreen(
                 onForm = viewModel::onForm,
                 onKind = viewModel::onKind,
                 onToggleDay = viewModel::toggleDay,
-                editing = false,
+                editing = false
             )
             2 -> ServicesStep(
                 state,
@@ -134,7 +139,7 @@ fun AffiliateScreen(
                 longitude = state.longitude,
                 address = state.form.address,
                 handle = handle,
-                hint = "Mueve el mapa hasta que el pin quede en la puerta de tu negocio. Así te encontrarán más fácil.",
+                hint = "Mueve el mapa hasta que el pin quede en la puerta de tu negocio. Así te encontrarán más fácil."
             )
         }
     }
@@ -151,7 +156,7 @@ fun BusinessDataForm(
     modifier: Modifier = Modifier,
     onKind: (BusinessKind) -> Unit = {},
     header: @Composable () -> Unit = {},
-    footer: @Composable () -> Unit = {},
+    footer: @Composable () -> Unit = {}
 ) {
     val extra = MaterialTheme.petMateColors
     val err = { key: String -> form.errors[key]?.let { UiText.Resource(it) } }
@@ -159,20 +164,105 @@ fun BusinessDataForm(
         header()
         if (!editing) {
             PetFieldLabel(stringResource(R.string.business_form_kind_title), required = true)
-            Text(stringResource(R.string.business_form_kind_hint), color = extra.ink2, fontSize = 13.sp, modifier = Modifier.padding(bottom = 8.dp))
+            Text(
+                stringResource(R.string.business_form_kind_hint),
+                color = extra.ink2,
+                fontSize = 13.sp,
+                modifier = Modifier.padding(bottom = 8.dp)
+            )
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
-                BusinessKind.entries.forEach { kind -> KindOption(kind, selected = form.kind == kind, onClick = { onKind(kind) }, modifier = Modifier.weight(1f)) }
+                BusinessKind.entries.forEach { kind ->
+                    KindOption(kind, selected = form.kind == kind, onClick = {
+                        onKind(kind)
+                    }, modifier = Modifier.weight(1f))
+                }
             }
-            form.errors["kind"]?.let { Text(stringResource(it), color = extra.alert, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(top = 6.dp)) }
+            form.errors["kind"]?.let {
+                Text(
+                    stringResource(it),
+                    color = extra.alert,
+                    fontSize = 13.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    modifier = Modifier.padding(top = 6.dp)
+                )
+            }
             VSpace(14.dp)
         }
-        PetMateTextField(form.name, { v -> onForm { it.copy(name = v.take(80)) } }, stringResource(R.string.business_form_name_label), placeholder = stringResource(R.string.business_form_name_placeholder), leadingIcon = R.drawable.ic_pm_store, required = true, error = err("name"))
-        PetMateTextField(form.phone, { v -> onForm { it.copy(phone = v.take(13)) } }, stringResource(R.string.business_form_phone_label), placeholder = stringResource(R.string.business_form_phone_placeholder), leadingIcon = R.drawable.ic_pm_phone, required = true, keyboardType = KeyboardType.Phone, error = err("phone"))
-        PetMateTextField(form.whatsApp, { v -> onForm { it.copy(whatsApp = v.take(13)) } }, stringResource(R.string.business_form_whatsapp_label), placeholder = stringResource(R.string.business_form_whatsapp_placeholder), leadingIcon = R.drawable.ic_pm_chat, keyboardType = KeyboardType.Phone, error = err("whatsApp"))
+        PetMateTextField(
+            form.name,
+            { v ->
+                onForm { it.copy(name = v.take(80)) }
+            },
+            stringResource(
+                R.string.business_form_name_label
+            ),
+            placeholder = stringResource(
+                R.string.business_form_name_placeholder
+            ),
+            leadingIcon = R.drawable.ic_pm_store,
+            required = true,
+            error = err("name")
+        )
+        PetMateTextField(
+            form.phone,
+            { v ->
+                onForm { it.copy(phone = v.take(13)) }
+            },
+            stringResource(
+                R.string.business_form_phone_label
+            ),
+            placeholder = stringResource(
+                R.string.business_form_phone_placeholder
+            ),
+            leadingIcon = R.drawable.ic_pm_phone,
+            required = true,
+            keyboardType = KeyboardType.Phone,
+            error = err(
+                "phone"
+            )
+        )
+        PetMateTextField(
+            form.whatsApp,
+            { v ->
+                onForm { it.copy(whatsApp = v.take(13)) }
+            },
+            stringResource(
+                R.string.business_form_whatsapp_label
+            ),
+            placeholder = stringResource(
+                R.string.business_form_whatsapp_placeholder
+            ),
+            leadingIcon = R.drawable.ic_pm_chat,
+            keyboardType = KeyboardType.Phone,
+            error = err("whatsApp")
+        )
         if (!editing) {
-            PetMateTextField(form.address, { v -> onForm { it.copy(address = v.take(200)) } }, stringResource(R.string.business_form_address_label), placeholder = stringResource(R.string.business_form_address_placeholder), leadingIcon = R.drawable.ic_pm_pin, required = true, error = err("address"))
+            PetMateTextField(
+                form.address,
+                { v ->
+                    onForm { it.copy(address = v.take(200)) }
+                },
+                stringResource(
+                    R.string.business_form_address_label
+                ),
+                placeholder = stringResource(
+                    R.string.business_form_address_placeholder
+                ),
+                leadingIcon = R.drawable.ic_pm_pin,
+                required = true,
+                error = err("address")
+            )
         }
-        PetMateTextField(form.description, { v -> onForm { it.copy(description = v.take(500)) } }, stringResource(R.string.business_form_description_label), placeholder = stringResource(R.string.business_form_description_placeholder))
+        PetMateTextField(
+            form.description,
+            { v ->
+                onForm { it.copy(description = v.take(500)) }
+            },
+            stringResource(
+                R.string.business_form_description_label
+            ),
+            placeholder = stringResource(R.string.business_form_description_placeholder)
+        )
         if (!editing && form.kind == BusinessKind.Veterinary) {
             PetMateTextField(
                 form.licenseNumber,
@@ -183,28 +273,60 @@ fun BusinessDataForm(
                 required = true,
                 keyboardType = KeyboardType.Number,
                 hint = stringResource(R.string.business_form_license_hint),
-                error = err("license"),
+                error = err("license")
             )
         }
         PetFieldLabel(stringResource(R.string.business_form_schedule_label))
         FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            ORDERED_DAYS.forEach { day -> SelectChip(DAY_LABELS.getValue(day), selected = day in form.days, onClick = { onToggleDay(day) }) }
+            ORDERED_DAYS.forEach { day ->
+                SelectChip(DAY_LABELS.getValue(day), selected = day in form.days, onClick = { onToggleDay(day) })
+            }
         }
         VSpace(10.dp)
         if (form.days.isNotEmpty()) {
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                PetMateTextField(form.open, { v -> onForm { it.copy(open = v.take(5)) } }, stringResource(R.string.business_form_open_label), placeholder = "09:00", leadingIcon = R.drawable.ic_pm_calendar, modifier = Modifier.weight(1f), bottomSpacing = 4.dp)
-                PetMateTextField(form.close, { v -> onForm { it.copy(close = v.take(5)) } }, stringResource(R.string.business_form_close_label), placeholder = "18:00", modifier = Modifier.weight(1f), bottomSpacing = 4.dp)
+                PetMateTextField(
+                    form.open,
+                    { v ->
+                        onForm { it.copy(open = v.take(5)) }
+                    },
+                    stringResource(
+                        R.string.business_form_open_label
+                    ),
+                    placeholder = "09:00",
+                    leadingIcon = R.drawable.ic_pm_calendar,
+                    modifier = Modifier.weight(
+                        1f
+                    ),
+                    bottomSpacing = 4.dp
+                )
+                PetMateTextField(
+                    form.close,
+                    { v ->
+                        onForm { it.copy(close = v.take(5)) }
+                    },
+                    stringResource(
+                        R.string.business_form_close_label
+                    ),
+                    placeholder = "18:00",
+                    modifier = Modifier.weight(1f),
+                    bottomSpacing = 4.dp
+                )
             }
             Text(
                 form.errors["hours"]?.let { stringResource(it) }
                     ?: stringResource(R.string.business_form_hours_hint),
                 color = if (form.errors["hours"] != null) extra.alert else extra.ink2,
                 fontSize = 13.sp,
-                modifier = Modifier.padding(bottom = 14.dp),
+                modifier = Modifier.padding(bottom = 14.dp)
             )
         } else {
-            Text(stringResource(R.string.business_form_no_days), color = extra.ink2, fontSize = 13.sp, modifier = Modifier.padding(bottom = 14.dp))
+            Text(
+                stringResource(R.string.business_form_no_days),
+                color = extra.ink2,
+                fontSize = 13.sp,
+                modifier = Modifier.padding(bottom = 14.dp)
+            )
         }
         if (!editing) {
             TipBox(stringResource(R.string.business_form_photo_tip), modifier = Modifier.padding(bottom = 24.dp))
@@ -225,13 +347,18 @@ private fun KindOption(kind: BusinessKind, selected: Boolean, onClick: () -> Uni
             .background(if (selected) s.soft else MaterialTheme.colorScheme.surface)
             .border(2.dp, if (selected) s.ink else extra.line, RoundedCornerShape(18.dp))
             .clickable(onClick = onClick)
-            .padding(10.dp),
+            .padding(10.dp)
     ) {
         Box(Modifier.size(40.dp).background(s.soft, RoundedCornerShape(12.dp)), contentAlignment = Alignment.Center) {
             Icon(painterResource(s.icon), contentDescription = null, tint = s.ink, modifier = Modifier.size(22.dp))
         }
         Spacer(Modifier.heightIn(min = 6.dp))
-        Text(stringResource(s.nameRes), fontWeight = FontWeight.Bold, fontSize = 14.sp, color = if (selected) s.ink else MaterialTheme.colorScheme.onSurface)
+        Text(
+            stringResource(s.nameRes),
+            fontWeight = FontWeight.Bold,
+            fontSize = 14.sp,
+            color = if (selected) s.ink else MaterialTheme.colorScheme.onSurface
+        )
     }
 }
 
@@ -270,7 +397,9 @@ internal fun ServicesStep(state: AffiliateUiState, callbacks: ServicesCallbacks,
                     .padding(horizontal = 12.dp, vertical = 6.dp)
             ) {
                 Box(
-                    Modifier.size(26.dp).background(if (service.selected) primary else extra.surface2, RoundedCornerShape(8.dp)),
+                    Modifier.size(
+                        26.dp
+                    ).background(if (service.selected) primary else extra.surface2, RoundedCornerShape(8.dp)),
                     contentAlignment = Alignment.Center
                 ) {
                     if (service.selected) {
@@ -347,7 +476,7 @@ fun PinPicker(
     hint: String,
     modifier: Modifier = Modifier,
     /** Quien dibuja el mapa. Por omision el adaptador del proveedor (spec 010, T-007). */
-    mapSurface: MapSurface = { state, mapModifier -> OsmMapSurface(state, mapModifier) },
+    mapSurface: MapSurface = { state, mapModifier -> OsmMapSurface(state, mapModifier) }
 ) {
     val extra = MaterialTheme.petMateColors
     Column(modifier = modifier.fillMaxSize().padding(horizontal = 18.dp)) {
@@ -358,7 +487,7 @@ fun PinPicker(
                 .weight(1f)
                 .fillMaxWidth()
                 .clip(RoundedCornerShape(24.dp))
-                .border(1.dp, extra.line, RoundedCornerShape(24.dp)),
+                .border(1.dp, extra.line, RoundedCornerShape(24.dp))
         ) {
             mapSurface(
                 MapSurfaceState(
@@ -366,9 +495,9 @@ fun PinPicker(
                     selectedBusinessId = null,
                     showUserLocation = false,
                     camera = MapCamera(latitude, longitude),
-                    commands = handle,
+                    commands = handle
                 ),
-                Modifier,
+                Modifier
             )
             // Pin al centro: la punta queda exactamente en el centro del mapa.
             Box(
@@ -378,15 +507,25 @@ fun PinPicker(
                     .offset(y = (-22).dp)
                     .size(44.dp)
                     .shadow(6.dp, CircleShape)
-                    .background(MaterialTheme.colorScheme.primary, CircleShape),
+                    .background(MaterialTheme.colorScheme.primary, CircleShape)
             ) {
-                Icon(painterResource(R.drawable.ic_pm_store), contentDescription = null, tint = MaterialTheme.colorScheme.onPrimary, modifier = Modifier.size(22.dp))
+                Icon(
+                    painterResource(R.drawable.ic_pm_store),
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.onPrimary,
+                    modifier = Modifier.size(22.dp)
+                )
             }
             Box(Modifier.align(Alignment.Center).size(8.dp).background(MaterialTheme.colorScheme.primary, CircleShape))
         }
         if (address.isNotBlank()) {
             Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(vertical = 12.dp)) {
-                Icon(painterResource(R.drawable.ic_pm_pin), contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(20.dp))
+                Icon(
+                    painterResource(R.drawable.ic_pm_pin),
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.size(20.dp)
+                )
                 Spacer(Modifier.width(8.dp))
                 Text(address, fontWeight = FontWeight.Bold)
             }

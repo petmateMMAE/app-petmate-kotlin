@@ -19,14 +19,12 @@ import retrofit2.http.PUT
 interface NotificationSettingsApiService {
 
     @GET("notification-settings/get")
-    suspend fun get(
-        @Header("Authorization") authorization: String,
-    ): ApiResponse<NotificationSettingsDto>
+    suspend fun get(@Header("Authorization") authorization: String): ApiResponse<NotificationSettingsDto>
 
     @PUT("notification-settings/update")
     suspend fun update(
         @Header("Authorization") authorization: String,
-        @Body body: NotificationSettingsDto,
+        @Body body: NotificationSettingsDto
     ): ApiResponse<NotificationSettingsDto>
 }
 
@@ -51,5 +49,5 @@ data class NotificationSettingsDto(
     /** El servidor lo declara como texto libre, no como un conjunto cerrado. */
     val sound: String,
     /** Dias de anticipacion del recordatorio de salud. */
-    val reminderDaysBefore: Int,
+    val reminderDaysBefore: Int
 )

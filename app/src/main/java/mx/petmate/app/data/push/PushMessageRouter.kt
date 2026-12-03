@@ -1,9 +1,9 @@
 package mx.petmate.app.data.push
 
-import mx.petmate.app.core.log.Logger
-import mx.petmate.app.domain.push.NotificationCategory
 import javax.inject.Inject
 import javax.inject.Singleton
+import mx.petmate.app.core.log.Logger
+import mx.petmate.app.domain.push.NotificationCategory
 
 /**
  * Decide que hacer con un mensaje de push recibido (spec 001, T-039; spec 006, T-004 y T-005).
@@ -22,7 +22,7 @@ import javax.inject.Singleton
 @Singleton
 class PushMessageRouter @Inject constructor(
     private val preferences: NotificationPreferencesStore,
-    private val logger: Logger,
+    private val logger: Logger
 ) {
 
     /**
@@ -115,5 +115,5 @@ enum class IgnoreReason {
     CategoryDisabled,
 
     /** Ya se mostro un mensaje con ese `eventKey`. */
-    AlreadyShown,
+    AlreadyShown
 }

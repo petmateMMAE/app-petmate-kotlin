@@ -22,8 +22,8 @@ class SyncScheduler(private val graph: SyncGraph = SyncGraph.fromPolicy()) {
             compareBy<QueuedOperation>(
                 { graph.level(it.operation.target.type) },
                 { it.operation.createdAtMillis },
-                { it.localId },
-            ),
+                { it.localId }
+            )
         )
         val blocked = mutableSetOf<SyncEntityRef>()
         val ready = mutableListOf<QueuedOperation>()

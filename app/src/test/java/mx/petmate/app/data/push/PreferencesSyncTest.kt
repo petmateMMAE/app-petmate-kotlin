@@ -75,7 +75,7 @@ class PreferencesSyncTest {
         vaccines: Boolean = true,
         reviews: Boolean = true,
         chat: Boolean = true,
-        followups: Boolean = true,
+        followups: Boolean = true
     ) = """{"vaccines":$vaccines,"reviews":$reviews,"chat":$chat,"followups":$followups,""" +
         """"sound":"campana","reminderDaysBefore":7}"""
 
@@ -84,21 +84,20 @@ class PreferencesSyncTest {
         .setHeader("Content-Type", "application/json")
         .setBody("""{"statusCode":200,"message":"ok","data":$data}""")
 
-    private fun <T> conSync(block: suspend (PreferencesSync, NotificationPreferencesStore) -> T) =
-        runTest(dispatcher) {
-            val scope = CoroutineScope(UnconfinedTestDispatcher(testScheduler) + Job())
-            val store = NotificationPreferencesStore(
-                PreferenceDataStoreFactory.create(
-                    scope = scope,
-                    produceFile = { folder.newFolder().resolve("prefs.preferences_pb") },
-                ),
+    private fun <T> conSync(block: suspend (PreferencesSync, NotificationPreferencesStore) -> T) = runTest(dispatcher) {
+        val scope = CoroutineScope(UnconfinedTestDispatcher(testScheduler) + Job())
+        val store = NotificationPreferencesStore(
+            PreferenceDataStoreFactory.create(
+                scope = scope,
+                produceFile = { folder.newFolder().resolve("prefs.preferences_pb") }
             )
-            try {
-                block(PreferencesSync(api, caller, store, logger), store)
-            } finally {
-                scope.cancel()
-            }
+        )
+        try {
+            block(PreferencesSync(api, caller, store, logger), store)
+        } finally {
+            scope.cancel()
         }
+    }
 
     @Test
     fun `apagar una categoria la manda al servidor con el valor que ve el usuario`() = conSync { sync, _ ->

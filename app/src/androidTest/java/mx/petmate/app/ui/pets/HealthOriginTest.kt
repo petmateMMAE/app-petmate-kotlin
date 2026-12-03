@@ -37,7 +37,7 @@ class HealthOriginTest {
                     meta = emptyList(),
                     next = null,
                     origin = origin,
-                    onDelete = onDelete,
+                    onDelete = onDelete
                 )
             }
         }

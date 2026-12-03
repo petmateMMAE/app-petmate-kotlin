@@ -40,13 +40,13 @@ class SyncIdempotencyKeyTest {
         id: String = "p-1",
         type: SyncEntityType = SyncEntityType.Pet,
         action: SyncAction = SyncAction.Create,
-        createdAtMillis: Long = 1_000L,
+        createdAtMillis: Long = 1_000L
     ) = SyncOperation(
         target = SyncEntityRef(type, id),
         action = action,
         payload = """{"name":"Firulais"}""",
         dependsOn = null,
-        createdAtMillis = createdAtMillis,
+        createdAtMillis = createdAtMillis
     )
 
     @Test
@@ -79,18 +79,17 @@ class SyncIdempotencyKeyTest {
     }
 
     @Test
-    fun `repetir diez veces la misma operacion deja un solo registro en el servidor`() =
-        runTest(dispatcher) {
-            // C-03 tal cual: diez envíos, un registro.
-            val servidor = ServidorFalso()
-            outbox.enqueue(operacion())
-            val pendiente = outbox.pending().single()
+    fun `repetir diez veces la misma operacion deja un solo registro en el servidor`() = runTest(dispatcher) {
+        // C-03 tal cual: diez envíos, un registro.
+        val servidor = ServidorFalso()
+        outbox.enqueue(operacion())
+        val pendiente = outbox.pending().single()
 
-            repeat(10) { servidor.recibe(pendiente.idempotencyKey) }
+        repeat(10) { servidor.recibe(pendiente.idempotencyKey) }
 
-            assertEquals("El servidor recibió los diez envíos", 10, servidor.peticiones)
-            assertEquals("…y guardó un solo registro", 1, servidor.registros)
-        }
+        assertEquals("El servidor recibió los diez envíos", 10, servidor.peticiones)
+        assertEquals("…y guardó un solo registro", 1, servidor.registros)
+    }
 
     @Test
     fun `cada reintento manda la misma clave`() = runTest(dispatcher) {
@@ -118,7 +117,7 @@ class SyncIdempotencyKeyTest {
         assertTrue(
             "Una cabecera HTTP con espacios o saltos de linea rompe la peticion por algo que no " +
                 "tiene nada que ver con el dato",
-            clave.all { it.isLetterOrDigit() || it == '-' || it == '_' },
+            clave.all { it.isLetterOrDigit() || it == '-' || it == '_' }
         )
     }
 }

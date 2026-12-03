@@ -29,12 +29,14 @@ class SettingsWiringTest {
         // Sin un navigate(Route.SETTINGS) la ruta existe pero no hay por donde entrar.
         assertTrue(
             "Ningun boton navega a Route.SETTINGS.",
-            Regex("""navigate\(\s*Route\.SETTINGS\s*\)""").containsMatchIn(navHost),
+            Regex("""navigate\(\s*Route\.SETTINGS\s*\)""").containsMatchIn(navHost)
         )
         // Y que ese acceso sea la fila de Perfil: ProfileActions.onRemindersClick estaba sin cablear.
         assertTrue(
             "La fila de Avisos de Perfil sigue sin cablear.",
-            Regex("""onRemindersClick\s*=\s*\{\s*navController\.navigate\(Route\.SETTINGS\)""").containsMatchIn(navHost),
+            Regex(
+                """onRemindersClick\s*=\s*\{\s*navController\.navigate\(Route\.SETTINGS\)"""
+            ).containsMatchIn(navHost)
         )
     }
 

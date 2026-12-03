@@ -33,7 +33,7 @@ class AttendedPetListTest {
         state: AttendedUiState,
         onPeriod: (String) -> Unit = {},
         onDay: (String) -> Unit = {},
-        onPet: (AttendedPet) -> Unit = {},
+        onPet: (AttendedPet) -> Unit = {}
     ) = compose.setContent {
         PetMateEdelTheme { AttendedPetList(state, onPeriod, onDay, onPet) }
     }

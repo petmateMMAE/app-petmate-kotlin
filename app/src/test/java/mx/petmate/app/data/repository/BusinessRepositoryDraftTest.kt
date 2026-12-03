@@ -77,7 +77,7 @@ class BusinessRepositoryDraftTest {
         sessionStore = sessionStore,
         draftDao = draftDao,
         json = Json { ignoreUnknownKeys = true },
-        dispatchers = dispatchers,
+        dispatchers = dispatchers
     )
 
     private val ana = User(id = "u1", name = "Ana", email = "ana@petmate.mx")
@@ -93,13 +93,13 @@ class BusinessRepositoryDraftTest {
             description = "Bano y corte",
             schedule = mapOf(
                 "monday" to listOf(TimeRange("09:00", "14:00"), TimeRange("15:00", "18:00")),
-                "saturday" to listOf(TimeRange("10:00", "14:00")),
-            ),
+                "saturday" to listOf(TimeRange("10:00", "14:00"))
+            )
         ),
         services = listOf(DraftedService("Bano", 250.0), DraftedService("Corte de unas", null)),
         latitude = 19.43,
         longitude = -99.13,
-        step = AffiliationStep.Services,
+        step = AffiliationStep.Services
     )
 
     private fun signedInAs(user: User?) {

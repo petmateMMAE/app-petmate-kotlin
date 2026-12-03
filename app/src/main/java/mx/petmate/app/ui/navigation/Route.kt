@@ -66,7 +66,13 @@ object Route {
 
     fun bizProfile(businessId: String) = "biz_profile/$businessId"
     fun share(petId: String) = "share/$petId"
-    fun serviceForm(serviceId: String? = null) = if (serviceId == null) "biz_service_form" else "biz_service_form?$ARG_SERVICE_ID=$serviceId"
+    fun serviceForm(serviceId: String? = null) = if (serviceId ==
+        null
+    ) {
+        "biz_service_form"
+    } else {
+        "biz_service_form?$ARG_SERVICE_ID=$serviceId"
+    }
 
     fun petForm(petId: String? = null) = if (petId == null) "pet_form" else "pet_form?$ARG_PET_ID=$petId"
     fun carnet(petId: String) = "carnet/$petId"

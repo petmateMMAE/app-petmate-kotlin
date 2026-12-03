@@ -1,17 +1,17 @@
 package mx.petmate.app.domain.usecase
 
+import javax.inject.Inject
 import mx.petmate.app.core.result.AppResult
 import mx.petmate.app.domain.model.LoginCredentials
 import mx.petmate.app.domain.model.User
 import mx.petmate.app.domain.push.DeviceRegistration
 import mx.petmate.app.domain.repository.AuthRepository
-import javax.inject.Inject
 
 /** Inicia sesion despues de validar las credenciales. */
 class LoginUseCase @Inject constructor(
     private val repository: AuthRepository,
     private val validate: ValidateCredentialsUseCase,
-    private val devices: DeviceRegistration,
+    private val devices: DeviceRegistration
 ) {
     suspend operator fun invoke(credentials: LoginCredentials): AppResult<User> {
         val errors = validate.validateLogin(credentials)

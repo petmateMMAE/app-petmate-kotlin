@@ -48,7 +48,7 @@ class MapViewModelTest {
         name: String = "Veterinaria San Jorge",
         kind: BusinessKind = BusinessKind.Veterinary,
         isOpen: Boolean = true,
-        distanceMeters: Double = 450.0,
+        distanceMeters: Double = 450.0
     ) = negocioCercanoFalso(
         id = id,
         name = name,
@@ -56,7 +56,7 @@ class MapViewModelTest {
         isOpen = isOpen,
         distanceMeters = distanceMeters,
         latitude = 20.05,
-        longitude = -99.34,
+        longitude = -99.34
     )
 
     @Test
@@ -86,31 +86,29 @@ class MapViewModelTest {
     }
 
     @Test
-    fun `un invitado ve los negocios de ejemplo y no consulta el directorio`() =
-        runTest(mainDispatcher.dispatcher) {
-            auth.emitir(SessionState.Guest)
-            val vm = MapViewModel(businesses, auth)
-            advanceUntilIdle()
+    fun `un invitado ve los negocios de ejemplo y no consulta el directorio`() = runTest(mainDispatcher.dispatcher) {
+        auth.emitir(SessionState.Guest)
+        val vm = MapViewModel(businesses, auth)
+        advanceUntilIdle()
 
-            assertFalse("Un invitado no tiene token: consultar seria un 401 seguro", businesses.seLlamo("getNearby"))
-            assertTrue(vm.state.value.businesses.isNotEmpty())
-            assertFalse(vm.state.value.isLoading)
-        }
+        assertFalse("Un invitado no tiene token: consultar seria un 401 seguro", businesses.seLlamo("getNearby"))
+        assertTrue(vm.state.value.businesses.isNotEmpty())
+        assertFalse(vm.state.value.isLoading)
+    }
 
     @Test
-    fun `un invitado tampoco consulta al dar ubicacion ni al reintentar`() =
-        runTest(mainDispatcher.dispatcher) {
-            auth.emitir(SessionState.Guest)
-            val vm = MapViewModel(businesses, auth)
-            advanceUntilIdle()
+    fun `un invitado tampoco consulta al dar ubicacion ni al reintentar`() = runTest(mainDispatcher.dispatcher) {
+        auth.emitir(SessionState.Guest)
+        val vm = MapViewModel(businesses, auth)
+        advanceUntilIdle()
 
-            vm.onLocation(20.9, -99.9)
-            vm.retry()
-            vm.onNearMeClick()
-            advanceUntilIdle()
+        vm.onLocation(20.9, -99.9)
+        vm.retry()
+        vm.onNearMeClick()
+        advanceUntilIdle()
 
-            assertFalse(businesses.seLlamo("getNearby"))
-        }
+        assertFalse(businesses.seLlamo("getNearby"))
+    }
 
     @Test
     fun `los negocios del directorio llegan al mapa ya formateados`() = runTest(mainDispatcher.dispatcher) {
@@ -131,7 +129,7 @@ class MapViewModelTest {
             // get-nearby no siempre trae lat y lng (pm-111). Pintarlo en 0,0 lo mandaria al golfo
             // de Guinea; pintarlo en el centro lo haria parecer el negocio mas cercano.
             businesses.cercanos = AppResult.Success(
-                listOf(negocioCercanoFalso(id = "sin-pin"), conNegocio(id = "con-pin")),
+                listOf(negocioCercanoFalso(id = "sin-pin"), conNegocio(id = "con-pin"))
             )
             val vm = conSesion()
             advanceUntilIdle()
@@ -188,7 +186,7 @@ class MapViewModelTest {
         // Decision del 27/11/2026 (Q-09): el orden por distancia lo da el backend y no se repite
         // aqui con otro criterio.
         businesses.cercanos = AppResult.Success(
-            listOf(conNegocio(id = "lejos", distanceMeters = 900.0), conNegocio(id = "cerca", distanceMeters = 100.0)),
+            listOf(conNegocio(id = "lejos", distanceMeters = 900.0), conNegocio(id = "cerca", distanceMeters = 100.0))
         )
         val vm = conSesion()
         advanceUntilIdle()
@@ -241,8 +239,8 @@ class MapViewModelTest {
         businesses.cercanos = AppResult.Success(
             listOf(
                 conNegocio(id = "vet", kind = BusinessKind.Veterinary),
-                conNegocio(id = "tienda", name = "Croquetas", kind = BusinessKind.Store),
-            ),
+                conNegocio(id = "tienda", name = "Croquetas", kind = BusinessKind.Store)
+            )
         )
         val vm = conSesion()
         advanceUntilIdle()
@@ -261,8 +259,8 @@ class MapViewModelTest {
         businesses.cercanos = AppResult.Success(
             listOf(
                 conNegocio(id = "vet", name = "Veterinaria San Jorge"),
-                conNegocio(id = "tienda", name = "Croquetas del centro", kind = BusinessKind.Store),
-            ),
+                conNegocio(id = "tienda", name = "Croquetas del centro", kind = BusinessKind.Store)
+            )
         )
         val vm = conSesion()
         advanceUntilIdle()

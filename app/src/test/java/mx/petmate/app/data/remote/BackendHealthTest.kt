@@ -50,7 +50,7 @@ class BackendHealthTest {
         assertEquals(
             "La ruta la resolvio Q-02 el 27/11/2026: health/ready sobre la base /api/v1/",
             RUTA_BASE_API + "health/ready",
-            server.takeRequest().path,
+            server.takeRequest().path
         )
     }
 
@@ -79,7 +79,7 @@ class BackendHealthTest {
             MockResponse()
                 .setResponseCode(200)
                 .setHeader("Content-Type", "text/html")
-                .setBody("<html>502 Bad Gateway</html>"),
+                .setBody("<html>502 Bad Gateway</html>")
         )
 
         assertEquals(BackendState.Ready, health.check())
@@ -95,7 +95,7 @@ class BackendHealthTest {
         assertTrue(
             "En la bitacora no va nada que venga del servidor: lo registrado fue " +
                 logger.mensajes.joinToString(" | "),
-            logger.noRegistro("no-deberia-salir"),
+            logger.noRegistro("no-deberia-salir")
         )
     }
 }

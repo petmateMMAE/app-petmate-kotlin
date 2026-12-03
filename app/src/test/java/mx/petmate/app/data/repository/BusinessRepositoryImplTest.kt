@@ -49,7 +49,10 @@ class BusinessRepositoryImplTest {
         override val default = dispatcher
         override val main = dispatcher
     }
-    private val json = Json { ignoreUnknownKeys = true; explicitNulls = false }
+    private val json = Json {
+        ignoreUnknownKeys = true
+        explicitNulls = false
+    }
 
     @Before
     fun setUp() {
@@ -61,14 +64,23 @@ class BusinessRepositoryImplTest {
         every { sessionStore.readAccessToken() } returns "acc-1"
         every { sessionStore.readRefreshToken() } returns "ref-1"
         val caller = AuthorizedCaller(retrofit.create(AuthApiService::class.java), sessionStore, authRepository)
-        repository = BusinessRepositoryImpl(retrofit.create(BusinessApiService::class.java), caller, sessionStore, BusinessRepositoryDraftTest.FakeAffiliationDraftDao(), json, dispatchers)
+        repository =
+            BusinessRepositoryImpl(
+                retrofit.create(BusinessApiService::class.java),
+                caller,
+                sessionStore,
+                BusinessRepositoryDraftTest.FakeAffiliationDraftDao(),
+                json,
+                dispatchers
+            )
     }
 
     @After
     fun tearDown() = server.shutdown()
 
-    private fun response(code: Int, data: String) =
-        MockResponse().setResponseCode(code).setHeader("Content-Type", "application/json").setBody("""{"statusCode":$code,"message":"ok","data":$data}""")
+    private fun response(code: Int, data: String) = MockResponse().setResponseCode(
+        code
+    ).setHeader("Content-Type", "application/json").setBody("""{"statusCode":$code,"message":"ok","data":$data}""")
 
     private val businessJson = """{"id":"b-1","type":"Veterinary","name":"Vet Tula","phone":"7711234567","whatsApp":null,
         "address":"Centro","description":null,"latitude":20.05,"longitude":-99.34,"licenseNumber":"1234567",
@@ -82,7 +94,7 @@ class BusinessRepositoryImplTest {
         address = "Centro",
         description = "",
         licenseNumber = "1234567",
-        schedule = mapOf("monday" to listOf(TimeRange("09:00", "18:00")), "sunday" to emptyList()),
+        schedule = mapOf("monday" to listOf(TimeRange("09:00", "18:00")), "sunday" to emptyList())
     )
 
     @Test
@@ -97,9 +109,10 @@ class BusinessRepositoryImplTest {
         assertEquals("/api/v1/businesses/create", request.path)
         assertEquals("Bearer acc-1", request.getHeader("Authorization"))
         assertEquals(
-            """{"type":"Veterinary","name":"Vet Tula","phone":"7711234567","address":"Centro","latitude":20.05,"longitude":-99.34,""" +
+                """{"type":"Veterinary","name":"Vet Tula","phone":"7711234567","address":"Centro",""" +
+                """"latitude":20.05,"longitude":-99.34,""" +
                 """"licenseNumber":"1234567","schedule":{"monday":[{"open":"09:00","close":"18:00"}]}}""",
-            request.body.readUtf8(),
+            request.body.readUtf8()
         )
         assertEquals("Vet Tula", (result as AppResult.Success).data.name)
         assertTrue(saved.captured.contains("\"id\":\"b-1\""))
@@ -124,7 +137,7 @@ class BusinessRepositoryImplTest {
         assertEquals("PUT", request.method)
         assertEquals(
             """{"name":"Vet Tula","phone":"7711234567","whatsApp":"7719998888","schedule":{"monday":[{"open":"09:00","close":"18:00"}]}}""",
-            request.body.readUtf8(),
+            request.body.readUtf8()
         )
     }
 
@@ -145,12 +158,12 @@ class BusinessRepositoryImplTest {
                 request.path!!.startsWith("/api/v1/businesses/get-nearby") -> response(
                     200,
                     """{"items":[{"id":"b-1","name":"Vet Tula","type":"Veterinary","photoUrl":null,"isOpenNow":true,
-                       "todayHours":[{"open":"09:00","close":"18:00"}],"distanceMeters":420.5}],"page":1,"pageSize":50,"totalCount":1,"totalPages":1}""",
+                       "todayHours":[{"open":"09:00","close":"18:00"}],"distanceMeters":420.5}],"page":1,"pageSize":50,"totalCount":1,"totalPages":1}"""
                 )
                 request.path == "/api/v1/businesses/get-by-id/b-1" -> response(
                     200,
                     """{"id":"b-1","name":"Vet Tula","type":"Veterinary","isOpenNow":true,"todayHours":[],"schedule":{},
-                       "latitude":20.05,"longitude":-99.34,"address":"Centro","phone":"7711234567","whatsApp":"7719998888","services":[]}""",
+                       "latitude":20.05,"longitude":-99.34,"address":"Centro","phone":"7711234567","whatsApp":"7719998888","services":[]}"""
                 )
                 else -> MockResponse().setResponseCode(404)
             }
@@ -170,13 +183,23 @@ class BusinessRepositoryImplTest {
             response(
                 201,
                 """{"id":"g-1","petId":"p-1","businessId":null,"data":["Vaccines"],"includesAllergies":true,
-                   "createdAt":"2026-11-11T10:00:00Z","expiresAt":"2026-11-12T10:00:00Z"}""",
-            ),
+                   "createdAt":"2026-11-11T10:00:00Z","expiresAt":"2026-11-12T10:00:00Z"}"""
+            )
         )
 
-        val grant = (repository.shareAccess("p-1", null, setOf(SharedData.Vaccines), ShareDuration.OneDay) as AppResult.Success).data
+        val grant = (
+            repository.shareAccess(
+                "p-1",
+                null,
+                setOf(SharedData.Vaccines),
+                ShareDuration.OneDay
+            ) as AppResult.Success
+            ).data
 
-        assertEquals("""{"petId":"p-1","data":["Vaccines"],"durationMinutes":1440}""", server.takeRequest().body.readUtf8())
+        assertEquals(
+            """{"petId":"p-1","data":["Vaccines"],"durationMinutes":1440}""",
+            server.takeRequest().body.readUtf8()
+        )
         assertEquals(listOf(SharedData.Vaccines), grant.data)
     }
 
@@ -186,8 +209,8 @@ class BusinessRepositoryImplTest {
             response(
                 200,
                 """{"photoUrl":null,"name":"Firulais","species":"Perro","breed":"Beagle","ageYears":5,"ageMonths":2,
-                   "allergies":[{"name":"Pollo","kind":"Allergy","notes":null}]}""",
-            ),
+                   "allergies":[{"name":"Pollo","kind":"Allergy","notes":null}]}"""
+            )
         )
 
         val ficha = (repository.resolveScan(" K7Q2M9XA ") as AppResult.Success).data

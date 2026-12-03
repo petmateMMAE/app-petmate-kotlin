@@ -78,7 +78,7 @@ class ConsultationDraftRepositoryImplTest {
         dispatchers = testDispatcherProvider(dispatcher),
         json = jsonDePrueba,
         logger = logger,
-        now = { reloj },
+        now = { reloj }
     )
 
     private fun conSesion(id: String = "u-1") {
@@ -96,8 +96,8 @@ class ConsultationDraftRepositoryImplTest {
         weightKg = 12.4,
         medications = listOf(
             MedicationDraft("Meloxicam", "0.1 mg/kg", "cada 24 h", "5 dias", "con comida"),
-            MedicationDraft("Omeprazol", "10 mg", "cada 24 h", "5 dias", null),
-        ),
+            MedicationDraft("Omeprazol", "10 mg", "cada 24 h", "5 dias", null)
+        )
     )
 
     // ---- Guardar y leer ----
@@ -133,7 +133,7 @@ class ConsultationDraftRepositoryImplTest {
         assertEquals(1, dao.guardadas.size)
         assertEquals(
             "Esguince confirmado",
-            (repo.get("p-1") as AppResult.Success).data?.diagnosis,
+            (repo.get("p-1") as AppResult.Success).data?.diagnosis
         )
     }
 
@@ -268,8 +268,8 @@ class ConsultationDraftRepositoryImplTest {
                 diagnosis = "Esguince",
                 weightKg = 12.4,
                 medicationsJson = "{esto no es una lista}",
-                savedAtMillis = 1_000L,
-            ),
+                savedAtMillis = 1_000L
+            )
         )
 
         val leido = (repositorio().get("p-1") as AppResult.Success).data
@@ -291,8 +291,8 @@ class ConsultationDraftRepositoryImplTest {
                 diagnosis = "DIAGNOSTICO-CONFIDENCIAL",
                 weightKg = 12.4,
                 medicationsJson = "roto",
-                savedAtMillis = 1_000L,
-            ),
+                savedAtMillis = 1_000L
+            )
         )
 
         repositorio().get("p-1")
@@ -310,7 +310,7 @@ class ConsultationDraftRepositoryImplTest {
         diagnosis = "DIAGNOSTICO-CONFIDENCIAL",
         weightKg = 12.4,
         medicationsJson = """[{"name":"RECETA-CONFIDENCIAL","dose":"5mg"}]""",
-        savedAtMillis = 1_000L,
+        savedAtMillis = 1_000L
     )
 
     @Test
@@ -340,8 +340,8 @@ class ConsultationDraftRepositoryImplTest {
                 reason = "Cojea",
                 diagnosis = "DIAGNOSTICO-CONFIDENCIAL",
                 weightKg = 12.4,
-                medications = listOf(MedicationDraft("RECETA-CONFIDENCIAL", "5mg", "cada 8h")),
-            ),
+                medications = listOf(MedicationDraft("RECETA-CONFIDENCIAL", "5mg", "cada 8h"))
+            )
         )
 
         // El camino de exito borra igual que el de descarte: son los dos finales de la consulta.

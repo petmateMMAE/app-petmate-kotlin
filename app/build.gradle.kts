@@ -1,5 +1,5 @@
-import kotlinx.kover.gradle.plugin.dsl.CoverageUnit
 import java.util.Properties
+import kotlinx.kover.gradle.plugin.dsl.CoverageUnit
 
 plugins {
     alias(libs.plugins.android.application)
@@ -57,8 +57,8 @@ detekt {
         files(
             "src/main/java",
             "src/test/java",
-            "src/androidTest/java",
-        ),
+            "src/androidTest/java"
+        )
     )
     ignoreFailures = false
 }
@@ -85,8 +85,7 @@ val localProperties = Properties().apply {
     if (file.exists()) file.inputStream().use { load(it) }
 }
 
-fun baseUrl(key: String, fallback: String): String =
-    localProperties.getProperty(key) ?: System.getenv(key) ?: fallback
+fun baseUrl(key: String, fallback: String): String = localProperties.getProperty(key) ?: System.getenv(key) ?: fallback
 
 // Backend real por defecto (v0.1.0 desplegado en Azure el 06/11/2026). Para volver al
 // backend simulado: USE_FAKE_BACKEND=true en local.properties o como variable de entorno.
@@ -107,8 +106,7 @@ val keystoreProperties = Properties().apply {
     if (file.exists()) file.inputStream().use { load(it) }
 }
 
-fun signingValue(key: String): String? =
-    keystoreProperties.getProperty(key) ?: System.getenv(key)
+fun signingValue(key: String): String? = keystoreProperties.getProperty(key) ?: System.getenv(key)
 
 android {
     namespace = "mx.petmate.app"
@@ -152,9 +150,13 @@ android {
             signingConfig = signingConfigs.getByName("release").takeIf { it.storeFile != null }
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
-                "proguard-rules.pro",
+                "proguard-rules.pro"
             )
-            buildConfigField("String", "BASE_URL", "\"${baseUrl("BASE_URL_RELEASE", "https://api.petmate.mx/api/v1/")}\"")
+            buildConfigField(
+                "String",
+                "BASE_URL",
+                "\"${baseUrl("BASE_URL_RELEASE", "https://api.petmate.mx/api/v1/")}\""
+            )
             buildConfigField("boolean", "USE_FAKE_BACKEND", useFakeBackend)
             buildConfigField("boolean", "SHOW_DEMO_ACCOUNT", showDemoAccount)
         }
@@ -216,7 +218,7 @@ kover {
                     "dagger.hilt.*",
                     "*_Impl",
                     "*ComposableSingletons*",
-                    "*\$\$serializer",
+                    "*\$\$serializer"
                 )
                 annotatedBy("androidx.compose.runtime.Composable")
             }
@@ -328,8 +330,8 @@ tasks.register("verificarCoberturaPorCapa") {
                     grupo,
                     porcentaje(grupo),
                     cubiertas.getValue(grupo),
-                    cubiertas.getValue(grupo) + perdidas.getValue(grupo),
-                ),
+                    cubiertas.getValue(grupo) + perdidas.getValue(grupo)
+                )
             )
         }
 
@@ -340,14 +342,16 @@ tasks.register("verificarCoberturaPorCapa") {
             }
         }
         if (porcentaje("ViewModels") < sueloViewModels) {
-            fallos += ("ViewModels esta en %.1f %% y la constitucion pide %.0f %%. " +
-                "Lo mas probable: un ViewModel nuevo sin su clase de prueba.")
+            fallos += (
+                "ViewModels esta en %.1f %% y la constitucion pide %.0f %%. " +
+                    "Lo mas probable: un ViewModel nuevo sin su clase de prueba."
+                )
                 .format(porcentaje("ViewModels"), sueloViewModels)
         }
 
         if (fallos.isNotEmpty()) {
             throw GradleException(
-                "Cobertura por debajo del umbral:\n" + fallos.joinToString("\n") { "  - $it" },
+                "Cobertura por debajo del umbral:\n" + fallos.joinToString("\n") { "  - $it" }
             )
         }
     }

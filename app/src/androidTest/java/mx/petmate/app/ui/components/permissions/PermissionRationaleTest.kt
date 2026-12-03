@@ -52,7 +52,7 @@ class PermissionRationaleTest {
     fun pedir_muestra_primero_la_explicacion_y_sobrevive_a_la_rotacion() {
         assumeTrue(
             ContextCompat.checkSelfPermission(context, android.Manifest.permission.CAMERA) !=
-                android.content.pm.PackageManager.PERMISSION_GRANTED,
+                android.content.pm.PackageManager.PERMISSION_GRANTED
         )
         val restoration = StateRestorationTester(compose)
         restoration.setContent {
@@ -74,7 +74,7 @@ class PermissionRationaleTest {
     fun ahora_no_cierra_la_explicacion_sin_lanzar_el_dialogo_del_sistema() {
         assumeTrue(
             ContextCompat.checkSelfPermission(context, android.Manifest.permission.CAMERA) !=
-                android.content.pm.PackageManager.PERMISSION_GRANTED,
+                android.content.pm.PackageManager.PERMISSION_GRANTED
         )
         var denied = 0
         compose.setContent {

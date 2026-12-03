@@ -26,7 +26,7 @@ interface VeterinaryRepository {
         name: String,
         appliedOn: String,
         batch: String?,
-        nextDoseOn: String?,
+        nextDoseOn: String?
     ): AppResult<Vaccine>
 
     suspend fun createDewormingByBusiness(
@@ -34,7 +34,7 @@ interface VeterinaryRepository {
         product: String,
         appliedOn: String,
         type: DewormingType?,
-        nextOn: String?,
+        nextOn: String?
     ): AppResult<Deworming>
 
     suspend fun getHistory(petId: String, types: String? = null): AppResult<List<HistoryItem>>

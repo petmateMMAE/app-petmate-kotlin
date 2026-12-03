@@ -29,7 +29,7 @@ class ValidateAffiliationStepUseCaseTest {
         phone = "5512345678",
         address = "Calle 1, Centro",
         licenseNumber = "CED-100",
-        schedule = schedule,
+        schedule = schedule
     )
 
     private fun issues(business: mx.petmate.app.domain.model.BusinessDraft, editing: Boolean = false) =
@@ -88,11 +88,11 @@ class ValidateAffiliationStepUseCaseTest {
         assertTrue(AffiliationRules.Field.License in fields(vet.copy(licenseNumber = "")))
         assertFalse(
             AffiliationRules.Field.License in
-                fields(vet.copy(kind = BusinessKind.Store, licenseNumber = "")),
+                fields(vet.copy(kind = BusinessKind.Store, licenseNumber = ""))
         )
         assertFalse(
             AffiliationRules.Field.License in
-                fields(vet.copy(kind = BusinessKind.Grooming, licenseNumber = "")),
+                fields(vet.copy(kind = BusinessKind.Grooming, licenseNumber = ""))
         )
     }
 
@@ -131,7 +131,7 @@ class ValidateAffiliationStepUseCaseTest {
         val incomplete = AffiliationDraft.EMPTY_BUSINESS.copy(
             name = "Veterinaria Centro",
             phone = "5512345678",
-            schedule = schedule,
+            schedule = schedule
         )
 
         val f = fields(incomplete, editing = true)
@@ -221,7 +221,7 @@ class ValidateAffiliationStepUseCaseTest {
             business = vet,
             services = listOf(DraftedService("Consulta", 350.0)),
             latitude = 19.43,
-            longitude = -99.13,
+            longitude = -99.13
         )
 
         assertTrue(validate.all(draft).isEmpty())

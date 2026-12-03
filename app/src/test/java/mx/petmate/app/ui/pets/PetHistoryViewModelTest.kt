@@ -43,8 +43,8 @@ class PetHistoryViewModelTest {
         repository.historial = AppResult.Success(
             listOf(
                 elementoDeHistorialFalso(kind = "Consultation", id = "c-2", date = "2026-11-20"),
-                elementoDeHistorialFalso(kind = "Vaccine", id = "v-1", date = "2026-10-01", title = "Rabia"),
-            ),
+                elementoDeHistorialFalso(kind = "Vaccine", id = "v-1", date = "2026-10-01", title = "Rabia")
+            )
         )
         val vm = viewModel()
 
@@ -142,14 +142,17 @@ class PetHistoryViewModelTest {
         vm.loadHistory("p-1")
         advanceUntilIdle()
 
-        assertNull("Un error viejo encima de datos buenos confunde mas que no mostrar nada", vm.historyState.value.error)
+        assertNull(
+            "Un error viejo encima de datos buenos confunde mas que no mostrar nada",
+            vm.historyState.value.error
+        )
         assertEquals(1, vm.historyState.value.items.size)
     }
 
     @Test
     fun `el detalle trae la consulta con su receta`() = runTest(mainDispatcher.dispatcher) {
         repository.consulta = AppResult.Success(
-            consultaFalsa(medications = listOf(medicamentoFalso(name = "Doxiciclina"))),
+            consultaFalsa(medications = listOf(medicamentoFalso(name = "Doxiciclina")))
         )
         val vm = viewModel()
 

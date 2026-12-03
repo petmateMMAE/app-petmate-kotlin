@@ -1,5 +1,7 @@
 package mx.petmate.app.data.repository
 
+import javax.inject.Inject
+import javax.inject.Singleton
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.emitAll
@@ -22,8 +24,6 @@ import mx.petmate.app.domain.model.FollowUpAlert
 import mx.petmate.app.domain.repository.BusinessRepository
 import mx.petmate.app.domain.repository.DashboardRepository
 import mx.petmate.app.domain.usecase.ReviewDateClass
-import javax.inject.Inject
-import javax.inject.Singleton
 
 /**
  * Panel del afiliado, offline-first (spec 012, T-007 y T-008).
@@ -52,7 +52,7 @@ class DashboardRepositoryImpl @Inject constructor(
     private val businesses: BusinessRepository,
     private val dao: DashboardDao,
     private val sessionStore: SessionStore,
-    private val dispatchers: DispatcherProvider,
+    private val dispatchers: DispatcherProvider
 ) : DashboardRepository {
 
     override fun observeDashboard(): Flow<BusinessDashboard?> = flow {
@@ -65,10 +65,10 @@ class DashboardRepositoryImpl @Inject constructor(
             combine(
                 dao.observeDashboard(ownerId),
                 dao.observeAlerts(ownerId),
-                dao.observeAttended(ownerId),
+                dao.observeAttended(ownerId)
             ) { dashboard, alerts, attended ->
                 dashboard?.toDomain(alerts, attended)
-            },
+            }
         )
     }
 
@@ -96,15 +96,15 @@ class DashboardRepositoryImpl @Inject constructor(
                     overdue = 0,
                     soon = 0,
                     unreadMessages = 0,
-                    syncedAtMillis = System.currentTimeMillis(),
+                    syncedAtMillis = System.currentTimeMillis()
                 ),
                 // Vacio mientras Q-01 y Q-05 sigan abiertas; ver el comentario de la clase.
                 alerts = emptyList(),
-                attended = attended.map { it.toEntity(ownerId) },
+                attended = attended.map { it.toEntity(ownerId) }
             )
         }.fold(
             onSuccess = { AppResult.Success(Unit) },
-            onFailure = { AppResult.Failure(AppError.Unknown(it)) },
+            onFailure = { AppResult.Failure(AppError.Unknown(it)) }
         )
     }
 
@@ -113,7 +113,7 @@ class DashboardRepositoryImpl @Inject constructor(
         runCatching { dao.attendedBetween(ownerId, range.from, range.to).map(AttendedPetEntity::toDomain) }
             .fold(
                 onSuccess = { AppResult.Success(it) },
-                onFailure = { AppResult.Failure(AppError.Unknown(it)) },
+                onFailure = { AppResult.Failure(AppError.Unknown(it)) }
             )
     }
 
@@ -121,7 +121,7 @@ class DashboardRepositoryImpl @Inject constructor(
         runCatching { currentOwnerId()?.let { dao.clear(it) } ?: dao.clearAll() }
             .fold(
                 onSuccess = { AppResult.Success(Unit) },
-                onFailure = { AppResult.Failure(AppError.Unknown(it)) },
+                onFailure = { AppResult.Failure(AppError.Unknown(it)) }
             )
     }
 
@@ -144,7 +144,7 @@ class DashboardRepositoryImpl @Inject constructor(
 
 internal fun DashboardEntity.toDomain(
     alerts: List<DashboardAlertEntity>,
-    attended: List<AttendedPetEntity>,
+    attended: List<AttendedPetEntity>
 ): BusinessDashboard {
     val domainAlerts = alerts.map(DashboardAlertEntity::toDomain)
     return BusinessDashboard(
@@ -160,7 +160,7 @@ internal fun DashboardEntity.toDomain(
             DashboardSummary.of(domainAlerts)
         },
         alerts = domainAlerts,
-        attended = attended.map(AttendedPetEntity::toDomain),
+        attended = attended.map(AttendedPetEntity::toDomain)
     )
 }
 
@@ -170,7 +170,7 @@ internal fun DashboardAlertEntity.toDomain() = FollowUpAlert(
     petName = petName,
     nextReviewOn = nextReviewOn,
     severity = ReviewDateClass.entries.firstOrNull { it.name == severity } ?: ReviewDateClass.None,
-    unreadMessages = unreadMessages,
+    unreadMessages = unreadMessages
 )
 
 internal fun AttendedPetEntity.toDomain() = AttendedPet(name = name, scannedAt = scannedAt, petId = petId)
@@ -180,5 +180,5 @@ internal fun AttendedPet.toEntity(ownerId: String) = AttendedPetEntity(
     name = name,
     scannedAt = scannedAt,
     scannedOn = scannedOn,
-    petId = petId,
+    petId = petId
 )

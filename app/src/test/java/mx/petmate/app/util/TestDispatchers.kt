@@ -43,9 +43,7 @@ import org.junit.runner.Description
  * ```
  */
 @OptIn(ExperimentalCoroutinesApi::class)
-class MainDispatcherRule(
-    val dispatcher: TestDispatcher = UnconfinedTestDispatcher(),
-) : TestWatcher() {
+class MainDispatcherRule(val dispatcher: TestDispatcher = UnconfinedTestDispatcher()) : TestWatcher() {
 
     override fun starting(description: Description) {
         Dispatchers.setMain(dispatcher)
@@ -60,12 +58,11 @@ class MainDispatcherRule(
  * Un [DispatcherProvider] que manda todo al mismo dispatcher de prueba, para que la prueba
  * controle el tiempo en vez de depender de hilos reales.
  */
-fun testDispatcherProvider(dispatcher: CoroutineDispatcher): DispatcherProvider =
-    object : DispatcherProvider {
-        override val io: CoroutineDispatcher = dispatcher
-        override val default: CoroutineDispatcher = dispatcher
-        override val main: CoroutineDispatcher = dispatcher
-    }
+fun testDispatcherProvider(dispatcher: CoroutineDispatcher): DispatcherProvider = object : DispatcherProvider {
+    override val io: CoroutineDispatcher = dispatcher
+    override val default: CoroutineDispatcher = dispatcher
+    override val main: CoroutineDispatcher = dispatcher
+}
 
 /** Atajo para el caso normal: un [UnconfinedTestDispatcher] en las tres propiedades. */
 @OptIn(ExperimentalCoroutinesApi::class)

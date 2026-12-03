@@ -4,9 +4,9 @@ import dagger.Binds
 import dagger.Module
 import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
+import javax.inject.Singleton
 import mx.petmate.app.data.moderation.NoOpModerationGateway
 import mx.petmate.app.domain.moderation.ModerationGateway
-import javax.inject.Singleton
 
 /**
  * Punto unico de moderacion (spec 001, T-037; constitucion P13).

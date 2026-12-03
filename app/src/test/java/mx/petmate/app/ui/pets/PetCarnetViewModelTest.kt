@@ -51,7 +51,7 @@ class PetCarnetViewModelTest {
 
     private fun viewModel() = PetCarnetViewModel(
         repository,
-        SavedStateHandle(mapOf(PetFormViewModel.ARG_PET_ID to PET_ID)),
+        SavedStateHandle(mapOf(PetFormViewModel.ARG_PET_ID to PET_ID))
     )
 
     /** Deja el repositorio con la mascota en el telefono, que es el caso normal. */
@@ -64,7 +64,7 @@ class PetCarnetViewModelTest {
         appliedOn = "2026-01-10",
         batch = "L-1",
         appliedBy = "MVZ Ruiz",
-        nextDoseOn = "2027-01-10",
+        nextDoseOn = "2027-01-10"
     )
 
     private val desparasitacionBuena = DewormingDraft(
@@ -72,7 +72,7 @@ class PetCarnetViewModelTest {
         appliedOn = "2026-01-10",
         type = DewormingType.Internal,
         appliedBy = "MVZ Ruiz",
-        nextOn = null,
+        nextOn = null
     )
 
     @Test
@@ -90,8 +90,8 @@ class PetCarnetViewModelTest {
                 vaccines = listOf(vacunaFalsa(name = "Rabia")),
                 dewormings = listOf(desparasitacionFalsa()),
                 weights = listOf(pesoFalso()),
-                allergies = listOf(alergiaFalsa(name = "Pollo")),
-            ),
+                allergies = listOf(alergiaFalsa(name = "Pollo"))
+            )
         )
         val vm = viewModel()
 
@@ -150,18 +150,17 @@ class PetCarnetViewModelTest {
     }
 
     @Test
-    fun `si falla el carnet pero no la mascota, se ve la mascota y el error`() =
-        runTest(mainDispatcher.dispatcher) {
-            conMascota()
-            repository.carnetPorMascota[PET_ID] = AppResult.Failure(AppError.Server(500))
-            val vm = viewModel()
+    fun `si falla el carnet pero no la mascota, se ve la mascota y el error`() = runTest(mainDispatcher.dispatcher) {
+        conMascota()
+        repository.carnetPorMascota[PET_ID] = AppResult.Failure(AppError.Server(500))
+        val vm = viewModel()
 
-            vm.refresh()
-            advanceUntilIdle()
+        vm.refresh()
+        advanceUntilIdle()
 
-            assertEquals("Firulais", vm.uiState.value.pet?.name)
-            assertNotNull(vm.uiState.value.error)
-        }
+        assertEquals("Firulais", vm.uiState.value.pet?.name)
+        assertNotNull(vm.uiState.value.error)
+    }
 
     @Test
     fun `el QR se pide aparte y llega al estado`() = runTest(mainDispatcher.dispatcher) {
@@ -176,19 +175,18 @@ class PetCarnetViewModelTest {
     }
 
     @Test
-    fun `si el QR falla avisa con un mensaje y no con la pantalla de error`() =
-        runTest(mainDispatcher.dispatcher) {
-            // El QR es un extra de la pantalla: perderlo no vale tapar el carnet con un error.
-            repository.qr = AppResult.Failure(AppError.Network)
-            val vm = viewModel()
+    fun `si el QR falla avisa con un mensaje y no con la pantalla de error`() = runTest(mainDispatcher.dispatcher) {
+        // El QR es un extra de la pantalla: perderlo no vale tapar el carnet con un error.
+        repository.qr = AppResult.Failure(AppError.Network)
+        val vm = viewModel()
 
-            vm.loadQr()
-            advanceUntilIdle()
+        vm.loadQr()
+        advanceUntilIdle()
 
-            assertNotNull(vm.uiState.value.message)
-            assertNull(vm.uiState.value.error)
-            assertNull(vm.uiState.value.qr)
-        }
+        assertNotNull(vm.uiState.value.message)
+        assertNull(vm.uiState.value.error)
+        assertNull(vm.uiState.value.qr)
+    }
 
     @Test
     fun `regenerar el QR deja el nuevo y avisa`() = runTest(mainDispatcher.dispatcher) {

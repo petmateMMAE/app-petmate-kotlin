@@ -1,14 +1,14 @@
 package mx.petmate.app.domain.usecase
 
+import javax.inject.Inject
 import mx.petmate.app.core.result.AppResult
 import mx.petmate.app.domain.push.DeviceRegistration
 import mx.petmate.app.domain.repository.AuthRepository
-import javax.inject.Inject
 
 /** Cierra la sesion del usuario. */
 class LogoutUseCase @Inject constructor(
     private val repository: AuthRepository,
-    private val devices: DeviceRegistration,
+    private val devices: DeviceRegistration
 ) {
     /**
      * La baja del dispositivo va **antes** del logout a proposito: `devices/unregister` necesita el

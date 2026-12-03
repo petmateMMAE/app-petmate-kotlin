@@ -51,7 +51,7 @@ class AffiliateViewModelTest {
                 name = "Veterinaria San Jorge",
                 phone = "7711234567",
                 address = "Calle 1 num 2, Pachuca",
-                licenseNumber = "CED-123",
+                licenseNumber = "CED-123"
             )
         }
     }
@@ -64,7 +64,10 @@ class AffiliateViewModelTest {
 
         assertEquals(BusinessKind.Grooming, vm.state.value.form.kind)
         assertEquals(listOf("Baño", "Corte de pelo", "Corte de uñas"), vm.state.value.services.map { it.name })
-        assertTrue("El primero viene marcado para que el paso 2 no arranque vacio", vm.state.value.services.first().selected)
+        assertTrue(
+            "El primero viene marcado para que el paso 2 no arranque vacio",
+            vm.state.value.services.first().selected
+        )
     }
 
     @Test
@@ -126,7 +129,10 @@ class AffiliateViewModelTest {
 
         vm.onForm { it.copy(name = "Veterinaria San Jorge") }
 
-        assertTrue("Un error viejo no puede quedarse pintado mientras el usuario corrige", vm.state.value.form.errors.isEmpty())
+        assertTrue(
+            "Un error viejo no puede quedarse pintado mientras el usuario corrige",
+            vm.state.value.form.errors.isEmpty()
+        )
     }
 
     @Test
@@ -238,7 +244,11 @@ class AffiliateViewModelTest {
         val centro = vm.state.value.latitude to vm.state.value.longitude
 
         vm.onLocation(20.5, null)
-        assertEquals("Media coordenada es peor que ninguna", centro, vm.state.value.latitude to vm.state.value.longitude)
+        assertEquals(
+            "Media coordenada es peor que ninguna",
+            centro,
+            vm.state.value.latitude to vm.state.value.longitude
+        )
 
         vm.onLocation(20.5, -98.9)
         assertEquals(20.5 to -98.9, vm.state.value.latitude to vm.state.value.longitude)
@@ -278,26 +288,25 @@ class AffiliateViewModelTest {
         assertEquals(
             "Un sugerido sin marcar no es parte del negocio",
             listOf("Consulta general", "Vacunación"),
-            repository.serviciosCreados.map { it.name },
+            repository.serviciosCreados.map { it.name }
         )
         assertEquals(350.0, repository.serviciosCreados.first().price!!, 0.0)
     }
 
     @Test
-    fun `al terminar renueva la sesion porque el tipo de negocio viaja en ella`() =
-        runTest(mainDispatcher.dispatcher) {
-            // pm-107: la sesion no sabe que la cuenta ya es afiliada hasta renovarla, y de eso
-            // depende que la app abra el modo negocio.
-            repository.altaDeNegocio = AppResult.Success(negocioPropioFalso())
-            repository.altaDeServicio = AppResult.Success(servicioFalso())
-            val vm = viewModel()
-            vm.llenaDatosBuenos()
+    fun `al terminar renueva la sesion porque el tipo de negocio viaja en ella`() = runTest(mainDispatcher.dispatcher) {
+        // pm-107: la sesion no sabe que la cuenta ya es afiliada hasta renovarla, y de eso
+        // depende que la app abra el modo negocio.
+        repository.altaDeNegocio = AppResult.Success(negocioPropioFalso())
+        repository.altaDeServicio = AppResult.Success(servicioFalso())
+        val vm = viewModel()
+        vm.llenaDatosBuenos()
 
-            vm.finish(20.0, -98.0)
-            advanceUntilIdle()
+        vm.finish(20.0, -98.0)
+        advanceUntilIdle()
 
-            assertTrue(auth.seLlamo("refreshSession"))
-        }
+        assertTrue(auth.seLlamo("refreshSession"))
+    }
 
     @Test
     fun `si el alta falla lo dice y no marca el alta como hecha`() = runTest(mainDispatcher.dispatcher) {

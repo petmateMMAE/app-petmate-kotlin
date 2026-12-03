@@ -30,12 +30,7 @@ import mx.petmate.app.ui.theme.petMateColors
 
 /** Un mensaje: los propios a la derecha, con su autor, hora y estado (spec 016, T-009). */
 @Composable
-fun MessageBubble(
-    message: Message,
-    modifier: Modifier = Modifier,
-    photoUrl: String? = null,
-    onRetry: () -> Unit = {}
-) {
+fun MessageBubble(message: Message, modifier: Modifier = Modifier, photoUrl: String? = null, onRetry: () -> Unit = {}) {
     val mine = message.isFrom(Message.AUTHOR_ME)
     val colors = MaterialTheme.petMateColors
     Column(

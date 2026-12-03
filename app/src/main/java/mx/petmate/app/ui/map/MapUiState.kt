@@ -29,7 +29,7 @@ data class MapBusiness(
     /** Foto provisional desde recursos; con el backend sera una URL. */
     @DrawableRes val photo: Int? = null,
     /** Numero de WhatsApp si es distinto del telefono. */
-    val whatsApp: String? = null,
+    val whatsApp: String? = null
 ) {
     /**
      * Posicion sobre el mapa ilustrado de la maqueta (800 × 1000 dp).
@@ -66,7 +66,7 @@ data class MapUiState(
     val isLocationAvailable: Boolean = true,
     val isHelpVisible: Boolean = false,
     val remindersCount: Int = 0,
-    val error: UiText? = null,
+    val error: UiText? = null
 ) {
     val visibleBusinesses: List<MapBusiness> =
         businesses.filter { business ->

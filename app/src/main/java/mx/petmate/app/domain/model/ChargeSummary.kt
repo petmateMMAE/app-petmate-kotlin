@@ -13,10 +13,7 @@ package mx.petmate.app.domain.model
  * renglon por separado y luego sumar da un total distinto (unos centavos) al de la factura, que
  * redondea una sola vez al final.
  */
-data class ChargeSummary(
-    val lines: List<ChargeLine>,
-    val taxRate: TaxRate,
-) {
+data class ChargeSummary(val lines: List<ChargeLine>, val taxRate: TaxRate) {
 
     /** Suma de los renglones, sin impuesto. */
     val subtotal: Money get() = Money.sum(lines.map { it.total })
@@ -33,8 +30,7 @@ data class ChargeSummary(
     val isFree: Boolean get() = total.isZero
 
     /** El subtotal de un solo tipo de concepto, para desglosar el recibo. */
-    fun subtotalOf(type: ChargeType): Money =
-        Money.sum(lines.filter { it.type == type }.map { it.total })
+    fun subtotalOf(type: ChargeType): Money = Money.sum(lines.filter { it.type == type }.map { it.total })
 
     /** Agrega un renglon y devuelve un resumen nuevo: el original no se toca. */
     operator fun plus(line: ChargeLine): ChargeSummary = copy(lines = lines + line)

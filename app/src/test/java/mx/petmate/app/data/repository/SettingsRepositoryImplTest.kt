@@ -1,16 +1,17 @@
 package mx.petmate.app.data.repository
 
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Job
-import kotlinx.coroutines.cancel
-import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.test.UnconfinedTestDispatcher
-import kotlinx.coroutines.test.runTest
 import com.jakewharton.retrofit2.converter.kotlinx.serialization.asConverterFactory
 import io.mockk.every
 import io.mockk.mockk
+import java.io.File
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.Json
 import mx.petmate.app.core.log.Logger
 import mx.petmate.app.data.push.NotificationPreferencesStore
@@ -19,6 +20,8 @@ import mx.petmate.app.data.remote.AuthApiService
 import mx.petmate.app.data.remote.AuthorizedCaller
 import mx.petmate.app.data.remote.NotificationSettingsApiService
 import mx.petmate.app.data.session.SessionStore
+import mx.petmate.app.domain.push.NotificationCategory
+import mx.petmate.app.domain.push.NotificationPreferences
 import mx.petmate.app.domain.repository.AuthRepository
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.mockwebserver.Dispatcher
@@ -26,16 +29,13 @@ import okhttp3.mockwebserver.MockResponse
 import okhttp3.mockwebserver.MockWebServer
 import okhttp3.mockwebserver.RecordedRequest
 import org.junit.After
-import retrofit2.Retrofit
-import mx.petmate.app.domain.push.NotificationCategory
-import mx.petmate.app.domain.push.NotificationPreferences
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
-import java.io.File
+import retrofit2.Retrofit
 
 /**
  * Ajustes legibles sin conexion (spec 017, T-005, C-11).
@@ -65,7 +65,8 @@ class SettingsRepositoryImplTest {
     fun tearDown() = server.shutdown()
 
     private fun repository(scope: CoroutineScope, file: File): SettingsRepositoryImpl {
-        val store = NotificationPreferencesStore(PreferenceDataStoreFactory.create(scope = scope, produceFile = { file }))
+        val store =
+            NotificationPreferencesStore(PreferenceDataStoreFactory.create(scope = scope, produceFile = { file }))
         val retrofit = Retrofit.Builder()
             .baseUrl(server.url("/api/v1/"))
             .addConverterFactory(Json { ignoreUnknownKeys = true }.asConverterFactory("application/json".toMediaType()))
@@ -73,8 +74,19 @@ class SettingsRepositoryImplTest {
         val session: SessionStore = mockk(relaxed = true)
         every { session.readAccessToken() } returns "acc-1"
         every { session.readRefreshToken() } returns "ref-1"
-        val caller = AuthorizedCaller(retrofit.create(AuthApiService::class.java), session, mockk<AuthRepository>(relaxed = true))
-        val sync = PreferencesSync(retrofit.create(NotificationSettingsApiService::class.java), caller, store, mockk<Logger>(relaxed = true))
+        val caller =
+            AuthorizedCaller(
+                retrofit.create(AuthApiService::class.java),
+                session,
+                mockk<AuthRepository>(relaxed = true)
+            )
+        val sync =
+            PreferencesSync(
+                retrofit.create(NotificationSettingsApiService::class.java),
+                caller,
+                store,
+                mockk<Logger>(relaxed = true)
+            )
         return SettingsRepositoryImpl(store, sync)
     }
 

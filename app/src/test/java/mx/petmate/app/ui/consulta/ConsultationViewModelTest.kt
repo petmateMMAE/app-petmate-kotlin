@@ -89,7 +89,8 @@ class ConsultationViewModelTest {
 
     @Test
     fun `guardar con exito borra el borrador y la siguiente consulta abre vacia`() {
-        coEvery { vet.createConsultation(any()) } returns AppResult.Success(mockk<Consultation> { coEvery { id } returns "c1" })
+        coEvery { vet.createConsultation(any()) } returns
+            AppResult.Success(mockk<Consultation> { coEvery { id } returns "c1" })
         viewModel.open("p1")
         fill()
 

@@ -1,10 +1,10 @@
 package mx.petmate.app.data.remote
 
+import java.io.IOException
+import java.net.SocketTimeoutException
 import kotlinx.serialization.SerializationException
 import mx.petmate.app.core.result.AppError
 import retrofit2.HttpException
-import java.io.IOException
-import java.net.SocketTimeoutException
 
 /**
  * Traduce cualquier falla de red a un AppError.

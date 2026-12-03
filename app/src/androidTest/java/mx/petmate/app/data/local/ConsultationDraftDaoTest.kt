@@ -45,7 +45,7 @@ class ConsultationDraftDaoTest {
         owner: String = "u1",
         pet: String = "p1",
         diagnosis: String = "Otitis leve",
-        saved: Long = 1_000L,
+        saved: Long = 1_000L
     ) = ConsultationDraftEntity(
         ownerId = owner,
         petId = pet,
@@ -53,7 +53,7 @@ class ConsultationDraftDaoTest {
         diagnosis = diagnosis,
         weightKg = 12.4,
         medicationsJson = """[{"name":"Gotas","dose":"3 gotas"}]""",
-        savedAtMillis = saved,
+        savedAtMillis = saved
     )
 
     @Test

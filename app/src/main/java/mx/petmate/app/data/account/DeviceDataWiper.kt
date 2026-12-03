@@ -16,7 +16,7 @@ class DeviceDataWiper(
     private val notificationPreferences: NotificationPreferencesStore,
     private val sessionStore: SessionStore,
     private val dispatchers: DispatcherProvider,
-    private val wipeFiles: () -> Unit = {},
+    private val wipeFiles: () -> Unit = {}
 ) : LocalDataWiper {
 
     override suspend fun wipeAll() = withContext(dispatchers.io) {

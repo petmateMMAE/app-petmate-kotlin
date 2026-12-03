@@ -81,8 +81,12 @@ class SettingsScreenTest {
     }
 
     private inner class FakeDevices : DeviceRegistration {
-        override suspend fun register() { eventos += "alta_dispositivo" }
-        override suspend fun unregister() { eventos += "baja_dispositivo" }
+        override suspend fun register() {
+            eventos += "alta_dispositivo"
+        }
+        override suspend fun unregister() {
+            eventos += "baja_dispositivo"
+        }
     }
 
     private var salidas = 0

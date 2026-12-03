@@ -27,7 +27,9 @@ class WelcomeScreenTest {
     fun ofrece_crear_cuenta_y_entrar_y_cada_boton_avisa() {
         var register = 0
         var login = 0
-        compose.setContent { PetMateEdelTheme { WelcomeScreen(onLoginClick = { login++ }, onRegisterClick = { register++ }) } }
+        compose.setContent {
+            PetMateEdelTheme { WelcomeScreen(onLoginClick = { login++ }, onRegisterClick = { register++ }) }
+        }
 
         compose.onNodeWithText(text(R.string.welcome_register)).performScrollTo().performClick()
         compose.onNodeWithText(text(R.string.welcome_login)).performScrollTo().performClick()
@@ -46,7 +48,9 @@ class WelcomeScreenTest {
     @Test
     fun con_callback_de_demo_lo_muestra_y_avisa() {
         var demo = 0
-        compose.setContent { PetMateEdelTheme { WelcomeScreen(onLoginClick = {}, onRegisterClick = {}, onDemoClick = { demo++ }) } }
+        compose.setContent {
+            PetMateEdelTheme { WelcomeScreen(onLoginClick = {}, onRegisterClick = {}, onDemoClick = { demo++ }) }
+        }
 
         compose.onNodeWithText(text(R.string.welcome_demo)).performScrollTo().performClick()
 

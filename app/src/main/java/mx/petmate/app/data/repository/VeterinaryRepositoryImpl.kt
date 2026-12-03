@@ -15,16 +15,13 @@ import mx.petmate.app.data.remote.dto.ConsultationSummaryResponseDto
 import mx.petmate.app.data.remote.dto.CreateConsultationRequestDto
 import mx.petmate.app.data.remote.dto.CreateFollowupRequestDto
 import mx.petmate.app.data.remote.dto.DewormingByBusinessRequestDto
-import mx.petmate.app.data.remote.dto.DewormingDto
 import mx.petmate.app.data.remote.dto.FollowupNoteResponseDto
 import mx.petmate.app.data.remote.dto.FollowupResponseDto
 import mx.petmate.app.data.remote.dto.HistoryItemResponseDto
 import mx.petmate.app.data.remote.dto.MedicationRequestDto
 import mx.petmate.app.data.remote.dto.MedicationResponseDto
-import mx.petmate.app.data.remote.dto.OriginDto
 import mx.petmate.app.data.remote.dto.UpdateFollowupRequestDto
 import mx.petmate.app.data.remote.dto.VaccineByBusinessRequestDto
-import mx.petmate.app.data.remote.dto.VaccineDto
 import mx.petmate.app.domain.model.Consultation
 import mx.petmate.app.domain.model.ConsultationDraft
 import mx.petmate.app.domain.model.ConsultationSummary
@@ -35,7 +32,6 @@ import mx.petmate.app.domain.model.FollowupNote
 import mx.petmate.app.domain.model.HistoryItem
 import mx.petmate.app.domain.model.Medication
 import mx.petmate.app.domain.model.MedicationDraft
-import mx.petmate.app.domain.model.RecordOrigin
 import mx.petmate.app.domain.model.Vaccine
 import mx.petmate.app.domain.repository.VeterinaryRepository
 import mx.petmate.app.domain.usecase.PetDates
@@ -45,7 +41,8 @@ import mx.petmate.app.domain.usecase.PetDates
  * app y recuperar el borrador, manda la misma. Cambiar cualquier dato la cambia.
  */
 private fun consultationKey(draft: ConsultationDraft, day: String): String {
-    val content = listOf(draft.petId, day, draft.reason.trim(), draft.diagnosis.trim(), draft.weightKg, draft.medications)
+    val content =
+        listOf(draft.petId, day, draft.reason.trim(), draft.diagnosis.trim(), draft.weightKg, draft.medications)
     return UUID.nameUUIDFromBytes(content.joinToString("|").toByteArray()).toString()
 }
 
@@ -53,7 +50,7 @@ private fun consultationKey(draft: ConsultationDraft, day: String): String {
 class VeterinaryRepositoryImpl @Inject constructor(
     private val api: VeterinaryApiService,
     private val caller: AuthorizedCaller,
-    private val dispatchers: DispatcherProvider,
+    private val dispatchers: DispatcherProvider
 ) : VeterinaryRepository {
 
     private suspend fun <T> io(block: suspend () -> AppResult<T>): AppResult<T> =
@@ -71,25 +68,26 @@ class VeterinaryRepositoryImpl @Inject constructor(
                     dose = m.dose.trim(),
                     frequency = m.frequency.trim(),
                     duration = m.duration.trim(),
-                    instructions = m.instructions?.trim()?.ifEmpty { null },
+                    instructions = m.instructions?.trim()?.ifEmpty { null }
                 )
-            },
+            }
         )
         val key = consultationKey(draft, PetDates.today())
         caller.call { api.createConsultation(it, key, body).data!!.toDomain() }
     }
 
-    override suspend fun addMedication(consultationId: String, medication: MedicationDraft): AppResult<Consultation> = io {
-        val body = AddMedicationRequestDto(
-            consultationId = consultationId,
-            name = medication.name.trim(),
-            dose = medication.dose.trim(),
-            frequency = medication.frequency.trim(),
-            duration = medication.duration.trim(),
-            instructions = medication.instructions?.trim()?.ifEmpty { null },
-        )
-        caller.call { api.addMedication(it, body).data!!.toDomain() }
-    }
+    override suspend fun addMedication(consultationId: String, medication: MedicationDraft): AppResult<Consultation> =
+        io {
+            val body = AddMedicationRequestDto(
+                consultationId = consultationId,
+                name = medication.name.trim(),
+                dose = medication.dose.trim(),
+                frequency = medication.frequency.trim(),
+                duration = medication.duration.trim(),
+                instructions = medication.instructions?.trim()?.ifEmpty { null }
+            )
+            caller.call { api.addMedication(it, body).data!!.toDomain() }
+        }
 
     override suspend fun getConsultations(petId: String): AppResult<List<ConsultationSummary>> = io {
         caller.call {
@@ -106,14 +104,14 @@ class VeterinaryRepositoryImpl @Inject constructor(
         name: String,
         appliedOn: String,
         batch: String?,
-        nextDoseOn: String?,
+        nextDoseOn: String?
     ): AppResult<Vaccine> = io {
         val body = VaccineByBusinessRequestDto(
             petId = petId,
             appliedOn = appliedOn,
             name = name.trim(),
             batch = batch?.trim()?.ifEmpty { null },
-            nextDoseOn = nextDoseOn?.ifEmpty { null },
+            nextDoseOn = nextDoseOn?.ifEmpty { null }
         )
         caller.call { api.createVaccineByBusiness(it, body).data!!.toDomain() }
     }
@@ -123,14 +121,14 @@ class VeterinaryRepositoryImpl @Inject constructor(
         product: String,
         appliedOn: String,
         type: DewormingType?,
-        nextOn: String?,
+        nextOn: String?
     ): AppResult<Deworming> = io {
         val body = DewormingByBusinessRequestDto(
             petId = petId,
             appliedOn = appliedOn,
             product = product.trim(),
             type = type?.apiValue,
-            nextOn = nextOn?.ifEmpty { null },
+            nextOn = nextOn?.ifEmpty { null }
         )
         caller.call { api.createDewormingByBusiness(it, body).data!!.toDomain() }
     }
@@ -144,7 +142,7 @@ class VeterinaryRepositoryImpl @Inject constructor(
     override suspend fun createFollowup(consultationId: String, nextReviewInDays: Int?): AppResult<Followup> = io {
         val body = CreateFollowupRequestDto(
             consultationId = consultationId,
-            nextReviewInDays = nextReviewInDays,
+            nextReviewInDays = nextReviewInDays
         )
         caller.call { api.createFollowup(it, body).data!!.toDomain() }
     }
@@ -152,7 +150,7 @@ class VeterinaryRepositoryImpl @Inject constructor(
     override suspend fun updateFollowup(id: String, status: String, nextReviewInDays: Int?): AppResult<Followup> = io {
         val body = UpdateFollowupRequestDto(
             status = status,
-            nextReviewInDays = nextReviewInDays,
+            nextReviewInDays = nextReviewInDays
         )
         caller.call { api.updateFollowup(it, id, body).data!!.toDomain() }
     }
@@ -160,7 +158,7 @@ class VeterinaryRepositoryImpl @Inject constructor(
     override suspend fun addFollowupNote(followupId: String, text: String): AppResult<Followup> = io {
         val body = AddFollowupNoteRequestDto(
             followupId = followupId,
-            text = text.trim(),
+            text = text.trim()
         )
         caller.call { api.addFollowupNote(it, body).data!!.toDomain() }
     }
@@ -185,7 +183,7 @@ internal fun MedicationResponseDto.toDomain() = Medication(
     dose = dose,
     frequency = frequency,
     duration = duration,
-    instructions = instructions,
+    instructions = instructions
 )
 
 internal fun ConsultationResponseDto.toDomain() = Consultation(
@@ -197,7 +195,7 @@ internal fun ConsultationResponseDto.toDomain() = Consultation(
     diagnosis = diagnosis,
     weightKg = weightKg,
     medications = medications.map(MedicationResponseDto::toDomain),
-    createdAt = createdAt,
+    createdAt = createdAt
 )
 
 internal fun ConsultationSummaryResponseDto.toDomain() = ConsultationSummary(
@@ -205,7 +203,7 @@ internal fun ConsultationSummaryResponseDto.toDomain() = ConsultationSummary(
     consultedOn = consultedOn,
     businessName = businessName,
     reason = reason,
-    diagnosis = diagnosis,
+    diagnosis = diagnosis
 )
 
 internal fun HistoryItemResponseDto.toDomain() = HistoryItem(
@@ -213,12 +211,12 @@ internal fun HistoryItemResponseDto.toDomain() = HistoryItem(
     id = id,
     date = date,
     title = title,
-    origin = origin.toDomain(),
+    origin = origin.toDomain()
 )
 
 internal fun FollowupNoteResponseDto.toDomain() = FollowupNote(
     at = at,
-    text = text,
+    text = text
 )
 
 internal fun FollowupResponseDto.toDomain() = Followup(
@@ -232,5 +230,5 @@ internal fun FollowupResponseDto.toDomain() = Followup(
     notes = notes.map(FollowupNoteResponseDto::toDomain),
     conversationId = conversationId,
     createdAt = createdAt,
-    updatedAt = updatedAt,
+    updatedAt = updatedAt
 )

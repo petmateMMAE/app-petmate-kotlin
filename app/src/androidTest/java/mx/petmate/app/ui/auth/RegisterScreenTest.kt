@@ -92,7 +92,10 @@ class RegisterScreenTest {
     fun el_aviso_de_privacidad_se_muestra_con_su_enlace() {
         show(FakeAuth { AppResult.Success(user) })
 
-        compose.onNodeWithText(text(R.string.register_privacy_document), substring = true).performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText(
+            text(R.string.register_privacy_document),
+            substring = true
+        ).performScrollTo().assertIsDisplayed()
     }
 
     @Test

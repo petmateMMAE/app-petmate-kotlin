@@ -30,7 +30,7 @@ class BusinessFormTextsTest {
 
         assertTrue(
             "Texto a mano en BusinessDataForm; muevelo a strings.xml: $literales",
-            literales.isEmpty(),
+            literales.isEmpty()
         )
     }
 

@@ -86,7 +86,7 @@ class NoOpModerationGatewayTest {
         val requests = listOf(
             ModerationRequest.Text("hola"),
             ModerationRequest.Image(bytes, "image/jpeg"),
-            ModerationRequest.Video(bytes, "video/mp4"),
+            ModerationRequest.Video(bytes, "video/mp4")
         )
 
         requests.forEach { assertEquals("$it", ModerationVerdict.NotValidated, noOp.moderate(it)) }

@@ -63,8 +63,7 @@ interface ChatRepository {
     suspend fun markAsRead(conversationId: String, upToMessageId: String): AppResult<Int>
 
     /** Guarda [text] como pendiente; [refresh] lo envia cuando vuelve la red. */
-    suspend fun queue(conversationId: String, text: String): AppResult<Message> =
-        AppResult.Failure(AppError.Network)
+    suspend fun queue(conversationId: String, text: String): AppResult<Message> = AppResult.Failure(AppError.Network)
 
     /** Vuelve a poner en espera un mensaje fallido y refresca la conversacion. */
     suspend fun retry(conversationId: String, messageId: String): AppResult<Int> = refresh(conversationId)

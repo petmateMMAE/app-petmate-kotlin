@@ -18,7 +18,7 @@ data class HealthEvent(
     val type: HealthEventType,
     val date: String?,
     val title: String,
-    val origin: RecordOrigin,
+    val origin: RecordOrigin
 )
 
 /**
@@ -43,7 +43,7 @@ object HealthTimeline {
     fun of(
         carnet: Carnet,
         consultations: List<ConsultationSummary> = emptyList(),
-        filter: HealthFilter = HealthFilter.All,
+        filter: HealthFilter = HealthFilter.All
     ): List<HealthEvent> = events(carnet, consultations)
         .filter(filter::accepts)
         .sortedWith(ORDER)
@@ -73,8 +73,8 @@ object HealthTimeline {
                     type = HealthEventType.Consultation,
                     date = it.consultedOn,
                     title = it.reason,
-                    origin = RecordOrigin(byBusiness = true, businessName = it.businessName),
-                ),
+                    origin = RecordOrigin(byBusiness = true, businessName = it.businessName)
+                )
             )
         }
     }

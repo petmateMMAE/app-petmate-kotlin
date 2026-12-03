@@ -12,7 +12,7 @@ data class AttendedPet(
     val name: String,
     val scannedAt: String,
     /** Identificador de la mascota, cuando el backend lo manda; sirve para navegar a su ficha. */
-    val petId: String? = null,
+    val petId: String? = null
 ) {
     /** Dia del escaneo en `yyyy-MM-dd`, para el filtro por dia. Null si la fecha no se puede leer. */
     val scannedOn: String? get() = scannedAt.take(ISO_DATE_LENGTH).takeIf { it.length == ISO_DATE_LENGTH }

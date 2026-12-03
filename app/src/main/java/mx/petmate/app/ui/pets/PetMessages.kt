@@ -21,7 +21,7 @@ fun PetRules.Issue.toUiText(): UiText = when (problem) {
     PetRules.Problem.Required -> UiText.Resource(R.string.error_required)
     PetRules.Problem.TooLong -> UiText.Resource(
         R.string.pets_error_too_long,
-        listOf(if (field == PetRules.Field.Breed) PetRules.BREED_MAX else PetRules.NAME_MAX),
+        listOf(if (field == PetRules.Field.Breed) PetRules.BREED_MAX else PetRules.NAME_MAX)
     )
     PetRules.Problem.Future -> UiText.Resource(R.string.pets_error_future)
     PetRules.Problem.TooOld -> UiText.Resource(R.string.pets_error_too_old, listOf(PetRules.MAX_AGE_YEARS))

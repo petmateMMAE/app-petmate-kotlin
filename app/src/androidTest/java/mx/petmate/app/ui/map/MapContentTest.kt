@@ -6,8 +6,8 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
-import androidx.compose.ui.test.printToString
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.printToString
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import mx.petmate.app.R
@@ -66,7 +66,7 @@ class MapContentTest {
                     onHelpClick = {},
                     onRetryClick = { clicks.retries += 1 },
                     onTabSelected = {},
-                    mapSurface = { surfaceState, mapModifier -> FakeMapSurface(surfaceState, mapModifier) },
+                    mapSurface = { surfaceState, mapModifier -> FakeMapSurface(surfaceState, mapModifier) }
                 )
             }
         }
@@ -135,7 +135,10 @@ class MapContentTest {
         state.businesses.filter { it.type != BusinessType.Spa }.forEach {
             compose.onNodeWithTag(FakeMapViewTags.marker(it.id)).assertDoesNotExist()
         }
-        assertTrue("la maqueta debe traer negocios de otros tipos", onlySpas.visibleBusinesses.size < state.businesses.size)
+        assertTrue(
+            "la maqueta debe traer negocios de otros tipos",
+            onlySpas.visibleBusinesses.size < state.businesses.size
+        )
     }
 
     // ---- T-008, C-11: estados vacío, error y sin ubicación ----

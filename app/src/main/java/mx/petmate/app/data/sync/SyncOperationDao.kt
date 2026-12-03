@@ -20,7 +20,7 @@ interface SyncOperationDao {
 
     @Query(
         "UPDATE sync_operations SET state = :state, attempts = :attempts, lastError = :lastError " +
-            "WHERE localId = :localId",
+            "WHERE localId = :localId"
     )
     suspend fun updateState(localId: Long, state: String, attempts: Int, lastError: String?)
 
@@ -34,7 +34,9 @@ interface SyncOperationDao {
     @Query("UPDATE sync_operations SET parentId = :newId WHERE parentType = :type AND parentId = :oldId")
     suspend fun reparent(type: String, oldId: String, newId: String)
 
-    @Query("UPDATE sync_operations SET payload = REPLACE(payload, :oldFragment, :newFragment) WHERE payload LIKE '%' || :oldFragment || '%'")
+    @Query(
+        "UPDATE sync_operations SET payload = REPLACE(payload, :oldFragment, :newFragment) WHERE payload LIKE '%' || :oldFragment || '%'"
+    )
     suspend fun rewritePayload(oldFragment: String, newFragment: String)
 
     @Query("DELETE FROM sync_operations WHERE localId = :localId")

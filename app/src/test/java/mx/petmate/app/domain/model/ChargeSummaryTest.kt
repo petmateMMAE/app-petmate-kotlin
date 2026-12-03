@@ -127,9 +127,9 @@ class ChargeSummaryTest {
             lines = listOf(
                 servicio(350),
                 ChargeLine("Vacuna triple", ChargeType.Vaccine, Money.ofPesos(250)),
-                ChargeLine("Desparasitante", ChargeType.Medicine, Money.ofPesos(120), quantity = 2),
+                ChargeLine("Desparasitante", ChargeType.Medicine, Money.ofPesos(120), quantity = 2)
             ),
-            taxRate = iva16,
+            taxRate = iva16
         )
 
         assertEquals(Money.ofPesos(840), resumen.subtotal)
@@ -180,9 +180,9 @@ class ChargeSummaryTest {
             lines = listOf(
                 servicio(350),
                 ChargeLine("Vacuna", ChargeType.Vaccine, Money.ofPesos(250)),
-                ChargeLine("Medicina", ChargeType.Medicine, Money.ofPesos(100), quantity = 2),
+                ChargeLine("Medicina", ChargeType.Medicine, Money.ofPesos(100), quantity = 2)
             ),
-            taxRate = iva16,
+            taxRate = iva16
         )
 
         assertEquals(Money.ofPesos(350), resumen.subtotalOf(ChargeType.Service))

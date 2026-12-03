@@ -1,5 +1,7 @@
 package mx.petmate.app.data.push
 
+import javax.inject.Inject
+import javax.inject.Singleton
 import kotlinx.coroutines.withContext
 import mx.petmate.app.core.coroutines.DispatcherProvider
 import mx.petmate.app.core.log.Logger
@@ -9,8 +11,6 @@ import mx.petmate.app.data.remote.DeviceApiService
 import mx.petmate.app.data.remote.DeviceTokenRequestDto
 import mx.petmate.app.domain.push.DeviceRegistration
 import mx.petmate.app.domain.push.PushTokenProvider
-import javax.inject.Inject
-import javax.inject.Singleton
 
 /**
  * Registra y da de baja el token de este dispositivo en el backend (spec 001, T-039; D-19).
@@ -38,7 +38,7 @@ class PushRegistrar @Inject constructor(
     private val deviceApi: DeviceApiService,
     private val caller: AuthorizedCaller,
     private val dispatchers: DispatcherProvider,
-    private val logger: Logger,
+    private val logger: Logger
 ) : DeviceRegistration {
 
     /**

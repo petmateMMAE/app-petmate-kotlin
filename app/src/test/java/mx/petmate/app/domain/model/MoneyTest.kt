@@ -47,7 +47,7 @@ class MoneyTest {
             Money.parse("350.00")!!,
             Money.parse("250.50")!!,
             Money.parse("150.25")!!,
-            Money.parse("0.25")!!,
+            Money.parse("0.25")!!
         )
 
         assertEquals("751.00", servicios.total().format())
@@ -199,7 +199,7 @@ class MoneyTest {
         assertEquals(Money(100), Money(100))
         assertEquals(
             listOf(Money(1), Money(50), Money(100)),
-            listOf(Money(100), Money(1), Money(50)).sorted(),
+            listOf(Money(100), Money(1), Money(50)).sorted()
         )
     }
 }

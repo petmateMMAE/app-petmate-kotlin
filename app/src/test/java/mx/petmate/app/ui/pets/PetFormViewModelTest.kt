@@ -49,20 +49,19 @@ class PetFormViewModelTest {
     // ---- Alta contra edicion ----
 
     @Test
-    fun `sin id en la navegacion es alta y no pide nada al servidor`() =
-        runTest(mainDispatcher.dispatcher) {
-            val vm = nueva()
-            advanceUntilIdle()
+    fun `sin id en la navegacion es alta y no pide nada al servidor`() = runTest(mainDispatcher.dispatcher) {
+        val vm = nueva()
+        advanceUntilIdle()
 
-            assertFalse(vm.uiState.value.isEdit)
-            assertFalse(vm.uiState.value.isLoading)
-            assertFalse(repository.seLlamo("getPet"))
-        }
+        assertFalse(vm.uiState.value.isEdit)
+        assertFalse(vm.uiState.value.isLoading)
+        assertFalse(repository.seLlamo("getPet"))
+    }
 
     @Test
     fun `con id es edicion y carga los datos de esa mascota`() = runTest(mainDispatcher.dispatcher) {
         repository.mascotas = AppResult.Success(
-            listOf(mascotaFalsa(id = "p-1", name = "Firulais", breed = "Criollo", sex = PetSex.Male)),
+            listOf(mascotaFalsa(id = "p-1", name = "Firulais", breed = "Criollo", sex = PetSex.Male))
         )
         val vm = editando("p-1")
         advanceUntilIdle()
@@ -75,15 +74,14 @@ class PetFormViewModelTest {
     }
 
     @Test
-    fun `al editar arranca cargando para no ensenar un formulario vacio`() =
-        runTest(mainDispatcher.dispatcher) {
-            repository.mascotas = AppResult.Success(listOf(mascotaFalsa(id = "p-1")))
-            val vm = editando("p-1")
+    fun `al editar arranca cargando para no ensenar un formulario vacio`() = runTest(mainDispatcher.dispatcher) {
+        repository.mascotas = AppResult.Success(listOf(mascotaFalsa(id = "p-1")))
+        val vm = editando("p-1")
 
-            assertTrue(vm.uiState.value.isLoading)
-            advanceUntilIdle()
-            assertFalse(vm.uiState.value.isLoading)
-        }
+        assertTrue(vm.uiState.value.isLoading)
+        advanceUntilIdle()
+        assertFalse(vm.uiState.value.isLoading)
+    }
 
     @Test
     fun `si no se puede cargar la mascota se avisa`() = runTest(mainDispatcher.dispatcher) {
@@ -128,14 +126,14 @@ class PetFormViewModelTest {
         vm.onBirthDate("2099-01-01")
         vm.save()
         assertTrue(
-            vm.uiState.value.errors.containsKey(mx.petmate.app.domain.usecase.PetRules.Field.BirthDate),
+            vm.uiState.value.errors.containsKey(mx.petmate.app.domain.usecase.PetRules.Field.BirthDate)
         )
 
         vm.onBirthDate("2022-05-10")
 
         assertFalse(
             "El error de la fecha debe irse al corregirla",
-            vm.uiState.value.errors.containsKey(mx.petmate.app.domain.usecase.PetRules.Field.BirthDate),
+            vm.uiState.value.errors.containsKey(mx.petmate.app.domain.usecase.PetRules.Field.BirthDate)
         )
     }
 
@@ -149,7 +147,7 @@ class PetFormViewModelTest {
 
         assertFalse(
             "El error del nombre debe irse al escribirlo",
-            vm.uiState.value.errors.containsKey(mx.petmate.app.domain.usecase.PetRules.Field.Name),
+            vm.uiState.value.errors.containsKey(mx.petmate.app.domain.usecase.PetRules.Field.Name)
         )
     }
 
@@ -201,18 +199,17 @@ class PetFormViewModelTest {
     }
 
     @Test
-    fun `al dar de alta la pantalla recibe el id para ir al carnet`() =
-        runTest(mainDispatcher.dispatcher) {
-            repository.alta = AppResult.Success(mascotaFalsa(id = "p-nueva"))
-            val vm = nueva()
-            vm.llenarBien()
+    fun `al dar de alta la pantalla recibe el id para ir al carnet`() = runTest(mainDispatcher.dispatcher) {
+        repository.alta = AppResult.Success(mascotaFalsa(id = "p-nueva"))
+        val vm = nueva()
+        vm.llenarBien()
 
-            vm.save()
-            advanceUntilIdle()
+        vm.save()
+        advanceUntilIdle()
 
-            assertEquals("p-nueva", vm.uiState.value.savedPetId)
-            assertFalse(vm.uiState.value.isSaving)
-        }
+        assertEquals("p-nueva", vm.uiState.value.savedPetId)
+        assertFalse(vm.uiState.value.isSaving)
+    }
 
     @Test
     fun `al editar se actualiza, no se crea otra mascota`() = runTest(mainDispatcher.dispatcher) {
@@ -244,19 +241,18 @@ class PetFormViewModelTest {
     }
 
     @Test
-    fun `si el servidor falla al guardar se avisa y no se navega`() =
-        runTest(mainDispatcher.dispatcher) {
-            repository.alta = AppResult.Failure(AppError.Server(500))
-            val vm = nueva()
-            vm.llenarBien()
+    fun `si el servidor falla al guardar se avisa y no se navega`() = runTest(mainDispatcher.dispatcher) {
+        repository.alta = AppResult.Failure(AppError.Server(500))
+        val vm = nueva()
+        vm.llenarBien()
 
-            vm.save()
-            advanceUntilIdle()
+        vm.save()
+        advanceUntilIdle()
 
-            assertNotNull(vm.uiState.value.message)
-            assertNull("No se puede navegar al carnet de algo que no se guardo", vm.uiState.value.savedPetId)
-            assertFalse(vm.uiState.value.isSaving)
-        }
+        assertNotNull(vm.uiState.value.message)
+        assertNull("No se puede navegar al carnet de algo que no se guardo", vm.uiState.value.savedPetId)
+        assertFalse(vm.uiState.value.isSaving)
+    }
 
     // ---- Borrar ----
 

@@ -15,7 +15,7 @@ enum class AffiliationStep {
     Services,
 
     /** Paso 3: pin en el mapa. */
-    Pin,
+    Pin
     ;
 
     val isFirst: Boolean get() = this == entries.first()
@@ -41,7 +41,7 @@ data class AffiliationDraft(
     val services: List<DraftedService> = emptyList(),
     val latitude: Double? = null,
     val longitude: Double? = null,
-    val step: AffiliationStep = AffiliationStep.Data,
+    val step: AffiliationStep = AffiliationStep.Data
 ) {
     /** Si los tres pasos estan completos y se puede enviar. */
     val isComplete: Boolean get() = AffiliationRules.allIssues(this).isEmpty()
@@ -55,7 +55,7 @@ data class AffiliationDraft(
             address = "",
             description = "",
             licenseNumber = "",
-            schedule = emptyMap(),
+            schedule = emptyMap()
         )
 
         val Empty = AffiliationDraft()
@@ -86,8 +86,7 @@ object AffiliationRules {
     private val TIME = Regex("""^([01]\d|2[0-3]):[0-5]\d$""")
 
     /** Telefono de 10 digitos; se admite el prefijo +52 (pm-107). */
-    fun isValidPhone(value: String): Boolean =
-        PHONE.matches(value.filter { !it.isWhitespace() && it != '-' })
+    fun isValidPhone(value: String): Boolean = PHONE.matches(value.filter { !it.isWhitespace() && it != '-' })
 
     /** Problemas de un solo paso; lista vacia si ese paso esta bien. */
     fun issues(draft: AffiliationDraft, step: AffiliationStep): List<Issue> = when (step) {
@@ -97,8 +96,7 @@ object AffiliationRules {
     }
 
     /** Problemas de los tres pasos juntos, en orden de paso. */
-    fun allIssues(draft: AffiliationDraft): List<Issue> =
-        AffiliationStep.entries.flatMap { issues(draft, it) }
+    fun allIssues(draft: AffiliationDraft): List<Issue> = AffiliationStep.entries.flatMap { issues(draft, it) }
 
     private fun dataIssues(business: BusinessDraft): List<Issue> = buildList {
         if (business.kind == null) add(Issue(Field.Kind, Problem.Required))

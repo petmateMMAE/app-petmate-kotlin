@@ -27,7 +27,7 @@ class RetryInterceptor(
     private val maxAttempts: Int = DEFAULT_MAX_ATTEMPTS,
     private val baseDelayMillis: Long = DEFAULT_BASE_DELAY_MILLIS,
     private val maxDelayMillis: Long = DEFAULT_MAX_DELAY_MILLIS,
-    private val sleeper: (Long) -> Unit = { millis -> Thread.sleep(millis) },
+    private val sleeper: (Long) -> Unit = { millis -> Thread.sleep(millis) }
 ) : Interceptor {
 
     init {

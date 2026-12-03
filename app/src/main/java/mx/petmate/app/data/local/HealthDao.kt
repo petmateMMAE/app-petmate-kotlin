@@ -11,7 +11,7 @@ data class CarnetRows(
     val vaccines: List<VaccineEntity>,
     val dewormings: List<DewormingEntity>,
     val weights: List<WeightEntity>,
-    val allergies: List<AllergyEntity>,
+    val allergies: List<AllergyEntity>
 )
 
 /**
@@ -117,7 +117,7 @@ abstract class HealthDao {
         vaccines(ownerId, petId),
         dewormings(ownerId, petId),
         weights(ownerId, petId),
-        allergies(ownerId, petId),
+        allergies(ownerId, petId)
     )
 
     /** Deja en Room el carnet que mando el servidor y lo marca como descargado. */

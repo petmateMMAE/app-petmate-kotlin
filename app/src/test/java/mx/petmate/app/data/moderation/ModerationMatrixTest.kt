@@ -166,9 +166,16 @@ class ModerationMatrixTest {
     @Test
     fun `la politica de reintento solo insiste en fallos transitorios y con limite`() {
         assertTrue(ModerationRetryPolicy.shouldRetry(0, ModerationRetryPolicy.Failure.Timeout))
-        assertFalse("Un error del cliente no se arregla reintentando.",
-            ModerationRetryPolicy.shouldRetry(0, ModerationRetryPolicy.Failure.ClientError))
-        assertFalse("Se acaba el limite de intentos.",
-            ModerationRetryPolicy.shouldRetry(ModerationRetryPolicy.MAX_ATTEMPTS - 1, ModerationRetryPolicy.Failure.Timeout))
+        assertFalse(
+            "Un error del cliente no se arregla reintentando.",
+            ModerationRetryPolicy.shouldRetry(0, ModerationRetryPolicy.Failure.ClientError)
+        )
+        assertFalse(
+            "Se acaba el limite de intentos.",
+            ModerationRetryPolicy.shouldRetry(
+                ModerationRetryPolicy.MAX_ATTEMPTS - 1,
+                ModerationRetryPolicy.Failure.Timeout
+            )
+        )
     }
 }

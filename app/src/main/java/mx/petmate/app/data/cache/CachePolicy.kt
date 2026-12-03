@@ -63,7 +63,7 @@ enum class CachedData(val vigenciaMillis: Long) {
      * Historial unificado de la mascota (spec 014).
      * Quince minutos: lo escriben negocios, pero no es lo que el dueño mira en el mostrador.
      */
-    History(QUINCE_MINUTOS),
+    History(QUINCE_MINUTOS)
 }
 
 /** Qué hacer con un dato guardado. */
@@ -72,7 +72,7 @@ enum class CacheDecision {
     ServeCache,
 
     /** Venció o no hay nada: hay que pedirlo. */
-    Refresh,
+    Refresh
 }
 
 /**

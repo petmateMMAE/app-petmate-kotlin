@@ -51,11 +51,7 @@ object AlertListTags {
  * lista no vuelve a clasificar fechas.
  */
 @Composable
-fun AlertList(
-    alerts: List<FollowUpAlert>,
-    onAlertClick: (String) -> Unit,
-    modifier: Modifier = Modifier,
-) {
+fun AlertList(alerts: List<FollowUpAlert>, onAlertClick: (String) -> Unit, modifier: Modifier = Modifier) {
     if (alerts.isEmpty()) {
         AlertsEmpty(modifier)
         return
@@ -63,7 +59,7 @@ fun AlertList(
 
     Column(
         verticalArrangement = Arrangement.spacedBy(8.dp),
-        modifier = modifier.testTag(AlertListTags.LIST),
+        modifier = modifier.testTag(AlertListTags.LIST)
     ) {
         alerts.forEach { alert ->
             AlertRow(alert = alert, onClick = { onAlertClick(alert.followupId) })
@@ -80,23 +76,23 @@ private fun AlertsEmpty(modifier: Modifier = Modifier) {
         shape = RoundedCornerShape(16.dp),
         modifier = modifier
             .fillMaxWidth()
-            .testTag(AlertListTags.EMPTY),
+            .testTag(AlertListTags.EMPTY)
     ) {
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(4.dp),
-            modifier = Modifier.padding(horizontal = 20.dp, vertical = 24.dp),
+            modifier = Modifier.padding(horizontal = 20.dp, vertical = 24.dp)
         ) {
             Text(
                 text = stringResource(R.string.dashboard_alerts_empty_title),
                 style = MaterialTheme.typography.titleSmall,
-                color = colors.ink2,
+                color = colors.ink2
             )
             Text(
                 text = stringResource(R.string.dashboard_alerts_empty_body),
                 style = MaterialTheme.typography.bodySmall,
                 color = colors.ink3,
-                textAlign = TextAlign.Center,
+                textAlign = TextAlign.Center
             )
         }
     }
@@ -113,39 +109,39 @@ private fun AlertRow(alert: FollowUpAlert, onClick: () -> Unit) {
         modifier = Modifier
             .fillMaxWidth()
             .testTag(AlertListTags.item(alert.followupId))
-            .clickable(onClick = onClick),
+            .clickable(onClick = onClick)
     ) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(10.dp),
-            modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp),
+            modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp)
         ) {
             Column(
                 verticalArrangement = Arrangement.spacedBy(2.dp),
-                modifier = Modifier.weight(1f),
+                modifier = Modifier.weight(1f)
             ) {
                 Text(
                     text = alert.petName,
                     style = MaterialTheme.typography.titleSmall,
                     color = MaterialTheme.colorScheme.onSurface,
-                    maxLines = 1,
+                    maxLines = 1
                 )
                 Text(
                     text = reviewLabel(alert),
                     style = MaterialTheme.typography.bodySmall,
                     color = colors.ink2,
-                    maxLines = 1,
+                    maxLines = 1
                 )
                 if (alert.unreadMessages > 0) {
                     Text(
                         text = pluralStringResource(
                             R.plurals.dashboard_alert_unread,
                             alert.unreadMessages,
-                            alert.unreadMessages,
+                            alert.unreadMessages
                         ),
                         style = MaterialTheme.typography.labelMedium,
                         color = colors.brandText,
-                        maxLines = 1,
+                        maxLines = 1
                     )
                 }
             }
@@ -156,7 +152,7 @@ private fun AlertRow(alert: FollowUpAlert, onClick: () -> Unit) {
                 PetMateBadge(
                     text = badgeLabel(alert),
                     container = due.container,
-                    content = due.content,
+                    content = due.content
                 )
             }
         }
@@ -176,12 +172,11 @@ private fun reviewLabel(alert: FollowUpAlert): String {
 
 /** Texto del distintivo: lo atrasado se dice con palabras, no solo con color. */
 @Composable
-private fun badgeLabel(alert: FollowUpAlert): String =
-    if (alert.isOverdue) {
-        stringResource(R.string.dashboard_alert_overdue)
-    } else {
-        alert.nextReviewOn.orEmpty()
-    }
+private fun badgeLabel(alert: FollowUpAlert): String = if (alert.isOverdue) {
+    stringResource(R.string.dashboard_alert_overdue)
+} else {
+    alert.nextReviewOn.orEmpty()
+}
 
 @PetMatePreviews
 @Preview
@@ -193,10 +188,10 @@ private fun AlertListPreview() {
                 FollowUpAlert("f1", "p1", "Nube", "2026-11-20", ReviewDateClass.Overdue, unreadMessages = 2),
                 FollowUpAlert("f2", "p2", "Rocco", "2026-11-27", ReviewDateClass.Urgent),
                 FollowUpAlert("f3", "p3", "Luna", "2026-12-05", ReviewDateClass.Soon),
-                FollowUpAlert("f4", "p4", "Milo", null, ReviewDateClass.None),
+                FollowUpAlert("f4", "p4", "Milo", null, ReviewDateClass.None)
             ),
             onAlertClick = {},
-            modifier = Modifier.padding(16.dp),
+            modifier = Modifier.padding(16.dp)
         )
     }
 }

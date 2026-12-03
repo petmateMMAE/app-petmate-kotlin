@@ -27,14 +27,14 @@ interface MessageDao {
      */
     @Query(
         "SELECT * FROM messages WHERE ownerId = :ownerId AND conversationId = :conversationId " +
-            "ORDER BY seq = 0, seq ASC, createdAt ASC",
+            "ORDER BY seq = 0, seq ASC, createdAt ASC"
     )
     fun observeConversation(ownerId: String, conversationId: String): Flow<List<MessageEntity>>
 
     /** La misma consulta, de una sola vez. */
     @Query(
         "SELECT * FROM messages WHERE ownerId = :ownerId AND conversationId = :conversationId " +
-            "ORDER BY seq = 0, seq ASC, createdAt ASC",
+            "ORDER BY seq = 0, seq ASC, createdAt ASC"
     )
     suspend fun getConversation(ownerId: String, conversationId: String): List<MessageEntity>
 
@@ -47,7 +47,7 @@ interface MessageDao {
      */
     @Query(
         "SELECT * FROM messages WHERE ownerId = :ownerId AND conversationId = :conversationId " +
-            "AND seq > 0 ORDER BY seq DESC LIMIT 1",
+            "AND seq > 0 ORDER BY seq DESC LIMIT 1"
     )
     suspend fun lastConfirmed(ownerId: String, conversationId: String): MessageEntity?
 
@@ -57,14 +57,14 @@ interface MessageDao {
     /** Los que aun no salieron del telefono, del mas viejo al mas nuevo: el orden en que se reintentan. */
     @Query(
         "SELECT * FROM messages WHERE ownerId = :ownerId AND status = :status " +
-            "ORDER BY createdAt ASC",
+            "ORDER BY createdAt ASC"
     )
     suspend fun byStatus(ownerId: String, status: String): List<MessageEntity>
 
     /** Cuantos mensajes ajenos sin leer hay en una conversacion. */
     @Query(
         "SELECT COUNT(*) FROM messages WHERE ownerId = :ownerId AND conversationId = :conversationId " +
-            "AND isMine = 0 AND seq > :upToSeq",
+            "AND isMine = 0 AND seq > :upToSeq"
     )
     fun observeUnread(ownerId: String, conversationId: String, upToSeq: Long): Flow<Int>
 

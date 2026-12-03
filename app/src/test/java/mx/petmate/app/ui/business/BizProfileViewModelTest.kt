@@ -30,7 +30,7 @@ class BizProfileViewModelTest {
 
     private fun viewModel(id: String = "b-7") = BizProfileViewModel(
         savedState = SavedStateHandle(mapOf(BizProfileViewModel.ARG_BUSINESS_ID to id)),
-        repository = repository,
+        repository = repository
     )
 
     @Test
@@ -48,8 +48,8 @@ class BizProfileViewModelTest {
         repository.perfilPublico = AppResult.Success(
             perfilPublicoFalso(
                 name = "Veterinaria San Jorge",
-                services = listOf(servicioFalso(name = "Consulta general", price = 350.0)),
-            ),
+                services = listOf(servicioFalso(name = "Consulta general", price = 350.0))
+            )
         )
 
         val vm = viewModel()
@@ -74,17 +74,16 @@ class BizProfileViewModelTest {
     }
 
     @Test
-    fun `un negocio que ya no existe deja mensaje, no pantalla en blanco`() =
-        runTest(mainDispatcher.dispatcher) {
-            repository.perfilPublico = AppResult.Failure(AppError.Server(404))
+    fun `un negocio que ya no existe deja mensaje, no pantalla en blanco`() = runTest(mainDispatcher.dispatcher) {
+        repository.perfilPublico = AppResult.Failure(AppError.Server(404))
 
-            val vm = viewModel()
-            advanceUntilIdle()
+        val vm = viewModel()
+        advanceUntilIdle()
 
-            assertFalse(vm.state.value.loading)
-            assertNotNull(vm.state.value.error)
-            assertNull(vm.state.value.business)
-        }
+        assertFalse(vm.state.value.loading)
+        assertNotNull(vm.state.value.error)
+        assertNull(vm.state.value.business)
+    }
 
     @Test
     fun `sin red tambien deja mensaje`() = runTest(mainDispatcher.dispatcher) {

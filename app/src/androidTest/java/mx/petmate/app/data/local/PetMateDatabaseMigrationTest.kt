@@ -44,16 +44,15 @@ class PetMateDatabaseMigrationTest {
         context.deleteDatabase(DB)
     }
 
-    private fun abrirConRoom(): PetMateDatabase =
-        Room.databaseBuilder(context, PetMateDatabase::class.java, DB)
-            .addMigrations(
-                PetMateDatabase.MIGRATION_1_2,
-                PetMateDatabase.MIGRATION_2_3,
-                PetMateDatabase.MIGRATION_3_4,
-                PetMateDatabase.MIGRATION_4_5,
-                PetMateDatabase.MIGRATION_5_6,
-            )
-            .build()
+    private fun abrirConRoom(): PetMateDatabase = Room.databaseBuilder(context, PetMateDatabase::class.java, DB)
+        .addMigrations(
+            PetMateDatabase.MIGRATION_1_2,
+            PetMateDatabase.MIGRATION_2_3,
+            PetMateDatabase.MIGRATION_3_4,
+            PetMateDatabase.MIGRATION_4_5,
+            PetMateDatabase.MIGRATION_5_6
+        )
+        .build()
 
     /** Deja una base con el esquema de la version 5: `pets` sin `photoUrl`, con una mascota dentro. */
     private fun fabricarBaseVersion5() {
@@ -69,15 +68,19 @@ class PetMateDatabaseMigrationTest {
             db.execSQL(
                 "CREATE TABLE `pets` (`ownerId` TEXT NOT NULL, `id` TEXT NOT NULL, `name` TEXT NOT NULL, " +
                     "`species` TEXT NOT NULL, `breed` TEXT, `birthDate` TEXT, `sex` TEXT NOT NULL, " +
-                    "`active` INTEGER NOT NULL, `syncedAtMillis` INTEGER NOT NULL, PRIMARY KEY(`ownerId`, `id`))",
+                    "`active` INTEGER NOT NULL, `syncedAtMillis` INTEGER NOT NULL, PRIMARY KEY(`ownerId`, `id`))"
             )
             db.execSQL("CREATE INDEX `index_pets_ownerId_active` ON `pets` (`ownerId`, `active`)")
             db.execSQL(
-                "INSERT INTO `pets` (`ownerId`,`id`,`name`,`species`,`breed`,`birthDate`,`sex`,`active`,`syncedAtMillis`) " +
-                    "VALUES ('u1','p1','Firulais','Perro','Beagle','2022-05-10','Male',1,1234)",
+                "INSERT INTO `pets` (`ownerId`,`id`,`name`,`species`,`breed`,`birthDate`,`sex`,`active`," +
+                    "`syncedAtMillis`) " +
+                    "VALUES ('u1','p1','Firulais','Perro','Beagle','2022-05-10','Male',1,1234)"
             )
-            db.execSQL("INSERT INTO `pets` (`ownerId`,`id`,`name`,`species`,`breed`,`birthDate`,`sex`,`active`,`syncedAtMillis`) " +
-                "VALUES ('u2','p9','Michi','Gato',NULL,NULL,'Female',1,99)")
+            db.execSQL(
+                "INSERT INTO `pets` (`ownerId`,`id`,`name`,`species`,`breed`,`birthDate`,`sex`,`active`," +
+                    "`syncedAtMillis`) " +
+                    "VALUES ('u2','p9','Michi','Gato',NULL,NULL,'Female',1,99)"
+            )
             db.execSQL("PRAGMA user_version = 5")
         } finally {
             db.close()

@@ -1,5 +1,6 @@
 package mx.petmate.app.domain.usecase
 
+import java.util.TimeZone
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
@@ -15,7 +16,6 @@ import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import java.util.TimeZone
 
 /**
  * Panel y filtro por dia (spec 012, T-004, C-08 y C-09).
@@ -27,7 +27,7 @@ class DashboardUseCasesTest {
     /** Doble del repositorio: guarda el rango que le pidieron. */
     private class FakeDashboardRepository(
         private val dashboard: BusinessDashboard? = null,
-        private val attended: List<AttendedPet> = emptyList(),
+        private val attended: List<AttendedPet> = emptyList()
     ) : DashboardRepository {
         var askedFor: DateRange? = null
         var refreshes = 0
@@ -54,10 +54,8 @@ class DashboardUseCasesTest {
         TimeZone.setDefault(originalZone)
     }
 
-    private fun useCase(
-        today: String = TODAY,
-        repository: FakeDashboardRepository = FakeDashboardRepository(),
-    ) = GetAttendedPetsUseCase(repository) { today } to repository
+    private fun useCase(today: String = TODAY, repository: FakeDashboardRepository = FakeDashboardRepository()) =
+        GetAttendedPetsUseCase(repository) { today } to repository
 
     // ---- C-08: Hoy ----
 
@@ -99,7 +97,7 @@ class DashboardUseCasesTest {
 
         assertEquals(
             DateRange("2026-03-01", "2026-03-01"),
-            attended.rangeOf(DayFilter.On("2026-03-01")),
+            attended.rangeOf(DayFilter.On("2026-03-01"))
         )
     }
 
@@ -152,7 +150,7 @@ class DashboardUseCasesTest {
         assertEquals(
             "siempre siete dias, sin importar la zona",
             DayFilter.WEEK_DAYS - 1,
-            PetDates.daysBetween(range.from, range.to),
+            PetDates.daysBetween(range.from, range.to)
         )
     }
 
@@ -176,7 +174,7 @@ class DashboardUseCasesTest {
         val dashboard = BusinessDashboard(
             businessId = "b1",
             businessName = "Veterinaria Centro",
-            kind = BusinessKind.Veterinary,
+            kind = BusinessKind.Veterinary
         )
         val repository = FakeDashboardRepository(dashboard = dashboard)
 

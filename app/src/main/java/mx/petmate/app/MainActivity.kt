@@ -42,7 +42,7 @@ class MainActivity : ComponentActivity() {
                 // sistema, asi la splash y el mapa llegan hasta arriba.
                 Surface(
                     color = MaterialTheme.colorScheme.background,
-                    modifier = Modifier.fillMaxSize(),
+                    modifier = Modifier.fillMaxSize()
                 ) {
                     Box {
                         PetMateNavHost(deepLink = deepLink, onDeepLinkOpened = { deepLink = null })

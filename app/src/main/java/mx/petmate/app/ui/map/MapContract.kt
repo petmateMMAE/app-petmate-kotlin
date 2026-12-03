@@ -8,11 +8,7 @@ package mx.petmate.app.ui.map
  * Se expresa así, y no en metros, porque todos los proveedores candidatos
  * hablan este lenguaje; aun así es un número, no un tipo de ningún SDK.
  */
-data class MapCamera(
-    val latitude: Double,
-    val longitude: Double,
-    val zoom: Double = DEFAULT_ZOOM,
-) {
+data class MapCamera(val latitude: Double, val longitude: Double, val zoom: Double = DEFAULT_ZOOM) {
     init {
         require(latitude in -90.0..90.0) { "Latitud fuera de rango: $latitude" }
         require(longitude in -180.0..180.0) { "Longitud fuera de rango: $longitude" }
@@ -87,7 +83,7 @@ data class MapCallbacks(
     val onCameraMove: (MapCamera) -> Unit = {},
 
     /** Un toque en el mapa, fuera de cualquier marcador: deselecciona. */
-    val onMapClick: () -> Unit = {},
+    val onMapClick: () -> Unit = {}
 )
 
 /**

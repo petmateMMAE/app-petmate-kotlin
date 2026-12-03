@@ -76,7 +76,7 @@ private fun RecordListScaffold(
     onBackClick: () -> Unit,
     onNeedAccount: () -> Unit,
     bottom: @Composable () -> Unit,
-    content: @Composable () -> Unit,
+    content: @Composable () -> Unit
 ) {
     PetScaffoldColumn(
         modifier = Modifier.fillMaxSize(),
@@ -84,13 +84,13 @@ private fun RecordListScaffold(
             if (isGuest) DemoStrip(onCreateAccountClick = onNeedAccount)
             PetTopBar(title = title, subtitle = petName, onBackClick = onBackClick)
         },
-        bottom = { PetBottomAction { bottom() } },
+        bottom = { PetBottomAction { bottom() } }
     ) {
         Column(
             modifier = Modifier
                 .fillMaxSize()
                 .verticalScroll(rememberScrollState())
-                .padding(horizontal = 18.dp),
+                .padding(horizontal = 18.dp)
         ) {
             content()
             Box(Modifier.height(16.dp))
@@ -113,7 +113,7 @@ internal fun RecordCard(
     meta: List<Pair<String, String>>,
     next: String?,
     origin: RecordOrigin,
-    onDelete: (() -> Unit)?,
+    onDelete: (() -> Unit)?
 ) {
     val extra = MaterialTheme.petMateColors
     val shape = RoundedCornerShape(18.dp)
@@ -121,9 +121,14 @@ internal fun RecordCard(
         modifier = Modifier
             .fillMaxWidth()
             .padding(bottom = 10.dp)
-            .shadow(2.dp, shape, ambientColor = MaterialTheme.colorScheme.primary, spotColor = MaterialTheme.colorScheme.primary)
+            .shadow(
+                2.dp,
+                shape,
+                ambientColor = MaterialTheme.colorScheme.primary,
+                spotColor = MaterialTheme.colorScheme.primary
+            )
             .background(MaterialTheme.colorScheme.surface, shape)
-            .padding(14.dp),
+            .padding(14.dp)
     ) {
         Row(horizontalArrangement = Arrangement.SpaceBetween, modifier = Modifier.fillMaxWidth()) {
             Column(modifier = Modifier.weight(1f)) {
@@ -136,7 +141,7 @@ internal fun RecordCard(
                     stringResource(R.string.record_next, formatDate(next)),
                     due.container,
                     due.content,
-                    icon = R.drawable.ic_pm_calendar,
+                    icon = R.drawable.ic_pm_calendar
                 )
             }
         }
@@ -152,22 +157,46 @@ internal fun RecordCard(
         }
         // .by: separador punteado y origen del registro
         Box(Modifier.fillMaxWidth().padding(top = 10.dp).height(1.dp).background(extra.line))
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(top = 10.dp)) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            modifier = Modifier.padding(top = 10.dp)
+        ) {
             if (origin.byBusiness) {
-                PetMateBadge(origin.businessName ?: stringResource(R.string.record_by_business), extra.vetSoft, extra.vet, icon = R.drawable.ic_pm_cross)
+                PetMateBadge(
+                    origin.businessName ?: stringResource(R.string.record_by_business),
+                    extra.vetSoft,
+                    extra.vet,
+                    icon = R.drawable.ic_pm_cross
+                )
                 Box(Modifier.weight(1f))
-                Icon(painterResource(R.drawable.ic_pm_lock), contentDescription = null, tint = extra.ink2, modifier = Modifier.size(14.dp))
+                Icon(
+                    painterResource(R.drawable.ic_pm_lock),
+                    contentDescription = null,
+                    tint = extra.ink2,
+                    modifier = Modifier.size(14.dp)
+                )
                 Text(stringResource(R.string.record_locked), fontSize = 13.sp, color = extra.ink2)
             } else {
-                PetMateBadge(stringResource(R.string.record_me), extra.brandSoft, extra.brandText, icon = R.drawable.ic_pm_user)
-                Text(stringResource(R.string.record_by_you), fontSize = 13.sp, color = extra.ink2, modifier = Modifier.weight(1f))
+                PetMateBadge(
+                    stringResource(R.string.record_me),
+                    extra.brandSoft,
+                    extra.brandText,
+                    icon = R.drawable.ic_pm_user
+                )
+                Text(
+                    stringResource(R.string.record_by_you),
+                    fontSize = 13.sp,
+                    color = extra.ink2,
+                    modifier = Modifier.weight(1f)
+                )
                 if (onDelete != null) {
                     Text(
                         stringResource(R.string.record_delete),
                         color = extra.alert,
                         fontWeight = FontWeight.Bold,
                         fontSize = 13.sp,
-                        modifier = Modifier.clickable(onClick = onDelete).padding(4.dp),
+                        modifier = Modifier.clickable(onClick = onDelete).padding(4.dp)
                     )
                 }
             }
@@ -185,7 +214,7 @@ fun VaccinesScreen(
     isGuest: Boolean,
     onBackClick: () -> Unit,
     onAddClick: () -> Unit,
-    onNeedAccount: () -> Unit,
+    onNeedAccount: () -> Unit
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     LaunchedEffect(Unit) { viewModel.refresh() }
@@ -199,24 +228,33 @@ fun VaccinesScreen(
         onBackClick = onBackClick,
         onNeedAccount = onNeedAccount,
         bottom = {
-            PetMateButton(stringResource(R.string.vaccines_add), if (isGuest) onNeedAccount else onAddClick, icon = R.drawable.ic_pm_plus, modifier = Modifier.fillMaxWidth())
-        },
+            PetMateButton(
+                stringResource(R.string.vaccines_add),
+                if (isGuest) onNeedAccount else onAddClick,
+                icon = R.drawable.ic_pm_plus,
+                modifier = Modifier.fillMaxWidth()
+            )
+        }
     ) {
         val list = state.carnet.vaccines
         when {
             state.isLoading -> PetLoading()
-            list.isEmpty() -> PetEmptyState(R.drawable.ic_pm_syringe, stringResource(R.string.vaccines_empty_title), stringResource(R.string.vaccines_empty_text))
+            list.isEmpty() -> PetEmptyState(
+                R.drawable.ic_pm_syringe,
+                stringResource(R.string.vaccines_empty_title),
+                stringResource(R.string.vaccines_empty_text)
+            )
             else -> list.forEach { v ->
                 RecordCard(
                     title = v.name,
                     subtitle = stringResource(R.string.record_applied_on, formatDate(v.appliedOn)),
                     meta = listOf(
                         stringResource(R.string.vaccine_batch) to (v.batch ?: "—"),
-                        stringResource(R.string.vaccine_next) to (v.nextDoseOn?.let { whenText(it) } ?: "—"),
+                        stringResource(R.string.vaccine_next) to (v.nextDoseOn?.let { whenText(it) } ?: "—")
                     ),
                     next = v.nextDoseOn,
                     origin = v.origin,
-                    onDelete = if (isGuest) null else ({ toDelete = v.id }),
+                    onDelete = if (isGuest) null else ({ toDelete = v.id })
                 )
             }
         }
@@ -232,7 +270,7 @@ fun VaccinesScreen(
                 toDelete = null
                 viewModel.deleteVaccine(id)
             },
-            onDismiss = { toDelete = null },
+            onDismiss = { toDelete = null }
         )
     }
 }
@@ -264,7 +302,7 @@ fun VaccineFormScreen(viewModel: PetCarnetViewModel, onBackClick: () -> Unit, on
         onSave = {
             val name = if (choice == other) otherName else choice.orEmpty()
             viewModel.saveVaccine(VaccineDraft(name, applied ?: PetDates.today(), batch, by, next))
-        },
+        }
     ) {
         PetFieldLabel(stringResource(R.string.vaccine_which), required = true)
         ChipGroup(options = VACCINE_NAMES + other, selected = choice, onSelect = {
@@ -274,12 +312,41 @@ fun VaccineFormScreen(viewModel: PetCarnetViewModel, onBackClick: () -> Unit, on
         errors[PetRules.Field.Name]?.let { FieldErrorText(it.asString()) }
         VSpace(14.dp)
         if (choice == other) {
-            PetMateTextField(otherName, { otherName = it }, stringResource(R.string.vaccine_other_name), placeholder = stringResource(R.string.vaccine_other_placeholder))
+            PetMateTextField(
+                otherName,
+                {
+                    otherName = it
+                },
+                stringResource(
+                    R.string.vaccine_other_name
+                ),
+                placeholder = stringResource(R.string.vaccine_other_placeholder)
+            )
         }
-        PetDateField(stringResource(R.string.vaccine_applied_on), applied, { applied = it; viewModel.clearFieldError(PetRules.Field.AppliedOn) }, required = true, error = errors[PetRules.Field.AppliedOn])
-        PetMateTextField(batch, { batch = it }, stringResource(R.string.vaccine_batch), placeholder = stringResource(R.string.vaccine_batch_placeholder), hint = stringResource(R.string.pets_optional))
-        PetMateTextField(by, { by = it }, stringResource(R.string.vaccine_by), placeholder = stringResource(R.string.vaccine_by_placeholder))
-        PetDateField(stringResource(R.string.vaccine_next), next, { next = it; viewModel.clearFieldError(PetRules.Field.NextDate) }, hint = stringResource(R.string.record_next_hint), error = errors[PetRules.Field.NextDate])
+        PetDateField(stringResource(R.string.vaccine_applied_on), applied, {
+            applied = it
+            viewModel.clearFieldError(PetRules.Field.AppliedOn)
+        }, required = true, error = errors[PetRules.Field.AppliedOn])
+        PetMateTextField(
+            batch,
+            {
+                batch = it
+            },
+            stringResource(
+                R.string.vaccine_batch
+            ),
+            placeholder = stringResource(
+                R.string.vaccine_batch_placeholder
+            ),
+            hint = stringResource(R.string.pets_optional)
+        )
+        PetMateTextField(by, {
+            by = it
+        }, stringResource(R.string.vaccine_by), placeholder = stringResource(R.string.vaccine_by_placeholder))
+        PetDateField(stringResource(R.string.vaccine_next), next, {
+            next = it
+            viewModel.clearFieldError(PetRules.Field.NextDate)
+        }, hint = stringResource(R.string.record_next_hint), error = errors[PetRules.Field.NextDate])
     }
 }
 
@@ -293,7 +360,7 @@ fun DewormScreen(
     isGuest: Boolean,
     onBackClick: () -> Unit,
     onAddClick: () -> Unit,
-    onNeedAccount: () -> Unit,
+    onNeedAccount: () -> Unit
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     LaunchedEffect(Unit) { viewModel.refresh() }
@@ -307,24 +374,33 @@ fun DewormScreen(
         onBackClick = onBackClick,
         onNeedAccount = onNeedAccount,
         bottom = {
-            PetMateButton(stringResource(R.string.deworm_add), if (isGuest) onNeedAccount else onAddClick, icon = R.drawable.ic_pm_plus, modifier = Modifier.fillMaxWidth())
-        },
+            PetMateButton(
+                stringResource(R.string.deworm_add),
+                if (isGuest) onNeedAccount else onAddClick,
+                icon = R.drawable.ic_pm_plus,
+                modifier = Modifier.fillMaxWidth()
+            )
+        }
     ) {
         val list = state.carnet.dewormings
         when {
             state.isLoading -> PetLoading()
-            list.isEmpty() -> PetEmptyState(R.drawable.ic_pm_pill, stringResource(R.string.deworm_empty_title), stringResource(R.string.deworm_empty_text))
+            list.isEmpty() -> PetEmptyState(
+                R.drawable.ic_pm_pill,
+                stringResource(R.string.deworm_empty_title),
+                stringResource(R.string.deworm_empty_text)
+            )
             else -> list.forEach { d ->
                 RecordCard(
                     title = d.product,
                     subtitle = stringResource(R.string.record_applied_on, formatDate(d.appliedOn)),
                     meta = listOf(
                         stringResource(R.string.deworm_type) to (d.type?.let { dewormTypeLabel(it) } ?: "—"),
-                        stringResource(R.string.deworm_next) to (d.nextOn?.let { whenText(it) } ?: "—"),
+                        stringResource(R.string.deworm_next) to (d.nextOn?.let { whenText(it) } ?: "—")
                     ),
                     next = d.nextOn,
                     origin = d.origin,
-                    onDelete = if (isGuest) null else ({ toDelete = d.id }),
+                    onDelete = if (isGuest) null else ({ toDelete = d.id })
                 )
             }
         }
@@ -340,7 +416,7 @@ fun DewormScreen(
                 toDelete = null
                 viewModel.deleteDeworming(id)
             },
-            onDismiss = { toDelete = null },
+            onDismiss = { toDelete = null }
         )
     }
 }
@@ -368,26 +444,45 @@ fun DewormFormScreen(viewModel: PetCarnetViewModel, onBackClick: () -> Unit, onS
         onBackClick = onBackClick,
         saveLabel = stringResource(R.string.deworm_save),
         saving = state.isBusy,
-        onSave = { viewModel.saveDeworming(DewormingDraft(product, applied ?: PetDates.today(), type, by, next)) },
+        onSave = { viewModel.saveDeworming(DewormingDraft(product, applied ?: PetDates.today(), type, by, next)) }
     ) {
         PetFieldLabel(stringResource(R.string.deworm_type))
         PetSegmented(
-            options = listOf(DewormingType.Internal to stringResource(R.string.deworm_internal), DewormingType.External to stringResource(R.string.deworm_external)),
+            options = listOf(
+                DewormingType.Internal to stringResource(R.string.deworm_internal),
+                DewormingType.External to stringResource(R.string.deworm_external)
+            ),
             selected = type,
-            onSelect = { type = it },
+            onSelect = { type = it }
         )
-        Text(stringResource(R.string.deworm_type_hint), fontSize = 13.sp, color = MaterialTheme.petMateColors.ink2, modifier = Modifier.padding(top = 6.dp, bottom = 14.dp))
+        Text(
+            stringResource(R.string.deworm_type_hint),
+            fontSize = 13.sp,
+            color = MaterialTheme.petMateColors.ink2,
+            modifier = Modifier.padding(top = 6.dp, bottom = 14.dp)
+        )
         PetMateTextField(
             product,
-            { product = it; viewModel.clearFieldError(PetRules.Field.Product) },
+            {
+                product = it
+                viewModel.clearFieldError(PetRules.Field.Product)
+            },
             stringResource(R.string.deworm_product),
             placeholder = stringResource(R.string.deworm_product_placeholder),
             required = true,
-            error = errors[PetRules.Field.Product],
+            error = errors[PetRules.Field.Product]
         )
-        PetDateField(stringResource(R.string.deworm_date), applied, { applied = it; viewModel.clearFieldError(PetRules.Field.AppliedOn) }, required = true, error = errors[PetRules.Field.AppliedOn])
-        PetMateTextField(by, { by = it }, stringResource(R.string.vaccine_by), placeholder = stringResource(R.string.vaccine_by_placeholder))
-        PetDateField(stringResource(R.string.deworm_next), next, { next = it; viewModel.clearFieldError(PetRules.Field.NextDate) }, hint = stringResource(R.string.record_next_hint), error = errors[PetRules.Field.NextDate])
+        PetDateField(stringResource(R.string.deworm_date), applied, {
+            applied = it
+            viewModel.clearFieldError(PetRules.Field.AppliedOn)
+        }, required = true, error = errors[PetRules.Field.AppliedOn])
+        PetMateTextField(by, {
+            by = it
+        }, stringResource(R.string.vaccine_by), placeholder = stringResource(R.string.vaccine_by_placeholder))
+        PetDateField(stringResource(R.string.deworm_next), next, {
+            next = it
+            viewModel.clearFieldError(PetRules.Field.NextDate)
+        }, hint = stringResource(R.string.record_next_hint), error = errors[PetRules.Field.NextDate])
     }
 }
 
@@ -396,12 +491,7 @@ fun DewormFormScreen(viewModel: PetCarnetViewModel, onBackClick: () -> Unit, onS
 // =====================================================================================================
 
 @Composable
-fun WeightScreen(
-    viewModel: PetCarnetViewModel,
-    isGuest: Boolean,
-    onBackClick: () -> Unit,
-    onNeedAccount: () -> Unit,
-) {
+fun WeightScreen(viewModel: PetCarnetViewModel, isGuest: Boolean, onBackClick: () -> Unit, onNeedAccount: () -> Unit) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     LaunchedEffect(Unit) { viewModel.refresh() }
     ShowMessages(state.message, viewModel::messageShown)
@@ -414,8 +504,12 @@ fun WeightScreen(
         modifier = Modifier.fillMaxSize(),
         top = {
             if (isGuest) DemoStrip(onCreateAccountClick = onNeedAccount)
-            PetTopBar(title = stringResource(R.string.weight_title), subtitle = state.pet?.name, onBackClick = onBackClick)
-        },
+            PetTopBar(
+                title = stringResource(R.string.weight_title),
+                subtitle = state.pet?.name,
+                onBackClick = onBackClick
+            )
+        }
     ) {
         if (state.isLoading) {
             PetLoading()
@@ -425,26 +519,51 @@ fun WeightScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .verticalScroll(rememberScrollState())
-                .padding(horizontal = 18.dp),
+                .padding(horizontal = 18.dp)
         ) {
             weights.firstOrNull()?.let { last ->
-                Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.padding(top = 2.dp, bottom = 12.dp)) {
+                Row(
+                    verticalAlignment = Alignment.Bottom,
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    modifier = Modifier.padding(top = 2.dp, bottom = 12.dp)
+                ) {
                     Text(
                         stringResource(R.string.weight_kg, last.kilograms),
-                        style = MaterialTheme.typography.headlineSmall.copy(fontSize = 46.sp, fontWeight = FontWeight.ExtraBold, lineHeight = 46.sp),
+                        style = MaterialTheme.typography.headlineSmall.copy(
+                            fontSize = 46.sp,
+                            fontWeight = FontWeight.ExtraBold,
+                            lineHeight = 46.sp
+                        )
                     )
                     weights.getOrNull(1)?.let { prev ->
                         val delta = last.kilograms - prev.kilograms
                         PetMateBadge(
-                            stringResource(R.string.weight_delta, (if (delta >= 0) "+" else "") + "%.1f".format(delta), formatDate(prev.measuredOn).take(5)),
+                            stringResource(
+                                R.string.weight_delta,
+                                (
+                                    if (delta >=
+                                        0
+                                    ) {
+                                        "+"
+                                    } else {
+                                        ""
+                                    }
+                                    ) + "%.1f".format(delta),
+                                formatDate(prev.measuredOn).take(5)
+                            ),
                             if (delta > 0) extra.sunSoft else extra.okSoft,
                             if (delta > 0) extra.sunInk else extra.ok,
-                            modifier = Modifier.padding(bottom = 8.dp),
+                            modifier = Modifier.padding(bottom = 8.dp)
                         )
                     }
                 }
                 if (weights.size > 1) WeightChart(weights.reversed())
-            } ?: PetEmptyState(R.drawable.ic_pm_weight, stringResource(R.string.weight_empty_title), stringResource(R.string.weight_empty_text))
+            }
+                ?: PetEmptyState(
+                    R.drawable.ic_pm_weight,
+                    stringResource(R.string.weight_empty_title),
+                    stringResource(R.string.weight_empty_text)
+                )
 
             PetSectionTitle(stringResource(R.string.weight_today))
             // .stepper
@@ -454,23 +573,45 @@ fun WeightScreen(
                 horizontalArrangement = Arrangement.spacedBy(10.dp),
                 modifier = Modifier
                     .fillMaxWidth()
-                    .shadow(2.dp, shape, ambientColor = MaterialTheme.colorScheme.primary, spotColor = MaterialTheme.colorScheme.primary)
+                    .shadow(
+                        2.dp,
+                        shape,
+                        ambientColor = MaterialTheme.colorScheme.primary,
+                        spotColor = MaterialTheme.colorScheme.primary
+                    )
                     .background(MaterialTheme.colorScheme.surface, shape)
-                    .padding(10.dp),
+                    .padding(10.dp)
             ) {
-                StepperButton(R.drawable.ic_pm_minus, stringResource(R.string.weight_less)) { kg = PetRules.roundKilograms((kg - 0.1).coerceAtLeast(0.1)) }
-                Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.weight(1f)) {
-                    Text("%.1f".format(kg.coerceAtLeast(0.0)), style = MaterialTheme.typography.headlineSmall.copy(fontSize = 34.sp, fontWeight = FontWeight.ExtraBold))
-                    Text(stringResource(R.string.weight_kilos), fontSize = 13.sp, color = extra.ink2, fontWeight = FontWeight.SemiBold)
+                StepperButton(R.drawable.ic_pm_minus, stringResource(R.string.weight_less)) {
+                    kg =
+                        PetRules.roundKilograms((kg - 0.1).coerceAtLeast(0.1))
                 }
-                StepperButton(R.drawable.ic_pm_plus, stringResource(R.string.weight_more)) { kg = PetRules.roundKilograms((kg + 0.1).coerceAtMost(PetRules.MAX_KILOGRAMS)) }
+                Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.weight(1f)) {
+                    Text(
+                        "%.1f".format(kg.coerceAtLeast(0.0)),
+                        style = MaterialTheme.typography.headlineSmall.copy(
+                            fontSize = 34.sp,
+                            fontWeight = FontWeight.ExtraBold
+                        )
+                    )
+                    Text(
+                        stringResource(R.string.weight_kilos),
+                        fontSize = 13.sp,
+                        color = extra.ink2,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                }
+                StepperButton(R.drawable.ic_pm_plus, stringResource(R.string.weight_more)) {
+                    kg =
+                        PetRules.roundKilograms((kg + 0.1).coerceAtMost(PetRules.MAX_KILOGRAMS))
+                }
             }
             PetMateButton(
                 text = stringResource(R.string.weight_save),
                 onClick = { if (isGuest) onNeedAccount() else viewModel.saveWeight(kg) },
                 icon = R.drawable.ic_pm_check,
                 loading = state.isBusy,
-                modifier = Modifier.fillMaxWidth().padding(top = 10.dp),
+                modifier = Modifier.fillMaxWidth().padding(top = 10.dp)
             )
             if (weights.isNotEmpty()) {
                 PetSectionTitle(stringResource(R.string.weight_history))
@@ -490,9 +631,14 @@ private fun StepperButton(icon: Int, description: String, onClick: () -> Unit) {
             .size(52.dp)
             .clip(RoundedCornerShape(16.dp))
             .background(extra.brandSoft)
-            .clickable(onClick = onClick),
+            .clickable(onClick = onClick)
     ) {
-        Icon(painterResource(icon), contentDescription = description, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(26.dp))
+        Icon(
+            painterResource(icon),
+            contentDescription = description,
+            tint = MaterialTheme.colorScheme.primary,
+            modifier = Modifier.size(26.dp)
+        )
     }
 }
 
@@ -508,7 +654,7 @@ private fun WeightChart(points: List<WeightRecord>) {
             .fillMaxWidth()
             .shadow(2.dp, shape, ambientColor = brand, spotColor = brand)
             .background(surface, shape)
-            .padding(start = 10.dp, end = 10.dp, top = 14.dp, bottom = 8.dp),
+            .padding(start = 10.dp, end = 10.dp, top = 14.dp, bottom = 8.dp)
     ) {
         val min = points.minOf { it.kilograms } - 0.5
         val max = points.maxOf { it.kilograms } + 0.5
@@ -560,12 +706,25 @@ private fun WeightRow(record: WeightRecord, latest: Boolean) {
         modifier = Modifier
             .fillMaxWidth()
             .padding(bottom = 10.dp)
-            .shadow(2.dp, shape, ambientColor = MaterialTheme.colorScheme.primary, spotColor = MaterialTheme.colorScheme.primary)
+            .shadow(
+                2.dp,
+                shape,
+                ambientColor = MaterialTheme.colorScheme.primary,
+                spotColor = MaterialTheme.colorScheme.primary
+            )
             .background(MaterialTheme.colorScheme.surface, shape)
-            .padding(12.dp),
+            .padding(12.dp)
     ) {
-        Box(contentAlignment = Alignment.Center, modifier = Modifier.size(46.dp).background(extra.shopSoft, RoundedCornerShape(14.dp))) {
-            Icon(painterResource(R.drawable.ic_pm_weight), contentDescription = null, tint = extra.shop, modifier = Modifier.size(22.dp))
+        Box(
+            contentAlignment = Alignment.Center,
+            modifier = Modifier.size(46.dp).background(extra.shopSoft, RoundedCornerShape(14.dp))
+        ) {
+            Icon(
+                painterResource(R.drawable.ic_pm_weight),
+                contentDescription = null,
+                tint = extra.shop,
+                modifier = Modifier.size(22.dp)
+            )
         }
         Column(modifier = Modifier.weight(1f)) {
             Text(stringResource(R.string.weight_kg, record.kilograms), fontWeight = FontWeight.Bold, fontSize = 16.sp)
@@ -586,7 +745,7 @@ fun AllergiesScreen(
     onBackClick: () -> Unit,
     onAddClick: () -> Unit,
     onEditClick: (String) -> Unit,
-    onNeedAccount: () -> Unit,
+    onNeedAccount: () -> Unit
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     LaunchedEffect(Unit) { viewModel.refresh() }
@@ -603,34 +762,48 @@ fun AllergiesScreen(
         onBackClick = onBackClick,
         onNeedAccount = onNeedAccount,
         bottom = {
-            PetMateButton(stringResource(R.string.allergies_add), if (isGuest) onNeedAccount else onAddClick, icon = R.drawable.ic_pm_plus, modifier = Modifier.fillMaxWidth())
-        },
+            PetMateButton(
+                stringResource(R.string.allergies_add),
+                if (isGuest) onNeedAccount else onAddClick,
+                icon = R.drawable.ic_pm_plus,
+                modifier = Modifier.fillMaxWidth()
+            )
+        }
     ) {
         PetSegmented(
             options = listOf(
                 true to stringResource(R.string.allergies_tab_active, all.count { it.active }),
-                false to stringResource(R.string.allergies_tab_resolved, all.count { !it.active }),
+                false to stringResource(R.string.allergies_tab_resolved, all.count { !it.active })
             ),
             selected = activeTab,
             onSelect = { activeTab = it },
-            modifier = Modifier.padding(bottom = 14.dp),
+            modifier = Modifier.padding(bottom = 14.dp)
         )
         val list = all.filter { it.active == activeTab }
         when {
             state.isLoading -> PetLoading()
             list.isEmpty() -> PetEmptyState(
                 icon = R.drawable.ic_pm_check,
-                title = stringResource(if (activeTab) R.string.allergies_empty_active_title else R.string.allergies_empty_resolved_title),
-                text = if (activeTab) stringResource(R.string.allergies_empty_active_text, petName) else stringResource(R.string.allergies_empty_resolved_text),
+                title = stringResource(
+                    if (activeTab) R.string.allergies_empty_active_title else R.string.allergies_empty_resolved_title
+                ),
+                text = if (activeTab) {
+                    stringResource(
+                        R.string.allergies_empty_active_text,
+                        petName
+                    )
+                } else {
+                    stringResource(R.string.allergies_empty_resolved_text)
+                },
                 iconBackground = MaterialTheme.petMateColors.okSoft,
-                iconTint = MaterialTheme.petMateColors.ok,
+                iconTint = MaterialTheme.petMateColors.ok
             )
             else -> list.forEach { a ->
                 AllergyCard(
                     allergy = a,
                     onToggle = { if (isGuest) onNeedAccount() else viewModel.toggleAllergy(a) },
                     onEdit = { if (isGuest) onNeedAccount() else onEditClick(a.id) },
-                    onDelete = { if (isGuest) onNeedAccount() else toDelete = a.id },
+                    onDelete = { if (isGuest) onNeedAccount() else toDelete = a.id }
                 )
             }
         }
@@ -659,10 +832,15 @@ private fun AllergyCard(allergy: Allergy, onToggle: () -> Unit, onEdit: () -> Un
         modifier = Modifier
             .fillMaxWidth()
             .padding(bottom = 10.dp)
-            .shadow(2.dp, shape, ambientColor = MaterialTheme.colorScheme.primary, spotColor = MaterialTheme.colorScheme.primary)
+            .shadow(
+                2.dp,
+                shape,
+                ambientColor = MaterialTheme.colorScheme.primary,
+                spotColor = MaterialTheme.colorScheme.primary
+            )
             .clip(shape)
             .background(MaterialTheme.colorScheme.surface)
-            .height(IntrinsicSize.Min),
+            .height(IntrinsicSize.Min)
     ) {
         if (allergy.active) Box(Modifier.width(6.dp).fillMaxHeight().background(extra.alert))
         Column(modifier = Modifier.weight(1f).padding(14.dp)) {
@@ -673,36 +851,56 @@ private fun AllergyCard(allergy: Allergy, onToggle: () -> Unit, onEdit: () -> Un
                         allergyKindLabel(allergy.kind),
                         if (allergy.active) extra.alertSoft else extra.surface2,
                         if (allergy.active) extra.alert else extra.ink2,
-                        modifier = Modifier.padding(top = 6.dp),
+                        modifier = Modifier.padding(top = 6.dp)
                     )
                 }
                 PetMateBadge(
                     stringResource(if (allergy.active) R.string.allergy_active else R.string.allergy_resolved),
                     if (allergy.active) extra.alertSoft else extra.okSoft,
                     if (allergy.active) extra.alert else extra.ok,
-                    icon = if (allergy.active) R.drawable.ic_pm_alert else R.drawable.ic_pm_check,
+                    icon = if (allergy.active) R.drawable.ic_pm_alert else R.drawable.ic_pm_check
                 )
             }
-            allergy.notes?.let { Text(it, color = extra.ink2, fontSize = 14.sp, modifier = Modifier.padding(top = 10.dp)) }
+            allergy.notes?.let {
+                Text(it, color = extra.ink2, fontSize = 14.sp, modifier = Modifier.padding(top = 10.dp))
+            }
             if (allergy.origin.byBusiness) {
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.padding(top = 12.dp)) {
-                    Icon(painterResource(R.drawable.ic_pm_lock), contentDescription = null, tint = extra.ink2, modifier = Modifier.size(14.dp))
-                    Text(stringResource(R.string.record_locked_by, allergy.origin.businessName ?: stringResource(R.string.record_by_business)), fontSize = 13.sp, color = extra.ink2)
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    modifier = Modifier.padding(top = 12.dp)
+                ) {
+                    Icon(
+                        painterResource(R.drawable.ic_pm_lock),
+                        contentDescription = null,
+                        tint = extra.ink2,
+                        modifier = Modifier.size(14.dp)
+                    )
+                    Text(
+                        stringResource(
+                            R.string.record_locked_by,
+                            allergy.origin.businessName ?: stringResource(R.string.record_by_business)
+                        ),
+                        fontSize = 13.sp,
+                        color = extra.ink2
+                    )
                 }
             } else {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(top = 12.dp)) {
                     PetMateButton(
-                        text = stringResource(if (allergy.active) R.string.allergy_mark_resolved else R.string.allergy_reactivate),
+                        text = stringResource(
+                            if (allergy.active) R.string.allergy_mark_resolved else R.string.allergy_reactivate
+                        ),
                         onClick = onToggle,
                         style = PetMateButtonStyle.Soft,
                         icon = if (allergy.active) R.drawable.ic_pm_check else R.drawable.ic_pm_refresh,
-                        modifier = Modifier.weight(1f),
+                        modifier = Modifier.weight(1f)
                     )
                     PetMateButton(
                         text = stringResource(R.string.allergy_edit),
                         onClick = onEdit,
                         style = PetMateButtonStyle.Ghost,
-                        icon = R.drawable.ic_pm_edit,
+                        icon = R.drawable.ic_pm_edit
                     )
                 }
                 PetMateButton(
@@ -747,29 +945,40 @@ fun AllergyFormScreen(viewModel: PetCarnetViewModel, allergyId: String?, onBackC
         onBackClick = onBackClick,
         saveLabel = stringResource(R.string.allergy_save),
         saving = state.isBusy,
-        onSave = { viewModel.saveAllergy(allergyId, AllergyDraft(name, kind, notes, active)) },
+        onSave = { viewModel.saveAllergy(allergyId, AllergyDraft(name, kind, notes, active)) }
     ) {
         PetMateTextField(
             name,
-            { name = it; viewModel.clearFieldError(PetRules.Field.Name) },
+            {
+                name = it
+                viewModel.clearFieldError(PetRules.Field.Name)
+            },
             stringResource(R.string.allergy_name),
             placeholder = stringResource(R.string.allergy_name_placeholder),
             required = true,
-            error = state.formErrors[PetRules.Field.Name],
+            error = state.formErrors[PetRules.Field.Name]
         )
         PetFieldLabel(stringResource(R.string.allergy_kind))
         PetSegmented(
-            options = listOf(AllergyKind.Allergy to stringResource(R.string.allergy_kind_allergy), AllergyKind.Condition to stringResource(R.string.allergy_kind_condition)),
+            options = listOf(
+                AllergyKind.Allergy to stringResource(R.string.allergy_kind_allergy),
+                AllergyKind.Condition to stringResource(R.string.allergy_kind_condition)
+            ),
             selected = kind,
             onSelect = { kind = it },
-            modifier = Modifier.padding(bottom = 14.dp),
+            modifier = Modifier.padding(bottom = 14.dp)
         )
-        PetMateTextField(notes, { notes = it }, stringResource(R.string.allergy_notes), placeholder = stringResource(R.string.allergy_notes_placeholder))
+        PetMateTextField(notes, {
+            notes = it
+        }, stringResource(R.string.allergy_notes), placeholder = stringResource(R.string.allergy_notes_placeholder))
         PetFieldLabel(stringResource(R.string.allergy_state))
         PetSegmented(
-            options = listOf(true to stringResource(R.string.allergy_active), false to stringResource(R.string.allergy_resolved)),
+            options = listOf(
+                true to stringResource(R.string.allergy_active),
+                false to stringResource(R.string.allergy_resolved)
+            ),
             selected = active,
-            onSelect = { active = it },
+            onSelect = { active = it }
         )
     }
 }
@@ -784,22 +993,28 @@ private fun FormScaffold(
     saveLabel: String,
     saving: Boolean,
     onSave: () -> Unit,
-    content: @Composable () -> Unit,
+    content: @Composable () -> Unit
 ) {
     PetScaffoldColumn(
         modifier = Modifier.fillMaxSize(),
         top = { PetTopBar(title = title, subtitle = petName, onBackClick = onBackClick) },
         bottom = {
             PetBottomAction {
-                PetMateButton(saveLabel, onSave, icon = R.drawable.ic_pm_check, loading = saving, modifier = Modifier.fillMaxWidth())
+                PetMateButton(
+                    saveLabel,
+                    onSave,
+                    icon = R.drawable.ic_pm_check,
+                    loading = saving,
+                    modifier = Modifier.fillMaxWidth()
+                )
             }
-        },
+        }
     ) {
         Column(
             modifier = Modifier
                 .fillMaxSize()
                 .verticalScroll(rememberScrollState())
-                .padding(horizontal = 18.dp),
+                .padding(horizontal = 18.dp)
         ) {
             content()
             VSpace(24.dp)
@@ -814,7 +1029,7 @@ private fun ChipGroup(options: List<String>, selected: String?, onSelect: (Strin
     val extra = MaterialTheme.petMateColors
     FlowRow(
         horizontalArrangement = Arrangement.spacedBy(8.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         options.forEach { option ->
             val on = option == selected
@@ -829,7 +1044,7 @@ private fun ChipGroup(options: List<String>, selected: String?, onSelect: (Strin
                     .background(if (on) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surface)
                     .border(2.dp, if (on) MaterialTheme.colorScheme.primary else extra.line, RoundedCornerShape(999.dp))
                     .clickable { onSelect(option) }
-                    .padding(horizontal = 14.dp, vertical = 9.dp),
+                    .padding(horizontal = 14.dp, vertical = 9.dp)
             )
         }
     }
@@ -837,5 +1052,11 @@ private fun ChipGroup(options: List<String>, selected: String?, onSelect: (Strin
 
 @Composable
 private fun FieldErrorText(text: String) {
-    Text(text, color = MaterialTheme.petMateColors.alert, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(top = 6.dp))
+    Text(
+        text,
+        color = MaterialTheme.petMateColors.alert,
+        fontSize = 13.sp,
+        fontWeight = FontWeight.SemiBold,
+        modifier = Modifier.padding(top = 6.dp)
+    )
 }

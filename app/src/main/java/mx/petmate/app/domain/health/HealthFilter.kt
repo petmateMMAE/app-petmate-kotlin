@@ -12,7 +12,7 @@ enum class HealthEventType(val apiKind: String) {
     Weight("Weight"),
     Allergy("Allergy"),
     Condition("Condition"),
-    Consultation("Consultation"),
+    Consultation("Consultation")
     ;
 
     /** Las alergias nunca se ocultan ni se filtran (R-06). */
@@ -38,7 +38,7 @@ enum class HealthEventType(val apiKind: String) {
 data class HealthFilter(
     val types: Set<HealthEventType> = HealthEventType.entries.toSet(),
     val from: String? = null,
-    val to: String? = null,
+    val to: String? = null
 ) {
     /**
      * Si el evento pasa el filtro.

@@ -5,6 +5,8 @@ import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
+import java.util.concurrent.TimeUnit
+import javax.inject.Singleton
 import kotlinx.serialization.json.Json
 import mx.petmate.app.BuildConfig
 import mx.petmate.app.core.coroutines.DispatcherProvider
@@ -13,14 +15,12 @@ import mx.petmate.app.data.remote.AuthApiService
 import mx.petmate.app.data.remote.BackendHealth
 import mx.petmate.app.data.remote.DeviceApiService
 import mx.petmate.app.data.remote.HealthApiService
-import mx.petmate.app.data.remote.NotificationSettingsApiService
 import mx.petmate.app.data.remote.IdempotencyKeyInterceptor
+import mx.petmate.app.data.remote.NotificationSettingsApiService
 import mx.petmate.app.data.remote.RetryInterceptor
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
 import retrofit2.Retrofit
-import java.util.concurrent.TimeUnit
-import javax.inject.Singleton
 
 /**
  * Cliente HTTP.
@@ -51,7 +51,7 @@ object NetworkModule {
     @Singleton
     fun provideOkHttpClient(
         idempotencyKeyInterceptor: IdempotencyKeyInterceptor,
-        retryInterceptor: RetryInterceptor,
+        retryInterceptor: RetryInterceptor
     ): OkHttpClient = OkHttpClient.Builder()
         .connectTimeout(TIMEOUT_SECONDS, TimeUnit.SECONDS)
         .readTimeout(TIMEOUT_SECONDS, TimeUnit.SECONDS)
@@ -74,15 +74,13 @@ object NetworkModule {
 
     @Provides
     @Singleton
-    fun provideAuthApiService(retrofit: Retrofit): AuthApiService =
-        retrofit.create(AuthApiService::class.java)
+    fun provideAuthApiService(retrofit: Retrofit): AuthApiService = retrofit.create(AuthApiService::class.java)
 
     // Registro del dispositivo para push (001/T-039). Rutas devices/register y devices/unregister,
     // resueltas en Q-02 de la spec 006 el 27/11/2026.
     @Provides
     @Singleton
-    fun provideDeviceApiService(retrofit: Retrofit): DeviceApiService =
-        retrofit.create(DeviceApiService::class.java)
+    fun provideDeviceApiService(retrofit: Retrofit): DeviceApiService = retrofit.create(DeviceApiService::class.java)
 
     // Preferencias de notificacion en el servidor (006/T-008). GET get y **PUT** update, verificadas
     // contra el OpenAPI: como POST el backend responde 405.
@@ -96,16 +94,12 @@ object NetworkModule {
     // de Azure, que se apaga sin uso (G-09). El motivo largo esta en BackendHealth.
     @Provides
     @Singleton
-    fun provideHealthApiService(retrofit: Retrofit): HealthApiService =
-        retrofit.create(HealthApiService::class.java)
+    fun provideHealthApiService(retrofit: Retrofit): HealthApiService = retrofit.create(HealthApiService::class.java)
 
     @Provides
     @Singleton
-    fun provideBackendHealth(
-        api: HealthApiService,
-        dispatchers: DispatcherProvider,
-        logger: Logger,
-    ): BackendHealth = BackendHealth(api, dispatchers, logger)
+    fun provideBackendHealth(api: HealthApiService, dispatchers: DispatcherProvider, logger: Logger): BackendHealth =
+        BackendHealth(api, dispatchers, logger)
 
     private const val TIMEOUT_SECONDS = 30L
 }

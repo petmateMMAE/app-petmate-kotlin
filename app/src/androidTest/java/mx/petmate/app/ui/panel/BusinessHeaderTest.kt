@@ -34,7 +34,7 @@ class BusinessHeaderTest {
                     name = "Clínica Patitas",
                     kinds = listOf(BusinessKind.Veterinary, BusinessKind.Grooming),
                     photoUrl = null,
-                    summary = DashboardSummary(),
+                    summary = DashboardSummary()
                 )
             }
         }
@@ -53,7 +53,7 @@ class BusinessHeaderTest {
                     name = "Vet Luna",
                     kinds = listOf(BusinessKind.Veterinary),
                     photoUrl = null,
-                    summary = DashboardSummary(overdue = 3, soon = 5, unreadMessages = 7),
+                    summary = DashboardSummary(overdue = 3, soon = 5, unreadMessages = 7)
                 )
             }
         }
@@ -77,7 +77,7 @@ class BusinessHeaderTest {
                     name = "Tienda Huellitas",
                     kinds = listOf(BusinessKind.Store),
                     photoUrl = null,
-                    summary = DashboardSummary(overdue = 0, soon = 0, unreadMessages = 0),
+                    summary = DashboardSummary(overdue = 0, soon = 0, unreadMessages = 0)
                 )
             }
         }

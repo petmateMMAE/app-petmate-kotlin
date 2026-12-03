@@ -12,9 +12,9 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import mx.petmate.app.R
 import mx.petmate.app.core.ui.UiText
-import mx.petmate.app.domain.usecase.PetRules
 import mx.petmate.app.domain.model.PetSex
 import mx.petmate.app.domain.model.PetSpecies
+import mx.petmate.app.domain.usecase.PetRules
 import mx.petmate.app.ui.theme.PetMateEdelTheme
 import org.junit.Assert.assertEquals
 import org.junit.Rule
@@ -58,8 +58,8 @@ class PetFormTest {
                         onSpecies = { events.species += it },
                         onSex = { events.sexes += it },
                         onSave = { events.saved += 1 },
-                        onDelete = { events.deleted += 1 },
-                    ),
+                        onDelete = { events.deleted += 1 }
+                    )
                 )
             }
         }
@@ -135,9 +135,9 @@ class PetFormTest {
         show(
             PetFormUiState(
                 errors = mapOf(
-                    PetRules.Field.Name to UiText.Resource(R.string.error_required),
-                ),
-            ),
+                    PetRules.Field.Name to UiText.Resource(R.string.error_required)
+                )
+            )
         )
 
         compose.onNodeWithText(context.getString(R.string.error_required), substring = true).assertExists()

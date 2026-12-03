@@ -9,6 +9,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import dagger.hilt.android.testing.HiltAndroidRule
 import dagger.hilt.android.testing.HiltAndroidTest
+import javax.inject.Inject
 import mx.petmate.app.MainActivity
 import mx.petmate.app.R
 import mx.petmate.app.data.session.SessionStore
@@ -20,7 +21,6 @@ import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
-import javax.inject.Inject
 
 /** Alternancia real entre modo dueño y modo negocio con la actividad completa (spec 011, T-013, C-09, C-10). */
 @HiltAndroidTest
@@ -34,6 +34,7 @@ class ModeNavigationHiltTest {
     val compose = createEmptyComposeRule()
 
     @Inject lateinit var store: SessionStore
+
     @Inject lateinit var auth: AuthRepository
 
     private var scenario: ActivityScenario<MainActivity>? = null
@@ -46,7 +47,11 @@ class ModeNavigationHiltTest {
     fun setUp() {
         hilt.inject()
         store.clear()
-        store.save(User("u1", "Mariana", "mariana@correo.com", isAffiliate = true, businessType = "veterinary"), "a", "r")
+        store.save(
+            User("u1", "Mariana", "mariana@correo.com", isAffiliate = true, businessType = "veterinary"),
+            "a",
+            "r"
+        )
     }
 
     @After
@@ -79,6 +84,5 @@ class ModeNavigationHiltTest {
         compose.waitForIdle()
         compose.waitUntil(10_000) { present(R.string.tab_pets) }
         assertEquals(false, present(R.string.mode_to_owner))
-
     }
 }

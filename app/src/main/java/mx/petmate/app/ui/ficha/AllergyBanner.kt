@@ -52,7 +52,7 @@ fun AllergyBanner(allergies: List<AllergyLine>, modifier: Modifier = Modifier) {
             icon = R.drawable.ic_pm_shield,
             soft = extra.okSoft,
             ink = extra.ok,
-            modifier = modifier.testTag(AllergyBannerTags.NONE),
+            modifier = modifier.testTag(AllergyBannerTags.NONE)
         )
         return
     }
@@ -61,14 +61,14 @@ fun AllergyBanner(allergies: List<AllergyLine>, modifier: Modifier = Modifier) {
             .fillMaxWidth()
             .background(extra.alertSoft, RoundedCornerShape(20.dp))
             .padding(14.dp)
-            .testTag(AllergyBannerTags.ALERT),
+            .testTag(AllergyBannerTags.ALERT)
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Icon(
                 painterResource(R.drawable.ic_pm_alert),
                 contentDescription = null,
                 tint = extra.alert,
-                modifier = Modifier.size(22.dp),
+                modifier = Modifier.size(22.dp)
             )
             Spacer(Modifier.width(8.dp))
             Text("¡Cuidado! Es alérgico a:", color = extra.alert, fontWeight = FontWeight.ExtraBold)
@@ -78,7 +78,7 @@ fun AllergyBanner(allergies: List<AllergyLine>, modifier: Modifier = Modifier) {
                 "• ${allergy.name}" + (allergy.notes?.let { " — $it" } ?: ""),
                 color = extra.alert,
                 fontWeight = FontWeight.SemiBold,
-                modifier = Modifier.padding(top = 4.dp),
+                modifier = Modifier.padding(top = 4.dp)
             )
         }
     }
@@ -91,8 +91,8 @@ private fun AllergyBannerPreview() {
         AllergyBanner(
             listOf(
                 AllergyLine("Pollo", "Le provoca comezón"),
-                AllergyLine("Penicilina", null),
-            ),
+                AllergyLine("Penicilina", null)
+            )
         )
     }
 }

@@ -34,7 +34,7 @@ interface BusinessApiService {
         @Query("latitude") latitude: Double,
         @Query("longitude") longitude: Double,
         @Query("radiusKm") radiusKm: Double = 50.0,
-        @Query("pageSize") pageSize: Int = 50,
+        @Query("pageSize") pageSize: Int = 50
     ): ApiResponse<PagedDto<NearbyBusinessDto>>
 
     @GET("businesses/get-by-id/{id}")
@@ -42,41 +42,69 @@ interface BusinessApiService {
 
     // ---------- Negocio propio (pm-107 a pm-110) ----------
     @POST("businesses/create")
-    suspend fun createBusiness(@Header("Authorization") bearer: String, @Body body: CreateBusinessRequestDto): ApiResponse<BusinessDto>
+    suspend fun createBusiness(
+        @Header("Authorization") bearer: String,
+        @Body body: CreateBusinessRequestDto
+    ): ApiResponse<BusinessDto>
 
     @PUT("businesses/update")
-    suspend fun updateBusiness(@Header("Authorization") bearer: String, @Body body: UpdateBusinessRequestDto): ApiResponse<BusinessDto>
+    suspend fun updateBusiness(
+        @Header("Authorization") bearer: String,
+        @Body body: UpdateBusinessRequestDto
+    ): ApiResponse<BusinessDto>
 
     @PUT("businesses/update-location")
-    suspend fun updateLocation(@Header("Authorization") bearer: String, @Body body: UpdateLocationRequestDto): ApiResponse<BusinessDto>
+    suspend fun updateLocation(
+        @Header("Authorization") bearer: String,
+        @Body body: UpdateLocationRequestDto
+    ): ApiResponse<BusinessDto>
 
     @DELETE("businesses/delete")
     suspend fun deleteBusiness(@Header("Authorization") bearer: String): ApiResponse<JsonElement?>
 
     // ---------- Catalogo (pm-112 a pm-115) ----------
     @POST("services/create")
-    suspend fun createService(@Header("Authorization") bearer: String, @Body body: ServiceRequestDto): ApiResponse<ServiceDto>
+    suspend fun createService(
+        @Header("Authorization") bearer: String,
+        @Body body: ServiceRequestDto
+    ): ApiResponse<ServiceDto>
 
     @GET("services/get-all")
-    suspend fun getServices(@Header("Authorization") bearer: String, @Query("pageSize") pageSize: Int = 50): ApiResponse<PagedDto<ServiceDto>>
+    suspend fun getServices(
+        @Header("Authorization") bearer: String,
+        @Query("pageSize") pageSize: Int = 50
+    ): ApiResponse<PagedDto<ServiceDto>>
 
     @PUT("services/update/{id}")
-    suspend fun updateService(@Header("Authorization") bearer: String, @Path("id") id: String, @Body body: ServiceRequestDto): ApiResponse<ServiceDto>
+    suspend fun updateService(
+        @Header("Authorization") bearer: String,
+        @Path("id") id: String,
+        @Body body: ServiceRequestDto
+    ): ApiResponse<ServiceDto>
 
     @DELETE("services/delete/{id}")
-    suspend fun deleteService(@Header("Authorization") bearer: String, @Path("id") id: String): ApiResponse<JsonElement?>
+    suspend fun deleteService(
+        @Header("Authorization") bearer: String,
+        @Path("id") id: String
+    ): ApiResponse<JsonElement?>
 
     // ---------- Autorizacion del dueno y escaneo del negocio (pm-122 a pm-129) ----------
     @POST("access-grants/create")
-    suspend fun createAccessGrant(@Header("Authorization") bearer: String, @Body body: AccessGrantRequestDto): ApiResponse<AccessGrantDto>
+    suspend fun createAccessGrant(
+        @Header("Authorization") bearer: String,
+        @Body body: AccessGrantRequestDto
+    ): ApiResponse<AccessGrantDto>
 
     @POST("scans/resolve")
-    suspend fun resolveScan(@Header("Authorization") bearer: String, @Body body: ResolveScanRequestDto): ApiResponse<ScanFichaDto>
+    suspend fun resolveScan(
+        @Header("Authorization") bearer: String,
+        @Body body: ResolveScanRequestDto
+    ): ApiResponse<ScanFichaDto>
 
     @GET("scans/get-attended")
     suspend fun getAttended(
         @Header("Authorization") bearer: String,
         @Query("period") period: String = "week",
-        @Query("pageSize") pageSize: Int = 50,
+        @Query("pageSize") pageSize: Int = 50
     ): ApiResponse<PagedDto<AttendedPetDto>>
 }

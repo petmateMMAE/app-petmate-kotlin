@@ -1,12 +1,12 @@
 package mx.petmate.app.data.repository
 
+import javax.inject.Inject
 import kotlinx.coroutines.flow.Flow
 import mx.petmate.app.data.push.NotificationPreferencesStore
 import mx.petmate.app.data.push.PreferencesSync
 import mx.petmate.app.domain.push.NotificationCategory
 import mx.petmate.app.domain.push.NotificationPreferences
 import mx.petmate.app.domain.repository.SettingsRepository
-import javax.inject.Inject
 
 /**
  * Ajustes del usuario sobre el almacen de preferencias de 006 (spec 017, T-005).
@@ -20,7 +20,7 @@ import javax.inject.Inject
  */
 class SettingsRepositoryImpl @Inject constructor(
     private val store: NotificationPreferencesStore,
-    private val sync: PreferencesSync,
+    private val sync: PreferencesSync
 ) : SettingsRepository {
 
     override fun observeNotificationPreferences(): Flow<NotificationPreferences> = store.observe()

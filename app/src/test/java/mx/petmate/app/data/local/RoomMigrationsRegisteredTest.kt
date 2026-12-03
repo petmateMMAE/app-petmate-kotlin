@@ -48,7 +48,7 @@ class RoomMigrationsRegisteredTest {
         assertEquals(
             "La base declara la version $declaredVersion: debe haber una migracion de cada version a la siguiente.",
             esperadas,
-            defined.sortedBy { it.first },
+            defined.sortedBy { it.first }
         )
     }
 
@@ -59,7 +59,7 @@ class RoomMigrationsRegisteredTest {
         assertTrue(
             "Migraciones definidas pero NO registradas en DatabaseModule.addMigrations: $sinRegistrar. " +
                 "La app se caeria al abrir en cada telefono que venga de esa version.",
-            sinRegistrar.isEmpty(),
+            sinRegistrar.isEmpty()
         )
     }
 

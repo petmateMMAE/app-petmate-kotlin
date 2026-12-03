@@ -1,10 +1,12 @@
 package mx.petmate.app.data.repository
 
+import javax.inject.Inject
+import javax.inject.Singleton
 import kotlinx.coroutines.async
-import kotlinx.coroutines.sync.Mutex
-import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.builtins.ListSerializer
 import kotlinx.serialization.builtins.MapSerializer
@@ -13,6 +15,10 @@ import kotlinx.serialization.json.Json
 import mx.petmate.app.core.coroutines.DispatcherProvider
 import mx.petmate.app.core.result.AppError
 import mx.petmate.app.core.result.AppResult
+import mx.petmate.app.data.local.dao.AffiliationDraftDao
+import mx.petmate.app.data.local.entity.AffiliationDraftEntity
+import mx.petmate.app.data.local.entity.DraftServiceJson
+import mx.petmate.app.data.local.entity.DraftTimeRangeJson
 import mx.petmate.app.data.remote.AuthorizedCaller
 import mx.petmate.app.data.remote.BusinessApiService
 import mx.petmate.app.data.remote.dto.AccessGrantRequestDto
@@ -27,16 +33,11 @@ import mx.petmate.app.data.remote.dto.ServiceRequestDto
 import mx.petmate.app.data.remote.dto.TimeRangeDto
 import mx.petmate.app.data.remote.dto.UpdateBusinessRequestDto
 import mx.petmate.app.data.remote.dto.UpdateLocationRequestDto
-import mx.petmate.app.data.local.dao.AffiliationDraftDao
-import mx.petmate.app.data.local.entity.AffiliationDraftEntity
-import mx.petmate.app.data.local.entity.DraftServiceJson
-import mx.petmate.app.data.local.entity.DraftTimeRangeJson
 import mx.petmate.app.data.remote.toAppError
 import mx.petmate.app.data.session.SessionStore
 import mx.petmate.app.domain.model.AccessGrant
 import mx.petmate.app.domain.model.AffiliationDraft
 import mx.petmate.app.domain.model.AffiliationStep
-import mx.petmate.app.domain.model.DraftedService
 import mx.petmate.app.domain.model.Allergy
 import mx.petmate.app.domain.model.AllergyKind
 import mx.petmate.app.domain.model.AttendedPet
@@ -45,6 +46,7 @@ import mx.petmate.app.domain.model.BusinessKind
 import mx.petmate.app.domain.model.BusinessService
 import mx.petmate.app.domain.model.Deworming
 import mx.petmate.app.domain.model.DewormingType
+import mx.petmate.app.domain.model.DraftedService
 import mx.petmate.app.domain.model.FichaConsultation
 import mx.petmate.app.domain.model.Medication
 import mx.petmate.app.domain.model.NearbyBusiness
@@ -58,8 +60,6 @@ import mx.petmate.app.domain.model.TimeRange
 import mx.petmate.app.domain.model.Vaccine
 import mx.petmate.app.domain.model.WeightRecord
 import mx.petmate.app.domain.repository.BusinessRepository
-import javax.inject.Inject
-import javax.inject.Singleton
 
 /** Negocios, mapa, autorizaciones y escaneo contra el backend 0.4.0 (docs/api/endpoints.md). */
 @Singleton
@@ -69,7 +69,7 @@ class BusinessRepositoryImpl @Inject constructor(
     private val sessionStore: SessionStore,
     private val draftDao: AffiliationDraftDao,
     private val json: Json,
-    private val dispatchers: DispatcherProvider,
+    private val dispatchers: DispatcherProvider
 ) : BusinessRepository {
 
     override suspend fun getNearby(latitude: Double, longitude: Double): AppResult<List<NearbyBusiness>> = io {
@@ -80,7 +80,12 @@ class BusinessRepositoryImpl @Inject constructor(
                 nearby.take(MAX_PINS).map { b ->
                     async {
                         runCatching { api.getPublicBusiness(b.id).data }.getOrNull()?.let { p ->
-                            b.copy(latitude = p.latitude, longitude = p.longitude, phone = p.phone, whatsApp = p.whatsApp)
+                            b.copy(
+                                latitude = p.latitude,
+                                longitude = p.longitude,
+                                phone = p.phone,
+                                whatsApp = p.whatsApp
+                            )
                         }
                     }
                 }.awaitAll().filterNotNull()
@@ -92,10 +97,15 @@ class BusinessRepositoryImpl @Inject constructor(
         anonymous { required(required(api.getPublicBusiness(id).data).toDomain()) }
     }
 
-    override fun cachedOwnBusiness(): OwnBusiness? =
-        sessionStore.readBusinessJson()?.let { raw -> runCatching { json.decodeFromString(BusinessDto.serializer(), raw).toDomain() }.getOrNull() }
+    override fun cachedOwnBusiness(): OwnBusiness? = sessionStore.readBusinessJson()?.let { raw ->
+        runCatching { json.decodeFromString(BusinessDto.serializer(), raw).toDomain() }.getOrNull()
+    }
 
-    override suspend fun createBusiness(draft: BusinessDraft, latitude: Double, longitude: Double): AppResult<OwnBusiness> = io {
+    override suspend fun createBusiness(
+        draft: BusinessDraft,
+        latitude: Double,
+        longitude: Double
+    ): AppResult<OwnBusiness> = io {
         val kind = requireNotNull(draft.kind) { "El tipo de negocio es obligatorio" }
         val body = CreateBusinessRequestDto(
             type = kind.apiValue,
@@ -107,7 +117,7 @@ class BusinessRepositoryImpl @Inject constructor(
             latitude = latitude,
             longitude = longitude,
             licenseNumber = draft.licenseNumber.trim().ifEmpty { null }.takeIf { kind == BusinessKind.Veterinary },
-            schedule = draft.schedule.toDto(),
+            schedule = draft.schedule.toDto()
         )
         caller.call { remember(required(api.createBusiness(it, body).data)) }
     }
@@ -119,7 +129,7 @@ class BusinessRepositoryImpl @Inject constructor(
             description = draft.description.trim().ifEmpty { null },
             phone = draft.phone.trim(),
             whatsApp = draft.whatsApp.trim().ifEmpty { null },
-            schedule = draft.schedule.toDto(),
+            schedule = draft.schedule.toDto()
         )
         caller.call { remember(required(api.updateBusiness(it, body).data)) }
     }
@@ -139,23 +149,74 @@ class BusinessRepositoryImpl @Inject constructor(
         caller.call { api.getServices(it).data?.items.orEmpty().map(ServiceDto::toDomain) }
     }
 
-    override suspend fun createService(name: String, description: String?, price: Double?): AppResult<BusinessService> = io {
-        caller.call { required(api.createService(it, ServiceRequestDto(name.trim(), description?.trim()?.ifEmpty { null }, price)).data).toDomain() }
-    }
+    override suspend fun createService(name: String, description: String?, price: Double?): AppResult<BusinessService> =
+        io {
+            caller.call {
+                required(
+                    api.createService(
+                        it,
+                        ServiceRequestDto(
+                            name.trim(),
+                            description?.trim()?.ifEmpty {
+                                null
+                            },
+                            price
+                        )
+                    ).data
+                ).toDomain()
+            }
+        }
 
-    override suspend fun updateService(id: String, name: String, description: String?, price: Double?): AppResult<BusinessService> = io {
-        caller.call { required(api.updateService(it, id, ServiceRequestDto(name.trim(), description?.trim()?.ifEmpty { null }, price)).data).toDomain() }
+    override suspend fun updateService(
+        id: String,
+        name: String,
+        description: String?,
+        price: Double?
+    ): AppResult<BusinessService> = io {
+        caller.call {
+            required(
+                api.updateService(
+                    it,
+                    id,
+                    ServiceRequestDto(
+                        name.trim(),
+                        description?.trim()?.ifEmpty {
+                            null
+                        },
+                        price
+                    )
+                ).data
+            ).toDomain()
+        }
     }
 
     override suspend fun deleteService(id: String): AppResult<Unit> = io {
-        caller.call { api.deleteService(it, id); Unit }
+        caller.call {
+            api.deleteService(it, id)
+            Unit
+        }
     }
 
-    override suspend fun shareAccess(petId: String, businessId: String?, data: Set<SharedData>, duration: ShareDuration): AppResult<AccessGrant> = io {
+    override suspend fun shareAccess(
+        petId: String,
+        businessId: String?,
+        data: Set<SharedData>,
+        duration: ShareDuration
+    ): AppResult<AccessGrant> = io {
         val body = AccessGrantRequestDto(petId, businessId, data.map { it.apiValue }, duration.minutes)
         caller.call {
             val dto = required(api.createAccessGrant(it, body).data)
-            AccessGrant(dto.id, dto.businessId, dto.data.mapNotNull { v -> SharedData.entries.firstOrNull { e -> e.apiValue == v } }, dto.expiresAt)
+            AccessGrant(
+                dto.id,
+                dto.businessId,
+                dto.data.mapNotNull { v ->
+                    SharedData.entries.firstOrNull { e ->
+                        e.apiValue ==
+                            v
+                    }
+                },
+                dto.expiresAt
+            )
         }
     }
 
@@ -164,7 +225,9 @@ class BusinessRepositoryImpl @Inject constructor(
     }
 
     override suspend fun getAttended(period: String): AppResult<List<AttendedPet>> = io {
-        caller.call { api.getAttended(it, period).data?.items.orEmpty().map { a -> AttendedPet(a.petName, a.scannedAt) } }
+        caller.call {
+            api.getAttended(it, period).data?.items.orEmpty().map { a -> AttendedPet(a.petName, a.scannedAt) }
+        }
     }
 
     // ---- Borrador de afiliacion (spec 011, T-002 y T-006; lo limpia T-008) ----
@@ -183,7 +246,7 @@ class BusinessRepositoryImpl @Inject constructor(
                 draftDao.upsert(draft.toEntity(ownerId, System.currentTimeMillis()))
             }.fold(
                 onSuccess = { AppResult.Success(Unit) },
-                onFailure = { AppResult.Failure(AppError.Unknown(it)) },
+                onFailure = { AppResult.Failure(AppError.Unknown(it)) }
             )
         }
     }
@@ -203,7 +266,7 @@ class BusinessRepositoryImpl @Inject constructor(
                 }
             }.fold(
                 onSuccess = { AppResult.Success(it) },
-                onFailure = { AppResult.Failure(AppError.Unknown(it)) },
+                onFailure = { AppResult.Failure(AppError.Unknown(it)) }
             )
         }
     }
@@ -214,7 +277,7 @@ class BusinessRepositoryImpl @Inject constructor(
                 currentOwnerId()?.let { draftDao.delete(it) } ?: draftDao.deleteAll()
             }.fold(
                 onSuccess = { AppResult.Success(Unit) },
-                onFailure = { AppResult.Failure(AppError.Unknown(it)) },
+                onFailure = { AppResult.Failure(AppError.Unknown(it)) }
             )
         }
     }
@@ -229,10 +292,13 @@ class BusinessRepositoryImpl @Inject constructor(
     }
 
     /** Llamadas publicas: sin token, sin renovacion de sesion. */
-    private suspend fun <T> anonymous(block: suspend () -> T): AppResult<T> =
-        runCatching { block() }.fold(onSuccess = { AppResult.Success(it) }, onFailure = { AppResult.Failure(it.toAppError()) })
+    private suspend fun <T> anonymous(block: suspend () -> T): AppResult<T> = runCatching {
+        block()
+    }.fold(onSuccess = { AppResult.Success(it) }, onFailure = { AppResult.Failure(it.toAppError()) })
 
-    private suspend fun <T> io(block: suspend () -> AppResult<T>): AppResult<T> = withContext(dispatchers.io) { block() }
+    private suspend fun <T> io(block: suspend () -> AppResult<T>): AppResult<T> = withContext(dispatchers.io) {
+        block()
+    }
 
     private fun <T> required(data: T?): T = data ?: throw IllegalStateException("Respuesta sin data")
 
@@ -243,13 +309,18 @@ class BusinessRepositoryImpl @Inject constructor(
 
 // ---------- Mapeo ----------
 
-private fun Map<String, List<TimeRangeDto>>.toDomainSchedule() = mapValues { (_, v) -> v.map { TimeRange(it.open, it.close) } }
+private fun Map<String, List<TimeRangeDto>>.toDomainSchedule() = mapValues { (_, v) ->
+    v.map { TimeRange(it.open, it.close) }
+}
 
 private fun Map<String, List<TimeRange>>.toDto(): Map<String, List<TimeRangeDto>>? =
     filterValues { it.isNotEmpty() }.mapValues { (_, v) -> v.map { TimeRangeDto(it.open, it.close) } }.ifEmpty { null }
 
 internal fun BusinessDto.toDomain(): OwnBusiness? = BusinessKind.fromApi(type)?.let { kind ->
-    OwnBusiness(id, kind, name, phone, whatsApp, address, description, latitude, longitude, licenseNumber, schedule.toDomainSchedule())
+    OwnBusiness(
+        id, kind, name, phone, whatsApp, address, description, latitude, longitude, licenseNumber,
+        schedule.toDomainSchedule()
+    )
 }
 
 internal fun NearbyBusinessDto.toDomain(): NearbyBusiness? = BusinessKind.fromApi(type)?.let { kind ->
@@ -270,7 +341,7 @@ internal fun PublicBusinessDto.toDomain(): PublicBusiness? = BusinessKind.fromAp
         address = address,
         phone = phone,
         whatsApp = whatsApp,
-        services = services.map(ServiceDto::toDomain),
+        services = services.map(ServiceDto::toDomain)
     )
 }
 
@@ -285,13 +356,27 @@ internal fun ScanFichaDto.toDomain(): ScanFicha {
         breed = breed,
         ageYears = ageYears,
         ageMonths = ageMonths,
-        allergies = allergies.mapIndexed { i, a -> Allergy("a$i", a.name, AllergyKind.fromApi(a.kind), a.notes, true, origin) },
-        vaccines = vaccines?.mapIndexed { i, v -> Vaccine("v$i", v.name, v.appliedOn, v.batch, v.appliedBy, v.nextDoseOn, origin) },
-        dewormings = dewormings?.mapIndexed { i, d -> Deworming("d$i", d.product, d.appliedOn, DewormingType.fromApi(d.type), d.appliedBy, d.nextOn, origin) },
+        allergies = allergies.mapIndexed { i, a ->
+            Allergy("a$i", a.name, AllergyKind.fromApi(a.kind), a.notes, true, origin)
+        },
+        vaccines = vaccines?.mapIndexed { i, v ->
+            Vaccine("v$i", v.name, v.appliedOn, v.batch, v.appliedBy, v.nextDoseOn, origin)
+        },
+        dewormings = dewormings?.mapIndexed { i, d ->
+            Deworming("d$i", d.product, d.appliedOn, DewormingType.fromApi(d.type), d.appliedBy, d.nextOn, origin)
+        },
         weights = weights?.mapIndexed { i, w -> WeightRecord("w$i", w.measuredOn, w.kilograms, origin) },
         consultations = consultations?.map { c ->
-            FichaConsultation(c.consultedOn, c.businessName, c.reason, c.diagnosis, c.medications.map { m -> Medication(m.name, m.dose, m.frequency, m.duration, m.instructions) })
-        },
+            FichaConsultation(
+                c.consultedOn,
+                c.businessName,
+                c.reason,
+                c.diagnosis,
+                c.medications.map { m ->
+                    Medication(m.name, m.dose, m.frequency, m.duration, m.instructions)
+                }
+            )
+        }
     )
 }
 
@@ -311,13 +396,13 @@ internal fun AffiliationDraft.toEntity(ownerId: String, nowMillis: Long) = Affil
     licenseNumber = business.licenseNumber,
     scheduleJson = Json.encodeToString(
         SCHEDULE_JSON,
-        business.schedule.mapValues { (_, ranges) -> ranges.map { DraftTimeRangeJson(it.open, it.close) } },
+        business.schedule.mapValues { (_, ranges) -> ranges.map { DraftTimeRangeJson(it.open, it.close) } }
     ),
     servicesJson = Json.encodeToString(SERVICES_JSON, services.map { DraftServiceJson(it.name, it.price) }),
     latitude = latitude,
     longitude = longitude,
     step = step.name,
-    savedAtMillis = nowMillis,
+    savedAtMillis = nowMillis
 )
 
 internal fun AffiliationDraftEntity.toDomain(json: Json): AffiliationDraft {
@@ -332,13 +417,13 @@ internal fun AffiliationDraftEntity.toDomain(json: Json): AffiliationDraft {
             address = address,
             description = description,
             licenseNumber = licenseNumber,
-            schedule = schedule.mapValues { (_, ranges) -> ranges.map { TimeRange(it.open, it.close) } },
+            schedule = schedule.mapValues { (_, ranges) -> ranges.map { TimeRange(it.open, it.close) } }
         ),
         services = services.map { DraftedService(it.name, it.price) },
         latitude = latitude,
         longitude = longitude,
         // Un paso que no se reconozca no debe tirar el borrador: se vuelve al primero.
-        step = AffiliationStep.entries.firstOrNull { it.name == step } ?: AffiliationStep.Data,
+        step = AffiliationStep.entries.firstOrNull { it.name == step } ?: AffiliationStep.Data
     )
 }
 

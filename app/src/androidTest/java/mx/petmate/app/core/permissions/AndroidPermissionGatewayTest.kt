@@ -35,7 +35,7 @@ class AndroidPermissionGatewayTest {
     fun la_ubicacion_pide_precisa_y_aproximada() {
         assertEquals(
             listOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION),
-            gateway.systemPermissions(PermissionType.Location),
+            gateway.systemPermissions(PermissionType.Location)
         )
     }
 

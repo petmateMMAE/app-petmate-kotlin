@@ -12,24 +12,23 @@ class FakeMapViewTest {
 
     private val controller = FakeMapController()
 
-    private fun business(id: String, type: BusinessType, lat: Double = 19.43, lon: Double = -99.13) =
-        MapBusiness(
-            id = id,
-            name = "Negocio $id",
-            type = type,
-            latitude = lat,
-            longitude = lon,
-            distance = "600 m",
-            isOpen = true,
-            scheduleTime = "18:00",
-            phone = "5512345678",
-            hasWhatsApp = false,
-        )
+    private fun business(id: String, type: BusinessType, lat: Double = 19.43, lon: Double = -99.13) = MapBusiness(
+        id = id,
+        name = "Negocio $id",
+        type = type,
+        latitude = lat,
+        longitude = lon,
+        distance = "600 m",
+        isOpen = true,
+        scheduleTime = "18:00",
+        phone = "5512345678",
+        hasWhatsApp = false
+    )
 
     private val negocios = listOf(
         business("b1", BusinessType.Vet, 19.43, -99.13),
         business("b2", BusinessType.Shop, 19.44, -99.14),
-        business("b3", BusinessType.Spa, 19.45, -99.15),
+        business("b3", BusinessType.Spa, 19.45, -99.15)
     )
 
     // ---- Marcadores ----
@@ -97,7 +96,7 @@ class FakeMapViewTest {
         val state = MapSurfaceState(
             businesses = negocios,
             selectedBusinessId = "b2",
-            showUserLocation = true,
+            showUserLocation = true
         )
 
         assertEquals(listOf("b1", "b2", "b3"), state.markers.map(MapMarker::id))
@@ -281,7 +280,7 @@ class FakeMapViewTest {
         val callbacks = MapCallbacks(
             onMarkerClick = { clicked = it },
             onCameraMove = { moved = it },
-            onMapClick = { tapped = true },
+            onMapClick = { tapped = true }
         )
 
         callbacks.onMarkerClick("b2")

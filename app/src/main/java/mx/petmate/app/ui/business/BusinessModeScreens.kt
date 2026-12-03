@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
@@ -22,7 +21,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -32,7 +30,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
@@ -86,7 +83,7 @@ fun BusinessPanelScreen(
     onScanClick: () -> Unit,
     onAttendedClick: () -> Unit,
     bottomBar: @Composable () -> Unit,
-    modifier: Modifier = Modifier,
+    modifier: Modifier = Modifier
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     LaunchedEffect(Unit) { viewModel.reload() }
@@ -102,7 +99,7 @@ fun BusinessPanelScreen(
                 kinds = listOf(kind),
                 photoUrl = null,
                 summary = DashboardSummary(),
-                subtitle = b?.let { scheduleSummary(it.schedule) },
+                subtitle = b?.let { scheduleSummary(it.schedule) }
             )
             Column(modifier = Modifier.padding(horizontal = 18.dp)) {
                 VSpace(16.dp)
@@ -111,7 +108,7 @@ fun BusinessPanelScreen(
                         "Este teléfono aún no tiene los datos de tu negocio. Toca «Mi negocio» y guárdalos para verlos aquí.",
                         icon = R.drawable.ic_pm_info,
                         soft = extra.sunSoft,
-                        ink = extra.sunInk,
+                        ink = extra.sunInk
                     )
                     VSpace(12.dp)
                 }
@@ -122,19 +119,37 @@ fun BusinessPanelScreen(
                         .fillMaxWidth()
                         .background(extra.sun, RoundedCornerShape(28.dp))
                         .clickable(onClick = onScanClick)
-                        .padding(horizontal = 18.dp, vertical = 20.dp),
+                        .padding(horizontal = 18.dp, vertical = 20.dp)
                 ) {
-                    Box(Modifier.size(60.dp).background(extra.onSun, RoundedCornerShape(18.dp)), contentAlignment = Alignment.Center) {
-                        Icon(painterResource(R.drawable.ic_pm_qr), contentDescription = null, tint = extra.sun, modifier = Modifier.size(30.dp))
+                    Box(
+                        Modifier.size(60.dp).background(extra.onSun, RoundedCornerShape(18.dp)),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Icon(
+                            painterResource(R.drawable.ic_pm_qr),
+                            contentDescription = null,
+                            tint = extra.sun,
+                            modifier = Modifier.size(30.dp)
+                        )
                     }
                     Spacer(Modifier.width(14.dp))
                     Column(Modifier.weight(1f)) {
-                        Text("Escanear QR de mascota", color = extra.onSun, style = MaterialTheme.typography.headlineSmall.copy(fontSize = 20.sp))
                         Text(
-                            if (kind == BusinessKind.Veterinary) "Ve su historial y alergias" else "Ve sus datos básicos y alergias",
+                            "Escanear QR de mascota",
+                            color = extra.onSun,
+                            style = MaterialTheme.typography.headlineSmall.copy(fontSize = 20.sp)
+                        )
+                        Text(
+                            if (kind ==
+                                BusinessKind.Veterinary
+                            ) {
+                                "Ve su historial y alergias"
+                            } else {
+                                "Ve sus datos básicos y alergias"
+                            },
                             color = extra.onSun,
                             fontSize = 14.sp,
-                            fontWeight = FontWeight.SemiBold,
+                            fontWeight = FontWeight.SemiBold
                         )
                     }
                 }
@@ -147,9 +162,16 @@ fun BusinessPanelScreen(
                         if (state.loadingServices) "Cargando…" else "${state.services.size} publicados",
                         onServicesClick,
                         tint = extra.shop,
-                        soft = extra.shopSoft,
+                        soft = extra.shopSoft
                     )
-                    AccessRow(R.drawable.ic_pm_paw, "Mascotas atendidas", "Las que escaneaste hoy y esta semana", onAttendedClick, tint = extra.spa, soft = extra.spaSoft)
+                    AccessRow(
+                        R.drawable.ic_pm_paw,
+                        "Mascotas atendidas",
+                        "Las que escaneaste hoy y esta semana",
+                        onAttendedClick,
+                        tint = extra.spa,
+                        soft = extra.spaSoft
+                    )
                 }
                 VSpace(24.dp)
             }
@@ -165,7 +187,7 @@ fun BizEditScreen(
     viewModel: MyBusinessViewModel,
     onBackClick: () -> Unit,
     onEditLocationClick: () -> Unit,
-    modifier: Modifier = Modifier,
+    modifier: Modifier = Modifier
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     var confirmDelete by rememberSaveable { mutableStateOf(false) }
@@ -179,10 +201,12 @@ fun BizEditScreen(
             PetBottomAction {
                 Column {
                     state.error?.let { ErrorNotice(it, modifier = Modifier.padding(bottom = 10.dp)) }
-                    PetMateButton("Guardar cambios", { viewModel.save(onBackClick) }, icon = R.drawable.ic_pm_check, loading = state.saving, modifier = Modifier.fillMaxWidth())
+                    PetMateButton("Guardar cambios", {
+                        viewModel.save(onBackClick)
+                    }, icon = R.drawable.ic_pm_check, loading = state.saving, modifier = Modifier.fillMaxWidth())
                 }
             }
-        },
+        }
     ) {
         BusinessDataForm(
             form = state.form,
@@ -197,8 +221,20 @@ fun BizEditScreen(
                         Spacer(Modifier.width(12.dp))
                         Column {
                             KindBadge(kind)
-                            Text(state.form.name.ifBlank { "Nombre del negocio" }, fontWeight = FontWeight.Bold, fontSize = 17.sp, modifier = Modifier.padding(top = 4.dp))
-                            Text(scheduleSummary(state.form.schedule()), color = extra.ink2, fontSize = 13.sp, maxLines = 1)
+                            Text(
+                                state.form.name.ifBlank {
+                                    "Nombre del negocio"
+                                },
+                                fontWeight = FontWeight.Bold,
+                                fontSize = 17.sp,
+                                modifier = Modifier.padding(top = 4.dp)
+                            )
+                            Text(
+                                scheduleSummary(state.form.schedule()),
+                                color = extra.ink2,
+                                fontSize = 13.sp,
+                                maxLines = 1
+                            )
                         }
                     }
                 }
@@ -209,7 +245,7 @@ fun BizEditScreen(
                     onEditLocationClick,
                     style = PetMateButtonStyle.Outline,
                     icon = R.drawable.ic_pm_pin,
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier.fillMaxWidth()
                 )
                 PetSectionTitle("Zona de cuidado")
                 PetMateButton(
@@ -217,9 +253,9 @@ fun BizEditScreen(
                     { confirmDelete = true },
                     style = PetMateButtonStyle.Ghost,
                     icon = R.drawable.ic_pm_trash,
-                    modifier = Modifier.fillMaxWidth().padding(bottom = 24.dp),
+                    modifier = Modifier.fillMaxWidth().padding(bottom = 24.dp)
                 )
-            },
+            }
         )
     }
     if (confirmDelete) {
@@ -233,7 +269,7 @@ fun BizEditScreen(
                 confirmDelete = false
                 viewModel.delete()
             },
-            onDismiss = { confirmDelete = false },
+            onDismiss = { confirmDelete = false }
         )
     }
 }
@@ -258,18 +294,18 @@ fun EditLocationScreen(viewModel: MyBusinessViewModel, onBackClick: () -> Unit, 
                         },
                         icon = R.drawable.ic_pm_check,
                         loading = state.saving,
-                        modifier = Modifier.fillMaxWidth(),
+                        modifier = Modifier.fillMaxWidth()
                     )
                 }
             }
-        },
+        }
     ) {
         PinPicker(
             latitude = b?.latitude ?: mx.petmate.app.ui.map.MapViewModel.DEFAULT_CENTER.first,
             longitude = b?.longitude ?: mx.petmate.app.ui.map.MapViewModel.DEFAULT_CENTER.second,
             address = b?.address.orEmpty(),
             handle = handle,
-            hint = "Mueve el mapa hasta que el pin quede en la puerta de tu negocio.",
+            hint = "Mueve el mapa hasta que el pin quede en la puerta de tu negocio."
         )
     }
 }
@@ -282,7 +318,7 @@ fun ServicesScreen(
     onBackClick: () -> Unit,
     onAddClick: () -> Unit,
     onEditClick: (String) -> Unit,
-    modifier: Modifier = Modifier,
+    modifier: Modifier = Modifier
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     LaunchedEffect(Unit) { viewModel.loadServices() }
@@ -291,27 +327,51 @@ fun ServicesScreen(
     PetScaffoldColumn(
         modifier = modifier.fillMaxSize(),
         top = { PetTopBar(title = "Servicios", subtitle = state.business?.name, onBackClick = onBackClick) },
-        bottom = { PetBottomAction { PetMateButton("Agregar servicio", onAddClick, icon = R.drawable.ic_pm_plus, modifier = Modifier.fillMaxWidth()) } },
+        bottom = {
+            PetBottomAction {
+                PetMateButton(
+                    "Agregar servicio",
+                    onAddClick,
+                    icon = R.drawable.ic_pm_plus,
+                    modifier = Modifier.fillMaxWidth()
+                )
+            }
+        }
     ) {
         Column(modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 18.dp)) {
             Text("Así aparecen en tu perfil del mapa.", color = extra.ink2, modifier = Modifier.padding(bottom = 12.dp))
             state.error?.let { ErrorNotice(it, modifier = Modifier.padding(bottom = 10.dp)) }
             when {
                 state.loadingServices -> PetLoading()
-                state.services.isEmpty() -> PetEmptyState(R.drawable.ic_pm_bag, "Sin servicios", "Agrega lo que ofreces para que aparezca en el mapa.")
+                state.services.isEmpty() -> PetEmptyState(
+                    R.drawable.ic_pm_bag,
+                    "Sin servicios",
+                    "Agrega lo que ofreces para que aparezca en el mapa."
+                )
                 else -> state.services.forEach { s ->
                     BizCard(modifier = Modifier.padding(bottom = 10.dp), onClick = { onEditClick(s.id) }) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Column(Modifier.weight(1f)) {
                                 Text(s.name, fontWeight = FontWeight.Bold, fontSize = 16.sp)
                                 s.description?.let { Text(it, color = extra.ink2, fontSize = 13.sp, maxLines = 2) }
-                                Text(priceText(s.price), color = if (s.price != null) MaterialTheme.colorScheme.primary else extra.ink3, fontWeight = FontWeight.Bold, fontSize = 14.sp)
+                                Text(
+                                    priceText(s.price),
+                                    color = if (s.price !=
+                                        null
+                                    ) {
+                                        MaterialTheme.colorScheme.primary
+                                    } else {
+                                        extra.ink3
+                                    },
+                                    fontWeight = FontWeight.Bold,
+                                    fontSize = 14.sp
+                                )
                             }
                             Icon(
                                 painterResource(R.drawable.ic_pm_trash),
                                 contentDescription = "Eliminar ${s.name}",
                                 tint = extra.alert,
-                                modifier = Modifier.size(40.dp).clickable { toDelete = s.id }.padding(10.dp),
+                                modifier = Modifier.size(40.dp).clickable { toDelete = s.id }.padding(10.dp)
                             )
                         }
                     }
@@ -331,22 +391,50 @@ fun ServicesScreen(
                 toDelete = null
                 viewModel.deleteService(id)
             },
-            onDismiss = { toDelete = null },
+            onDismiss = { toDelete = null }
         )
     }
 }
 
 @Composable
-fun ServiceFormScreen(viewModel: MyBusinessViewModel, serviceId: String?, onBackClick: () -> Unit, modifier: Modifier = Modifier) {
+fun ServiceFormScreen(
+    viewModel: MyBusinessViewModel,
+    serviceId: String?,
+    onBackClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val existing = state.services.firstOrNull { it.id == serviceId }
     var name by rememberSaveable(existing?.id) { mutableStateOf(existing?.name.orEmpty()) }
     var description by rememberSaveable(existing?.id) { mutableStateOf(existing?.description.orEmpty()) }
-    var price by rememberSaveable(existing?.id) { mutableStateOf(existing?.price?.let { if (it % 1.0 == 0.0) it.toLong().toString() else it.toString() }.orEmpty()) }
+    var price by rememberSaveable(existing?.id) {
+        mutableStateOf(
+            existing?.price?.let {
+                if (it % 1.0 ==
+                    0.0
+                ) {
+                    it.toLong().toString()
+                } else {
+                    it.toString()
+                }
+            }.orEmpty()
+        )
+    }
     LaunchedEffect(Unit) { viewModel.clearError() }
     PetScaffoldColumn(
         modifier = modifier.fillMaxSize(),
-        top = { PetTopBar(title = if (serviceId == null) "Nuevo servicio" else "Editar servicio", onBackClick = onBackClick) },
+        top = {
+            PetTopBar(
+                title = if (serviceId ==
+                    null
+                ) {
+                    "Nuevo servicio"
+                } else {
+                    "Editar servicio"
+                },
+                onBackClick = onBackClick
+            )
+        },
         bottom = {
             PetBottomAction {
                 Column {
@@ -356,14 +444,16 @@ fun ServiceFormScreen(viewModel: MyBusinessViewModel, serviceId: String?, onBack
                         { viewModel.saveService(serviceId, name, description, price, onBackClick) },
                         icon = R.drawable.ic_pm_check,
                         loading = state.saving,
-                        modifier = Modifier.fillMaxWidth(),
+                        modifier = Modifier.fillMaxWidth()
                     )
                 }
             }
-        },
+        }
     ) {
         Column(modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 18.dp)) {
-            PetMateTextField(name, { name = it.take(80) }, "Nombre del servicio", placeholder = "Ej. Baño y corte", required = true)
+            PetMateTextField(name, {
+                name = it.take(80)
+            }, "Nombre del servicio", placeholder = "Ej. Baño y corte", required = true)
             PetMateTextField(description, { description = it.take(300) }, "Descripción", placeholder = "Opcional")
             PetMateTextField(
                 price,
@@ -371,7 +461,7 @@ fun ServiceFormScreen(viewModel: MyBusinessViewModel, serviceId: String?, onBack
                 "Precio",
                 placeholder = "Ej. 300",
                 keyboardType = KeyboardType.Decimal,
-                hint = "Si lo dejas vacío dirá «Pregunta el precio».",
+                hint = "Si lo dejas vacío dirá «Pregunta el precio»."
             )
         }
     }
@@ -410,18 +500,19 @@ fun ScannerScreen(viewModel: ScanViewModel, bottomBar: @Composable () -> Unit, m
             isVet = state.isVet,
             onClose = viewModel::closeFicha,
             onRefresh = viewModel::refreshFicha,
-            modifier = modifier,
+            modifier = modifier
         )
         return
     }
-    val launcher = rememberLauncherForActivityResult(ScanContract()) { result -> result.contents?.let { viewModel.resolve(it) } }
+    val launcher =
+        rememberLauncherForActivityResult(ScanContract()) { result -> result.contents?.let { viewModel.resolve(it) } }
     val launchScanner = {
         launcher.launch(
             ScanOptions()
                 .setDesiredBarcodeFormats(ScanOptions.QR_CODE)
                 .setPrompt("Pon el QR de la mascota dentro del cuadro")
                 .setBeepEnabled(false)
-                .setOrientationLocked(false),
+                .setOrientationLocked(false)
         )
     }
     // La camara pasa por la explicacion previa y, si se niega, queda el codigo manual (spec 003, R-02, R-06).
@@ -432,7 +523,7 @@ fun ScannerScreen(viewModel: ScanViewModel, bottomBar: @Composable () -> Unit, m
             cameraDenied = false
             launchScanner()
         },
-        onDenied = { cameraDenied = true },
+        onDenied = { cameraDenied = true }
     )
     ScannerContent(
         state = state,
@@ -441,7 +532,7 @@ fun ScannerScreen(viewModel: ScanViewModel, bottomBar: @Composable () -> Unit, m
         onCode = viewModel::onCode,
         onResolveCode = { viewModel.resolve() },
         bottomBar = bottomBar,
-        modifier = modifier,
+        modifier = modifier
     )
 }
 
@@ -459,13 +550,15 @@ internal fun ScannerContent(
     onCode: (String) -> Unit,
     onResolveCode: () -> Unit,
     bottomBar: @Composable () -> Unit,
-    modifier: Modifier = Modifier,
+    modifier: Modifier = Modifier
 ) {
     val extra = MaterialTheme.petMateColors
     Column(modifier = modifier.fillMaxSize().background(Color(0xFF15131C)).testTag(ScanTags.SCANNER)) {
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,
-            modifier = Modifier.weight(1f).fillMaxWidth().statusBarsPadding().verticalScroll(rememberScrollState()).padding(horizontal = 22.dp),
+            modifier = Modifier.weight(
+                1f
+            ).fillMaxWidth().statusBarsPadding().verticalScroll(rememberScrollState()).padding(horizontal = 22.dp)
         ) {
             VSpace(28.dp)
             Box(
@@ -474,32 +567,63 @@ internal fun ScannerContent(
                     .size(220.dp)
                     .border(4.dp, extra.sun, RoundedCornerShape(32.dp))
                     .clickable(onClick = onOpenCamera)
-                    .testTag(ScanTags.FRAME),
+                    .testTag(ScanTags.FRAME)
             ) {
-                Icon(painterResource(R.drawable.ic_pm_qr), contentDescription = null, tint = Color.White.copy(alpha = 0.85f), modifier = Modifier.size(96.dp))
+                Icon(
+                    painterResource(R.drawable.ic_pm_qr),
+                    contentDescription = null,
+                    tint = Color.White.copy(alpha = 0.85f),
+                    modifier = Modifier.size(96.dp)
+                )
             }
             Text(
                 "Escanea el QR de la mascota",
                 color = Color.White,
                 style = MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.ExtraBold),
                 textAlign = TextAlign.Center,
-                modifier = Modifier.padding(top = 20.dp, bottom = 6.dp),
+                modifier = Modifier.padding(top = 20.dp, bottom = 6.dp)
             )
             Text(
                 "Solo verás su ficha si el dueño la compartió con tu negocio.",
                 color = Color.White.copy(alpha = 0.75f),
                 textAlign = TextAlign.Center,
-                modifier = Modifier.padding(bottom = 18.dp),
+                modifier = Modifier.padding(bottom = 18.dp)
             )
-            PetMateButton("Abrir cámara", onOpenCamera, icon = R.drawable.ic_pm_qr, loading = state.resolving, modifier = Modifier.fillMaxWidth().testTag(ScanTags.OPEN_CAMERA))
+            PetMateButton(
+                "Abrir cámara",
+                onOpenCamera,
+                icon = R.drawable.ic_pm_qr,
+                loading = state.resolving,
+                modifier = Modifier.fillMaxWidth().testTag(ScanTags.OPEN_CAMERA)
+            )
             VSpace(18.dp)
             if (cameraDenied) {
-                CameraFallback(onRetry = onOpenCamera, modifier = Modifier.padding(bottom = 12.dp).testTag(ScanTags.CAMERA_DENIED))
+                CameraFallback(
+                    onRetry = onOpenCamera,
+                    modifier = Modifier.padding(bottom = 12.dp).testTag(ScanTags.CAMERA_DENIED)
+                )
             }
-            Box(Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surface, RoundedCornerShape(20.dp)).padding(14.dp)) {
+            Box(
+                Modifier.fillMaxWidth().background(
+                    MaterialTheme.colorScheme.surface,
+                    RoundedCornerShape(20.dp)
+                ).padding(14.dp)
+            ) {
                 Column {
-                    PetMateTextField(state.code, onCode, "O escribe el código", placeholder = "8 caracteres, por ejemplo K7Q2M9XA", modifier = Modifier.testTag(ScanTags.MANUAL_CODE))
-                    PetMateButton("Ver ficha", onResolveCode, style = PetMateButtonStyle.Outline, enabled = !state.resolving, modifier = Modifier.fillMaxWidth().testTag(ScanTags.MANUAL_SUBMIT))
+                    PetMateTextField(
+                        state.code,
+                        onCode,
+                        "O escribe el código",
+                        placeholder = "8 caracteres, por ejemplo K7Q2M9XA",
+                        modifier = Modifier.testTag(ScanTags.MANUAL_CODE)
+                    )
+                    PetMateButton(
+                        "Ver ficha",
+                        onResolveCode,
+                        style = PetMateButtonStyle.Outline,
+                        enabled = !state.resolving,
+                        modifier = Modifier.fillMaxWidth().testTag(ScanTags.MANUAL_SUBMIT)
+                    )
                 }
             }
             state.error?.let { ErrorNotice(it, modifier = Modifier.padding(top = 12.dp).testTag(ScanTags.ERROR)) }
@@ -517,7 +641,7 @@ fun FichaScreen(
     isVet: Boolean,
     onClose: () -> Unit,
     onRefresh: () -> Unit = {},
-    modifier: Modifier = Modifier,
+    modifier: Modifier = Modifier
 ) {
     var action by rememberSaveable { mutableStateOf(FichaAction.None) }
     // Consulta recien guardada cuyo seguimiento se ofrece abrir (spec 015, R-01).
@@ -531,7 +655,7 @@ fun FichaScreen(
                 followUpFor = null
                 onRefresh()
             },
-            modifier = modifier,
+            modifier = modifier
         )
         return
     }
@@ -548,7 +672,7 @@ fun FichaScreen(
                         onRefresh()
                     },
                     onSavedWithId = { followUpFor = it },
-                    modifier = modifier,
+                    modifier = modifier
                 )
                 return
             }
@@ -563,7 +687,7 @@ fun FichaScreen(
                         action = FichaAction.None
                         onRefresh()
                     },
-                    modifier = modifier,
+                    modifier = modifier
                 )
                 return
             }
@@ -578,7 +702,7 @@ fun FichaScreen(
                         action = FichaAction.None
                         onRefresh()
                     },
-                    modifier = modifier,
+                    modifier = modifier
                 )
                 return
             }
@@ -593,7 +717,7 @@ fun FichaScreen(
         onConsultClick = { action = FichaAction.Consult },
         onVaccineClick = { action = FichaAction.Vaccine },
         onDewormClick = { action = FichaAction.Deworm },
-        modifier = modifier,
+        modifier = modifier
     )
 }
 
@@ -614,26 +738,41 @@ internal fun FichaContent(
     onConsultClick: () -> Unit,
     onVaccineClick: () -> Unit,
     onDewormClick: () -> Unit,
-    modifier: Modifier = Modifier,
+    modifier: Modifier = Modifier
 ) {
     val extra = MaterialTheme.petMateColors
     androidx.activity.compose.BackHandler(onBack = onClose)
     PetScaffoldColumn(
         modifier = modifier.fillMaxSize().testTag(ScanTags.FICHA),
         top = { PetTopBar(title = "Ficha de ${ficha.name}", subtitle = "Solo lectura", onBackClick = onClose) },
-        bottom = { PetBottomAction { PetMateButton("Terminar y salir", onClose, style = PetMateButtonStyle.Ghost, icon = R.drawable.ic_pm_logout, modifier = Modifier.fillMaxWidth()) } },
+        bottom = {
+            PetBottomAction {
+                PetMateButton(
+                    "Terminar y salir",
+                    onClose,
+                    style = PetMateButtonStyle.Ghost,
+                    icon = R.drawable.ic_pm_logout,
+                    modifier = Modifier.fillMaxWidth()
+                )
+            }
+        }
     ) {
         Column(modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 18.dp)) {
             if (isVet && ficha.petId != null) {
                 BizCard(modifier = Modifier.testTag(ScanTags.CLINICAL_ACTIONS)) {
                     Column {
-                        Text("Acciones clínicas", fontWeight = FontWeight.Bold, fontSize = 15.sp, color = MaterialTheme.colorScheme.primary)
+                        Text(
+                            "Acciones clínicas",
+                            fontWeight = FontWeight.Bold,
+                            fontSize = 15.sp,
+                            color = MaterialTheme.colorScheme.primary
+                        )
                         VSpace(8.dp)
                         PetMateButton(
                             text = "Registrar consulta y receta",
                             onClick = onConsultClick,
                             icon = R.drawable.ic_pm_edit,
-                            modifier = Modifier.fillMaxWidth(),
+                            modifier = Modifier.fillMaxWidth()
                         )
                         VSpace(8.dp)
                         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -642,14 +781,14 @@ internal fun FichaContent(
                                 onClick = onVaccineClick,
                                 icon = R.drawable.ic_pm_syringe,
                                 style = PetMateButtonStyle.Outline,
-                                modifier = Modifier.weight(1f),
+                                modifier = Modifier.weight(1f)
                             )
                             PetMateButton(
                                 text = "Desparasitar",
                                 onClick = onDewormClick,
                                 icon = R.drawable.ic_pm_pill,
                                 style = PetMateButtonStyle.Outline,
-                                modifier = Modifier.weight(1f),
+                                modifier = Modifier.weight(1f)
                             )
                         }
                     }
@@ -658,9 +797,33 @@ internal fun FichaContent(
             }
             BizCard {
                 Column {
-                    Text(ficha.name, style = MaterialTheme.typography.headlineSmall.copy(fontSize = 24.sp, fontWeight = FontWeight.ExtraBold))
-                    val age = listOfNotNull(ficha.ageYears?.takeIf { it > 0 }?.let { "$it ${if (it == 1) "año" else "años"}" }, ficha.ageMonths?.takeIf { it > 0 }?.let { "$it ${if (it == 1) "mes" else "meses"}" })
-                    Text(listOfNotNull(ficha.species, ficha.breed, age.joinToString(" ").ifBlank { null }).joinToString(" · "), color = extra.ink2)
+                    Text(
+                        ficha.name,
+                        style = MaterialTheme.typography.headlineSmall.copy(
+                            fontSize = 24.sp,
+                            fontWeight = FontWeight.ExtraBold
+                        )
+                    )
+                    val age =
+                        listOfNotNull(
+                            ficha.ageYears?.takeIf {
+                                it > 0
+                            }?.let { "$it ${if (it == 1) "año" else "años"}" },
+                            ficha.ageMonths?.takeIf {
+                                it >
+                                    0
+                            }?.let { "$it ${if (it == 1) "mes" else "meses"}" }
+                        )
+                    Text(
+                        listOfNotNull(
+                            ficha.species,
+                            ficha.breed,
+                            age.joinToString(" ").ifBlank {
+                                null
+                            }
+                        ).joinToString(" · "),
+                        color = extra.ink2
+                    )
                 }
             }
             VSpace(12.dp)
@@ -670,11 +833,19 @@ internal fun FichaContent(
                 VSpace(12.dp)
                 TipBox(
                     "Como estética o tienda solo ves datos básicos y alergias. Vacunas, consultas y recetas son solo para veterinarias.",
-                    modifier = Modifier.testTag(ScanTags.NOT_VET_NOTICE),
+                    modifier = Modifier.testTag(ScanTags.NOT_VET_NOTICE)
                 )
             } else {
                 FichaSection("Vacunas", ficha.vaccines, empty = "Sin vacunas registradas") { v ->
-                    FichaRow(v.name, "${formatDate(v.appliedOn)}" + (v.appliedBy?.let { " · $it" } ?: ""), v.nextDoseOn?.let { "Próx. ${formatDate(it)}" })
+                    FichaRow(
+                        v.name,
+                        "${formatDate(v.appliedOn)}" + (
+                            v.appliedBy?.let {
+                                " · $it"
+                            } ?: ""
+                            ),
+                        v.nextDoseOn?.let { "Próx. ${formatDate(it)}" }
+                    )
                 }
                 FichaSection("Desparasitaciones", ficha.dewormings, empty = "Sin desparasitaciones") { d ->
                     FichaRow(d.product, formatDate(d.appliedOn), d.nextOn?.let { "Próx. ${formatDate(it)}" })
@@ -683,7 +854,13 @@ internal fun FichaContent(
                     FichaRow("${w.kilograms} kg", formatDate(w.measuredOn), null)
                 }
                 FichaSection("Consultas anteriores", ficha.consultations, empty = "Sin consultas") { c ->
-                    FichaRow(c.reason, formatDate(c.date) + " · " + c.diagnosis, c.medications.takeIf { it.isNotEmpty() }?.let { "Receta" })
+                    FichaRow(
+                        c.reason,
+                        formatDate(c.date) + " · " + c.diagnosis,
+                        c.medications.takeIf {
+                            it.isNotEmpty()
+                        }?.let { "Receta" }
+                    )
                 }
             }
             VSpace(24.dp)
@@ -712,7 +889,16 @@ private fun FichaRow(title: String, subtitle: String, badge: String?) {
                 Text(subtitle, color = extra.ink2, fontSize = 13.sp)
             }
             badge?.let {
-                Text(it, color = extra.brandText, fontWeight = FontWeight.Bold, fontSize = 12.sp, modifier = Modifier.background(extra.brandSoft, RoundedCornerShape(10.dp)).padding(horizontal = 8.dp, vertical = 4.dp))
+                Text(
+                    it,
+                    color = extra.brandText,
+                    fontWeight = FontWeight.Bold,
+                    fontSize = 12.sp,
+                    modifier = Modifier.background(
+                        extra.brandSoft,
+                        RoundedCornerShape(10.dp)
+                    ).padding(horizontal = 8.dp, vertical = 4.dp)
+                )
             }
         }
     }
@@ -725,14 +911,17 @@ fun AttendedScreen(
     viewModel: AttendedViewModel,
     bottomBar: @Composable () -> Unit,
     modifier: Modifier = Modifier,
-    onPetClick: () -> Unit = {},
+    onPetClick: () -> Unit = {}
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val extra = MaterialTheme.petMateColors
     Column(modifier = modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).statusBarsPadding()) {
         PetTopBar(title = "Mascotas atendidas", subtitle = "De la más reciente a la más antigua", onBackClick = null)
         Column(modifier = Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 18.dp)) {
-            TipBox("Para volver a ver su ficha necesitas escanear su QR otra vez. Así cuidamos los datos del dueño.", icon = R.drawable.ic_pm_lock)
+            TipBox(
+                "Para volver a ver su ficha necesitas escanear su QR otra vez. Así cuidamos los datos del dueño.",
+                icon = R.drawable.ic_pm_lock
+            )
             VSpace(12.dp)
             if (state.loading) PetLoading()
             state.error?.let { ErrorNotice(it) }
@@ -748,7 +937,10 @@ fun AttendedScreen(
 internal fun scannedText(iso: String): String = runCatching {
     // minSdk 24 sin desugaring: java.time no esta disponible, se usa SimpleDateFormat.
     val clean = iso.substringBefore('.').removeSuffix("Z")
-    val parser = java.text.SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss", java.util.Locale.US).apply { timeZone = java.util.TimeZone.getTimeZone("UTC") }
+    val parser = java.text.SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss", java.util.Locale.US).apply {
+        timeZone =
+            java.util.TimeZone.getTimeZone("UTC")
+    }
     val date = requireNotNull(parser.parse(clean))
     java.text.SimpleDateFormat("dd/MM/yyyy · HH:mm", java.util.Locale.US).format(date)
 }.getOrDefault(iso)

@@ -23,9 +23,8 @@ private val METODOS_DE_ESCRITURA = setOf("POST", "PUT", "PATCH", "DELETE")
  * clave sobreviva entre reintentos de dias distintos, no solo entre reintentos de red, y esa
  * clave la elige ella.
  */
-class IdempotencyKeyInterceptor(
-    private val generarClave: () -> String = { UUID.randomUUID().toString() },
-) : Interceptor {
+class IdempotencyKeyInterceptor(private val generarClave: () -> String = { UUID.randomUUID().toString() }) :
+    Interceptor {
 
     override fun intercept(chain: Interceptor.Chain): Response {
         val peticion = chain.request()
@@ -37,7 +36,7 @@ class IdempotencyKeyInterceptor(
         return chain.proceed(
             peticion.newBuilder()
                 .header(IDEMPOTENCY_HEADER, generarClave())
-                .build(),
+                .build()
         )
     }
 }

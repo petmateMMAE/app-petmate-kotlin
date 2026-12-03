@@ -35,7 +35,7 @@ object SyncIdempotencyKey {
         operation.target.type.name.lowercase(),
         operation.action.name.lowercase(),
         sanea(operation.target.id),
-        operation.createdAtMillis.toString(),
+        operation.createdAtMillis.toString()
     ).joinToString("-")
 
     /**
@@ -49,11 +49,10 @@ object SyncIdempotencyKey {
      * operación atorada en el registro del servidor. La clave no se vuelve a partir en sus piezas
      * en ningún lado —para el servidor es un token opaco—, así que el guion repetido no estorba.
      */
-    private fun sanea(id: String): String =
-        id.map { if (it.isLetterOrDigit() || it == '_' || it == '-') it else '_' }
-            .joinToString("")
-            .take(MAX_ID)
-            .ifEmpty { "sinid" }
+    private fun sanea(id: String): String = id.map { if (it.isLetterOrDigit() || it == '_' || it == '-') it else '_' }
+        .joinToString("")
+        .take(MAX_ID)
+        .ifEmpty { "sinid" }
 
     private const val PREFIJO = "petmate"
     private const val MAX_ID = 64

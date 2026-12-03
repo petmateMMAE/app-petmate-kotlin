@@ -57,7 +57,7 @@ class ScanScreensTest {
                     onOpenCamera = { clicks.camera += 1 },
                     onCode = { clicks.codes += it },
                     onResolveCode = { clicks.resolve += 1 },
-                    bottomBar = { Text("barra") },
+                    bottomBar = { Text("barra") }
                 )
             }
         }
@@ -174,7 +174,7 @@ class ScanScreensTest {
         kind = AllergyKind.Allergy,
         notes = notes,
         active = true,
-        origin = RecordOrigin.Owner,
+        origin = RecordOrigin.Owner
     )
 
     private val vetFicha = ScanFicha(
@@ -193,8 +193,8 @@ class ScanScreensTest {
                 batch = null,
                 appliedBy = "Vet Sur",
                 nextDoseOn = "2027-03-10",
-                origin = RecordOrigin.Owner,
-            ),
+                origin = RecordOrigin.Owner
+            )
         ),
         dewormings = listOf(
             Deworming(
@@ -204,19 +204,21 @@ class ScanScreensTest {
                 type = null,
                 appliedBy = null,
                 nextOn = null,
-                origin = RecordOrigin.Owner,
-            ),
+                origin = RecordOrigin.Owner
+            )
         ),
-        weights = listOf(WeightRecord(id = "w1", measuredOn = "2026-06-01", kilograms = 12.4, origin = RecordOrigin.Owner)),
+        weights = listOf(
+            WeightRecord(id = "w1", measuredOn = "2026-06-01", kilograms = 12.4, origin = RecordOrigin.Owner)
+        ),
         consultations = listOf(
             FichaConsultation(
                 date = "2026-06-02",
                 businessName = "Vet Sur",
                 reason = "Tos seca",
                 diagnosis = "Traqueobronquitis",
-                medications = listOf(Medication("Doxiciclina", "100 mg", "cada 12 h", "7 dias", null)),
-            ),
-        ),
+                medications = listOf(Medication("Doxiciclina", "100 mg", "cada 12 h", "7 dias", null))
+            )
+        )
     )
 
     /** Lo que le llega a una tienda o estetica: las listas clinicas vienen en null. */
@@ -224,7 +226,7 @@ class ScanScreensTest {
         vaccines = null,
         dewormings = null,
         weights = null,
-        consultations = null,
+        consultations = null
     )
 
     private class FichaClicks {
@@ -244,7 +246,7 @@ class ScanScreensTest {
                     onClose = { clicks.closed += 1 },
                     onConsultClick = { clicks.consult += 1 },
                     onVaccineClick = { clicks.vaccine += 1 },
-                    onDewormClick = { clicks.deworm += 1 },
+                    onDewormClick = { clicks.deworm += 1 }
                 )
             }
         }

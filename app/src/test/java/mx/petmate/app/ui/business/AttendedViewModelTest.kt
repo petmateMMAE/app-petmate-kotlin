@@ -49,7 +49,7 @@ class AttendedViewModelTest {
     @Test
     fun `las mascotas atendidas llegan a la pantalla`() = runTest(mainDispatcher.dispatcher) {
         repository.atendidas = AppResult.Success(
-            listOf(mascotaAtendidaFalsa(name = "Firulais"), mascotaAtendidaFalsa(name = "Pelusa")),
+            listOf(mascotaAtendidaFalsa(name = "Firulais"), mascotaAtendidaFalsa(name = "Pelusa"))
         )
 
         val vm = AttendedViewModel(repository)
@@ -100,15 +100,14 @@ class AttendedViewModelTest {
     }
 
     @Test
-    fun `el periodo se cambia en el estado antes de que llegue la respuesta`() =
-        runTest(mainDispatcher.dispatcher) {
-            // Para que el chip seleccionado se vea de inmediato y no despues de la red.
-            val vm = AttendedViewModel(repository)
-            advanceUntilIdle()
+    fun `el periodo se cambia en el estado antes de que llegue la respuesta`() = runTest(mainDispatcher.dispatcher) {
+        // Para que el chip seleccionado se vea de inmediato y no despues de la red.
+        val vm = AttendedViewModel(repository)
+        advanceUntilIdle()
 
-            vm.load("month")
+        vm.load("month")
 
-            assertEquals("month", vm.state.value.period)
-            assertTrue(vm.state.value.loading)
-        }
+        assertEquals("month", vm.state.value.period)
+        assertTrue(vm.state.value.loading)
+    }
 }

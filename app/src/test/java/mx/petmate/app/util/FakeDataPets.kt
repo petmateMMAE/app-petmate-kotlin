@@ -25,7 +25,7 @@ fun mascotaFalsa(
     species: PetSpecies = PetSpecies.Dog,
     breed: String? = "Criollo",
     birthDate: String? = "2022-05-10",
-    sex: PetSex = PetSex.Male,
+    sex: PetSex = PetSex.Male
 ): Pet = Pet(id = id, name = name, species = species, breed = breed, birthDate = birthDate, sex = sex)
 
 fun vacunaFalsa(
@@ -33,7 +33,7 @@ fun vacunaFalsa(
     name: String = "Rabia",
     appliedOn: String = "2026-01-10",
     nextDoseOn: String? = null,
-    porNegocio: Boolean = false,
+    porNegocio: Boolean = false
 ): Vaccine = Vaccine(
     id = id,
     name = name,
@@ -41,14 +41,14 @@ fun vacunaFalsa(
     batch = null,
     appliedBy = null,
     nextDoseOn = nextDoseOn,
-    origin = RecordOrigin(porNegocio, if (porNegocio) "Veterinaria San Jorge" else null),
+    origin = RecordOrigin(porNegocio, if (porNegocio) "Veterinaria San Jorge" else null)
 )
 
 fun desparasitacionFalsa(
     id: String = "d-1",
     product: String = "Drontal",
     appliedOn: String = "2026-01-10",
-    nextOn: String? = null,
+    nextOn: String? = null
 ): Deworming = Deworming(
     id = id,
     product = product,
@@ -56,43 +56,37 @@ fun desparasitacionFalsa(
     type = null,
     appliedBy = null,
     nextOn = nextOn,
-    origin = RecordOrigin.Owner,
+    origin = RecordOrigin.Owner
 )
 
-fun pesoFalso(
-    id: String = "w-1",
-    measuredOn: String = "2026-01-10",
-    kilograms: Double = 12.4,
-): WeightRecord = WeightRecord(
-    id = id,
-    measuredOn = measuredOn,
-    kilograms = kilograms,
-    origin = RecordOrigin.Owner,
-)
+fun pesoFalso(id: String = "w-1", measuredOn: String = "2026-01-10", kilograms: Double = 12.4): WeightRecord =
+    WeightRecord(
+        id = id,
+        measuredOn = measuredOn,
+        kilograms = kilograms,
+        origin = RecordOrigin.Owner
+    )
 
 fun alergiaFalsa(
     id: String = "a-1",
     name: String = "Pollo",
     kind: AllergyKind = AllergyKind.Allergy,
-    active: Boolean = true,
+    active: Boolean = true
 ): Allergy = Allergy(
     id = id,
     name = name,
     kind = kind,
     notes = null,
     active = active,
-    origin = RecordOrigin.Owner,
+    origin = RecordOrigin.Owner
 )
 
-fun qrFalso(
-    petId: String = "p-1",
-    token: String = "tok-" + "a".repeat(39),
-    shortCode: String = "ABCD1234",
-): PetQr = PetQr(petId = petId, token = token, shortCode = shortCode)
+fun qrFalso(petId: String = "p-1", token: String = "tok-" + "a".repeat(39), shortCode: String = "ABCD1234"): PetQr =
+    PetQr(petId = petId, token = token, shortCode = shortCode)
 
 fun carnetFalso(
     vaccines: List<Vaccine> = emptyList(),
     dewormings: List<Deworming> = emptyList(),
     weights: List<WeightRecord> = emptyList(),
-    allergies: List<Allergy> = emptyList(),
+    allergies: List<Allergy> = emptyList()
 ): Carnet = Carnet(vaccines = vaccines, dewormings = dewormings, weights = weights, allergies = allergies)

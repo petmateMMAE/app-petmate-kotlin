@@ -38,7 +38,7 @@ interface AuthApiService {
     @POST("auth/logout")
     suspend fun logout(
         @Header("Authorization") authorization: String,
-        @Body body: LogoutRequestDto,
+        @Body body: LogoutRequestDto
     ): ApiResponse<JsonElement>
 
     /** Perfil propio (pm-037): 200; 401 si el token expiro; 404 si la cuenta ya no existe. */
@@ -49,6 +49,6 @@ interface AuthApiService {
     @PUT("users/me/update")
     suspend fun updateProfile(
         @Header("Authorization") authorization: String,
-        @Body body: UpdateProfileRequestDto,
+        @Body body: UpdateProfileRequestDto
     ): ApiResponse<ProfileDto>
 }

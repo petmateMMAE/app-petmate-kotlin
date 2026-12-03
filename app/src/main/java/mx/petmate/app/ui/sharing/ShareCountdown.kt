@@ -48,7 +48,7 @@ fun ShareCountdown(
     expiresAt: String?,
     modifier: Modifier = Modifier,
     onExpired: () -> Unit = {},
-    nowMillis: () -> Long = System::currentTimeMillis,
+    nowMillis: () -> Long = System::currentTimeMillis
 ) {
     var now by remember(expiresAt) { mutableLongStateOf(nowMillis()) }
     val state = ShareExpiry.remaining(expiresAt, now)
@@ -72,12 +72,12 @@ fun ShareCountdown(
     Surface(
         color = if (isLive) colors.surface2 else colors.alertSoft,
         shape = RoundedCornerShape(12.dp),
-        modifier = modifier.testTag(ShareCountdownTags.LABEL),
+        modifier = modifier.testTag(ShareCountdownTags.LABEL)
     ) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(6.dp),
-            modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+            modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp)
         ) {
             Text(
                 text = when (state) {
@@ -87,7 +87,7 @@ fun ShareCountdown(
                     ShareExpiry.State.Unknown -> stringResource(R.string.share_countdown_unknown)
                 },
                 style = MaterialTheme.typography.labelLarge,
-                color = if (isLive) colors.ink2 else colors.alert,
+                color = if (isLive) colors.ink2 else colors.alert
             )
         }
     }
@@ -122,7 +122,7 @@ private fun ShareCountdownPreview() {
         ShareCountdown(
             expiresAt = "2026-11-26T10:30:00Z",
             nowMillis = { 0L },
-            modifier = Modifier.padding(16.dp),
+            modifier = Modifier.padding(16.dp)
         )
     }
 }
@@ -134,7 +134,7 @@ private fun ShareCountdownExpiredPreview() {
     PetMateEdelTheme {
         ShareCountdown(
             expiresAt = "1970-01-01T00:00:00Z",
-            modifier = Modifier.padding(16.dp),
+            modifier = Modifier.padding(16.dp)
         )
     }
 }

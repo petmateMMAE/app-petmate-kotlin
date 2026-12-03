@@ -23,7 +23,7 @@ data class FollowUpEntity(
     val notesJson: String,
     val conversationId: String?,
     val createdAt: String?,
-    val updatedAt: String?,
+    val updatedAt: String?
 )
 
 /** Acceso a los seguimientos guardados (spec 015, T-007). */
@@ -59,7 +59,7 @@ interface FollowUpDao {
         SELECT * FROM followups
         WHERE ownerId = :ownerId
         ORDER BY nextReviewOn IS NULL, nextReviewOn ASC
-        """,
+        """
     )
     fun observeAll(ownerId: String): Flow<List<FollowUpEntity>>
 

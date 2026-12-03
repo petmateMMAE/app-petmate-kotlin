@@ -76,7 +76,7 @@ class ScanPrivacyTest {
             sessionStore,
             BusinessRepositoryDraftTest.FakeAffiliationDraftDao(),
             json,
-            dispatchers,
+            dispatchers
         )
     }
 
@@ -85,7 +85,7 @@ class ScanPrivacyTest {
 
     private fun responder(data: String) = server.enqueue(
         MockResponse().setResponseCode(200).setHeader("Content-Type", "application/json")
-            .setBody("""{"statusCode":200,"message":"ok","data":$data}"""),
+            .setBody("""{"statusCode":200,"message":"ok","data":$data}""")
     )
 
     private suspend fun escanear(): ScanFicha = (repository.resolveScan("K7Q2M9XA") as AppResult.Success).data
@@ -149,7 +149,7 @@ class ScanPrivacyTest {
         // El dueno autorizo solo vacunas: el backend manda las otras tres listas en null y la app no las inventa.
         responder(
             """{"petId":"p-1","photoUrl":null,"name":"Firulais","species":"Perro","breed":null,"ageYears":6,"ageMonths":2,
-                "allergies":[],"vaccines":[{"name":"Rabia","appliedOn":"2026-05-01"}]}""",
+                "allergies":[],"vaccines":[{"name":"Rabia","appliedOn":"2026-05-01"}]}"""
         )
 
         val ficha = escanear()

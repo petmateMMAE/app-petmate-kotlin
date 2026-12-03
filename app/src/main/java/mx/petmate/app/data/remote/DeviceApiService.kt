@@ -18,7 +18,7 @@ interface DeviceApiService {
     @POST("devices/register")
     suspend fun register(
         @Header("Authorization") authorization: String,
-        @Body body: DeviceTokenRequestDto,
+        @Body body: DeviceTokenRequestDto
     ): ApiResponse<Unit>
 
     /**
@@ -30,7 +30,7 @@ interface DeviceApiService {
     @POST("devices/unregister")
     suspend fun unregister(
         @Header("Authorization") authorization: String,
-        @Body body: DeviceTokenRequestDto,
+        @Body body: DeviceTokenRequestDto
     ): ApiResponse<Unit>
 }
 
@@ -41,10 +41,7 @@ interface DeviceApiService {
  * mandar. No lleva modelo de teléfono ni identificadores: nada que no haga falta (R-12).
  */
 @Serializable
-data class DeviceTokenRequestDto(
-    val token: String,
-    val platform: String = PLATAFORMA,
-) {
+data class DeviceTokenRequestDto(val token: String, val platform: String = PLATAFORMA) {
     companion object {
         const val PLATAFORMA = "android"
     }
