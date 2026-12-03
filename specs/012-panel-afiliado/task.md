@@ -187,7 +187,8 @@ Progreso: **8 / 13 tareas** (6 verificadas; 2 implementadas, por verificar; 2 si
 
 ## Fase F6 — Cierre
 
-- [ ] **T-013** — Integración y cierre de la unidad
+- [x] **T-013** — Integración y cierre de la unidad
+  - Cierre (03/12/2026): C-11, C-12 y C-14 con pruebas (ver `docs/evidencia-012.md`). Límites: C-12 en tiempo virtual; el aviso de datos desactualizados no tiene prueba propia.
   - Depende de: T-012
   - Aceptación: el panel abre sin conexión con los últimos datos y avisa que
     pueden estar desactualizados; pinta contenido local antes de 1 s con

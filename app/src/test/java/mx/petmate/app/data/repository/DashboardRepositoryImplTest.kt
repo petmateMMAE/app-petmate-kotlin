@@ -8,6 +8,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
 import mx.petmate.app.core.coroutines.DispatcherProvider
@@ -225,6 +226,23 @@ class DashboardRepositoryImplTest {
             listOf("Nube", "Rocco"),
             dashboard?.attended?.map(AttendedPet::name)
         )
+    }
+
+    @Test
+    fun `con el servidor colgado el panel guardado se lee al instante`() = runTest {
+        signedInAs(ana)
+        hasBusiness()
+        coEvery { businesses.getAttended(any()) } returns AppResult.Success(attendedFromServer)
+        repository.refreshDashboard()
+
+        coEvery { businesses.getAttended(any()) } coAnswers { kotlinx.coroutines.awaitCancellation() }
+        val slow = launch { repository.refreshDashboard() }
+        val before = testScheduler.currentTime
+        val dashboard = repository.observeDashboard().first()
+
+        assertEquals(before, testScheduler.currentTime)
+        assertEquals(listOf("Nube", "Rocco"), dashboard?.attended?.map(AttendedPet::name))
+        slow.cancel()
     }
 
     @Test

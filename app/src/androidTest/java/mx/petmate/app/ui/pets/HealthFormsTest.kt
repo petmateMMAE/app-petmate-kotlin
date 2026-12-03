@@ -223,7 +223,9 @@ class HealthFormsTest {
         val stored = "Desde: 05/03/2024\nControl cada 6 meses"
         val repo =
             FakeRepo(
-                Carnet(allergies = listOf(Allergy("c1", "Asma", AllergyKind.Condition, stored, true, RecordOrigin.Owner)))
+                Carnet(
+                    allergies = listOf(Allergy("c1", "Asma", AllergyKind.Condition, stored, true, RecordOrigin.Owner))
+                )
             )
         var saved = 0
         compose.setContent { PetMateEdelTheme { AllergyFormScreen(viewModel(repo), "c1", {}, { saved++ }) } }

@@ -981,3 +981,6 @@ Medido en release sin firmar, sin modelo (e1390e4) -> con modelo: AAB 7 651 056 
 
 ## 03/12/2026 — Carnet de salud (008)
 - T-010, T-013 y T-014 cerradas; matriz y límites en `docs/evidencia-008.md`. Sigue abierta 008/T-002 (autorización del esquema).
+
+## 03/12/2026 — Panel del afiliado (012)
+- T-013 cerrada con pruebas de sin conexión, servidor lento y botón al escáner; ver `docs/evidencia-012.md`.

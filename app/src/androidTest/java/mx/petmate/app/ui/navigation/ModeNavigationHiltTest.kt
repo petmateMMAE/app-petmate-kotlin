@@ -1,5 +1,6 @@
 package mx.petmate.app.ui.navigation
 
+import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createEmptyComposeRule
 import androidx.compose.ui.test.onNodeWithText
@@ -15,6 +16,7 @@ import mx.petmate.app.R
 import mx.petmate.app.data.session.SessionStore
 import mx.petmate.app.domain.model.User
 import mx.petmate.app.domain.repository.AuthRepository
+import mx.petmate.app.ui.business.ScanTags
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Before
@@ -84,5 +86,17 @@ class ModeNavigationHiltTest {
         compose.waitForIdle()
         compose.waitUntil(10_000) { present(R.string.tab_pets) }
         assertEquals(false, present(R.string.mode_to_owner))
+    }
+
+    @Test
+    fun el_boton_central_del_panel_abre_el_escaner() {
+        launchInBusinessMode()
+        compose.waitUntil(10_000) { present(R.string.mode_to_owner) }
+
+        compose.onNodeWithText("Escanear QR de mascota").performClick()
+
+        compose.waitUntil(10_000) {
+            compose.onAllNodes(hasTestTag(ScanTags.SCANNER)).fetchSemanticsNodes().isNotEmpty()
+        }
     }
 }
