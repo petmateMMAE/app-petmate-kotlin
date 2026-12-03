@@ -187,8 +187,8 @@ Progreso: **8 / 13 tareas** (6 verificadas; 2 implementadas, por verificar; 2 si
 
 ## Fase F6 — Cierre
 
-- [x] **T-013** — Integración y cierre de la unidad
-  - Cierre (03/12/2026): C-11, C-12 y C-14 con pruebas (ver `docs/evidencia-012.md`). Límites: C-12 en tiempo virtual; el aviso de datos desactualizados no tiene prueba propia.
+- [ ] **T-013** — Integración y cierre de la unidad
+  - 03/12/2026, **reabierta**: hay pruebas de repositorio (sin red, servidor colgado) y del botón al escáner (`ModeNavigationHiltTest`), pero `BusinessPanelScreen` no usa `GetDashboardUseCase` ni muestra el aviso de datos desactualizados: falta código, no solo pruebas. Ver `docs/evidencia-012.md`.
   - Depende de: T-012
   - Aceptación: el panel abre sin conexión con los últimos datos y avisa que
     pueden estar desactualizados; pinta contenido local antes de 1 s con
@@ -199,6 +199,7 @@ Progreso: **8 / 13 tareas** (6 verificadas; 2 implementadas, por verificar; 2 si
     escáner (C-14).
   - Archivos: `memoria.md`
   - Revisada 03/12/2026, **sigue abierta**: no se escribieron las pruebas de panel sin conexión (C-11), servidor lento (C-12) ni navegación al escáner (C-14). `ScanScreensTest` cubre las pantallas del escáner, pero no el botón central del panel. Tampoco se corrió `revisar-capas` específica del panel ni se actualizó su `memoria.md`.
+  - Revisada de nuevo 03/12/2026, **sigue abierta** y por una razón de código, no solo de pruebas: el panel de negocio (`BusinessPanelScreen`) no usa `GetDashboardUseCase` ni muestra el aviso de "datos desactualizados"; arma su resumen en el teléfono con el contador de no leídos. Sin ese aviso no hay qué probar en C-11, y C-12 (servidor lento) tampoco tiene contenido local propio del panel. Lo único probable hoy es C-14 (el botón de escanear llama a `onScanClick`), que no escribí porque no cerraría la tarea.
 
 > **Verificación F6:** panel completo, sin conexión y con capas limpias.
 

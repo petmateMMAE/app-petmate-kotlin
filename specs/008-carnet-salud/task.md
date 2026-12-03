@@ -195,7 +195,7 @@ Puerta de calidad de toda tarea que toque código:
 ## Fase F5 — Cierre
 
 - [x] **T-013** — Matriz de pruebas del carnet
-  - Cierre (03/12/2026): matriz en `docs/evidencia-008.md` (cada caso → su prueba, todas en `./gradlew test`). Límite: no existe una clase única `CarnetMatrixTest`.
+  - Cierre (03/12/2026): matriz en `docs/evidencia-008.md` (cada caso → su prueba, todas en `./gradlew test`). Además existe `CarnetMatrixTest` (7 casos en JVM con DAOs en memoria, entrada del pipeline), escrita por otra sesión.
   - Depende de: T-005, T-008, T-009, T-010, T-011, T-012
   - Aceptación: una suite cubre modo avión, cero peticiones al abrir, filtros,
     alergias críticas, inmutabilidad veterinaria, peso ordenado y escritura
