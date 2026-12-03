@@ -130,7 +130,7 @@ Progreso: **3 / 13 tareas** (3 verificadas, al 27/11/2026)
   - Archivos: `ui/chat/ChatViewModel.kt`, `ui/chat/ChatUiState.kt`,
     `ui/chat/ChatScreen.kt`, `test/.../ui/chat/ChatViewModelTest.kt`
 
-- [ ] **T-009** — Burbuja con estado del mensaje
+- [x] **T-009** — Burbuja con estado del mensaje
   - Depende de: T-008
   - Aceptación: `MessageBubble` distingue mensajes propios y ajenos y muestra
     el estado (pendiente, enviado, fallido) con un indicador comprensible; un
@@ -138,6 +138,7 @@ Progreso: **3 / 13 tareas** (3 verificadas, al 27/11/2026)
   - Verificación: `./gradlew connectedAndroidTest` con los cuatro estados.
   - Archivos: `ui/chat/MessageBubble.kt`,
     `androidTest/.../ui/chat/MessageBubbleTest.kt`
+  - Cierre (02/12/2026): `MessageBubbleTest` (4, emulador): mensaje propio con texto, autor y los cuatro estados (pendiente, enviado, entregado, no enviado); el ajeno muestra su autor y no el estado; solo el fallido ofrece Reintentar y avisa. Límite: la foto adjunta (AsyncImage) no se prueba aquí.
 
 - [ ] **T-010** — Rendimiento con historial largo
   - Depende de: T-009

@@ -102,7 +102,7 @@ Puerta de calidad de toda tarea que toque código:
 
 ## Fase F3 — Destinos
 
-- [ ] **T-006** — Deep links a las pantallas
+- [x] **T-006** — Deep links a las pantallas
   - Depende de: T-002, 001/T-022
   - ~~Bloqueada por: **Q-07**~~ · **Q-07 resuelta el 01/12/2026**: esquema propio
     `petmate://<seccion>/<id>`, no enlaces HTTPS. Ver el spec para el por qué (el QR no trae URL y
@@ -113,6 +113,7 @@ Puerta de calidad de toda tarea que toque código:
   - Verificación: prueba instrumentada de deep links (C-05, C-06).
   - Archivos: `ui/navigation/PushDeepLinks.kt`,
     `androidTest/.../ui/navigation/PushDeepLinksTest.kt`
+  - Cierre (02/12/2026): `DeepLinkHiltTest` (4, `MainActivity` real con sesión y Hilt de pruebas) + `PushDeepLinksTest` (JVM, mapeo de rutas): destino desconocido y `petmate://map` abren el inicio sin cerrar la app; `pet/<id>` y `chat/<id>` salen del inicio sin caer en login. Límites: no se comprueba qué pantalla exacta abre cada uno (carnet o chat dependen de datos de red) y `followup` solo está cubierto por la prueba JVM del mapeo.
 
 > **Punto de verificación F3:** ningún enlace deja la app rota.
 
