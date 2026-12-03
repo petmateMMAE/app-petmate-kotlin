@@ -85,13 +85,17 @@ tareas de esta unidad.
     `domain/identity/usecase/VerifyEmailUseCase.kt`,
     `domain/identity/usecase/ResendCodeUseCase.kt`
 
-- [ ] **T-004** — Casos de uso de login, recuperación y logout
+- [ ] **T-004** — Casos de uso de login, recuperación y logout _(03/12/2026: 3 de 4)_
   - PARCIALMENTE BLOQUEADA DE HECHO (27/11/2026): `LoginUseCase` y
     `LogoutUseCase` ya existen en `domain/usecase/`. `RecoverAccessUseCase` **no
     se puede hacer**: no hay endpoint de recuperacion de acceso en el backend
     (ver la nota de T-003). `RestoreSessionUseCase` si se podria envolver sobre
     `AuthRepository.restoreSession()`, que ya existe. **Preguntar a Miguel** por
     la recuperacion de contrasena.
+  - **03/12/2026, sigue abierta por una pieza.** `RecoverAccessUseCase` ya existe (`domain/usecase/`, valida el correo, lo recorta y llama
+    a `RecoveryRepository`; `RecoveryViewModelTest` la prueba con repositorio doble). Ya no está bloqueada: `forgot-password` existe.
+    **No se escribió `RestoreSessionUseCase`**: `SessionGate` llama a `AuthRepository.restoreSession()` directo y envolverla sería un
+    caso de uso sin lógica. Si el equipo la quiere por la letra del criterio, es un archivo de cinco líneas.
   - Depende de: T-002
   - Aceptación: `LoginUseCase`, `RecoverAccessUseCase`, `LogoutUseCase` y
     `RestoreSessionUseCase` devuelven `AppResult`; el logout no decide la
@@ -253,7 +257,7 @@ tareas de esta unidad.
     `ui/identity/login/LoginViewModel.kt`,
     `test/.../ui/identity/LoginTest.kt`
 
-- [ ] **T-015** — Pantalla de recuperación
+- [x] **T-015** — Pantalla de recuperación _(03/12/2026: `RecoveryScreenTest` 4/4 en emulador, `RecoveryViewModelTest` 5 y `RecoveryRepositoryImplTest` 4 en JVM)_
   - Depende de: T-004, T-006, T-011 · _Q-08 resuelta el 01/12/2026_
   - Aceptación: solicita la recuperación por correo y muestra la misma
     respuesta exista o no la cuenta; el flujo sigue lo que defina Q-08; no
@@ -262,6 +266,14 @@ tareas de esta unidad.
   - Archivos: `ui/identity/recovery/RecoveryScreen.kt`,
     `ui/identity/recovery/RecoveryViewModel.kt`,
     `test/.../ui/identity/RecoveryTest.kt`
+  - **Hecho (03/12/2026)**, en `ui/auth/` (donde viven Login y Registro) y no en `ui/identity/`: `RecoveryScreen` + `RecoveryViewModel`,
+    ruta `Route.RECOVERY` y el enlace «¿Olvidaste tu contraseña?» del login ya conectado. Usa `POST auth/forgot-password` (existe en el
+    backend: `docs/api/endpoints.md`, pm-089). Mismo aviso («Si el correo está registrado…») exista o no la cuenta: el repositorio
+    devuelve `Success` en ambos casos y el estado de la pantalla resulta idéntico (probado). 429 (3 por correo cada 15 min) dice
+    «demasiados intentos»; sin red se puede reintentar. Sin cuenta regresiva: el servidor no devuelve el tiempo (Q-03).
+  - **Límite honesto:** **no existe la pantalla de «elegir contraseña nueva»**. El enlace del correo lleva un token (`reset-password`,
+    Q-08) y recibirlo exige un deep link que la app no registra; eso es otra tarea. Además el envío real del correo no está operativo en
+    el backend (`endpoints.md`: «hoy no hay dominio verificado»), así que de punta a punta solo se probó hasta la petición.
 
 - [x] **T-016** — Guardas de navegación y restauración de sesión
   - Depende de: T-007, T-011, T-014
