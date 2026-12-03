@@ -81,6 +81,10 @@ class PetMateDatabaseMigrationTest {
                     "`syncedAtMillis`) " +
                     "VALUES ('u2','p9','Michi','Gato',NULL,NULL,'Female',1,99)"
             )
+            db.execSQL(
+                "INSERT INTO `vaccines` (`ownerId`,`petId`,`id`,`name`,`appliedOn`,`batch`,`appliedBy`,`nextDoseOn`," +
+                    "`byBusiness`,`businessName`) VALUES ('u1','p1','v1','Rabia','2026-03-10',NULL,NULL,NULL,1,'Vet Sur')"
+            )
             db.execSQL("PRAGMA user_version = 5")
         } finally {
             db.close()
@@ -132,6 +136,18 @@ class PetMateDatabaseMigrationTest {
 
         // El aislamiento entre cuentas no puede romperse por una migracion: u1 ve lo suyo y nada de u2.
         assertEquals(listOf("p1"), deU1.map { it.id })
+    }
+
+    @Test
+    fun migrar_de_5_a_6_conserva_el_carnet_de_salud_con_su_origen() {
+        fabricarBaseVersion5()
+
+        val room = abrirConRoom()
+        val vacunas = kotlinx.coroutines.runBlocking { room.healthDao().vaccines("u1", "p1") }
+        room.close()
+
+        assertEquals(listOf("Rabia"), vacunas.map { it.name })
+        assertEquals("El origen veterinario no debe perderse al migrar.", true, vacunas.single().byBusiness)
     }
 
     private companion object {

@@ -54,7 +54,8 @@ Puerta de calidad de toda tarea que toque código:
     `domain/health/WeightEntry.kt`,
     `test/.../domain/health/HealthEventTest.kt`
 
-- [ ] **T-002** — Entidades, DAOs y migración _(DAO probado: HealthDaoTest 7/7 en emulador el 02/12. Falta SOLO la prueba de la migración de las tablas de salud: necesita el esquema exportado de esa versión (exportSchema = false hoy))_
+- [x] **T-002** — Entidades, DAOs y migración
+  - Cierre (03/12/2026, esquema autorizado por el responsable): las tablas de salud nacen en la versión 1 y ninguna migración las toca, así que lo que se prueba es que sobrevivan: `PetMateDatabaseMigrationTest` (emulador 4/4) siembra una vacuna de origen veterinario en una base de la versión 5, migra a la 6 y la lee intacta. `HealthDaoTest` 7/7. Límites: solo cubre 5→6 (sin esquemas exportados no se reconstruyen 1→5); no se activó `exportSchema`.
   - Depende de: T-001, 001/T-011 · Requiere autorización de esquema
   - Aceptación: las seis secciones tienen entidad y DAO; los `Flow` filtran por
     mascota y por activo; la migración desde la versión anterior se prueba; el

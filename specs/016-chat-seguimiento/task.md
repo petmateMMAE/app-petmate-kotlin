@@ -64,7 +64,7 @@ Progreso: **3 / 13 tareas** (3 verificadas, al 27/11/2026)
   - `kind` tiene **tres** valores (`Text`, `System`, `Photo`) y `MessageContent`
     solo modela dos; el de sistema se conserva como texto.
 
-- [ ] **T-004** — Historial local paginado _(03/12/2026: parcial; `MessageDaoTest` 5/5 en emulador, falta la ventana paginada)_
+- [x] **T-004** — Historial local paginado
   - Depende de: T-001 · Bloqueada por: **Q-02** (estrategia de paginación)
   - Aceptación: `MessageEntity` y su DAO guardan el historial por conversación
     y lo exponen paginado como `Flow`; **la entidad guarda la referencia de la
@@ -75,7 +75,8 @@ Progreso: **3 / 13 tareas** (3 verificadas, al 27/11/2026)
     `data/local/dao/MessageDao.kt`,
     `androidTest/.../data/local/MessageDaoTest.kt`
   - Nota: cambiar el esquema de Room requiere autorización.
-  - **03/12/2026, sigue abierta.** `MessageDaoTest` (emulador, 5 verdes) cubre con 200 mensajes sembrados al revés: orden por `seq`, el
+  - Cierre (03/12/2026): la ventana paginada existe (`observeLatest`, probada en `MessageDaoTest`) y el índice `(ownerId, conversationId, seq)` cubre «conversación y fecha»: `seq` es el orden cronológico del servidor y es lo que usa la consulta; un índice por fecha no se usaría, así que no se cambió el esquema aunque quedó autorizado. Límite: el tamaño de página (30) lo fijó el código, Q-02 no se contestó.
+  - **03/12/2026, nota previa.** `MessageDaoTest` (emulador, 5 verdes) cubre con 200 mensajes sembrados al revés: orden por `seq`, el
     pendiente al final, el cursor (`lastConfirmed`), aislamiento entre cuentas y, con `PRAGMA`, el índice `(ownerId, conversationId,
     seq)` y que la tabla **no** guarda la imagen ni su URL (D-05). **Falta lo que dice el título:** el DAO entrega la conversación
     completa (`observeConversation`), no una ventana de N mensajes; la paginación hoy es solo contra el servidor. Añadirla toca
