@@ -932,3 +932,15 @@ fallo ajeno que no existia.** Correrlo despues de cada suite, no solo cuando alg
 Q-04 (aprobacion de los textos) y Q-06 (analitica) son del equipo. Y la **negativa permanente en
 API 30+** pide una pasada a mano: el dialogo del sistema no se puede simular desde una prueba de
 interfaz. La logica esta cubierta en `PermissionFlowTest`; el comportamiento real del dialogo, no.
+
+## Jornada del 02/12/2026: backend, moderación, cobro y decisiones
+
+**Backend (desplegado en Azure, verificado en vivo):** `Idempotency-Key`, datos `data` en los push, `POST moderation/check-text`, `POST moderation/check-image` (JPEG, PNG, WebP, GIF, BMP y TIFF hasta 4 MB, tope de Azure) y `consultations/create` con `charge`. El cobro es un **registro sin pasarela**: el negocio anota lo que le pagó el dueño de la mascota, en efectivo o transferencia; el servidor calcula subtotal, impuesto y total en centavos. Pendiente de desplegar: filtro propio de groserías en español (PR #65), que se aplica antes de Azure.
+
+**Decisiones del responsable:** la cuenta se elimina solo desde la app (sin URL); aviso de privacidad y términos en `petmatemx.netlify.app/legal/...` (en `BuildConfig`); caché del directorio de 5 minutos y carrusel en 010; sin cambios de backend para dirección y horario (salen de `businesses/get-by-id`); TensorFlow Lite para 018 (`docs/decision-018-inferencia.md`); Play (020/T-007, T-008, T-012, T-013, T-014) y 001/T-040 y T-041 quedan **fuera de alcance de esta entrega** por la prueba cerrada de 14 días; 014/T-005 ya no propaga el peso al carnet (se queda en la consulta).
+
+**CI de Android:** la falla intermitente `Plugin com.google.devtools.ksp was not found` tumbó corridas enteras (incluido CodeQL). Probado: exclusión de KSP del filtro de Google, más reintentos y tiempos en `gradle.properties`, espejo de Maven Central de Google y caché de Gradle escribible. Falla persistente tras las dos primeras medidas; resultado de las dos últimas pendiente al escribir esto. Cada push cancela la corrida anterior de la misma rama, así que una corrida cancelada no es un fallo.
+
+**Hallazgo de revisión:** `ChatRepositoryImpl.sendPending` enviaba mensajes pendientes sin moderarlos (fail-open). Corregido por el otro equipo y con prueba.
+
+**Deuda abierta:** cliente Android del cobro y de la moderación de imagen, moderación de todas las cajas de texto (inventario en `docs/campos-de-texto.md` por hacer), modelo de razas con licencia para 018/T-004, y las pruebas instrumentales que nadie ha corrido en emulador.
