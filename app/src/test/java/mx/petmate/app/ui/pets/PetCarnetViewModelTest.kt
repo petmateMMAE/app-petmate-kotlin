@@ -466,4 +466,29 @@ class PetCarnetViewModelTest {
         advanceUntilIdle()
         assertNotNull(vm.uiState.value.message)
     }
+
+    @Test
+    fun `si el servidor rechaza peso, vacuna o alergia avisa en vez de recargar`() =
+        runTest(mainDispatcher.dispatcher) {
+            conMascota()
+            repository.altaDePeso = AppResult.Failure(AppError.Server(500))
+            repository.bajaDeVacuna = AppResult.Failure(AppError.Server(500))
+            repository.edicionDeAlergia = AppResult.Failure(AppError.Server(500))
+            val vm = viewModel()
+            val antes = repository.vecesQueSeLlamo("getCarnet")
+
+            vm.saveWeight(12.4)
+            advanceUntilIdle()
+            assertNotNull(vm.uiState.value.message)
+            vm.messageShown()
+            vm.deleteVaccine("v-1")
+            advanceUntilIdle()
+            assertNotNull(vm.uiState.value.message)
+            vm.messageShown()
+            vm.toggleAllergy(alergiaFalsa(name = "Pollo", active = true))
+            advanceUntilIdle()
+
+            assertNotNull(vm.uiState.value.message)
+            assertEquals(antes, repository.vecesQueSeLlamo("getCarnet"))
+        }
 }

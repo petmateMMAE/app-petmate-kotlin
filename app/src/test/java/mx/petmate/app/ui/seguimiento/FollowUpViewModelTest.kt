@@ -175,4 +175,68 @@ class FollowUpViewModelTest {
         coVerify(exactly = 0) { repository.addFollowupNote(any(), any()) }
         coVerify(exactly = 0) { repository.createFollowup(any(), any()) }
     }
+
+    @Test
+    fun `abrir la misma consulta dos veces pide el seguimiento una sola vez`() {
+        coEvery { repository.getFollowupByConsultation("c-1") } returns AppResult.Success(followup("Treating"))
+
+        viewModel.load("c-1")
+        viewModel.load("c-1")
+
+        coVerify(exactly = 1) { repository.getFollowupByConsultation("c-1") }
+    }
+
+    @Test
+    fun `si la carga falla deja el aviso de red y apaga la carga`() {
+        coEvery { repository.getFollowupByConsultation("c-1") } returns AppResult.Failure(AppError.Network)
+
+        viewModel.load("c-1")
+
+        assertEquals(R.string.followup_error_network, viewModel.state.value.error)
+        assertEquals(false, viewModel.state.value.isLoading)
+    }
+
+    @Test
+    fun `abrir o cambiar estado sin nada cargado no llama al servidor`() {
+        viewModel.open()
+        viewModel.changeTo(FollowUpStatus.Treating)
+
+        coVerify(exactly = 0) { repository.createFollowup(any(), any()) }
+        coVerify(exactly = 0) { repository.updateFollowup(any(), any(), any()) }
+    }
+
+    @Test
+    fun `unos dias fuera de rango no salen del telefono`() {
+        coEvery { repository.getFollowupByConsultation("c-1") } returns AppResult.Success(null)
+        viewModel.load("c-1")
+
+        viewModel.onReviewDays("999")
+        viewModel.open()
+
+        assertEquals(R.string.followup_error_days, viewModel.state.value.error)
+        coVerify(exactly = 0) { repository.createFollowup(any(), any()) }
+    }
+
+    @Test
+    fun `si abrir falla en el servidor avisa de red`() {
+        coEvery { repository.getFollowupByConsultation("c-1") } returns AppResult.Success(null)
+        coEvery { repository.createFollowup("c-1", null) } returns AppResult.Failure(AppError.Network)
+        viewModel.load("c-1")
+
+        viewModel.open()
+
+        assertEquals(R.string.followup_error_network, viewModel.state.value.error)
+    }
+
+    @Test
+    fun `una nota sin validar por falta de servicio avisa que no se pudo validar`() {
+        coEvery { repository.getFollowupByConsultation("c-1") } returns AppResult.Success(followup("Treating"))
+        coEvery { moderation.moderateText(any()) } returns ModerationVerdict.NotValidated
+        viewModel.load("c-1")
+
+        viewModel.onNote("revisar en una semana")
+        viewModel.addNote()
+
+        assertEquals(R.string.moderation_not_validated, viewModel.state.value.error)
+    }
 }

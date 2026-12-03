@@ -377,4 +377,17 @@ class MyBusinessViewModelTest {
             auth.sessionState.first()
         )
     }
+
+    @Test
+    fun `si el servidor rechaza el servicio deja el aviso y apaga el guardado`() = runTest(mainDispatcher.dispatcher) {
+        repository.altaDeServicio = AppResult.Failure(AppError.Network)
+        val vm = viewModel()
+        advanceUntilIdle()
+
+        vm.saveService(id = null, name = "Alimento", description = "", price = "10") {}
+        advanceUntilIdle()
+
+        assertFalse(vm.state.value.saving)
+        assertNotNull(vm.state.value.error)
+    }
 }

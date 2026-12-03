@@ -11,15 +11,19 @@ import kotlinx.coroutines.test.setMain
 import mx.petmate.app.core.result.AppError
 import mx.petmate.app.core.result.AppResult
 import mx.petmate.app.domain.model.BusinessService
+import mx.petmate.app.domain.model.ChargeCapture
+import mx.petmate.app.domain.model.ChargeLine
 import mx.petmate.app.domain.model.ChargeType
 import mx.petmate.app.domain.model.Consultation
 import mx.petmate.app.domain.model.ConsultationDraft
 import mx.petmate.app.domain.model.MedicationDraft
 import mx.petmate.app.domain.model.Money
 import mx.petmate.app.domain.model.PaymentMethod
+import mx.petmate.app.domain.model.TaxRate
 import mx.petmate.app.domain.repository.BusinessRepository
 import mx.petmate.app.domain.repository.ConsultationDraftRepository
 import mx.petmate.app.domain.repository.VeterinaryRepository
+import mx.petmate.app.domain.usecase.ValidateConsultationUseCase
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -182,5 +186,75 @@ class ConsultationViewModelTest {
         viewModel.createService("Nebulizacion", "120") {}
         assertEquals(Money(12000), viewModel.state.value.summary.total)
         assertEquals(1, viewModel.state.value.services.size)
+    }
+
+    private fun line(i: Int) = ChargeLine("Servicio $i", ChargeType.Service, Money.ofPesos(10))
+
+    @Test
+    fun `un borrador con cobro devuelve renglones, impuesto y forma de pago`() {
+        val charge = ChargeCapture(listOf(line(1)), TaxRate.ofPercent(16.0)!!, PaymentMethod.Cash)
+        coEvery { drafts.get("p1") } returns AppResult.Success(ConsultationDraft("p1", "Tos", "Gripe", charge = charge))
+
+        viewModel.open("p1")
+
+        val state = viewModel.state.value
+        assertEquals(1, state.lines.size)
+        assertEquals("16", state.taxPercent)
+        assertEquals(PaymentMethod.Cash, state.payment)
+    }
+
+    @Test
+    fun `lo que ya se escribio manda sobre el borrador que llega despues`() {
+        viewModel.open("p1")
+        viewModel.onReason("Nuevo")
+
+        assertEquals("Nuevo", viewModel.state.value.reason)
+        assertFalse(viewModel.state.value.restored)
+    }
+
+    @Test
+    fun `un renglon sin concepto o pasado el tope no se agrega`() {
+        viewModel.open("p1")
+
+        assertFalse(viewModel.addLine("", ChargeType.Service, "10", 1))
+        repeat(ValidateConsultationUseCase.LINES_MAX) { viewModel.addLine("S$it", ChargeType.Service, "10", 1) }
+        assertFalse(viewModel.addLine("Otro", ChargeType.Service, "10", 1))
+        assertEquals(ValidateConsultationUseCase.LINES_MAX, viewModel.state.value.lines.size)
+    }
+
+    @Test
+    fun `un servicio sin nombre o sin precio avisa y se puede quitar el aviso`() {
+        viewModel.open("p1")
+
+        viewModel.createService("", "") {}
+        assertNotNull(viewModel.state.value.serviceError)
+        viewModel.clearServiceError()
+
+        assertNull(viewModel.state.value.serviceError)
+    }
+
+    @Test
+    fun `un impuesto que no es numero no deja guardar`() {
+        viewModel.open("p1")
+        fill()
+        viewModel.onTax("abc")
+
+        viewModel.submit()
+
+        assertNotNull(viewModel.state.value.error)
+        coVerify(exactly = 0) { vet.createConsultation(any()) }
+    }
+
+    @Test
+    fun `un borrador con mas renglones que el tope marca el error de renglones`() {
+        val lines = (1..ValidateConsultationUseCase.LINES_MAX + 1).map(::line)
+        val charge = ChargeCapture(lines, TaxRate.Exempt, PaymentMethod.Cash)
+        coEvery { drafts.get("p1") } returns AppResult.Success(ConsultationDraft("p1", "Tos", "Gripe", charge = charge))
+        viewModel.open("p1")
+
+        viewModel.submit()
+
+        assertTrue("charge" in viewModel.state.value.fieldErrors)
+        coVerify(exactly = 0) { vet.createConsultation(any()) }
     }
 }

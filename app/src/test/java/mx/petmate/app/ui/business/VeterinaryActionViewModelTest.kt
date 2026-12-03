@@ -370,4 +370,17 @@ class VeterinaryActionViewModelTest {
 
         assertEquals(R.string.veterinary_error_applied_future, fieldRes("appliedOn"))
     }
+
+    @Test
+    fun `los errores de cobro, que este formulario no captura, se traducen al aviso generico`() {
+        val method = VeterinaryActionViewModel::class.java.getDeclaredMethod(
+            "consultationError",
+            String::class.java,
+            mx.petmate.app.domain.usecase.ConsultationFieldError::class.java
+        ).apply { isAccessible = true }
+
+        val text = method.invoke(viewModel, "charge", mx.petmate.app.domain.usecase.ConsultationFieldError.NoCharge)
+
+        assertEquals(UiText.Resource(R.string.veterinary_error_check_fields), text)
+    }
 }
