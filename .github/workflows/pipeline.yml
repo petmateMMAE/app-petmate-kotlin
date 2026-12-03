@@ -401,6 +401,8 @@ jobs:
             tests: 'mx.petmate.app.ui.seguimiento.FollowUpViewModelTest'
           - feature: mascotas-carnet-sin-red
             tests: 'mx.petmate.app.data.repository.OfflineFirstPetRepositoryTest'
+          - feature: matriz-del-carnet
+            tests: 'mx.petmate.app.data.repository.CarnetMatrixTest'
           - feature: seguimiento-sin-red
             tests: 'mx.petmate.app.data.repository.OfflineFirstFollowUpRepositoryTest'
           - feature: categorias-notificaciones

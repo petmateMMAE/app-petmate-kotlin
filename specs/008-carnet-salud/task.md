@@ -158,7 +158,7 @@ Puerta de calidad de toda tarea que toque código:
     `ui/health/WeightFormScreen.kt`,
     `test/.../ui/health/HealthFormsTest.kt`
 
-- [ ] **T-010** — Formularios de alergia y condición _(parcial: alta y edición probadas en `HealthFormsTest` el 02/12/2026; borrar verificado en vivo el 02/12/2026 contra el servidor desplegado (DELETE `allergies/delete/{id}`: 200 y luego 404; cliente, ViewModel y repositorio ya existían, con prueba en `PetCarnetViewModelTest`); falta solo "desde cuándo" de la condición)_
+- [x] **T-010** — Formularios de alergia y condición _(parcial: alta y edición probadas en `HealthFormsTest` el 02/12/2026; borrar verificado en vivo el 02/12/2026 contra el servidor desplegado (DELETE `allergies/delete/{id}`: 200 y luego 404; cliente, ViewModel y repositorio ya existían, con prueba en `PetCarnetViewModelTest`); falta solo "desde cuándo" de la condición)_
   - Depende de: T-001, T-007 · _Q-05 resuelta el 01/12/2026_
   - Aceptación: la alergia se marca como crítica y se muestra siempre; la
     condición indica si es crónica y desde cuándo; ambas se pueden editar y
@@ -167,7 +167,8 @@ Puerta de calidad de toda tarea que toque código:
   - Archivos: `ui/health/AllergyFormScreen.kt`,
     `ui/health/ConditionFormScreen.kt`,
     `test/.../ui/health/AllergyConditionTest.kt`
-  - 03/12/2026: "desde cuándo" agregado (decisión del usuario: como primera línea de las notas, `Desde: dd/MM/aaaa`, porque el backend no tiene el campo). Con `ConditionSinceTest`. Sigue sin marcar: falta la prueba de interfaz de la fecha.
+  - 03/12/2026: "desde cuándo" agregado (decisión del usuario: como primera línea de las notas, `Desde: dd/MM/aaaa`, porque el backend no tiene el campo). Con `ConditionSinceTest`. Cerrada 03/12/2026: `HealthFormsTest` (emulador-5554, 10 casos) incluye la edición de una condición con fecha: se muestra, y al guardar `Desde:` y las notas se conservan.
+    Límite: la fecha viaja dentro de las notas porque el backend no tiene el campo; si otra app edita las notas y quita la primera línea, se pierde. La prueba de interfaz usa un doble del repositorio.
 
 - [x] **T-011** — Inmutabilidad y etiqueta de origen _(verificada en emulador Medium_Phone 27/11/2026 · HealthOriginTest 4/4)_
   - Depende de: T-003, T-007
@@ -194,13 +195,15 @@ Puerta de calidad de toda tarea que toque código:
 
 ## Fase F5 — Cierre
 
-- [ ] **T-013** — Matriz de pruebas del carnet
+- [x] **T-013** — Matriz de pruebas del carnet
   - Depende de: T-005, T-008, T-009, T-010, T-011, T-012
   - Aceptación: una suite cubre modo avión, cero peticiones al abrir, filtros,
     alergias críticas, inmutabilidad veterinaria, peso ordenado y escritura
     offline; el doble de API cuenta las llamadas.
   - Verificación: `./gradlew test` (C-01…C-12).
   - Archivos: `test/.../health/CarnetMatrixTest.kt`
+  - 03/12/2026: `CarnetMatrixTest` (7 casos, JVM) en `data/repository/`: modo avión, cero peticiones al abrir (`coVerify exactly = 1`), filtros, alergia crítica, inmutabilidad del veterinario, peso más reciente primero y escritura offline con cola. Usa el repositorio real con DAOs en memoria y un doble del API que cuenta llamadas; se agregó a la matriz de CI.
+    Límite: Room es en memoria, no el SQLite real; "modo avión" se simula con el API fallando, no con la red apagada del dispositivo.
 
 - [ ] **T-014** — Cierre de la unidad
   - Depende de: T-013
@@ -210,6 +213,7 @@ Puerta de calidad de toda tarea que toque código:
   - Verificación: `./gradlew ktlintCheck detekt test`, skill `revisar-capas` y
     revisión de evidencia.
   - Archivos: `docs/evidencia-008.md`, `memoria.md`
+  - 03/12/2026, **sigue abierta**: T-002 (autorización de esquema de Room) no se tocó, y la skill `revisar-capas` no se corrió. Lo que sí se comprobó: `domain/` no importa `android`, `ui` ni `data` (búsqueda de imports), y el carnet se lee sin red (`CarnetMatrixTest`).
 
 > **Punto de verificación F5:** carnet cerrado y listo para que 009 lo
 > comparta.

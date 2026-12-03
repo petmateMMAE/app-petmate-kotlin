@@ -309,7 +309,7 @@ class OfflineFirstPetRepositoryTest {
     }
 }
 
-private class InMemorySyncOperationDao : SyncOperationDao {
+internal class InMemorySyncOperationDao : SyncOperationDao {
     private val items = MutableStateFlow<List<SyncOperationEntity>>(emptyList())
     private var nextId = 1L
 
@@ -383,7 +383,7 @@ private class InMemoryTombstoneDao : TombstoneDao {
 }
 
 /** PetDao en memoria con los mismos filtros que las consultas de Room. */
-private class InMemoryPetDao : PetDao() {
+internal class InMemoryPetDao : PetDao() {
     override suspend fun changeId(ownerId: String, oldId: String, newId: String) = Unit
 
     private val rows = MutableStateFlow<List<PetEntity>>(emptyList())
@@ -412,7 +412,7 @@ private class InMemoryPetDao : PetDao() {
 }
 
 /** HealthDao en memoria con los mismos filtros que las consultas de Room. */
-private class InMemoryHealthDao : HealthDao() {
+internal class InMemoryHealthDao : HealthDao() {
     override suspend fun moveVaccines(ownerId: String, oldId: String, newId: String) = Unit
     override suspend fun moveDewormings(ownerId: String, oldId: String, newId: String) = Unit
     override suspend fun moveWeights(ownerId: String, oldId: String, newId: String) = Unit
