@@ -150,7 +150,8 @@ Progreso: **2 / 12 tareas** (2 verificadas, al 27/11/2026)
   - Nota: si después se agrega una tabla nueva, esta prueba debe actualizarse.
     Está anotado a propósito.
 
-- [ ] **T-010** — Caso de uso de eliminación
+- [x] **T-010** — Caso de uso de eliminación
+  - Cierre (02/12/2026): compilado y probado en JVM. `DeleteAccountUseCaseTest` (4): contraseña correcta borra, limpia el teléfono y cierra sesión en ese orden; incorrecta cancela sin tocar nada local; fallo del servidor no borra nada local; sin red se rechaza y no queda nada pendiente. `AccountRepositoryImplTest` (4) cubre el endpoint, 200, contraseña incorrecta, 429 y contraseña vacía sin salir a la red.
   - Depende de: T-009 _(verificada)_
   - ~~Bloqueada por: **Q-01, Q-03**~~ · **Q-01 y Q-03 resueltas el 01/12/2026** contra el código del
     backend; ver el spec. El endpoint es `DELETE users/me/delete` con `{ password }` y el borrado es
