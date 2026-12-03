@@ -83,7 +83,8 @@ class PetMateDatabaseMigrationTest {
             )
             db.execSQL(
                 "INSERT INTO `vaccines` (`ownerId`,`petId`,`id`,`name`,`appliedOn`,`batch`,`appliedBy`,`nextDoseOn`," +
-                    "`byBusiness`,`businessName`) VALUES ('u1','p1','v1','Rabia','2026-03-10',NULL,NULL,NULL,1,'Vet Sur')"
+                    "`byBusiness`,`businessName`) " +
+                    "VALUES ('u1','p1','v1','Rabia','2026-03-10',NULL,NULL,NULL,1,'Vet Sur')"
             )
             db.execSQL("PRAGMA user_version = 5")
         } finally {
