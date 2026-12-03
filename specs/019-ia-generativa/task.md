@@ -41,7 +41,8 @@ Progreso: **3 / 10 tareas** (3 verificadas, al 27/11/2026)
 
 ## Fase F2 — Datos
 
-- [ ] **T-003** — DTOs y servicio remoto hacia el backend
+- [x] **T-003** — DTOs y servicio remoto hacia el backend
+  - Cierre (02/12/2026): el diseño cambió a un asistente de preguntas con consentimiento (`assistant-consent/get|update` y `assistant/ask`, ya en producción), no a "explicar receta/resumir historial". `AiApiService` solo habla con el backend de PetMate y no hay llaves ni URLs de proveedor en `app/src/main` (revisado por búsqueda). Contrato cubierto con MockWebServer en `AiRepositoryImplTest`.
   - Depende de: T-002 · Bloqueada por: **Q-01**
   - Aceptación: `AiApiService` apunta **al endpoint del backend**; no existe
     ningún cliente de proveedor de IA ni ninguna llave en la app (D-01); los
@@ -65,7 +66,8 @@ Progreso: **3 / 10 tareas** (3 verificadas, al 27/11/2026)
     `androidTest/.../data/local/GeneratedTextDaoTest.kt`
   - Nota: cambiar el esquema de Room requiere autorización.
 
-- [ ] **T-005** — `AiRepositoryImpl`
+- [x] **T-005** — `AiRepositoryImpl`
+  - Cierre (02/12/2026): `AiRepositoryImpl` implementa `ask`, `getConsent` y `setConsent`. `AiRepositoryImplTest` (6, MockWebServer): bearer y contrato, roles del historial, 403 sin consentimiento, 429 límite diario, 500/503 no disponible, sin red no sale petición, consentimiento contra el backend. La conversación no se guarda (lo dice el consentimiento), así que no hay caché de respuestas del asistente; `GeneratedTextEntity` (T-004) queda sin uso por el asistente.
   - Depende de: T-003, T-004
   - Aceptación: consulta la caché primero y la red después; sin conexión
     devuelve "no disponible" sin intentar generar; un fallo del backend
@@ -83,7 +85,8 @@ Progreso: **3 / 10 tareas** (3 verificadas, al 27/11/2026)
 
 ## Fase F3 — Casos de uso
 
-- [ ] **T-006** — Explicar receta y resumir historial
+- [x] **T-006** — Explicar receta y resumir historial
+  - Cierre (02/12/2026): `AskAssistantUseCase` (con `AskAssistantUseCaseTest`, JVM) sustituye a explicar/resumir. Las alergias no se omiten: el backend manda la ficha completa y así lo declara el consentimiento (decisión posterior a D-05).
   - Depende de: T-005 · Bloqueada por: **Q-03, Q-07**
   - Aceptación: `ExplainPrescriptionUseCase` y `SummarizeHistoryUseCase` usan
     la caché por omisión y regeneran solo si se pide de forma explícita;
@@ -102,6 +105,7 @@ Progreso: **3 / 10 tareas** (3 verificadas, al 27/11/2026)
 ## Fase F4 — Interfaz
 
 - [ ] **T-007** — Texto original siempre visible
+  - Rediseño (02/12/2026): el asistente es una pantalla aparte y no reemplaza ningún texto del carnet, así que el criterio de "original siempre visible" se cumple por diseño; falta decidir si se cierra sin prueba o se descarta.
   - Depende de: T-006
   - Aceptación: `OriginalTextSection` muestra la receta o el historial tal
     como los escribió el veterinario, **siempre presente**; la tarjeta
@@ -112,7 +116,8 @@ Progreso: **3 / 10 tareas** (3 verificadas, al 27/11/2026)
   - Archivos: `ui/ia/OriginalTextSection.kt`,
     `androidTest/.../ui/ia/OriginalTextSectionTest.kt`
 
-- [ ] **T-008** — Tarjeta generada, marca de IA y advertencia
+- [x] **T-008** — Tarjeta generada, marca de IA y advertencia
+  - Cierre (02/12/2026): `AssistantScreenTest` (7, emulador, ViewModel real): cada respuesta lleva "Generado por IA" y la advertencia que manda el backend; sin consentimiento se muestra el aviso completo y no se puede preguntar; la casilla nace sin marcar y Aceptar la exige; la segunda pregunta manda el historial; límite diario, apagado y sin red muestran su mensaje y conservan la pregunta; un 403 vuelve a pedir el consentimiento; sin red al leer el consentimiento ofrece reintentar. Límite: la cancelación a los 10 s no existe en el asistente.
   - Depende de: T-007
   - Aceptación: `AiExplanationCard` muestra el texto generado;
     `AiDisclaimer` lo marca como generado por IA y advierte consultar al
@@ -125,6 +130,7 @@ Progreso: **3 / 10 tareas** (3 verificadas, al 27/11/2026)
     `androidTest/.../ui/ia/AiExplanationCardTest.kt`
 
 - [ ] **T-009** — Integración en el carnet y la receta
+  - Rediseño (02/12/2026): la entrada es el botón "Preguntar sobre mi mascota" del carnet (`onAskAssistant`). D-06 (sin texto libre hacia la IA) ya no aplica: el asistente tiene campo de pregunta libre, con consentimiento explícito. Falta probar el botón dentro del carnet.
   - Depende de: T-008
   - Aceptación: la acción "explícamelo fácil" aparece en la receta de 014 y el
     resumen en el historial de 008; **no existe ningún campo de texto libre
@@ -142,6 +148,7 @@ Progreso: **3 / 10 tareas** (3 verificadas, al 27/11/2026)
 ## Fase F5 — Verificación y cierre
 
 - [ ] **T-010** — Auditoría de privacidad y cierre
+  - Rediseño (02/12/2026): falta la revisión del agente `seguridad`, que el aviso de privacidad de 017 declare el uso de IA y la revisión legal del consentimiento.
   - Depende de: T-009 · Bloqueada por: **Q-04, Q-05**
   - Aceptación: **no existe ninguna llave de proveedor en el repositorio ni en
     el artefacto**; durante una generación el tráfico muestra **solo llamadas

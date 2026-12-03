@@ -109,7 +109,7 @@ class BusinessRepositoryImplTest {
         assertEquals("/api/v1/businesses/create", request.path)
         assertEquals("Bearer acc-1", request.getHeader("Authorization"))
         assertEquals(
-                """{"type":"Veterinary","name":"Vet Tula","phone":"7711234567","address":"Centro",""" +
+            """{"type":"Veterinary","name":"Vet Tula","phone":"7711234567","address":"Centro",""" +
                 """"latitude":20.05,"longitude":-99.34,""" +
                 """"licenseNumber":"1234567","schedule":{"monday":[{"open":"09:00","close":"18:00"}]}}""",
             request.body.readUtf8()
