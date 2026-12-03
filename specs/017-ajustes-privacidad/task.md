@@ -104,7 +104,7 @@ Progreso: **2 / 12 tareas** (2 verificadas, al 27/11/2026)
     `test/.../ui/ajustes/SettingsViewModelTest.kt`
   - 27/11/2026: `SettingsViewModel`, `SettingsUiState` y `SettingsScreen`, con 11 pruebas. La regla A-09 (Seguridad no se apaga) se respeta en dos capas: el interruptor sale deshabilitado con la leyenda de por que, y el ViewModel ignora el intento si llega por una carrera.
 
-- [ ] **T-007** — Enlaces legales accesibles con y sin sesión
+- [x] **T-007** — Enlaces legales accesibles con y sin sesión _(02/12/2026)_
   - Depende de: T-006 · _Q-02 resuelta el 01/12/2026_
   - Aceptación: el aviso de privacidad y los términos se abren desde ajustes;
     **el aviso también es accesible desde la bienvenida de 002, sin sesión**
@@ -114,7 +114,7 @@ Progreso: **2 / 12 tareas** (2 verificadas, al 27/11/2026)
   - Archivos: `ui/ajustes/LegalLinksSection.kt`,
     `ui/bienvenida/WelcomeScreen.kt`,
     `androidTest/.../ui/ajustes/LegalLinksTest.kt`
-  - Avance (01/12/2026): URLs DEFINITIVAS (01/12/2026, dadas por el responsable): aviso de privacidad https://petmatemx.netlify.app/legal/aviso-privacidad-simplificado ; terminos y condiciones https://petmatemx.netlify.app/legal/terminos-condiciones . La app las lee de BuildConfig (PRIVACY_URL, TERMS_URL en app/build.gradle.kts). Ajustes ya las usa (SettingsViewModelTest). La bienvenida ya abre la pantalla legal interna sin sesion (LegalScreen). FALTA: que ese texto coincida con la landing (0.1.2) y corregir petmate.mx/eliminar-cuenta (strings legal_delete_body y delete_pending) por la URL del Google Form declarado en Play, que Eduardo aun no pasa.
+  - Avance (01/12/2026): URLs DEFINITIVAS (01/12/2026, dadas por el responsable): aviso de privacidad https://petmatemx.netlify.app/legal/aviso-privacidad-simplificado ; terminos y condiciones https://petmatemx.netlify.app/legal/terminos-condiciones . La app las lee de BuildConfig (PRIVACY_URL, TERMS_URL en app/build.gradle.kts). Ajustes ya las usa (SettingsViewModelTest). CERRADA 02/12/2026: ambas URLs responden 200 (verificado con curl); Ajustes las abre desde BuildConfig (SettingsViewModelTest); la bienvenida abre LegalScreen sin sesion. El texto de LegalScreen se comparo contra la landing y se alineo (datos recabados, ARCO con pmate3516@gmail.com, no sustituye al veterinario, borrado inmediato); se quitaron los strings muertos con petmate.mx/eliminar-cuenta (legal_tip, legal_delete_body, delete_pending) y no existe ninguna URL de eliminacion en la app. LIMITES honestos: no se corrio prueba instrumentada de abrir el enlace en el navegador, y que la URL del aviso sea la misma registrada en Play Console lo afirma el responsable; no pude verlo en la consola.
 
 - [x] **T-008** — Acceso a cerrar sesión _(verificada 01/12/2026: SettingsScreenTest 4/4 en emulador + SettingsWiringTest 3/3, la pantalla ya tiene llamador)_
   - Depende de: T-006

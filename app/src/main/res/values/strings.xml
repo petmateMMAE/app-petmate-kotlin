@@ -190,17 +190,15 @@
 
     <!-- Privacidad y términos -->
     <string name="legal_title">Privacidad</string>
-    <string name="legal_tip">Esta página también está en petmate.mx/legal para leerla sin la app.</string>
     <string name="legal_data_title">Qué datos guardamos</string>
-    <string name="legal_data_body">Tu nombre, tu correo y los datos de salud de tus mascotas que tú escribes. Si tienes negocio, también su dirección, teléfono y horario.</string>
+    <string name="legal_data_body">Tu nombre, correo y teléfono; los datos de tus mascotas (nombre, especie, raza, edad, peso y fotos) y su información médica: vacunas, alergias, desparasitaciones, historial y recetas. Si tienes negocio, también su dirección, teléfono y horario.</string>
     <string name="legal_card_title">Quién ve el carnet</string>
     <string name="legal_card_body">Solo tú. Cuando un negocio escanea el QR, puede verlo por 30 minutos. Las veterinarias ven todo; las tiendas y estéticas solo ven datos básicos y alergias.</string>
     <string name="legal_location_title">Tu ubicación</string>
     <string name="legal_location_body">La usamos solo para mostrarte negocios cerca. No la guardamos.</string>
     <string name="legal_delete_title">Borrar tu cuenta</string>
-    <string name="legal_delete_body">Puedes borrarla desde Perfil → Eliminar mi cuenta, o pedirlo en petmate.mx/eliminar-cuenta. Borramos todo en un máximo de 30 días.</string>
     <string name="legal_terms_title">Términos de uso</string>
-    <string name="legal_terms_body">PetMate no sustituye la consulta con un veterinario. Los negocios son responsables de la información que registran.</string>
+    <string name="legal_terms_body">PetMate organiza información y no sustituye la consulta, el diagnóstico ni el tratamiento de un veterinario. Eres responsable de la veracidad de lo que registras y de tus credenciales. Los negocios son responsables de la información que registran.</string>
 
     <!-- Eliminar cuenta -->
     <string name="delete_title">¿Seguro que quieres irte?</string>
@@ -212,7 +210,6 @@
     <string name="delete_password_label">Escribe tu contraseña para confirmar</string>
     <string name="delete_confirm">Eliminar mi cuenta para siempre</string>
     <string name="delete_cancel">Mejor no, regresar</string>
-    <string name="delete_pending">El borrado desde la app todavía no está disponible. Mientras, pídelo en petmate.mx/eliminar-cuenta y lo hacemos en máximo 30 días.</string>
 
     <!-- Mascotas (spec 007; maqueta SCREENS.pets, petsEmpty y petForm) -->
     <string name="pets_title">Mis mascotas</string>
@@ -619,8 +616,8 @@
     <string name="dashboard_counter_soon">Próximas</string>
     <string name="dashboard_counter_unread">Sin leer</string>
     <!-- Eliminacion real de cuenta y textos legales sin petmate.mx (017/T-011) -->
-    <string name="legal_tip_current">Última actualización: diciembre de 2026.</string>
-    <string name="legal_delete_body_current">Puedes borrarla desde Perfil → Eliminar mi cuenta. Se borra de inmediato y no se puede deshacer.</string>
+    <string name="legal_tip_current">Última actualización: diciembre de 2026. Versión completa en petmatemx.netlify.app/legal.</string>
+    <string name="legal_delete_body_current">Puedes borrarla desde Perfil → Eliminar mi cuenta. Se borra de inmediato y no se puede deshacer. Para ejercer tus derechos ARCO escribe a pmate3516@gmail.com.</string>
     <string name="delete_lead_immediate">Esta acción es inmediata y NO se puede deshacer. Se borra:</string>
     <string name="delete_confirm_dialog_title">¿Eliminar tu cuenta para siempre?</string>
     <string name="delete_confirm_dialog_body">El borrado es inmediato, en cascada y no se puede deshacer.</string>
