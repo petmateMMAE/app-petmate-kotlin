@@ -4,11 +4,13 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTextInput
 import androidx.test.platform.app.InstrumentationRegistry
 import mx.petmate.app.R
 import mx.petmate.app.domain.model.ChargeLine
@@ -28,6 +30,7 @@ class ChargeSectionTest {
 
     private val context = InstrumentationRegistry.getInstrumentation().targetContext
     private var removed = -1
+    private var added: Triple<String, ChargeType, String>? = null
     private var paid: PaymentMethod? = null
 
     private fun show() {
@@ -38,7 +41,17 @@ class ChargeSectionTest {
         compose.setContent {
             PetMateEdelTheme {
                 Column(Modifier.verticalScroll(rememberScrollState())) {
-                    ChargeSection(state, ChargeCallbacks(onRemove = { removed = it }, onPayment = { paid = it }))
+                    ChargeSection(
+                        state,
+                        ChargeCallbacks(
+                            onAdd = { concept, type, price, _ ->
+                                added = Triple(concept, type, price)
+                                true
+                            },
+                            onRemove = { removed = it },
+                            onPayment = { paid = it }
+                        )
+                    )
                 }
             }
         }
@@ -60,5 +73,20 @@ class ChargeSectionTest {
 
         assertEquals(0, removed)
         assertEquals(PaymentMethod.Cash, paid)
+    }
+
+    @Test
+    fun agregaUnaMedicinaYRegistraTransferencia() {
+        show()
+
+        compose.onNodeWithText(context.getString(R.string.charge_type_medicine)).performScrollTo().performClick()
+        val campos = compose.onAllNodes(hasSetTextAction())
+        campos[0].performScrollTo().performTextInput("Antibiotico")
+        campos[1].performScrollTo().performTextInput("80")
+        compose.onNodeWithText(context.getString(R.string.charge_add_line)).performScrollTo().performClick()
+        compose.onNodeWithText(context.getString(R.string.charge_transfer)).performScrollTo().performClick()
+
+        assertEquals(Triple("Antibiotico", ChargeType.Medicine, "80"), added)
+        assertEquals(PaymentMethod.Transfer, paid)
     }
 }

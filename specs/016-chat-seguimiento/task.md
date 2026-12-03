@@ -97,7 +97,7 @@ Progreso: **3 / 13 tareas** (3 verificadas, al 27/11/2026)
   - Archivos: `data/repository/ChatRepositoryImpl.kt`, `di/ChatModule.kt`,
     `test/.../data/repository/ChatRepositoryImplTest.kt`
 
-- [ ] **T-006** — Envío con moderación y cola
+- [x] **T-006** — Envío con moderación y cola
   - Depende de: T-005 · _Q-04 resuelta el 01/12/2026_
   - Aceptación: `SendMessageUseCase` **modera antes de encolar** (D-03); si el
     contenido se rechaza, no se encola y se explica; sin conexión el mensaje
@@ -107,7 +107,8 @@ Progreso: **3 / 13 tareas** (3 verificadas, al 27/11/2026)
     rechazando, sin red y reintento (C-04, C-11, C-12).
   - Archivos: `domain/usecase/SendMessageUseCase.kt`,
     `test/.../domain/usecase/SendMessageUseCaseTest.kt`
-  - 03/12/2026: `SendMessageUseCase` modera; rechazado no se envía ni se encola. Decisión del usuario: si no se puede revisar (sin red o moderador caído) queda pendiente y la cola lo modera justo antes de publicarlo. La cola reenvía con la misma `Idempotency-Key`. Sigue sin marcar: el backend no usa esa cabecera, así que "sin duplicarse" no se garantiza si se pierde la respuesta.
+  - 03/12/2026: `SendMessageUseCase` modera; rechazado no se envía ni se encola. Decisión del usuario: si no se puede revisar (sin red o moderador caído) queda pendiente y la cola lo modera justo antes de publicarlo. La cola reenvía con la misma `Idempotency-Key`. Cerrada 03/12/2026 con pruebas JVM: `SaveAndSendUseCasesTest` (sin red queda pendiente y con red sale directo; rechazado no se envía ni se encola; `NotValidated` solo se encola, nunca se publica) y `ChatRepositoryImplTest` (el pendiente sale una sola vez al refrescar, se modera antes de salir, un 5xx lo deja pendiente, rechazado queda fallido y reintentar lo manda).
+    Límite: el backend no usa `Idempotency-Key`, así que "sin duplicarse" vale mientras llegue la respuesta; si se pierde justo después de publicar, podría duplicarse. Se usa el `ModerationGateway` actual (no el caso de uso unificado de otra sesión). No hay prueba instrumentada de la cola con red real.
 
 - [x] **T-007** — Leídos y contador _(reescrita al diseño real, 02/12/2026)_
   - Depende de: T-005
@@ -147,6 +148,8 @@ Progreso: **3 / 13 tareas** (3 verificadas, al 27/11/2026)
     `ui/chat/ChatScreen.kt`, `test/.../ui/chat/ChatViewModelTest.kt`
   - Revisada 03/12/2026, **sigue abierta**: el envío depende de moderación y cola (T-006), que otra sesión tiene a su cargo y no se tocó; sin eso no se escribió `ChatViewModelTest` del envío. Lo que sí tiene prueba es la persistencia local (`MessageDaoTest`, 5/5 en emulador).
   - 03/12/2026: `ChatViewModel` expone los mensajes paginados y `hasOlder`; `ChatScreen` usa lista invertida (lo reciente abajo) y pide otra página al llegar arriba. Probado en `ChatViewModelTest` sin Turbine. Sin marcar: falta la prueba instrumentada de la pantalla. El estado sigue en `ChatViewModel.kt`.
+  - Revisada de nuevo 03/12/2026, **sigue abierta**. T-006 ya está cerrada y `ChatViewModelTest` (11 casos) cubre abrir, enviar, rechazo, chat cerrado, 409/400, borrador y fotos. Lo que falta: (1) la ventana paginada (T-004), el ViewModel expone la conversación completa; (2) una prueba instrumentada de `ChatScreen` con fechas distintas: la pantalla usa `hiltViewModel`, y se necesita un doble inyectado o separar el contenido sin estado, cosa que no se hizo. `reverseLayout` deja lo más reciente abajo, pero eso no está probado.
+  - **Nota de integración (03/12):** la ventana paginada (`observeLatest`, `ChatViewModel` con `hasOlder`) sí existe desde la rama de seguimiento/chat; el punto (1) de la nota anterior quedó atendido, falta la prueba instrumentada de la pantalla.
 
 - [x] **T-009** — Burbuja con estado del mensaje
   - Depende de: T-008
