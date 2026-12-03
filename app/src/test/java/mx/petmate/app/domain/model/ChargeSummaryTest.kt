@@ -219,4 +219,17 @@ class ChargeSummaryTest {
         assertEquals(resumen, resumen.without(5))
         assertEquals(resumen, resumen.without(-1))
     }
+
+    @Test
+    fun `recalcular el resumen con veinte renglones tarda menos de 100 ms`() {
+        val renglones = List(20) { servicio(100L + it, 1 + it % 3) }
+        ChargeSummary(renglones, iva16).total // calentamiento de la JVM
+
+        val inicio = System.nanoTime()
+        val total = ChargeSummary(renglones, iva16).total
+        val ms = (System.nanoTime() - inicio) / 1_000_000
+
+        assertTrue("el recalculo tardo $ms ms", ms < 100)
+        assertTrue(total.cents > 0)
+    }
 }
