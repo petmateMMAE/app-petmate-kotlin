@@ -85,10 +85,10 @@ tareas de esta unidad.
     `domain/identity/usecase/VerifyEmailUseCase.kt`,
     `domain/identity/usecase/ResendCodeUseCase.kt`
 
-- [ ] **T-004** — Casos de uso de login, recuperación y logout _(03/12/2026: 3 de 4)_
+- [x] **T-004** — Casos de uso de login, recuperación y logout _(03/12/2026: 4 de 4)_
   - **03/12/2026, sigue abierta por una pieza.** `RecoverAccessUseCase` ya existe (`domain/usecase/`, valida el correo, lo recorta y llama
     a `RecoveryRepository`; `RecoveryViewModelTest` la prueba con repositorio doble). Ya no está bloqueada: `forgot-password` existe.
-    **No se escribió `RestoreSessionUseCase`**: `SessionGate` llama a `AuthRepository.restoreSession()` directo y envolverla sería un
+    **`RestoreSessionUseCase` se agregó después (la escribió la otra sesión; prueba `RestoreSessionUseCaseTest`). Antes decía: no se escribió `RestoreSessionUseCase`**: `SessionGate` llama a `AuthRepository.restoreSession()` directo y envolverla sería un
     caso de uso sin lógica. Si el equipo la quiere por la letra del criterio, es un archivo de cinco líneas.
   - Depende de: T-002
   - Aceptación: `LoginUseCase`, `RecoverAccessUseCase`, `LogoutUseCase` y
