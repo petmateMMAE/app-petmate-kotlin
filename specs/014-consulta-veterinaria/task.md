@@ -142,8 +142,11 @@ Progreso: **4 / 15 tareas** (1 verificada; 3 implementadas, por verificar; 2 sin
   - Depende de: T-004, T-002 · _Q-04 resuelta el 01/12/2026_
   - Aceptación: `ValidateConsultationUseCase` rechaza guardar sin forma de
     pago y sin renglones de cobro; `SaveConsultationUseCase` guarda la
-    consulta **y propaga el peso al carnet de 008 en la misma operación**
-    (D-04), con clave de idempotencia para que un reintento no duplique.
+    consulta con clave de idempotencia para que un reintento no duplique
+    (el backend ya la respeta: `Idempotency-Key`, desplegado 02/12/2026).
+    ~~Propaga el peso al carnet de 008 (D-04).~~ **DECISIÓN 02/12/2026: ese
+    criterio se quita.** Una veterinaria no puede crear pesos en el carnet y el
+    backend deja el peso dentro de la consulta (pm-131); se lee desde ahí.
   - Verificación: `./gradlew test` con dobles (C-10, C-11) y una prueba de
     reintento que confirme que no se duplica.
   - Archivos: `domain/usecase/ValidateConsultationUseCase.kt`,
