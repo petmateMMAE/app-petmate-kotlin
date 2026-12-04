@@ -45,6 +45,8 @@ import mx.petmate.app.ui.components.PetMateTextField
 import mx.petmate.app.ui.components.PhotoPicker
 import mx.petmate.app.ui.theme.petMateColors
 
+private const val POLL_MILLIS = 5_000L
+
 /** Chat de un seguimiento (spec 016, T-008, T-012 y T-013). */
 @Composable
 fun ChatScreen(
@@ -59,6 +61,13 @@ fun ChatScreen(
     val petName = petName ?: ChatPetNames.get(conversationId)
     val colors = MaterialTheme.petMateColors
     LaunchedEffect(conversationId, isClosed) { viewModel.open(conversationId, isClosed) }
+    // Mientras el chat esta a la vista se pide lo nuevo cada pocos segundos: sin esto un mensaje solo llegaba al reabrirlo.
+    LaunchedEffect(conversationId) {
+        while (true) {
+            kotlinx.coroutines.delay(POLL_MILLIS)
+            viewModel.refresh(silent = true)
+        }
+    }
     BackHandler(onBack = onClose)
 
     Column(modifier = modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).imePadding()) {

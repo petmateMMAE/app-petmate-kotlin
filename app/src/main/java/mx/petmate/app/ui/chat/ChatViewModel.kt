@@ -85,15 +85,15 @@ class ChatViewModel @Inject constructor(
         if (_state.value.hasOlder) limit.update { it + ChatRepository.PAGE_SIZE }
     }
 
-    fun refresh() {
+    fun refresh(silent: Boolean = false) {
         val id = conversationId ?: return
-        _state.update { it.copy(isLoading = true, error = null) }
+        if (!silent) _state.update { it.copy(isLoading = true, error = null) }
         viewModelScope.launch {
             // Las URL de foto vencen: se vuelven a pedir.
             askedPhotos.clear()
             val failed = repository.refresh(id) is AppResult.Failure
             loadPhotos(id, _state.value.messages)
-            _state.update { it.copy(isLoading = false, error = if (failed) R.string.chat_error_refresh else null) }
+            _state.update { it.copy(isLoading = false, error = if (failed && !silent) R.string.chat_error_refresh else it.error.takeIf { silent }) }
         }
     }
 
