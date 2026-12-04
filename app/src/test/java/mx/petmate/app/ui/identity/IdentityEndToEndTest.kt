@@ -110,7 +110,7 @@ class IdentityEndToEndTest {
 
         // Alta: queda con sesion abierta.
         server.enqueue(session("a1").setResponseCode(201))
-        val registered = RegisterUseCase(authRepo, validate)(
+        val registered = RegisterUseCase(authRepo, validate, devices)(
             RegisterData("Ana", "ana@petmate.mx", "contrasena-segura-1", "contrasena-segura-1", true)
         )
         assertTrue(registered is AppResult.Success)

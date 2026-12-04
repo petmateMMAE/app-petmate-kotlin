@@ -4,13 +4,13 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
 import coil.compose.AsyncImage
@@ -107,7 +107,11 @@ class PetPhotoViewModel @Inject constructor(
 @Composable
 fun uploadedPetPhotoUrl(petId: String, viewModel: PetPhotoViewModel = hiltViewModel()): String? {
     val state by viewModel.state.collectAsStateWithLifecycle()
-    LaunchedEffect(petId) { viewModel.load(petId) }
+    // Al volver (p. ej. de editar) se pide otra vez: la URL guardada puede ser de la foto anterior.
+    LifecycleResumeEffect(petId) {
+        viewModel.load(petId)
+        onPauseOrDispose { }
+    }
     return state.urls[petId]
 }
 

@@ -79,6 +79,15 @@ class DeviceRegistrationWiringTest {
     }
 
     @Test
+    fun `crear la cuenta tambien registra el dispositivo`() = runTest {
+        val useCase = RegisterUseCase(SpyAuth(), ValidateCredentialsUseCase(), SpyDevices())
+
+        useCase(RegisterData("Ana Perez", "ana@petmate.mx", "petmate-segura-123", "petmate-segura-123", true))
+
+        assertEquals(listOf("device.register"), pasos)
+    }
+
+    @Test
     fun `un login fallido no registra el dispositivo`() = runTest {
         val useCase = LoginUseCase(SpyAuth(loginOk = false), ValidateCredentialsUseCase(), SpyDevices())
 

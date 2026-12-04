@@ -65,7 +65,16 @@ class RegisterScreenTest {
     private val user = User("u1", "Mariana", "mariana@correo.com")
 
     private fun show(repo: FakeAuth, onSignedIn: () -> Unit = {}) {
-        val viewModel = RegisterViewModel(RegisterUseCase(repo, ValidateCredentialsUseCase()))
+        val viewModel = RegisterViewModel(
+            RegisterUseCase(
+                repo,
+                ValidateCredentialsUseCase(),
+                object : mx.petmate.app.domain.push.DeviceRegistration {
+                    override suspend fun register() = Unit
+                    override suspend fun unregister() = Unit
+                }
+            )
+        )
         compose.setContent {
             PetMateEdelTheme {
                 RegisterScreen(onSignedIn = onSignedIn, onGoToLogin = {}, onBackClick = {}, viewModel = viewModel)

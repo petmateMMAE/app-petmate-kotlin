@@ -55,8 +55,9 @@ fun FollowUpScreen(
     var showChat by rememberSaveable { mutableStateOf(false) }
 
     val conversationId = state.followup?.conversationId
+    LaunchedEffect(conversationId) { conversationId?.let { mx.petmate.app.ui.chat.ChatPetNames.put(it, petName) } }
     if (showChat && conversationId != null) {
-        ChatScreen(conversationId, state.isClosed, onClose = { showChat = false }, modifier = modifier)
+        ChatScreen(conversationId, state.isClosed, onClose = { showChat = false }, modifier = modifier, petName = petName)
         return
     }
 

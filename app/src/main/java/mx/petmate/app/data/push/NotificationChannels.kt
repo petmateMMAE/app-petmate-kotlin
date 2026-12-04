@@ -7,7 +7,7 @@ import android.os.Build
 import mx.petmate.app.R
 
 /** Canal unico de avisos; el manifiesto lo usa tambien para los que pinta el sistema en segundo plano. */
-const val NOTIFICATION_CHANNEL_ID = "petmate_default"
+const val NOTIFICATION_CHANNEL_ID = "petmate_alerts"
 
 fun ensureNotificationChannel(context: Context) {
     if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
@@ -15,7 +15,7 @@ fun ensureNotificationChannel(context: Context) {
         NotificationChannel(
             NOTIFICATION_CHANNEL_ID,
             context.getString(R.string.notifications_channel_name),
-            NotificationManager.IMPORTANCE_DEFAULT
+            NotificationManager.IMPORTANCE_HIGH
         )
     )
 }

@@ -35,7 +35,7 @@ class RegisterViewModelTest {
     private val repository = AuthRepositoryFalso()
 
     private fun viewModel() = RegisterViewModel(
-        register = RegisterUseCase(repository, ValidateCredentialsUseCase())
+        register = RegisterUseCase(repository, ValidateCredentialsUseCase(), io.mockk.mockk(relaxed = true))
     )
 
     /** Llena el formulario con datos que el validador acepta. */
