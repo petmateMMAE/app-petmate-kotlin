@@ -1,10 +1,10 @@
 package mx.petmate.app.domain.usecase
 
+import javax.inject.Inject
 import mx.petmate.app.core.result.AppError
 import mx.petmate.app.core.result.ValidationReason
 import mx.petmate.app.domain.model.LoginCredentials
 import mx.petmate.app.domain.model.RegisterData
-import javax.inject.Inject
 
 /**
  * Reglas de validacion de los formularios de identidad.
@@ -45,11 +45,26 @@ class ValidateCredentialsUseCase @Inject constructor() {
             add(
                 AppError.Validation(
                     FIELD_PASSWORD_CONFIRMATION,
-                    ValidationReason.PASSWORDS_DO_NOT_MATCH,
-                ),
+                    ValidationReason.PASSWORDS_DO_NOT_MATCH
+                )
             )
         }
     }
+
+    /** Contrasena nueva al recuperar el acceso: mismas reglas que el registro. */
+    fun validateNewPassword(password: String, confirmation: String): List<AppError.Validation> = buildList {
+        when {
+            password.isBlank() -> add(AppError.Validation(FIELD_PASSWORD, ValidationReason.REQUIRED))
+            password.length < MIN_PASSWORD_LENGTH ->
+                add(AppError.Validation(FIELD_PASSWORD, ValidationReason.PASSWORD_TOO_SHORT))
+            password.length > MAX_PASSWORD_LENGTH ->
+                add(AppError.Validation(FIELD_PASSWORD, ValidationReason.PASSWORD_TOO_LONG))
+            password != confirmation ->
+                add(AppError.Validation(FIELD_PASSWORD_CONFIRMATION, ValidationReason.PASSWORDS_DO_NOT_MATCH))
+        }
+    }
+
+    fun validateEmail(email: String): List<AppError.Validation> = emailErrors(email)
 
     private fun emailErrors(email: String): List<AppError.Validation> = when {
         email.isBlank() -> listOf(AppError.Validation(FIELD_EMAIL, ValidationReason.REQUIRED))

@@ -3,11 +3,13 @@ package mx.petmate.app.data.remote
 import kotlinx.serialization.json.JsonElement
 import mx.petmate.app.data.remote.dto.ApiResponse
 import mx.petmate.app.data.remote.dto.AuthDataDto
+import mx.petmate.app.data.remote.dto.ForgotPasswordRequestDto
 import mx.petmate.app.data.remote.dto.LoginRequestDto
 import mx.petmate.app.data.remote.dto.LogoutRequestDto
 import mx.petmate.app.data.remote.dto.ProfileDto
 import mx.petmate.app.data.remote.dto.RefreshRequestDto
 import mx.petmate.app.data.remote.dto.RegisterRequestDto
+import mx.petmate.app.data.remote.dto.ResetPasswordRequestDto
 import mx.petmate.app.data.remote.dto.UpdateProfileRequestDto
 import retrofit2.http.Body
 import retrofit2.http.GET
@@ -30,6 +32,14 @@ interface AuthApiService {
     @POST("auth/login")
     suspend fun login(@Body body: LoginRequestDto): ApiResponse<AuthDataDto>
 
+    /** 200 siempre igual exista o no el correo; 400 formato; 429 (3 por correo cada 15 min); 503. */
+    @POST("auth/forgot-password")
+    suspend fun forgotPassword(@Body body: ForgotPasswordRequestDto): ApiResponse<JsonElement>
+
+    /** 200 cambia la contrasena; 400 token invalido o vencido, o contrasena corta; 429; 503. */
+    @POST("auth/reset-password")
+    suspend fun resetPassword(@Body body: ResetPasswordRequestDto): ApiResponse<JsonElement>
+
     /** 200 con tokens nuevos (rotacion); 401 si el token ya no sirve. */
     @POST("auth/refresh")
     suspend fun refresh(@Body body: RefreshRequestDto): ApiResponse<AuthDataDto>
@@ -38,7 +48,7 @@ interface AuthApiService {
     @POST("auth/logout")
     suspend fun logout(
         @Header("Authorization") authorization: String,
-        @Body body: LogoutRequestDto,
+        @Body body: LogoutRequestDto
     ): ApiResponse<JsonElement>
 
     /** Perfil propio (pm-037): 200; 401 si el token expiro; 404 si la cuenta ya no existe. */
@@ -49,6 +59,6 @@ interface AuthApiService {
     @PUT("users/me/update")
     suspend fun updateProfile(
         @Header("Authorization") authorization: String,
-        @Body body: UpdateProfileRequestDto,
+        @Body body: UpdateProfileRequestDto
     ): ApiResponse<ProfileDto>
 }

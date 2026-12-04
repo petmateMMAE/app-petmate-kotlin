@@ -1,13 +1,13 @@
 package mx.petmate.app.domain.usecase
 
-import mx.petmate.app.domain.model.AllergyDraft
-import mx.petmate.app.domain.model.DewormingDraft
-import mx.petmate.app.domain.model.PetDraft
-import mx.petmate.app.domain.model.VaccineDraft
 import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Locale
 import java.util.TimeZone
+import mx.petmate.app.domain.model.AllergyDraft
+import mx.petmate.app.domain.model.DewormingDraft
+import mx.petmate.app.domain.model.PetDraft
+import mx.petmate.app.domain.model.VaccineDraft
 
 /**
  * Reglas de mascotas y carnet, copiadas del contrato del backend (pm-040, pm-096 a pm-103) para avisar
@@ -55,8 +55,13 @@ object PetRules {
         draft.nextOn?.let { if (it <= today) add(Issue(Field.NextDate, Problem.NotFuture)) }
     }
 
-    fun validateWeight(kilograms: Double): List<Issue> =
-        if (kilograms <= 0.0 || kilograms > MAX_KILOGRAMS) listOf(Issue(Field.Kilograms, Problem.OutOfRange)) else emptyList()
+    fun validateWeight(kilograms: Double): List<Issue> = if (kilograms <= 0.0 ||
+        kilograms > MAX_KILOGRAMS
+    ) {
+        listOf(Issue(Field.Kilograms, Problem.OutOfRange))
+    } else {
+        emptyList()
+    }
 
     fun validateAllergy(draft: AllergyDraft): List<Issue> =
         if (draft.name.isBlank()) listOf(Issue(Field.Name, Problem.Required)) else emptyList()

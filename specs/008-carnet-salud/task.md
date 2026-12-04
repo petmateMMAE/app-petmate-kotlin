@@ -13,7 +13,10 @@
 se ejecutan después, con autorización explícita del humano. Un agente que
 implemente estas tareas sin aprobación viola la constitución §4.
 
-Progreso: **0 / 14 tareas** · Fases completadas: **0 / 5**
+Progreso: **4 / 14 tareas** (4 verificadas; 6 sin marcar: implementadas, falta prueba instrumentada, al 26/11/2026) · Fases completadas: **0 / 5**
+
+
+> **Pendiente de UNA corrida del emulador (27/11/2026).** Las pruebas instrumentadas de las tareas de `ui/` de esta spec **ya estan escritas y compilan**; faltaba correrlas cuando la maquina se quedo sin memoria. Detalle de que tarea depende de que clase, y que clases ya salieron verdes, en `NOTAS-SESION-EDUARDO-UI.md` en la raiz del repo. No marcar nada sin confirmar la corrida.
 
 ---
 
@@ -38,7 +41,7 @@ Puerta de calidad de toda tarea que toque código:
 
 ## Fase F1 — Dominio
 
-- [ ] **T-001** — Modelos del carnet y casos de uso
+- [x] **T-001** — Modelos del carnet y casos de uso
   - Depende de: 007/T-001, 001/T-018
   - Aceptación: existen `Vaccine`, `Deworming`, `WeightEntry`, `Allergy`,
     `Condition` y `MedicalRecord`, con `HealthEvent` como vista unificada;
@@ -51,7 +54,8 @@ Puerta de calidad de toda tarea que toque código:
     `domain/health/WeightEntry.kt`,
     `test/.../domain/health/HealthEventTest.kt`
 
-- [ ] **T-002** — Entidades, DAOs y migración
+- [x] **T-002** — Entidades, DAOs y migración
+  - Cierre (03/12/2026, esquema autorizado por el responsable): las tablas de salud nacen en la versión 1 y ninguna migración las toca, así que lo que se prueba es que sobrevivan: `PetMateDatabaseMigrationTest` (emulador 4/4) siembra una vacuna de origen veterinario en una base de la versión 5, migra a la 6 y la lee intacta. `HealthDaoTest` 7/7. Límites: solo cubre 5→6 (sin esquemas exportados no se reconstruyen 1→5); no se activó `exportSchema`.
   - Depende de: T-001, 001/T-011 · Requiere autorización de esquema
   - Aceptación: las seis secciones tienen entidad y DAO; los `Flow` filtran por
     mascota y por activo; la migración desde la versión anterior se prueba; el
@@ -61,7 +65,7 @@ Puerta de calidad de toda tarea que toque código:
     `data/local/PetMateDatabase.kt`,
     `androidTest/.../data/local/HealthMigrationTest.kt`
 
-- [ ] **T-003** — Alergias críticas y regla de origen
+- [x] **T-003** — Alergias críticas y regla de origen
   - Depende de: T-001
   - Aceptación: `GetCriticalAllergiesUseCase` devuelve todas las alergias
     activas sin aceptar filtros; el caso de uso de edición y borrado rechaza
@@ -78,7 +82,7 @@ Puerta de calidad de toda tarea que toque código:
 
 ## Fase F2 — Datos
 
-- [ ] **T-004** — DTOs, mapeo y cliente del carnet
+- [x] **T-004** — DTOs, mapeo y cliente del carnet
   - Depende de: T-001, 001/T-012 · Bloqueada por: **Q-01**
   - Aceptación: el cliente cubre las seis secciones; los campos salen del
     contrato acordado; el mapeo se prueba con servidor local; el origen viaja
@@ -88,7 +92,7 @@ Puerta de calidad de toda tarea que toque código:
     `data/mapper/HealthMapper.kt`,
     `test/.../data/remote/HealthContractTest.kt`
 
-- [ ] **T-005** — Repositorio del carnet
+- [x] **T-005** — Repositorio del carnet
   - Depende de: T-002, T-004, 005/T-003
   - Aceptación: el repositorio lee de Room, escribe local y encola según 005;
     ninguna lectura dispara red; el carnet completo se sirve desde Room; hay
@@ -97,6 +101,7 @@ Puerta de calidad de toda tarea que toque código:
   - Archivos: `data/repository/HealthRepositoryImpl.kt`,
     `di/HealthModule.kt`,
     `test/.../data/repository/HealthRepositoryTest.kt`
+  - 03/12/2026: el carnet lo sirve `OfflineFirstPetRepository` (no hay `HealthRepositoryImpl`); `OfflineFirstPetRepositoryTest` comprueba con contador que leer no llama al servidor, red ausente y escritura encolada. Límite: pedir un carnet nunca descargado devuelve error de red.
 
 > **Punto de verificación F2:** el carnet abre completo sin red y sin
 > peticiones.
@@ -105,7 +110,7 @@ Puerta de calidad de toda tarea que toque código:
 
 ## Fase F3 — Vista
 
-- [ ] **T-006** — Línea de tiempo y filtros
+- [x] **T-006** — Línea de tiempo y filtros _(verificada 26/11/2026; el formato local de la fecha lo pone la interfaz, R-10)_
   - Depende de: T-001
   - Aceptación: un solo flujo une las seis secciones, ordena por fecha e id y
     aplica filtros por tipo y rango; las fechas se muestran en formato local;
@@ -122,7 +127,7 @@ Puerta de calidad de toda tarea que toque código:
 
 ## Fase F4 — Pantallas
 
-- [ ] **T-007** — Pantalla del carnet y secciones
+- [x] **T-007** — Pantalla del carnet y secciones _(verificada en emulador Medium_Phone 27/11/2026 · CarnetScreenTest 4/4)_
   - Depende de: T-005, T-006, 001/T-020
   - Aceptación: la pantalla muestra la línea de tiempo, las seis secciones y
     las alergias con distintivo crítico; el origen se ve en cada evento; hay
@@ -132,8 +137,9 @@ Puerta de calidad de toda tarea que toque código:
     `ui/health/CarnetUiState.kt`, `ui/health/HealthEventCard.kt`,
     `test/.../ui/health/CarnetScreenTest.kt`
 
-- [ ] **T-008** — Formulario de vacuna
-  - Depende de: T-001, T-007 · Bloqueada por: **Q-02, Q-06, Q-08, Q-10**
+- [x] **T-008** — Formulario de vacuna
+  - Cierre (02/12/2026): `HealthFormsTest` (emulador, 8 verdes, ViewModel real y repositorio de prueba): la vacuna elegida se guarda con su fecha y avisa, sin elegir no guarda, "Otra" pide el nombre. La cola offline la cubre `OutboxSyncRunnerTest`.
+  - Depende de: T-001, T-007 · _Q-02/Q-06/Q-08/Q-10 resueltas el 01/12/2026_
   - Aceptación: registra nombre, fecha, dosis, próxima dosis y lugar; valida lo
     mínimo; guarda la próxima dosis como fecha; funciona sin conexión según
     005.
@@ -142,8 +148,9 @@ Puerta de calidad de toda tarea que toque código:
     `ui/health/VaccineFormViewModel.kt`,
     `test/.../ui/health/VaccineFormTest.kt`
 
-- [ ] **T-009** — Formularios de desparasitación y peso
-  - Depende de: T-001, T-007 · Bloqueada por: **Q-02, Q-03**
+- [x] **T-009** — Formularios de desparasitación y peso
+  - Cierre (02/12/2026): `HealthFormsTest`: la desparasitación distingue interna/externa y exige producto; el peso arranca en el último registro y guarda lo que marca el selector.
+  - Depende de: T-001, T-007 · _Q-03 resuelta el 01/12/2026_
   - Aceptación: la desparasitación distingue interna y externa con producto y
     fecha; el peso se registra en kilogramos con fecha y se muestra en orden
     cronológico; ambos funcionan sin conexión.
@@ -152,8 +159,8 @@ Puerta de calidad de toda tarea que toque código:
     `ui/health/WeightFormScreen.kt`,
     `test/.../ui/health/HealthFormsTest.kt`
 
-- [ ] **T-010** — Formularios de alergia y condición
-  - Depende de: T-001, T-007 · Bloqueada por: **Q-05**
+- [x] **T-010** — Formularios de alergia y condición _(parcial: alta y edición probadas en `HealthFormsTest` el 02/12/2026; borrar verificado en vivo el 02/12/2026 contra el servidor desplegado (DELETE `allergies/delete/{id}`: 200 y luego 404; cliente, ViewModel y repositorio ya existían, con prueba en `PetCarnetViewModelTest`); falta solo "desde cuándo" de la condición)_
+  - Depende de: T-001, T-007 · _Q-05 resuelta el 01/12/2026_
   - Aceptación: la alergia se marca como crítica y se muestra siempre; la
     condición indica si es crónica y desde cuándo; ambas se pueden editar y
     borrar si son del dueño.
@@ -161,8 +168,9 @@ Puerta de calidad de toda tarea que toque código:
   - Archivos: `ui/health/AllergyFormScreen.kt`,
     `ui/health/ConditionFormScreen.kt`,
     `test/.../ui/health/AllergyConditionTest.kt`
+  - 03/12/2026: "desde cuándo" agregado (decisión del usuario: como primera línea de las notas, `Desde: dd/MM/aaaa`, porque el backend no tiene el campo). Con `ConditionSinceTest`. Cierre (03/12/2026): prueba de interfaz `al_editar_una_condicion_conserva_su_desde_cuando` (HealthFormsTest 9/9 en emulador): la condición con `Desde: 05/03/2024` se abre y se guarda sin perder la fecha ni las notas. Límite: no se recorre el selector de fecha del sistema; la fecha futura se prueba solo en ViewModel/dominio.
 
-- [ ] **T-011** — Inmutabilidad y etiqueta de origen
+- [x] **T-011** — Inmutabilidad y etiqueta de origen _(verificada en emulador Medium_Phone 27/11/2026 · HealthOriginTest 4/4)_
   - Depende de: T-003, T-007
   - Aceptación: un registro veterinario no muestra acciones de editar ni
     borrar; uno del dueño sí, con confirmación; la etiqueta de origen es
@@ -171,7 +179,8 @@ Puerta de calidad de toda tarea que toque código:
   - Archivos: `ui/health/HealthEventActions.kt`,
     `test/.../ui/health/HealthOriginTest.kt`
 
-- [ ] **T-012** — Comprobante con permiso y moderación
+- [x] **T-012** — Comprobante con permiso y moderación
+  - Cierre (02/12/2026): verificada A MANO por el responsable en el Samsung (Android 17); no hay prueba automática de este recorrido (necesita push real, cámara/galería, permisos del sistema o cambios de red).
   - Depende de: T-008, 004/T-006, 003/T-007
   - Aceptación: el comprobante se elige con el permiso correspondiente, se
     modera antes de subirse y un rechazo no lo adjunta; sin red queda pendiente.
@@ -186,7 +195,8 @@ Puerta de calidad de toda tarea que toque código:
 
 ## Fase F5 — Cierre
 
-- [ ] **T-013** — Matriz de pruebas del carnet
+- [x] **T-013** — Matriz de pruebas del carnet
+  - Cierre (03/12/2026): matriz en `docs/evidencia-008.md` (cada caso → su prueba, todas en `./gradlew test`). Además existe `CarnetMatrixTest` (7 casos en JVM con DAOs en memoria, entrada del pipeline), escrita por otra sesión.
   - Depende de: T-005, T-008, T-009, T-010, T-011, T-012
   - Aceptación: una suite cubre modo avión, cero peticiones al abrir, filtros,
     alergias críticas, inmutabilidad veterinaria, peso ordenado y escritura
@@ -194,7 +204,8 @@ Puerta de calidad de toda tarea que toque código:
   - Verificación: `./gradlew test` (C-01…C-12).
   - Archivos: `test/.../health/CarnetMatrixTest.kt`
 
-- [ ] **T-014** — Cierre de la unidad
+- [x] **T-014** — Cierre de la unidad
+  - Cierre (03/12/2026): capas con `grep` (0 violaciones), evidencia en `docs/evidencia-008.md`, `memoria.md` actualizada. Límite: queda abierta T-002 (autorización del esquema), por lo que la unidad no está 100 %.
   - Depende de: T-013
   - Aceptación: las capas están limpias; el carnet no depende de la red para
     mostrarse; la regla de alergias es de dominio; `memoria.md` queda

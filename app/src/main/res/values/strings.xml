@@ -1,5 +1,6 @@
 <resources>
     <string name="app_name">PetMate</string>
+    <string name="notifications_channel_name">Avisos de PetMate</string>
 
     <!-- Acciones comunes -->
     <string name="action_back">Regresar</string>
@@ -46,6 +47,33 @@
     <string name="login_password_placeholder">Tu contraseña</string>
     <string name="login_forgot_password">¿Olvidaste tu contraseña?</string>
     <string name="login_submit">Entrar</string>
+    <string name="recovery_title">Recupera tu acceso</string>
+    <string name="recovery_lead">Escribe tu correo y, si tiene una cuenta, te mandamos un código para elegir una contraseña nueva.</string>
+    <string name="recovery_have_code">Ya tengo un código</string>
+    <string name="verify_title">Verifica tu correo</string>
+    <string name="verify_lead">Escribe el código de 6 dígitos que te enviamos. Puedes seguir usando la app sin verificarlo.</string>
+    <string name="verify_code">Código de 6 dígitos</string>
+    <string name="verify_code_placeholder">123456</string>
+    <string name="verify_submit">Verificar</string>
+    <string name="verify_resend">Enviarme otro código</string>
+    <string name="verify_resent">Te enviamos un código nuevo.</string>
+    <string name="verify_done">Tu correo quedó verificado.</string>
+    <string name="verify_error_code">El código es incorrecto o venció.</string>
+    <string name="verify_error_throttled">Demasiados intentos. Espera unos minutos e inténtalo de nuevo.</string>
+    <string name="verify_error_generic">No pudimos verificar el correo. Inténtalo de nuevo.</string>
+    <string name="profile_verify_email">Verificar mi correo</string>
+    <string name="reset_title">Elige tu contraseña nueva</string>
+    <string name="reset_lead">Pega el código que te llegó por correo y escribe tu contraseña nueva.</string>
+    <string name="reset_code">Código del correo</string>
+    <string name="reset_code_placeholder">Pega aquí el código</string>
+    <string name="reset_new_password">Contraseña nueva</string>
+    <string name="reset_confirm_password">Repite tu contraseña</string>
+    <string name="reset_confirm_placeholder">Escríbela otra vez</string>
+    <string name="reset_submit">Cambiar contraseña</string>
+    <string name="reset_done">Listo, cambiamos tu contraseña. Ya puedes entrar.</string>
+    <string name="reset_code_invalid">El código no es válido o ya venció. Pide uno nuevo.</string>
+    <string name="recovery_submit">Enviar código</string>
+    <string name="recovery_sent">Si el correo está registrado, recibirás un código en unos minutos. Revisa también tu carpeta de spam. El código vence en 1 hora; cuando lo tengas, toca «Ya tengo un código».</string>
     <string name="login_no_account">¿No tienes cuenta?</string>
     <string name="login_go_register">Crear cuenta</string>
     <string name="login_demo_accounts_title">Cuenta de prueba:</string>
@@ -108,6 +136,9 @@
     <string name="map_empty_title">No encontramos negocios aquí.</string>
     <string name="map_empty_body">Prueba con otros filtros o busca con otro nombre.</string>
     <string name="map_error">No pudimos cargar los negocios.</string>
+    <string name="dashboard_stale">Sin conexión: puede estar desactualizado. Mostramos lo último que guardamos.</string>
+    <string name="map_stale_title">Puede estar desactualizado.</string>
+    <string name="map_stale_body">Sin conexión: mostramos los negocios de tu última consulta.</string>
     <string name="map_open_now">Abierto ahora</string>
     <string name="map_closed">Cerrado</string>
     <string name="map_closes_at">Cierra a las %1$s</string>
@@ -120,6 +151,22 @@
     <string name="map_action_no_whatsapp">Sin WhatsApp</string>
     <string name="map_action_directions">Cómo llegar</string>
     <string name="map_action_details">Ver horario y servicios</string>
+    <string name="map_detail_loading">Cargando dirección y horario…</string>
+    <string name="map_detail_failed">No pudimos cargar los detalles.</string>
+    <string name="map_detail_address">Dirección: %1$s</string>
+    <string name="map_detail_phone">Teléfono: %1$s</string>
+    <string name="map_detail_schedule">Horario</string>
+    <string name="map_detail_services">Servicios: %1$s</string>
+    <string name="map_detail_line">%1$s · %2$s</string>
+    <string-array name="map_week_days">
+        <item>Lunes</item>
+        <item>Martes</item>
+        <item>Miércoles</item>
+        <item>Jueves</item>
+        <item>Viernes</item>
+        <item>Sábado</item>
+        <item>Domingo</item>
+    </string-array>
 
     <!-- Mapa ilustrado: nombres de calles de la maqueta -->
     <string name="map_street_insurgentes">Av. Insurgentes</string>
@@ -189,17 +236,17 @@
 
     <!-- Privacidad y términos -->
     <string name="legal_title">Privacidad</string>
-    <string name="legal_tip">Esta página también está en petmate.mx/legal para leerla sin la app.</string>
     <string name="legal_data_title">Qué datos guardamos</string>
-    <string name="legal_data_body">Tu nombre, tu correo y los datos de salud de tus mascotas que tú escribes. Si tienes negocio, también su dirección, teléfono y horario.</string>
+    <string name="legal_data_body">Tu nombre, correo y teléfono; los datos de tus mascotas (nombre, especie, raza, edad, peso y fotos) y su información médica: vacunas, alergias, desparasitaciones, historial y recetas. Si tienes negocio, también su dirección, teléfono y horario.</string>
     <string name="legal_card_title">Quién ve el carnet</string>
-    <string name="legal_card_body">Solo tú. Cuando un negocio escanea el QR, puede verlo por 30 minutos. Las veterinarias ven todo; las tiendas y estéticas solo ven datos básicos y alergias.</string>
+    <string name="legal_card_body">Solo tú, salvo lo que decidas compartir. Cuando un negocio escanea el QR, puede verlo por 30 minutos. Las veterinarias ven todo; las tiendas y estéticas solo ven datos básicos y alergias.</string>
+    <string name="legal_ai_title">Asistente de IA</string>
+    <string name="legal_ai_body">Es opcional y solo funciona si lo aceptas. Al preguntar enviamos a un proveedor de inteligencia artificial, a través de nuestro servidor, la ficha de la mascota, su carnet, tu pregunta y la conversación reciente; nunca tu cuenta, el QR ni fotos. No se usa para entrenar modelos y puede retenerse unos días para revisar abusos. Puede equivocarse y no sustituye a un veterinario. Puedes retirar el consentimiento en Ajustes cuando quieras.</string>
     <string name="legal_location_title">Tu ubicación</string>
     <string name="legal_location_body">La usamos solo para mostrarte negocios cerca. No la guardamos.</string>
     <string name="legal_delete_title">Borrar tu cuenta</string>
-    <string name="legal_delete_body">Puedes borrarla desde Perfil → Eliminar mi cuenta, o pedirlo en petmate.mx/eliminar-cuenta. Borramos todo en un máximo de 30 días.</string>
     <string name="legal_terms_title">Términos de uso</string>
-    <string name="legal_terms_body">PetMate no sustituye la consulta con un veterinario. Los negocios son responsables de la información que registran.</string>
+    <string name="legal_terms_body">PetMate organiza información y no sustituye la consulta, el diagnóstico ni el tratamiento de un veterinario. Eres responsable de la veracidad de lo que registras y de tus credenciales. Los negocios son responsables de la información que registran.</string>
 
     <!-- Eliminar cuenta -->
     <string name="delete_title">¿Seguro que quieres irte?</string>
@@ -211,7 +258,6 @@
     <string name="delete_password_label">Escribe tu contraseña para confirmar</string>
     <string name="delete_confirm">Eliminar mi cuenta para siempre</string>
     <string name="delete_cancel">Mejor no, regresar</string>
-    <string name="delete_pending">El borrado desde la app todavía no está disponible. Mientras, pídelo en petmate.mx/eliminar-cuenta y lo hacemos en máximo 30 días.</string>
 
     <!-- Mascotas (spec 007; maqueta SCREENS.pets, petsEmpty y petForm) -->
     <string name="pets_title">Mis mascotas</string>
@@ -380,6 +426,65 @@
     <string name="allergy_state">Estado</string>
     <string name="allergy_save">Guardar</string>
 
+    <!-- Sincronizacion offline (spec 005, T-008) -->
+    <string name="sync_status_pending">Pendiente</string>
+    <string name="sync_status_syncing">Sincronizando</string>
+    <string name="sync_status_error">No se guardó</string>
+    <string name="sync_status_retry">Reintentar</string>
+
+    <!-- Permisos (spec 003): explicacion previa, ajustes y alternativas -->
+    <string name="permission_location_title">¿Usamos tu ubicación?</string>
+    <string name="permission_location_body">La usamos para ordenar las veterinarias, tiendas y estéticas por cercanía y centrar el mapa donde estás. No la guardamos ni la compartimos.</string>
+    <string name="permission_camera_title">¿Abrimos la cámara?</string>
+    <string name="permission_camera_body">La cámara solo se usa para leer el QR de la mascota o tomarle una foto. No grabamos nada más.</string>
+    <string name="permission_photos_title">Elige una foto</string>
+    <string name="permission_photos_body">Solo vemos la foto que elijas; el resto de tu galería sigue siendo privada.</string>
+    <string name="permission_notifications_title">¿Te avisamos?</string>
+    <string name="permission_notifications_body">Te avisamos de vacunas próximas, tratamientos y mensajes de tu veterinaria. Puedes apagarlo cuando quieras.</string>
+    <string name="permission_continue">Continuar</string>
+    <string name="permission_not_now">Ahora no</string>
+    <string name="permission_settings_title">Actívalo en ajustes</string>
+    <string name="permission_settings_body">Ya no te volveremos a preguntar. Si cambias de opinión, entra a los ajustes de PetMate, toca Permisos y actívalo.</string>
+    <string name="permission_open_settings">Abrir ajustes</string>
+    <string name="permission_fallback_location_title">Sin tu ubicación</string>
+    <string name="permission_fallback_location_body">El mapa abre en una zona por defecto. Puedes moverte, buscar por nombre o ver la lista.</string>
+    <string name="permission_fallback_location_action">Usar mi ubicación</string>
+    <string name="permission_fallback_camera_title">Sin cámara</string>
+    <string name="permission_fallback_camera_body">Escribe abajo el código de 8 caracteres que aparece debajo del QR.</string>
+    <string name="permission_fallback_camera_action">Intentar con la cámara</string>
+    <string name="permission_fallback_photo_body">Sin foto, mostramos sus iniciales.</string>
+    <string name="permission_fallback_photo_action">Elegir foto</string>
+    <string name="permission_fallback_notifications_title">Avisos dentro de la app</string>
+    <string name="permission_fallback_notifications_body">Las notificaciones están apagadas. Tus recordatorios te esperan en la pantalla de inicio.</string>
+    <string name="permission_fallback_notifications_action">Activar notificaciones</string>
+    <string name="permission_harness_title">Matriz de permisos (prueba)</string>
+
+    <!-- Seguimiento de tratamiento (spec 015) -->
+    <string name="followup_title">Seguimiento de %1$s</string>
+    <string name="followup_status_treating">En tratamiento</string>
+    <string name="followup_status_improving">Mejorando</string>
+    <string name="followup_status_discharged">Dado de alta</string>
+    <string name="followup_status_unknown">Estado desconocido</string>
+    <string name="followup_none">Esta consulta todavía no tiene seguimiento.</string>
+    <string name="followup_open">Abrir seguimiento</string>
+    <string name="followup_skip">Ahora no</string>
+    <string name="followup_review_days">Próxima revisión en días</string>
+    <string name="followup_review_days_hint">Opcional. De 1 a 365 días.</string>
+    <string name="followup_change_to">Cambiar a</string>
+    <string name="followup_closed">Dado de alta: el seguimiento está cerrado.</string>
+    <string name="followup_note">Nota de evolución</string>
+    <string name="followup_note_hint">¿Cómo sigue? El dueño la verá en su historial.</string>
+    <string name="followup_add_note">Agregar nota</string>
+    <string name="followup_timeline">Bitácora</string>
+    <string name="followup_timeline_empty">Sin notas todavía.</string>
+    <string name="followup_review_on">Revisión: %1$s</string>
+    <string name="followup_review_overdue">Revisión atrasada: %1$s</string>
+    <string name="followup_error_transition">Ese cambio de estado no está permitido.</string>
+    <string name="followup_error_days">Los días de revisión van de 1 a 365.</string>
+    <string name="followup_error_note">Escribe la nota (máximo 500 caracteres).</string>
+    <string name="followup_error_network">No se pudo guardar. Revisa tu conexión e inténtalo de nuevo.</string>
+    <string name="followup_done">Listo</string>
+
     <plurals name="pets_age_years">
         <item quantity="one">%1$d año</item>
         <item quantity="many">%1$d años</item>
@@ -405,4 +510,356 @@
         <item quantity="many">%1$d alergias</item>
         <item quantity="other">%1$d alergias</item>
     </plurals>
+    <!-- Ajustes (spec 017) -->
+    <string name="settings_title">Ajustes</string>
+    <string name="settings_notifications_header">Notificaciones</string>
+    <string name="settings_category_health">Salud de mis mascotas</string>
+    <string name="settings_category_followup">Seguimiento de tratamientos</string>
+    <string name="settings_category_chat">Mensajes de la veterinaria</string>
+    <string name="settings_category_news">Novedades y promociones</string>
+    <string name="settings_category_security">Seguridad de la cuenta</string>
+    <string name="settings_category_security_locked">Siempre activa: te avisa de accesos nuevos a tu cuenta</string>
+    <string name="settings_legal_header">Legal</string>
+    <string name="settings_legal_privacy">Aviso de privacidad</string>
+    <string name="settings_legal_terms">Términos y condiciones</string>
+    <string name="settings_legal_pending">Los enlaces legales estarán disponibles pronto</string>
+    <string name="settings_session_header">Sesión</string>
+    <string name="settings_log_out">Cerrar sesión</string>
+    <string name="settings_error_logout">No se pudo cerrar la sesión. Inténtalo de nuevo.</string>
+
+    <!-- Panel del afiliado (spec 012) -->
+    <string name="dashboard_alerts_empty_title">Sin seguimientos pendientes</string>
+    <string name="dashboard_alerts_empty_body">Cuando abras el seguimiento de una consulta, aparecerá aquí para que no se te pase la revisión.</string>
+    <string name="dashboard_alert_overdue">Revisión atrasada</string>
+    <string name="dashboard_alert_review">Revisión el %1$s</string>
+    <string name="dashboard_alert_no_review">Sin fecha de revisión</string>
+    <plurals name="dashboard_alert_unread">
+        <item quantity="one">%1$d mensaje sin leer</item>
+        <item quantity="other">%1$d mensajes sin leer</item>
+    </plurals>
+
+    <!-- Comparticion del historial (spec 009) -->
+    <string name="share_countdown_label">Vence en %1$s</string>
+    <string name="share_countdown_expired">Este código ya venció. Genera uno nuevo para compartir.</string>
+    <string name="share_countdown_unknown">No pudimos leer la vigencia de este código. Genera uno nuevo.</string>
+
+    <!-- Notificaciones push (spec 006). Texto fijo por categoria: el detalle se carga al abrir. -->
+    <string name="notifications_health_title">Salud de tu mascota</string>
+    <string name="notifications_health_body">Tienes un recordatorio de salud. Ábrelo para ver los detalles.</string>
+    <string name="notifications_followup_title">Seguimiento de tratamiento</string>
+    <string name="notifications_followup_body">Hay novedades en un seguimiento. Ábrelo para ver los detalles.</string>
+    <string name="notifications_chat_title">Mensaje de la veterinaria</string>
+    <string name="notifications_chat_body">Tienes un mensaje nuevo. Ábrelo para leerlo.</string>
+    <string name="notifications_news_title">Novedades de PetMate</string>
+    <string name="notifications_news_body">Tenemos algo nuevo para ti. Ábrelo para verlo.</string>
+    <string name="notifications_security_title">Seguridad de tu cuenta</string>
+    <string name="notifications_security_body">Hubo un movimiento en tu cuenta. Ábrelo para revisarlo.</string>
+
+    <!-- Afiliacion: validacion por paso (spec 011) -->
+    <string name="affiliation_error_kind">Elige qué ofreces.</string>
+    <string name="affiliation_error_name">Escribe el nombre del negocio.</string>
+    <string name="affiliation_error_phone">Debe tener 10 dígitos.</string>
+    <string name="affiliation_error_whatsapp">Debe tener 10 dígitos o quedar vacío.</string>
+    <string name="affiliation_error_address">Escribe calle, número y colonia.</string>
+    <string name="affiliation_error_license">La cédula es obligatoria para veterinarias.</string>
+    <string name="affiliation_error_hours_format">Usa el formato 24 h, por ejemplo 09:00.</string>
+    <string name="affiliation_error_hours_order">La hora de cierre debe ser después de la de apertura.</string>
+    <string name="affiliation_error_services">Elige al menos un servicio.</string>
+    <string name="affiliation_error_service_name">El nombre del servicio es demasiado largo.</string>
+    <string name="affiliation_error_service_price">El precio no puede ser negativo.</string>
+    <string name="affiliation_error_pin">Marca en el mapa dónde está tu negocio.</string>
+
+    <!-- Consulta veterinaria: validación y errores del servidor (spec 014) -->
+    <string name="veterinary_error_check_fields">Revisa los campos con error.</string>
+    <string name="veterinary_error_too_long">Máximo %1$d caracteres.</string>
+    <string name="veterinary_error_reason_required">El motivo es obligatorio.</string>
+    <string name="veterinary_error_diagnosis_required">El diagnóstico es obligatorio.</string>
+    <string name="veterinary_error_weight_range">El peso debe estar entre %1$s y %2$s kg.</string>
+    <string name="veterinary_error_medications_max">Máximo %1$d medicamentos por receta.</string>
+    <string name="veterinary_error_med_name">Nombre obligatorio.</string>
+    <string name="veterinary_error_med_dose">Dosis obligatoria.</string>
+    <string name="veterinary_error_med_frequency">Frecuencia obligatoria.</string>
+    <string name="veterinary_error_med_duration">Duración obligatoria.</string>
+    <string name="veterinary_error_vaccine_name">El nombre de la vacuna es obligatorio.</string>
+    <string name="veterinary_error_product_required">El nombre del producto es obligatorio.</string>
+    <string name="veterinary_error_applied_required">La fecha de aplicación es obligatoria.</string>
+    <string name="veterinary_error_applied_future">La fecha de aplicación no puede ser futura.</string>
+    <string name="veterinary_error_next_dose_after">La próxima dosis debe ser posterior a la fecha de aplicación.</string>
+    <string name="veterinary_error_next_deworming_future">La próxima desparasitación debe ser futura.</string>
+    <string name="veterinary_error_grant_expired">La autorización venció o no incluye a tu negocio.</string>
+    <string name="veterinary_error_bad_request">Revisa los datos: alguno no cumple el formato esperado.</string>
+    <string name="veterinary_error_pet_not_found">No se encontró la mascota.</string>
+    <string name="veterinary_error_conflict">Ya existe un registro similar o en conflicto.</string>
+    <string name="veterinary_error_server">Error en el servidor (%1$d). Intenta más tarde.</string>
+    <string name="veterinary_error_network">Sin conexión. Revisa tu internet e intenta de nuevo.</string>
+    <string name="veterinary_error_timeout">El servidor tardó en responder. Intenta de nuevo.</string>
+    <string name="veterinary_error_session">Tu sesión expiró. Vuelve a iniciar sesión.</string>
+    <string name="veterinary_error_field">Error en el campo %1$s.</string>
+    <string name="veterinary_error_unknown">Ocurrió un error inesperado.</string>
+
+    <!-- Inicio: lo más próximo (spec 010, R-07) -->
+    <string name="home_next_health_title">Lo más próximo</string>
+    <string name="home_next_health_vaccine">Vacuna de %1$s</string>
+    <string name="home_next_health_deworming">Desparasitación de %1$s</string>
+    <string name="home_next_health_overdue">Atrasada desde el %1$s</string>
+    <string name="home_next_health_today">Hoy</string>
+    <string name="home_next_health_in_days">En %1$d días</string>
+    <string name="home_next_health_tomorrow">Mañana</string>
+    <string name="home_next_health_empty_title">Sin eventos próximos</string>
+    <string name="home_next_health_empty_body">Registra una mascota y su carnet para no perderte una vacuna.</string>
+    <string name="home_next_health_empty_action">Registrar una mascota</string>
+
+    <!-- Moderacion de contenido (spec 004, T-003). El mensaje de contenido no permitido es UNICO a
+         proposito: distinguir la categoria le diria a quien prueba el sistema por donde pasar, y acusaria de
+         algo concreto a alguien que quiza solo escribio mal. -->
+    <string name="moderation_content_not_allowed">Este contenido no se puede publicar en PetMate. Revísalo e inténtalo de nuevo.</string>
+    <string name="moderation_file_too_large">El archivo pesa demasiado. Elige uno más ligero.</string>
+    <string name="moderation_unsupported_format">Ese formato de archivo no se admite.</string>
+    <string name="moderation_not_validated">No se pudo revisar el contenido en este momento. Inténtalo más tarde.</string>
+    <!-- Duraciones para compartir el historial (001/T-026: salieron de data/repository) -->
+    <string name="share_duration_30_minutes">30 min</string>
+    <string name="share_duration_1_day">1 día</string>
+    <string name="share_duration_7_days">7 días</string>
+    <string name="share_success_body">Compartiste el historial con %1$s por %2$s. Que escaneen el QR de %3$s.</string>
+    <string name="share_success_pet_fallback">tu mascota</string>
+    <!-- Baja de cuenta (017/T-002). El backend distingue a proposito contrasena incorrecta (403) de
+         sesion vencida (401), y bloquea tras 5 intentos en 15 minutos (429): un mensaje por caso. -->
+    <string name="delete_error_password">Esa no es tu contraseña. Inténtalo de nuevo.</string>
+    <string name="delete_error_throttled">Demasiados intentos. Espera unos minutos y vuelve a intentarlo.</string>
+    <string name="delete_error_network">No se pudo conectar. Revisa tu internet e inténtalo de nuevo.</string>
+    <string name="delete_done">Tu cuenta se eliminó. Gracias por haber estado aquí.</string>
+    <!-- Formulario de datos del negocio (011/T-010): salieron del Composable -->
+    <string name="business_form_kind_title">¿Qué ofreces?</string>
+    <string name="business_form_kind_hint">Elige uno. Para otro tipo, afilia otro negocio con otra cuenta.</string>
+    <string name="business_form_name_label">Nombre del negocio</string>
+    <string name="business_form_name_placeholder">Ej. Veterinaria Los Ángeles</string>
+    <string name="business_form_phone_label">Teléfono</string>
+    <string name="business_form_phone_placeholder">10 dígitos</string>
+    <string name="business_form_whatsapp_label">WhatsApp</string>
+    <string name="business_form_whatsapp_placeholder">Déjalo vacío si no tienes</string>
+    <string name="business_form_address_label">Dirección</string>
+    <string name="business_form_address_placeholder">Calle, número y colonia</string>
+    <string name="business_form_description_label">Descripción</string>
+    <string name="business_form_description_placeholder">Opcional: qué te hace especial</string>
+    <string name="business_form_license_label">Cédula profesional del veterinario</string>
+    <string name="business_form_license_placeholder">7 u 8 números</string>
+    <string name="business_form_license_hint">Solo las veterinarias pueden registrar consultas y vacunas.</string>
+    <string name="business_form_schedule_label">Horario</string>
+    <string name="business_form_open_label">Abre</string>
+    <string name="business_form_close_label">Cierra</string>
+    <string name="business_form_hours_hint">Formato 24 h. Para cerrar a medianoche escribe 23:59.</string>
+    <string name="business_form_no_days">Sin días marcados el negocio aparece como cerrado.</string>
+    <string name="business_form_photo_tip">La foto del local llega pronto: mientras tanto se muestra una imagen de tu tipo de negocio.</string>
+    <string name="business_kind_veterinary">Veterinaria</string>
+    <string name="business_kind_store">Tienda</string>
+    <string name="business_kind_grooming">Estética</string>
+    <!-- Componentes de estado compartidos (001/T-021) -->
+    <string name="state_loading_description">Cargando contenido</string>
+    <string name="state_error_title">Ocurrió un problema</string>
+    <!-- Portada del panel de negocio (012/T-010) -->
+    <string name="dashboard_header_section">Mi negocio</string>
+    <string name="dashboard_header_business_fallback">Tu negocio</string>
+    <string name="dashboard_header_photo_cd">Foto de %1$s</string>
+    <string name="dashboard_counter_overdue">Atrasadas</string>
+    <string name="dashboard_counter_soon">Próximas</string>
+    <string name="dashboard_counter_unread">Sin leer</string>
+    <!-- Eliminacion real de cuenta y textos legales sin petmate.mx (017/T-011) -->
+    <string name="legal_tip_current">Última actualización: diciembre de 2026. Versión completa en petmatemx.netlify.app/legal.</string>
+    <string name="legal_delete_body_current">Puedes borrarla desde Perfil → Eliminar mi cuenta. Se borra de inmediato y no se puede deshacer. Para ejercer tus derechos ARCO escribe a pmate3516@gmail.com.</string>
+    <string name="delete_lead_immediate">Esta acción es inmediata y NO se puede deshacer. Se borra:</string>
+    <string name="delete_confirm_dialog_title">¿Eliminar tu cuenta para siempre?</string>
+    <string name="delete_confirm_dialog_body">El borrado es inmediato, en cascada y no se puede deshacer.</string>
+    <string name="delete_confirm_dialog_action">Sí, eliminar para siempre</string>
+    <string name="delete_error_empty">Escribe tu contraseña para continuar.</string>
+    <string name="delete_error_generic">No se pudo eliminar la cuenta. Inténtalo de nuevo.</string>
+    <string name="settings_delete_account">Eliminar mi cuenta</string>
+
+    <!-- Chat de seguimiento (spec 016) -->
+    <string name="chat_open">Abrir chat</string>
+    <string name="chat_title">Chat de seguimiento</string>
+    <string name="chat_disclaimer">Este chat no sustituye una consulta veterinaria. Ante una urgencia, acude a tu veterinaria. Toca para contraer.</string>
+    <string name="chat_disclaimer_short">El chat no sustituye una consulta. Toca para leer más.</string>
+    <string name="chat_empty">Todavía no hay mensajes.</string>
+    <string name="chat_message_label">Mensaje</string>
+    <string name="chat_send">Enviar</string>
+    <string name="chat_refresh">Actualizar</string>
+    <string name="chat_closed">El seguimiento está cerrado: el chat es de solo lectura.</string>
+    <string name="chat_photo">Foto</string>
+    <string name="chat_author_me">Tú</string>
+    <string name="chat_author_other">La otra persona</string>
+    <string name="chat_status_pending">Pendiente</string>
+    <string name="chat_status_sent">Enviado</string>
+    <string name="chat_status_delivered">Entregado</string>
+    <string name="chat_status_failed">No enviado</string>
+    <string name="chat_error_refresh">No se pudo actualizar. Ves lo guardado en tu teléfono.</string>
+    <string name="chat_error_send">No se pudo enviar. Revisa tu conexión e inténtalo de nuevo.</string>
+    <string name="chat_error_rejected">El mensaje no fue aceptado. Cámbialo e inténtalo de nuevo.</string>
+
+    <!-- Compartir historial (spec 009) -->
+    <string name="share_title">Compartir historial</string>
+    <string name="share_action">Compartir</string>
+    <string name="share_tip">Tú decides con quién y qué compartir. Después el negocio escanea el QR de tu mascota.</string>
+    <string name="share_step_who">¿Con quién?</string>
+    <string name="share_step_what">¿Qué puede ver?</string>
+    <string name="share_step_duration">¿Por cuánto tiempo?</string>
+    <string name="share_business_subtitle">%1$s · a %2$s</string>
+    <string name="share_vet_open">" · abierta"</string>
+    <string name="share_vets_error">No pudimos cargar las veterinarias.</string>
+    <string name="share_vets_retry">Reintentar</string>
+    <string name="share_vets_empty">No hay veterinarias cercanas en el directorio.</string>
+    <string name="share_any_title">Cualquier negocio que escanee</string>
+    <string name="share_any_subtitle">Si vas a uno que no está en la lista</string>
+    <string name="share_item_allergies">Alergias</string>
+    <string name="share_item_vaccines">Vacunas</string>
+    <string name="share_item_dewormings">Desparasitación</string>
+    <string name="share_item_weights">Peso</string>
+    <string name="share_item_consultations">Consultas y recetas</string>
+    <string name="share_allergies_note">Las alergias siempre se comparten para cuidar a %1$s.</string>
+    <string name="share_done_title">¡Listo!</string>
+    <string name="share_see_qr">Ver el QR</string>
+    <string name="share_show_current_qr">Ver el QR vigente</string>
+
+    <!-- Consulta veterinaria (spec 014) -->
+    <string name="consultation_title">Nueva consulta</string>
+    <string name="consultation_pet">Mascota: %1$s</string>
+    <string name="consultation_save">Guardar consulta y receta</string>
+    <string name="consultation_clinical_open">Datos clínicos ▾</string>
+    <string name="consultation_clinical_closed">Datos clínicos ▸</string>
+    <string name="consultation_reason">Motivo de la consulta</string>
+    <string name="consultation_reason_hint">Ej. Revisión anual, decaimiento, tos…</string>
+    <string name="consultation_diagnosis">Diagnóstico clínico</string>
+    <string name="consultation_diagnosis_hint">Ej. Faringitis leve, buen estado general…</string>
+    <string name="consultation_weight">Peso en kg (opcional)</string>
+    <string name="consultation_weight_hint">Ej. 14.5</string>
+    <string name="consultation_prescription">Receta médica</string>
+    <string name="consultation_prescription_empty">Sin medicamentos en la receta.</string>
+    <string name="consultation_medication">Medicamento #%1$d</string>
+    <string name="consultation_remove">Quitar</string>
+    <string name="consultation_med_name">Nombre del medicamento</string>
+    <string name="consultation_med_dose">Dosis</string>
+    <string name="consultation_med_frequency">Frecuencia</string>
+    <string name="consultation_med_duration">Duración</string>
+    <string name="consultation_med_instructions">Indicaciones adicionales (opcional)</string>
+    <string name="consultation_add_medication">Agregar medicamento</string>
+    <string name="consultation_draft_restored">Recuperamos lo que habías escrito.</string>
+    <string name="consultation_draft_discard">Descartar borrador</string>
+
+    <!-- Modo negocio (specs 011 y 012) -->
+    <string name="attended_today">Hoy</string>
+    <string name="attended_yesterday">Ayer</string>
+    <string name="attended_week">Esta semana</string>
+    <string name="attended_pick_day">Un día concreto</string>
+    <string name="attended_pick_day_hint">Solo hay datos de los últimos 7 días.</string>
+    <string name="attended_empty_day">Ese día no hay mascotas escaneadas.</string>
+    <string name="attended_empty_today">Hoy aún no escaneas ninguna mascota.</string>
+    <string name="attended_empty_week">Esta semana no escaneaste mascotas.</string>
+
+    <!-- Fotos (specs 007 y 016) -->
+    <string name="photo_gallery">Galería</string>
+    <string name="photo_camera">Cámara</string>
+    <string name="photo_error">No pudimos usar esa imagen. Prueba con otra.</string>
+    <string name="photo_camera_denied">Sin permiso de cámara. Puedes elegir una foto de la galería.</string>
+    <string name="photo_no_camera">No hay una cámara disponible.</string>
+    <string name="photo_uploading">Subiendo foto…</string>
+    <string name="photo_upload_failed">No se pudo subir la foto. Inténtalo de nuevo con conexión.</string>
+
+    <!-- Avisos dentro de la app (spec 006) -->
+    <string name="notice_open">Abrir</string>
+    <string name="notice_close">Cerrar</string>
+
+    <!-- Chat: sin leer y reintento (spec 016) -->
+    <string name="chat_open_unread">Abrir chat (%1$d sin leer)</string>
+    <string name="chat_retry">Reintentar</string>
+
+    <!-- Asistente de IA (spec 019, backend pm-170 a pm-173) -->
+    <string name="assistant_title">Preguntar sobre mi mascota</string>
+    <string name="assistant_consent_title">Asistente de PetMate: uso de los datos de tu mascota</string>
+    <string name="assistant_consent_body">Para responder tus preguntas, PetMate enviará a un proveedor de inteligencia artificial:\n\n• La ficha de la mascota: nombre, especie, raza, fecha de nacimiento y sexo.\n• Su carnet: vacunas, desparasitaciones, pesos, alergias y condiciones, consultas y recetas.\n• Tu pregunta y los últimos mensajes de la conversación.\n\nNo enviamos los datos de tu cuenta (nombre, correo o teléfono), el código QR ni las fotos. Los textos que tú o una veterinaria hayan escrito en el carnet, y lo que escribas en el chat, se envían tal cual y podrían contener datos personales.\n\nPetMate no guarda tus preguntas ni las respuestas. El proveedor no puede usar estos datos para entrenar sus modelos. Podría conservarlos temporalmente y permitir que personas los revisen, únicamente para investigar posibles abusos.\n\nLas respuestas pueden contener errores y no sustituyen la atención de un veterinario.\n\nPuedes retirar tu consentimiento en cualquier momento; desde entonces no se enviarán más datos.</string>
+    <string name="assistant_consent_check">Acepto el envío de estos datos para usar el asistente.</string>
+    <string name="assistant_consent_accept">Aceptar</string>
+    <string name="assistant_needs_consent">Para preguntar necesitas aceptar primero.</string>
+    <string name="assistant_question">Tu pregunta</string>
+    <string name="assistant_question_hint">Ej. ¿Cuándo le toca vacuna?</string>
+    <string name="assistant_ask">Preguntar</string>
+    <string name="assistant_retry">Reintentar</string>
+    <string name="assistant_generated">Generado por IA</string>
+    <string name="assistant_daily_limit">Llegaste al límite de preguntas de hoy. Vuelve mañana.</string>
+    <string name="assistant_unavailable">El asistente no está disponible en este momento.</string>
+    <string name="assistant_offline">Sin conexión. El asistente necesita internet.</string>
+    <string name="assistant_settings_title">Asistente de IA</string>
+    <string name="assistant_settings_on">Aceptaste enviar los datos de tus mascotas al asistente.</string>
+    <string name="assistant_settings_withdraw">Retirar consentimiento</string>
+
+    <!-- Avisos, fotos pendientes y consulta -->
+    <string name="reminders_title">Avisos</string>
+    <string name="reminders_vaccine">Vacuna: %1$s</string>
+    <string name="reminders_deworming">Desparasitación: %1$s</string>
+    <string name="reminders_empty_title">Nada pendiente</string>
+    <string name="reminders_empty_text">Aquí verás las próximas vacunas y desparasitaciones de tus mascotas.</string>
+    <string name="reminders_error">No pudimos cargar tus avisos.</string>
+    <string name="photo_ready">La foto se sube al guardar la mascota.</string>
+    <string name="photo_queued">Foto guardada. Se subirá cuando haya conexión.</string>
+    <string name="consultation_maybe_saved">El servidor tardó en responder y la consulta pudo haberse guardado. Confírmalo antes de reintentar.</string>
+
+    <!-- Compartir: eleccion de mascota y resultado (spec 009) -->
+    <string name="share_step_pet">¿Qué mascota?</string>
+    <string name="share_done_close">Listo</string>
+    <string name="share_qr_unavailable">No pudimos cargar el QR. Ábrelo desde el carnet de tu mascota.</string>
+
+    <!-- Borrar alergia o condicion (spec 008, T-010) -->
+    <string name="allergy_delete_title">¿Borrar este registro?</string>
+    <string name="allergy_delete_text">Dejará de aparecer en el carnet. No se puede deshacer.</string>
+
+    <!-- Afiliacion, paso 2: servicios (spec 011, T-011) -->
+    <string name="affiliate_services_tip">Elige al menos uno. Así aparecen en tu perfil del mapa. Sin precio dirá «Pregunta el precio».</string>
+    <string name="affiliate_service_other">Agregar otro</string>
+    <string name="affiliate_service_name">Servicio</string>
+    <string name="affiliate_service_name_hint">Ej. Hotel canino</string>
+    <string name="affiliate_service_price">Precio</string>
+    <string name="affiliate_price_hint">$</string>
+    <string name="affiliate_service_add">Agregar servicio</string>
+    <string name="affiliate_service_remove">Eliminar %1$s</string>
+    <string name="affiliate_services_total">Total capturado: $%1$s</string>
+
+    <!-- Condiciones: desde cuando (spec 008, T-010) -->
+    <string name="condition_since">Desde cuándo</string>
+    <string name="condition_since_value">Desde: %1$s</string>
+    <string name="condition_since_future">La fecha no puede ser futura.</string>
+
+    <!-- Cobro de la consulta (spec 014) -->
+    <string name="charge_title">Cobro</string>
+    <string name="charge_line">%1$d × %2$s</string>
+    <string name="charge_amount">$%1$s</string>
+    <string name="charge_subtotal">Subtotal</string>
+    <string name="charge_tax">IVA (%1$s)</string>
+    <string name="charge_total">Total</string>
+    <string name="charge_paid_with">Pagado en: %1$s</string>
+    <string name="charge_cash">Efectivo</string>
+    <string name="charge_transfer">Transferencia</string>
+
+    <!-- Cobro: captura (spec 014, T-013 y T-014) -->
+    <string name="charge_concept">Concepto</string>
+    <string name="charge_price">Precio</string>
+    <string name="charge_quantity">Cantidad</string>
+    <string name="charge_add_line">Agregar al cobro</string>
+    <string name="charge_line_invalid">Escribe el concepto, un precio válido y la cantidad.</string>
+    <string name="charge_tax_percent">IVA en % (opcional)</string>
+    <string name="charge_tax_invalid">El IVA debe estar entre 0 y 100.</string>
+    <string name="charge_required">Agrega al menos un renglón al cobro.</string>
+    <string name="charge_payment_required">Elige la forma de pago.</string>
+    <string name="charge_too_many">El cobro admite hasta %1$d renglones.</string>
+    <string name="charge_type_service">Servicio</string>
+    <string name="charge_type_vaccine">Vacuna</string>
+    <string name="charge_type_medicine">Medicamento</string>
+    <string name="service_new">Servicio nuevo</string>
+    <string name="service_new_name">Nombre del servicio</string>
+    <string name="service_new_create">Crear</string>
+    <string name="service_new_invalid">Escribe el nombre y un costo válido.</string>
+    <string name="service_new_failed">No se pudo crear el servicio. Tu consulta sigue como estaba.</string>
+
+<!-- Seguimiento del lado del dueno (spec 015, T-009) -->
+<string name="followup_view">Ver el seguimiento</string>
+    <string name="breed_suggestion_chip">%1$s (%2$d %%)</string>
+    <string name="breed_suggestion_disclaimer">Es una sugerencia a partir de la foto, no una determinación. Puedes escribir otra raza.</string>
+    <string name="breed_not_identified">No pudimos identificar la raza. Escríbela si la conoces.</string>
 </resources>

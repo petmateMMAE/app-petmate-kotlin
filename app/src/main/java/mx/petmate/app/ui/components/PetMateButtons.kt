@@ -46,7 +46,7 @@ fun PetMateButton(
     @DrawableRes icon: Int? = null,
     @DrawableRes trailingIcon: Int? = null,
     enabled: Boolean = true,
-    loading: Boolean = false,
+    loading: Boolean = false
 ) {
     val colors = MaterialTheme.colorScheme
     val extra = MaterialTheme.petMateColors
@@ -82,7 +82,7 @@ fun PetMateButton(
             elevation = 10.dp,
             shape = shape,
             ambientColor = colors.primary,
-            spotColor = colors.primary,
+            spotColor = colors.primary
         )
     } else {
         Modifier
@@ -97,31 +97,31 @@ fun PetMateButton(
             containerColor = container,
             contentColor = content,
             disabledContainerColor = container.copy(alpha = if (loading) 1f else 0.5f),
-            disabledContentColor = content.copy(alpha = if (loading) 1f else 0.6f),
+            disabledContentColor = content.copy(alpha = if (loading) 1f else 0.6f)
         ),
         elevation = null,
         contentPadding = PaddingValues(horizontal = 18.dp),
         modifier = modifier
             .then(shadowModifier)
             .fillMaxWidth()
-            .defaultMinSize(minHeight = minHeight),
+            .defaultMinSize(minHeight = minHeight)
     ) {
         if (loading) {
             CircularProgressIndicator(
                 modifier = Modifier.size(22.dp),
                 strokeWidth = 2.5.dp,
-                color = content,
+                color = content
             )
         } else {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.Center,
+                horizontalArrangement = Arrangement.Center
             ) {
                 if (icon != null) {
                     Icon(
                         painter = painterResource(icon),
                         contentDescription = null,
-                        modifier = Modifier.size(22.dp),
+                        modifier = Modifier.size(22.dp)
                     )
                     Spacer(Modifier.width(10.dp))
                 }
@@ -131,7 +131,7 @@ fun PetMateButton(
                     Icon(
                         painter = painterResource(trailingIcon),
                         contentDescription = null,
-                        modifier = Modifier.size(18.dp),
+                        modifier = Modifier.size(18.dp)
                     )
                 }
             }
@@ -141,26 +141,22 @@ fun PetMateButton(
 
 /** Boton chico de fondo suave (.btn.small.soft), por ejemplo "Activar". */
 @Composable
-fun PetMateSmallButton(
-    text: String,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
+fun PetMateSmallButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
     Surface(
         onClick = onClick,
         shape = MaterialTheme.shapes.small,
         color = MaterialTheme.petMateColors.brandSoft,
         contentColor = MaterialTheme.petMateColors.brandText,
-        modifier = modifier.defaultMinSize(minHeight = 48.dp),
+        modifier = modifier.defaultMinSize(minHeight = 48.dp)
     ) {
         Box(
             contentAlignment = Alignment.Center,
-            modifier = Modifier.defaultMinSize(minHeight = 48.dp, minWidth = 48.dp),
+            modifier = Modifier.defaultMinSize(minHeight = 48.dp, minWidth = 48.dp)
         ) {
             Text(
                 text = text,
                 style = MaterialTheme.typography.titleSmall,
-                modifier = Modifier.padding(horizontal = 12.dp),
+                modifier = Modifier.padding(horizontal = 12.dp)
             )
         }
     }

@@ -39,7 +39,7 @@ private val LightColorScheme = lightColorScheme(
     error = LightAlert,
     onError = White,
     errorContainer = LightAlertSoft,
-    onErrorContainer = LightAlert,
+    onErrorContainer = LightAlert
 )
 
 private val DarkColorScheme = darkColorScheme(
@@ -71,7 +71,7 @@ private val DarkColorScheme = darkColorScheme(
     error = DarkAlert,
     onError = DarkBg,
     errorContainer = DarkAlertSoft,
-    onErrorContainer = DarkAlert,
+    onErrorContainer = DarkAlert
 )
 
 /** Esquinas de la maqueta: chips 12, campos 14, botones 16, tarjetas 24. */
@@ -80,7 +80,7 @@ private val PetMateShapes = Shapes(
     small = RoundedCornerShape(14.dp),
     medium = RoundedCornerShape(16.dp),
     large = RoundedCornerShape(24.dp),
-    extraLarge = RoundedCornerShape(28.dp),
+    extraLarge = RoundedCornerShape(28.dp)
 )
 
 /**
@@ -90,10 +90,7 @@ private val PetMateShapes = Shapes(
  * para verse igual que la maqueta aprobada.
  */
 @Composable
-fun PetMateEdelTheme(
-    darkTheme: Boolean = isSystemInDarkTheme(),
-    content: @Composable () -> Unit,
-) {
+fun PetMateEdelTheme(darkTheme: Boolean = isSystemInDarkTheme(), content: @Composable () -> Unit) {
     val colorScheme = if (darkTheme) DarkColorScheme else LightColorScheme
     val petMateColors = if (darkTheme) DarkPetMateColors else LightPetMateColors
 
@@ -102,7 +99,7 @@ fun PetMateEdelTheme(
             colorScheme = colorScheme,
             typography = Typography,
             shapes = PetMateShapes,
-            content = content,
+            content = content
         )
     }
 }

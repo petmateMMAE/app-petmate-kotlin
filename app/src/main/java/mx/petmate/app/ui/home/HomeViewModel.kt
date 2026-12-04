@@ -3,6 +3,7 @@ package mx.petmate.app.ui.home
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -14,22 +15,19 @@ import mx.petmate.app.domain.model.UserProfile
 import mx.petmate.app.domain.usecase.GetProfileUseCase
 import mx.petmate.app.domain.usecase.LogoutUseCase
 import mx.petmate.app.ui.auth.toUiText
-import javax.inject.Inject
 
 data class HomeUiState(
     val userName: String = "",
     val profile: UserProfile? = null,
     val isLoading: Boolean = false,
     val error: UiText? = null,
-    val isLoggingOut: Boolean = false,
+    val isLoggingOut: Boolean = false
 )
 
 /** Perfil propio (pm-037 del backend): datos de la cuenta, estado de la sesion y cierre de sesion. */
 @HiltViewModel
-class HomeViewModel @Inject constructor(
-    private val getProfile: GetProfileUseCase,
-    private val logout: LogoutUseCase,
-) : ViewModel() {
+class HomeViewModel @Inject constructor(private val getProfile: GetProfileUseCase, private val logout: LogoutUseCase) :
+    ViewModel() {
 
     private val _uiState = MutableStateFlow(HomeUiState())
     val uiState: StateFlow<HomeUiState> = _uiState.asStateFlow()

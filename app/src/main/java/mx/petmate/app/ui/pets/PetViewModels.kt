@@ -4,8 +4,10 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -27,7 +29,6 @@ import mx.petmate.app.domain.model.VaccineDraft
 import mx.petmate.app.domain.repository.PetRepository
 import mx.petmate.app.domain.usecase.PetDates
 import mx.petmate.app.domain.usecase.PetRules
-import javax.inject.Inject
 
 // =====================================================================================================
 // Lista de mascotas (spec 007, A-04)
@@ -41,7 +42,7 @@ data class PetSummary(val pet: Pet, val next: NextEvent?, val activeAllergies: I
 data class PetsUiState(
     val isLoading: Boolean = true,
     val pets: List<PetSummary> = emptyList(),
-    val error: UiText? = null,
+    val error: UiText? = null
 )
 
 /** Calcula el proximo evento del carnet (nextOf de la maqueta). */
@@ -52,35 +53,49 @@ fun Carnet.nextEvent(today: String): NextEvent? {
 }
 
 @HiltViewModel
-class PetsViewModel @Inject constructor(
-    private val repository: PetRepository,
-) : ViewModel() {
+class PetsViewModel @Inject constructor(private val repository: PetRepository) : ViewModel() {
 
     private val _uiState = MutableStateFlow(PetsUiState())
     val uiState: StateFlow<PetsUiState> = _uiState.asStateFlow()
 
+    /**
+     * Offline-first (spec 007, T-004; P4): primero lo guardado en el telefono, que abre al instante y sin red;
+     * luego lo nuevo del servidor. Sin red y con datos guardados, se quedan los guardados sin mostrar error.
+     */
     fun refresh() {
         _uiState.update { it.copy(isLoading = it.pets.isEmpty(), error = null) }
         viewModelScope.launch {
+            repository.getPets().getOrNull()?.takeIf { it.isNotEmpty() }?.let { show(it) }
+            val refreshed = repository.refreshPets()
+            if (refreshed is AppResult.Failure && _uiState.value.pets.isEmpty()) {
+                _uiState.update { it.copy(isLoading = false, error = refreshed.error.toPetUiText()) }
+                return@launch
+            }
             when (val result = repository.getPets()) {
-                is AppResult.Failure -> _uiState.update { it.copy(isLoading = false, error = result.error.toPetUiText()) }
-                is AppResult.Success -> {
-                    val today = PetDates.today()
-                    // El carnet de cada mascota alimenta su etiqueta ("Vacuna en 3 dias", "1 alergia").
-                    val summaries = result.data.map { pet ->
-                        async {
-                            val carnet = repository.getCarnet(pet.id).getOrNull()
-                            PetSummary(
-                                pet = pet,
-                                next = carnet?.nextEvent(today),
-                                activeAllergies = carnet?.allergies?.count { it.active } ?: 0,
-                            )
-                        }
-                    }.awaitAll()
-                    _uiState.update { PetsUiState(isLoading = false, pets = summaries) }
+                is AppResult.Failure -> _uiState.update {
+                    it.copy(isLoading = false, error = result.error.toPetUiText())
                 }
+                is AppResult.Success -> show(result.data)
             }
         }
+    }
+
+    private suspend fun show(pets: List<Pet>) {
+        val today = PetDates.today()
+        // El carnet de cada mascota alimenta su etiqueta ("Vacuna en 3 dias", "1 alergia").
+        val summaries = coroutineScope {
+            pets.map { pet ->
+                async {
+                    val carnet = repository.getCarnet(pet.id).getOrNull()
+                    PetSummary(
+                        pet = pet,
+                        next = carnet?.nextEvent(today),
+                        activeAllergies = carnet?.allergies?.count { it.active } ?: 0
+                    )
+                }
+            }.awaitAll()
+        }
+        _uiState.update { PetsUiState(isLoading = false, pets = summaries) }
     }
 }
 
@@ -96,19 +111,19 @@ data class PetFormUiState(
     val breed: String = "",
     val sex: PetSex = PetSex.Unknown,
     val birthDate: String? = null,
+    /** Foto de la mascota que se edita (007/T-005). En un alta no hay foto todavia. */
+    val photoUrl: String? = null,
     val errors: Map<PetRules.Field, UiText> = emptyMap(),
     val isSaving: Boolean = false,
     val message: UiText? = null,
     /** Id de la mascota recien guardada: la pantalla navega a su carnet. */
     val savedPetId: String? = null,
-    val deleted: Boolean = false,
+    val deleted: Boolean = false
 )
 
 @HiltViewModel
-class PetFormViewModel @Inject constructor(
-    private val repository: PetRepository,
-    savedStateHandle: SavedStateHandle,
-) : ViewModel() {
+class PetFormViewModel @Inject constructor(private val repository: PetRepository, savedStateHandle: SavedStateHandle) :
+    ViewModel() {
 
     private val petId: String? = savedStateHandle.get<String>(ARG_PET_ID)?.takeIf { it.isNotBlank() }
 
@@ -123,24 +138,45 @@ class PetFormViewModel @Inject constructor(
         when (val result = repository.getPet(id)) {
             is AppResult.Success -> _uiState.update {
                 val p = result.data
-                it.copy(isLoading = false, name = p.name, species = p.species, breed = p.breed.orEmpty(), sex = p.sex, birthDate = p.birthDate)
+                it.copy(
+                    isLoading = false,
+                    name = p.name,
+                    species = p.species,
+                    breed = p.breed.orEmpty(),
+                    sex = p.sex,
+                    birthDate = p.birthDate,
+                    photoUrl = p.photoUrl
+                )
             }
             is AppResult.Failure -> _uiState.update { it.copy(isLoading = false, message = result.error.toPetUiText()) }
         }
     }
 
     fun onName(value: String) = _uiState.update { it.copy(name = value, errors = it.errors - PetRules.Field.Name) }
-    fun onSpecies(value: PetSpecies) = _uiState.update { it.copy(species = value, errors = it.errors - PetRules.Field.Species) }
+    fun onSpecies(value: PetSpecies) = _uiState.update {
+        it.copy(
+            species = value,
+            errors =
+            it.errors - PetRules.Field.Species
+        )
+    }
     fun onBreed(value: String) = _uiState.update { it.copy(breed = value, errors = it.errors - PetRules.Field.Breed) }
 
     /** Tocar el sexo elegido otra vez lo deja sin dato (es opcional). */
     fun onSex(value: PetSex) = _uiState.update { it.copy(sex = if (it.sex == value) PetSex.Unknown else value) }
-    fun onBirthDate(value: String?) = _uiState.update { it.copy(birthDate = value, errors = it.errors - PetRules.Field.BirthDate) }
+    fun onBirthDate(value: String?) = _uiState.update {
+        it.copy(
+            birthDate = value,
+            errors =
+            it.errors - PetRules.Field.BirthDate
+        )
+    }
     fun messageShown() = _uiState.update { it.copy(message = null) }
 
     fun save() {
         val s = _uiState.value
-        if (s.isSaving) return
+        // Un alta ya guardada no se repite mientras se sube su foto.
+        if (s.isSaving || (petId == null && s.savedPetId != null)) return
         val draft = PetDraft(s.name, s.species, s.breed, s.birthDate, s.sex)
         val issues = PetRules.validatePet(draft, PetDates.today())
         if (issues.isNotEmpty()) {
@@ -192,13 +228,13 @@ data class CarnetUiState(
     /** Aviso de una sola vez (toast). */
     val message: UiText? = null,
     /** Un formulario termino bien: la pantalla regresa. */
-    val saved: Boolean = false,
+    val saved: Boolean = false
 )
 
 @HiltViewModel
 class PetCarnetViewModel @Inject constructor(
     private val repository: PetRepository,
-    savedStateHandle: SavedStateHandle,
+    savedStateHandle: SavedStateHandle
 ) : ViewModel() {
 
     val petId: String = checkNotNull(savedStateHandle.get<String>(PetFormViewModel.ARG_PET_ID))
@@ -206,20 +242,46 @@ class PetCarnetViewModel @Inject constructor(
     private val _uiState = MutableStateFlow(CarnetUiState())
     val uiState: StateFlow<CarnetUiState> = _uiState.asStateFlow()
 
-    /** Mascota y carnet completos. Se llama cada vez que la pantalla aparece. */
+    /**
+     * Mascota y carnet completos. Se llama cada vez que la pantalla aparece.
+     *
+     * Offline-first (spec 008, T-005; P4): primero lo guardado en el telefono, luego lo nuevo del servidor. Sin red
+     * y con el carnet ya guardado, se queda el guardado y no se muestra error (C-01).
+     */
     fun refresh() {
         _uiState.update { it.copy(isLoading = it.pet == null, error = null) }
         viewModelScope.launch {
-            val pet = async { repository.getPet(petId) }
-            val carnet = async { repository.getCarnet(petId) }
-            val petResult = pet.await()
-            val carnetResult = carnet.await()
-            _uiState.update {
-                when {
-                    petResult is AppResult.Failure -> it.copy(isLoading = false, error = petResult.error.toPetUiText())
-                    carnetResult is AppResult.Failure -> it.copy(isLoading = false, pet = petResult.getOrNull(), error = carnetResult.error.toPetUiText())
-                    else -> it.copy(isLoading = false, pet = petResult.getOrNull(), carnet = carnetResult.getOrNull() ?: Carnet())
-                }
+            val (cachedPet, cachedCarnet) = readPetAndCarnet()
+            val hadCache = cachedPet is AppResult.Success && cachedCarnet is AppResult.Success
+            if (hadCache) show(cachedPet, cachedCarnet)
+            val refreshed = repository.refreshCarnet(petId)
+            if (refreshed is AppResult.Failure && hadCache) return@launch
+            val (petResult, carnetResult) = readPetAndCarnet()
+            show(petResult, carnetResult)
+        }
+    }
+
+    private suspend fun readPetAndCarnet(): Pair<AppResult<Pet>, AppResult<Carnet>> = coroutineScope {
+        val pet = async { repository.getPet(petId) }
+        val carnet = async { repository.getCarnet(petId) }
+        pet.await() to carnet.await()
+    }
+
+    private fun show(petResult: AppResult<Pet>, carnetResult: AppResult<Carnet>) {
+        _uiState.update {
+            when {
+                petResult is AppResult.Failure -> it.copy(isLoading = false, error = petResult.error.toPetUiText())
+                carnetResult is AppResult.Failure -> it.copy(
+                    isLoading = false,
+                    pet = petResult.getOrNull(),
+                    error = carnetResult.error.toPetUiText()
+                )
+                else -> it.copy(
+                    isLoading = false,
+                    pet = petResult.getOrNull(),
+                    carnet =
+                    carnetResult.getOrNull() ?: Carnet()
+                )
             }
         }
     }
@@ -233,7 +295,9 @@ class PetCarnetViewModel @Inject constructor(
 
     fun regenerateQr() = busy {
         when (val result = repository.regenerateQr(petId)) {
-            is AppResult.Success -> _uiState.update { it.copy(qr = result.data, message = UiText.Resource(mx.petmate.app.R.string.qr_regenerated)) }
+            is AppResult.Success -> _uiState.update {
+                it.copy(qr = result.data, message = UiText.Resource(mx.petmate.app.R.string.qr_regenerated))
+            }
             is AppResult.Failure -> _uiState.update { it.copy(message = result.error.toPetUiText()) }
         }
     }
@@ -280,6 +344,13 @@ class PetCarnetViewModel @Inject constructor(
 
     fun deleteVaccine(id: String) = busy {
         when (val result = repository.deleteVaccine(id)) {
+            is AppResult.Success -> refresh()
+            is AppResult.Failure -> _uiState.update { it.copy(message = result.error.toPetUiText()) }
+        }
+    }
+
+    fun deleteAllergy(id: String) = busy {
+        when (val result = repository.deleteAllergy(id)) {
             is AppResult.Success -> refresh()
             is AppResult.Failure -> _uiState.update { it.copy(message = result.error.toPetUiText()) }
         }

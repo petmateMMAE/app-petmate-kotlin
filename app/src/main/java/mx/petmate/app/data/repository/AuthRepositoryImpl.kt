@@ -1,5 +1,8 @@
 package mx.petmate.app.data.repository
 
+import javax.inject.Inject
+import javax.inject.Singleton
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -27,8 +30,6 @@ import mx.petmate.app.domain.model.User
 import mx.petmate.app.domain.model.UserProfile
 import mx.petmate.app.domain.repository.AuthRepository
 import retrofit2.HttpException
-import javax.inject.Inject
-import javax.inject.Singleton
 
 /**
  * Implementacion contra el backend real (PetMate API en Azure).
@@ -41,7 +42,7 @@ class AuthRepositoryImpl @Inject constructor(
     private val api: AuthApiService,
     private val sessionStore: SessionStore,
     private val dispatchers: DispatcherProvider,
-    private val logger: Logger,
+    private val logger: Logger
 ) : AuthRepository {
 
     private val state = MutableStateFlow<SessionState>(SessionState.Checking)
@@ -50,46 +51,49 @@ class AuthRepositoryImpl @Inject constructor(
 
     override suspend fun restoreSession() = withContext(dispatchers.io) {
         val saved = sessionStore.readUser()
-        state.value = if (saved != null) SessionState.SignedIn(saved) else SessionState.SignedOut
+        state.value = if (saved != null) signedIn(saved) else SessionState.SignedOut
     }
 
-    override suspend fun register(data: RegisterData): AppResult<User> =
-        withContext(dispatchers.io) {
-            val email = data.email.trim()
-            val name = data.name.trim()
-            runCatching {
-                // pm-085: el nombre viaja en el mismo registro (obligatorio, 1 a 80 caracteres).
-                requireData(api.register(RegisterRequestDto(displayName = name, email = email, password = data.password)).data)
-            }.fold(
-                onSuccess = { auth ->
-                    sessionStore.rememberName(email, name)
-                    signIn(auth, localName = auth.user.displayName ?: name)
-                },
-                onFailure = { AppResult.Failure(it.toAppError()) },
+    override suspend fun register(data: RegisterData): AppResult<User> = withContext(dispatchers.io) {
+        val email = data.email.trim()
+        val name = data.name.trim()
+        runCatching {
+            // pm-085: el nombre viaja en el mismo registro (obligatorio, 1 a 80 caracteres).
+            requireData(
+                api.register(RegisterRequestDto(displayName = name, email = email, password = data.password)).data
             )
-        }
+        }.fold(
+            onSuccess = { auth ->
+                sessionStore.rememberName(email, name)
+                signIn(auth, localName = auth.user.displayName ?: name)
+            },
+            onFailure = { AppResult.Failure(it.toAppError()) }
+        )
+    }
 
-    override suspend fun login(credentials: LoginCredentials): AppResult<User> =
-        withContext(dispatchers.io) {
-            val email = credentials.email.trim()
-            runCatching {
-                requireData(api.login(LoginRequestDto(email = email, password = credentials.password)).data)
-            }.fold(
-                onSuccess = { auth ->
-                    // Desde pm-085 la sesion trae el nombre. Si no viene, se pide el perfil (mejor esfuerzo).
-                    val serverName = auth.user.displayName?.takeIf { it.isNotBlank() }
-                        ?: runCatching { api.getProfile(bearer(auth.accessToken)).data?.displayName }.getOrNull()
-                    signIn(auth, localName = serverName ?: sessionStore.knownNameFor(email))
-                },
-                onFailure = { AppResult.Failure(it.toAppError()) },
-            )
-        }
+    override suspend fun login(credentials: LoginCredentials): AppResult<User> = withContext(dispatchers.io) {
+        val email = credentials.email.trim()
+        runCatching {
+            requireData(api.login(LoginRequestDto(email = email, password = credentials.password)).data)
+        }.fold(
+            onSuccess = { auth ->
+                // Desde pm-085 la sesion trae el nombre. Si no viene, se pide el perfil (mejor esfuerzo).
+                val serverName = auth.user.displayName?.takeIf { it.isNotBlank() }
+                    ?: runCatching { api.getProfile(bearer(auth.accessToken)).data?.displayName }.getOrNull()
+                signIn(auth, localName = serverName ?: sessionStore.knownNameFor(email))
+            },
+            onFailure = { AppResult.Failure(it.toAppError()) }
+        )
+    }
 
     override suspend fun logout(): AppResult<Unit> = withContext(dispatchers.io) {
-        // Lo local se borra SIEMPRE, aunque el servidor falle: el usuario pidio
-        // salir y debe salir (spec 002, C-11).
-        val remote = runCatching { revokeRemoteSession() }
+        // Lo local se borra primero: el usuario pidio salir y sale sin esperar al
+        // servidor (spec 002, T-010 y C-11). Sin red la sesion remota vence sola (Q-06).
+        val access = sessionStore.readAccessToken()
+        val refresh = sessionStore.readRefreshToken()
         endSession()
+        // NonCancellable: al cerrar sesion se desmonta la pantalla que llamo.
+        val remote = runCatching { withContext(NonCancellable) { revokeRemoteSession(access, refresh) } }
         remote.exceptionOrNull()?.let {
             logger.error(TAG, "No se pudo invalidar la sesion en el servidor", it)
         }
@@ -106,6 +110,31 @@ class AuthRepositoryImpl @Inject constructor(
     }
 
     override fun expireSession() = endSession()
+
+    override suspend fun refreshSession(): AppResult<User> = withContext(dispatchers.io) {
+        val refresh = sessionStore.readRefreshToken()
+        if (refresh.isNullOrBlank()) {
+            endSession()
+            return@withContext AppResult.Failure(AppError.Unauthorized)
+        }
+        runCatching { requireData(api.refresh(RefreshRequestDto(refresh)).data) }.fold(
+            onSuccess = { auth -> signIn(auth, localName = auth.user.displayName ?: sessionStore.readUser()?.name) },
+            onFailure = {
+                val error = it.toAppError()
+                if (error == AppError.Unauthorized) endSession()
+                AppResult.Failure(error)
+            }
+        )
+    }
+
+    override fun setBusinessMode(enabled: Boolean) {
+        sessionStore.saveMode(if (enabled) MODE_BUSINESS else MODE_OWNER)
+        // Se vuelve a emitir el usuario para que la navegacion cambie de grafo.
+        sessionStore.readUser()?.let { state.value = signedIn(it) }
+    }
+
+    override fun isBusinessMode(): Boolean =
+        sessionStore.readUser()?.businessType != null && sessionStore.readMode() == MODE_BUSINESS
 
     override suspend fun loadProfile(): AppResult<UserProfile> = withContext(dispatchers.io) {
         authorized { access -> api.getProfile(bearer(access)).data }
@@ -141,7 +170,7 @@ class AuthRepositoryImpl @Inject constructor(
                 val error = it.toAppError()
                 if (error == AppError.Unauthorized) endSession()
                 AppResult.Failure(error)
-            },
+            }
         )
     }
 
@@ -155,14 +184,15 @@ class AuthRepositoryImpl @Inject constructor(
         if (current != null && current.name != name) {
             val updated = current.copy(name = name)
             sessionStore.saveUser(updated)
-            state.value = SessionState.SignedIn(updated)
+            state.value = signedIn(updated)
         }
         return UserProfile(
             id = dto.id,
             email = dto.email,
             name = name,
-            isAffiliate = dto.role == UserDto.ROLE_BUSINESS,
-            memberSince = dto.createdAt,
+            // Una cuenta con negocio puede seguir con role de dueno en el servidor: la sesion sabe que tiene negocio.
+            isAffiliate = dto.role == UserDto.ROLE_BUSINESS || current?.businessType != null,
+            memberSince = dto.createdAt
         )
     }
 
@@ -170,16 +200,14 @@ class AuthRepositoryImpl @Inject constructor(
      * Revoca la sesion en el servidor. Si el access token ya expiro, lo renueva con el refresh token
      * y reintenta una sola vez, como indica el contrato de logout.
      */
-    private suspend fun revokeRemoteSession() {
-        val access = sessionStore.readAccessToken()
-        val refresh = sessionStore.readRefreshToken()
+    private suspend fun revokeRemoteSession(access: String?, refresh: String?) {
         if (access.isNullOrBlank() || refresh.isNullOrBlank()) return
         try {
             api.logout(bearer(access), LogoutRequestDto(refresh))
         } catch (e: HttpException) {
             if (e.code() != 401) throw e
             val renewed = requireData(api.refresh(RefreshRequestDto(refresh)).data)
-            sessionStore.updateTokens(renewed.accessToken, renewed.refreshToken)
+            // Los tokens renovados solo sirven para revocar: no se guardan.
             api.logout(bearer(renewed.accessToken), LogoutRequestDto(renewed.refreshToken))
         }
     }
@@ -187,7 +215,7 @@ class AuthRepositoryImpl @Inject constructor(
     private fun signIn(data: AuthDataDto, localName: String?): AppResult<User> {
         val user = data.user.toDomain(localName)
         sessionStore.save(user, data.accessToken, data.refreshToken)
-        state.value = SessionState.SignedIn(user)
+        state.value = signedIn(user)
         return AppResult.Success(user)
     }
 
@@ -204,7 +232,14 @@ class AuthRepositoryImpl @Inject constructor(
 
     private fun bearer(token: String) = "Bearer $token"
 
+    private fun signedIn(user: User) = SessionState.SignedIn(
+        user,
+        businessMode = user.businessType != null && sessionStore.readMode() == MODE_BUSINESS
+    )
+
     private companion object {
         const val TAG = "AuthRepository"
+        const val MODE_BUSINESS = "business"
+        const val MODE_OWNER = "owner"
     }
 }

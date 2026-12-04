@@ -28,6 +28,8 @@ data class MapBusiness(
     val hasWhatsApp: Boolean,
     /** Foto provisional desde recursos; con el backend sera una URL. */
     @DrawableRes val photo: Int? = null,
+    /** Numero de WhatsApp si es distinto del telefono. */
+    val whatsApp: String? = null
 ) {
     /**
      * Posicion sobre el mapa ilustrado de la maqueta (800 × 1000 dp).
@@ -53,6 +55,7 @@ data class MapBusiness(
  * - Cargando: [isLoading] con el mapa de fondo y los marcadores ocultos.
  * - Vacio: sin error, sin carga y sin negocios visibles (A-10).
  * - Error: [error] distinto de null, con opcion de reintentar (A-10).
+ * - Desactualizado: [isStale], con los negocios de la ultima consulta buena y opcion de reintentar.
  */
 data class MapUiState(
     val isLoading: Boolean = false,
@@ -65,6 +68,10 @@ data class MapUiState(
     val isHelpVisible: Boolean = false,
     val remindersCount: Int = 0,
     val error: UiText? = null,
+    /** true si la red falló y se muestra la copia guardada del directorio (T-004 y T-008, C-10). */
+    val isStale: Boolean = false,
+    /** Detalle de cada negocio que se abrio, por id (T-009): llega de `get-by-id`, no de `get-nearby`. */
+    val details: Map<String, BusinessDetailState> = emptyMap()
 ) {
     val visibleBusinesses: List<MapBusiness> =
         businesses.filter { business ->
@@ -77,3 +84,26 @@ data class MapUiState(
 
     val isEmpty: Boolean = !isLoading && error == null && visibleBusinesses.isEmpty()
 }
+
+/**
+ * Elige un negocio. Es **la** selección del mapa: marcador, carrusel y tarjeta la leen de aquí
+ * (spec 010, T-009, D-04); ninguno guarda una copia propia.
+ */
+fun MapUiState.select(id: String?): MapUiState = copy(selectedBusinessId = id, isHelpVisible = false)
+
+/** Lo que `get-by-id` agrega a la tarjeta: dirección, horario completo, teléfono y servicios (T-009). */
+sealed interface BusinessDetailState {
+    data object Loading : BusinessDetailState
+
+    data object Failed : BusinessDetailState
+
+    data class Loaded(
+        val address: String,
+        val phone: String?,
+        val schedule: List<ScheduleLine>,
+        val services: List<String>
+    ) : BusinessDetailState
+}
+
+/** Un día con sus franjas, por ejemplo `Lunes · 09:00–14:00, 16:00–19:00`. [dayIndex] va de 0 (lunes) a 6. */
+data class ScheduleLine(val dayIndex: Int, val hours: String)

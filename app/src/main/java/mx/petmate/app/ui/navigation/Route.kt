@@ -1,47 +1,107 @@
 package mx.petmate.app.ui.navigation
 
-/** Rutas del grafo de navegacion. */
+import kotlinx.serialization.Serializable
+
+/**
+ * Destinos de navegacion con tipo (Navigation Compose 2.8). Cada destino es una clase: un argumento mal escrito o
+ * faltante ya no compila. El nombre de cada propiedad es la llave que lee el `SavedStateHandle` de los ViewModels.
+ */
 object Route {
-    const val SPLASH = "splash"
-    const val WELCOME = "welcome"
-    const val LOGIN = "login"
-    const val REGISTER = "register"
-    const val MAP = "map"
-
-    /** Perfil (pestana Perfil, spec 017). */
-    const val HOME = "home"
-
-    /** Privacidad y terminos, desde Perfil. */
-    const val LEGAL = "legal"
-
-    /** Eliminar mi cuenta, desde Perfil. */
-    const val DELETE_ACCOUNT = "delete_account"
-
-    // ---------- Mascotas y carnet (specs 007, 008 y 009) ----------
+    /** Llave del id de mascota en el `SavedStateHandle` (es el nombre de la propiedad `petId`). */
     const val ARG_PET_ID = "petId"
-    const val ARG_ALLERGY_ID = "allergyId"
 
-    const val PETS = "pets"
-    const val PET_FORM = "pet_form?$ARG_PET_ID={$ARG_PET_ID}"
-    const val CARNET = "carnet/{$ARG_PET_ID}"
-    const val QR = "qr/{$ARG_PET_ID}"
-    const val VACCINES = "vaccines/{$ARG_PET_ID}"
-    const val VACCINE_FORM = "vaccine_form/{$ARG_PET_ID}"
-    const val DEWORM = "deworm/{$ARG_PET_ID}"
-    const val DEWORM_FORM = "deworm_form/{$ARG_PET_ID}"
-    const val WEIGHT = "weight/{$ARG_PET_ID}"
-    const val ALLERGIES = "allergies/{$ARG_PET_ID}"
-    const val ALLERGY_FORM = "allergy_form/{$ARG_PET_ID}?$ARG_ALLERGY_ID={$ARG_ALLERGY_ID}"
+    // Arranque (mientras se revisa la sesion) y los tres grafos anidados del NavHost unico.
+    @Serializable data object Boot
 
-    fun petForm(petId: String? = null) = if (petId == null) "pet_form" else "pet_form?$ARG_PET_ID=$petId"
-    fun carnet(petId: String) = "carnet/$petId"
-    fun qr(petId: String) = "qr/$petId"
-    fun vaccines(petId: String) = "vaccines/$petId"
-    fun vaccineForm(petId: String) = "vaccine_form/$petId"
-    fun deworm(petId: String) = "deworm/$petId"
-    fun dewormForm(petId: String) = "deworm_form/$petId"
-    fun weight(petId: String) = "weight/$petId"
-    fun allergies(petId: String) = "allergies/$petId"
-    fun allergyForm(petId: String, allergyId: String? = null) =
-        if (allergyId == null) "allergy_form/$petId" else "allergy_form/$petId?$ARG_ALLERGY_ID=$allergyId"
+    @Serializable data object AuthGraph
+
+    @Serializable data object MainGraph
+
+    @Serializable data object BizGraph
+
+    // Identidad
+    @Serializable data object Splash
+
+    @Serializable data object Welcome
+
+    @Serializable data object Login
+
+    @Serializable data object Register
+
+    @Serializable data object Recovery
+
+    @Serializable data object ResetPassword
+
+    // Contenido
+    @Serializable data object Map
+
+    @Serializable data object Home
+
+    @Serializable data object Legal
+
+    @Serializable data object DeleteAccount
+
+    @Serializable data object EmailCode
+
+    @Serializable data object Settings
+
+    @Serializable data object Reminders
+
+    @Serializable data object Affiliate
+
+    // Mascotas y carnet (specs 007, 008 y 009)
+    @Serializable data object Pets
+
+    @Serializable data class PetForm(val petId: String? = null)
+
+    @Serializable data class Carnet(val petId: String)
+
+    @Serializable data class Qr(val petId: String)
+
+    @Serializable data class Vaccines(val petId: String)
+
+    @Serializable data class VaccineForm(val petId: String)
+
+    @Serializable data class Deworm(val petId: String)
+
+    @Serializable data class DewormForm(val petId: String)
+
+    @Serializable data class Weight(val petId: String)
+
+    @Serializable data class Allergies(val petId: String)
+
+    @Serializable data class AllergyForm(val petId: String, val allergyId: String? = null)
+
+    @Serializable data class History(val petId: String)
+
+    @Serializable data class Assistant(val petId: String)
+
+    @Serializable data class Share(val petId: String)
+
+    @Serializable data class Consultation(val consultationId: String)
+
+    @Serializable data class FollowUp(val consultationId: String)
+
+    @Serializable data class Chat(val conversationId: String, val petName: String? = null)
+
+    @Serializable data object Chats
+
+    // Negocios (specs 010 a 013)
+    @Serializable data class BizProfile(val businessId: String)
+
+    @Serializable data object BizPanel
+
+    @Serializable data object BizScanner
+
+    @Serializable data object BizAttended
+
+    @Serializable data object BizProfileTab
+
+    @Serializable data object BizEdit
+
+    @Serializable data object BizLocation
+
+    @Serializable data object BizServices
+
+    @Serializable data class BizServiceForm(val serviceId: String? = null)
 }

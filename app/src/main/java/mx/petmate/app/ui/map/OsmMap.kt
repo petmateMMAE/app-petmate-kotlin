@@ -1,6 +1,5 @@
 package mx.petmate.app.ui.map
 
-import android.view.MotionEvent
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
@@ -11,9 +10,11 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -21,7 +22,6 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLifecycleOwner
-import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.lifecycle.Lifecycle
@@ -56,6 +56,7 @@ internal fun OsmMap(
     modifier: Modifier = Modifier,
     centerLatitude: Double = OsmMapConfig.DEFAULT_LATITUDE,
     centerLongitude: Double = OsmMapConfig.DEFAULT_LONGITUDE,
+    handle: OsmMapHandle? = null
 ) {
     val context = LocalContext.current
     val lifecycleOwner = LocalLifecycleOwner.current
@@ -78,30 +79,43 @@ internal fun OsmMap(
             // El logo y el boton de zoom propios de osmdroid se ocultan: la
             // pantalla ya trae los suyos con el estilo de la maqueta.
             zoomController.setVisibility(
-                org.osmdroid.views.CustomZoomButtonsController.Visibility.NEVER,
+                org.osmdroid.views.CustomZoomButtonsController.Visibility.NEVER
             )
         }
     }
 
+    val currentBusinesses by rememberUpdatedState(businesses)
+    val currentCenter by rememberUpdatedState(GeoPoint(centerLatitude, centerLongitude))
+    val currentShowUser by rememberUpdatedState(showUserLocation)
+
     /** Traduce cada negocio a su posicion actual en pantalla. */
     fun recomputePositions() {
         val projection = mapView.projection
-        screenPositions = businesses.associate { business ->
+        screenPositions = currentBusinesses.associate { business ->
             val point = projection.toPixels(
                 GeoPoint(business.latitude, business.longitude),
-                null,
+                null
             )
             business.id to Offset(point.x.toFloat(), point.y.toFloat())
         }
-        userPosition = if (showUserLocation) {
+        userPosition = if (currentShowUser) {
             val point = projection.toPixels(
-                GeoPoint(centerLatitude, centerLongitude),
-                null,
+                currentCenter,
+                null
             )
             Offset(point.x.toFloat(), point.y.toFloat())
         } else {
             null
         }
+    }
+
+    // Cuando llega la ubicacion real, el mapa se centra ahi.
+    LaunchedEffect(centerLatitude, centerLongitude) {
+        mapView.controller.animateTo(GeoPoint(centerLatitude, centerLongitude))
+    }
+    DisposableEffect(handle) {
+        handle?.view = mapView
+        onDispose { handle?.view = null }
     }
 
     DisposableEffect(lifecycleOwner) {
@@ -121,10 +135,9 @@ internal fun OsmMap(
 
     Box(modifier = modifier.fillMaxSize()) {
         AndroidView(
-            factory = { mapView },
-            modifier = Modifier.fillMaxSize(),
-            update = { view ->
-                view.addMapListener(
+            factory = {
+                // Un solo oyente: lee siempre los datos mas recientes con rememberUpdatedState.
+                mapView.addMapListener(
                     object : MapListener {
                         override fun onScroll(event: ScrollEvent?): Boolean {
                             recomputePositions()
@@ -135,10 +148,12 @@ internal fun OsmMap(
                             recomputePositions()
                             return false
                         }
-                    },
+                    }
                 )
-                view.post { recomputePositions() }
+                mapView
             },
+            modifier = Modifier.fillMaxSize(),
+            update = { view -> view.post { recomputePositions() } }
         )
 
         MapOverlays(
@@ -146,10 +161,30 @@ internal fun OsmMap(
             positions = screenPositions,
             userPosition = userPosition,
             selectedBusinessId = selectedBusinessId,
-            onBusinessClick = onBusinessClick,
+            onBusinessClick = onBusinessClick
         )
 
         OsmAttribution(modifier = Modifier.align(Alignment.BottomEnd))
+    }
+}
+
+/** Control del mapa desde fuera (botones de zoom y "mi ubicacion"). */
+class OsmMapHandle : MapCommands {
+    internal var view: MapView? = null
+
+    override fun zoomIn() {
+        view?.controller?.zoomIn()
+    }
+
+    override fun zoomOut() {
+        view?.controller?.zoomOut()
+    }
+
+    /** Punto que esta al centro de la pantalla (donde queda el pin al afiliar). */
+    override fun center(): Pair<Double, Double>? = view?.mapCenter?.let { it.latitude to it.longitude }
+
+    override fun centerOn(latitude: Double, longitude: Double) {
+        view?.controller?.animateTo(GeoPoint(latitude, longitude))
     }
 }
 
@@ -160,7 +195,7 @@ private fun BoxScope.MapOverlays(
     positions: Map<String, Offset>,
     userPosition: Offset?,
     selectedBusinessId: String?,
-    onBusinessClick: (String) -> Unit,
+    onBusinessClick: (String) -> Unit
 ) {
     val density = androidx.compose.ui.platform.LocalDensity.current
 
@@ -169,8 +204,8 @@ private fun BoxScope.MapOverlays(
             UserLocationDot(
                 modifier = Modifier.offset(
                     x = position.x.toDp() - USER_DOT_RADIUS.dp,
-                    y = position.y.toDp() - USER_DOT_RADIUS.dp,
-                ),
+                    y = position.y.toDp() - USER_DOT_RADIUS.dp
+                )
             )
         }
     }
@@ -187,8 +222,8 @@ private fun BoxScope.MapOverlays(
                     onClick = { onBusinessClick(business.id) },
                     modifier = Modifier.offset(
                         x = position.x.toDp() - (PIN_BOX / 2).dp,
-                        y = position.y.toDp() - PIN_BOX.dp,
-                    ),
+                        y = position.y.toDp() - PIN_BOX.dp
+                    )
                 )
             }
         }
@@ -209,7 +244,7 @@ private fun OsmAttribution(modifier: Modifier = Modifier) {
         modifier = modifier
             .padding(4.dp)
             .background(Color.White.copy(alpha = 0.7f))
-            .padding(horizontal = 6.dp, vertical = 2.dp),
+            .padding(horizontal = 6.dp, vertical = 2.dp)
     )
 }
 

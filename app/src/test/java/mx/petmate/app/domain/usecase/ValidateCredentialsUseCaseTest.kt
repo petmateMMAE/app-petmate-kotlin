@@ -14,7 +14,7 @@ class ValidateCredentialsUseCaseTest {
     @Test
     fun `login valido no produce errores`() {
         val errors = validate.validateLogin(
-            LoginCredentials(email = "demo@petmate.mx", password = "petmate123"),
+            LoginCredentials(email = "demo@petmate.mx", password = "petmate123")
         )
         assertTrue(errors.isEmpty())
     }
@@ -29,7 +29,7 @@ class ValidateCredentialsUseCaseTest {
     @Test
     fun `login con correo mal formado reporta formato invalido`() {
         val errors = validate.validateLogin(
-            LoginCredentials(email = "no-es-correo", password = "petmate123"),
+            LoginCredentials(email = "no-es-correo", password = "petmate123")
         )
         assertEquals(ValidationReason.INVALID_EMAIL, errors.first().reason)
     }
@@ -37,7 +37,7 @@ class ValidateCredentialsUseCaseTest {
     @Test
     fun `login sin contrasena reporta campo obligatorio`() {
         val errors = validate.validateLogin(
-            LoginCredentials(email = "demo@petmate.mx", password = ""),
+            LoginCredentials(email = "demo@petmate.mx", password = "")
         )
         assertEquals(ValidateCredentialsUseCase.FIELD_PASSWORD, errors.first().field)
     }
@@ -57,7 +57,7 @@ class ValidateCredentialsUseCaseTest {
     @Test
     fun `contrasena corta reporta longitud insuficiente`() {
         val errors = validate.validateRegister(
-            validRegistration().copy(password = "corta", passwordConfirmation = "corta"),
+            validRegistration().copy(password = "corta", passwordConfirmation = "corta")
         )
         assertEquals(ValidationReason.PASSWORD_TOO_SHORT, errors.first().reason)
     }
@@ -65,7 +65,7 @@ class ValidateCredentialsUseCaseTest {
     @Test
     fun `contrasena de 11 caracteres es corta para el backend`() {
         val errors = validate.validateRegister(
-            validRegistration().copy(password = "a".repeat(11), passwordConfirmation = "a".repeat(11)),
+            validRegistration().copy(password = "a".repeat(11), passwordConfirmation = "a".repeat(11))
         )
         assertEquals(ValidationReason.PASSWORD_TOO_SHORT, errors.first().reason)
     }
@@ -75,7 +75,7 @@ class ValidateCredentialsUseCaseTest {
         listOf(12, 128).forEach { size ->
             val pwd = "a".repeat(size)
             val errors = validate.validateRegister(
-                validRegistration().copy(password = pwd, passwordConfirmation = pwd),
+                validRegistration().copy(password = pwd, passwordConfirmation = pwd)
             )
             assertTrue("longitud $size", errors.isEmpty())
         }
@@ -85,7 +85,7 @@ class ValidateCredentialsUseCaseTest {
     fun `contrasena de mas de 128 caracteres reporta longitud excesiva`() {
         val pwd = "a".repeat(129)
         val errors = validate.validateRegister(
-            validRegistration().copy(password = pwd, passwordConfirmation = pwd),
+            validRegistration().copy(password = pwd, passwordConfirmation = pwd)
         )
         assertEquals(ValidationReason.PASSWORD_TOO_LONG, errors.first().reason)
     }
@@ -93,7 +93,7 @@ class ValidateCredentialsUseCaseTest {
     @Test
     fun `contrasenas distintas reportan que no coinciden`() {
         val errors = validate.validateRegister(
-            validRegistration().copy(passwordConfirmation = "otraCosa123"),
+            validRegistration().copy(passwordConfirmation = "otraCosa123")
         )
         assertEquals(ValidationReason.PASSWORDS_DO_NOT_MATCH, errors.first().reason)
     }
@@ -101,7 +101,7 @@ class ValidateCredentialsUseCaseTest {
     @Test
     fun `el correo con espacios alrededor se acepta`() {
         val errors = validate.validateLogin(
-            LoginCredentials(email = "  demo@petmate.mx  ", password = "petmate123"),
+            LoginCredentials(email = "  demo@petmate.mx  ", password = "petmate123")
         )
         assertTrue(errors.isEmpty())
     }
@@ -111,6 +111,6 @@ class ValidateCredentialsUseCaseTest {
         email = "adrian@petmate.mx",
         password = "petmate-segura-2026",
         passwordConfirmation = "petmate-segura-2026",
-        privacyAccepted = true,
+        privacyAccepted = true
     )
 }

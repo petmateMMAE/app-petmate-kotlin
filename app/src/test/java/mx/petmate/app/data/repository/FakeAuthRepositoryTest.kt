@@ -37,7 +37,7 @@ class FakeAuthRepositoryTest {
     @Test
     fun `la cuenta de ejemplo permite iniciar sesion`() = runTest(dispatcher) {
         val result = repository().login(
-            LoginCredentials(email = "demo@petmate.mx", password = "PetMateDemo2026"),
+            LoginCredentials(email = "demo@petmate.mx", password = "PetMateDemo2026")
         )
         assertTrue(result is AppResult.Success)
     }
@@ -45,27 +45,26 @@ class FakeAuthRepositoryTest {
     @Test
     fun `una contrasena incorrecta devuelve no autorizado`() = runTest(dispatcher) {
         val result = repository().login(
-            LoginCredentials(email = "demo@petmate.mx", password = "incorrecta"),
+            LoginCredentials(email = "demo@petmate.mx", password = "incorrecta")
         )
         assertEquals(AppError.Unauthorized, (result as AppResult.Failure).error)
     }
 
     @Test
-    fun `un correo inexistente devuelve el mismo error que una contrasena mala`() =
-        runTest(dispatcher) {
-            val repo = repository()
-            val inexistente = repo.login(
-                LoginCredentials(email = "nadie@petmate.mx", password = "petmate123"),
-            )
-            val malaClave = repo.login(
-                LoginCredentials(email = "demo@petmate.mx", password = "incorrecta"),
-            )
-            // No se debe poder deducir que correos existen (spec 002, C-06).
-            assertEquals(
-                (inexistente as AppResult.Failure).error,
-                (malaClave as AppResult.Failure).error,
-            )
-        }
+    fun `un correo inexistente devuelve el mismo error que una contrasena mala`() = runTest(dispatcher) {
+        val repo = repository()
+        val inexistente = repo.login(
+            LoginCredentials(email = "nadie@petmate.mx", password = "petmate123")
+        )
+        val malaClave = repo.login(
+            LoginCredentials(email = "demo@petmate.mx", password = "incorrecta")
+        )
+        // No se debe poder deducir que correos existen (spec 002, C-06).
+        assertEquals(
+            (inexistente as AppResult.Failure).error,
+            (malaClave as AppResult.Failure).error
+        )
+    }
 
     @Test
     fun `registrar una cuenta nueva deja la sesion iniciada`() = runTest(dispatcher) {
@@ -144,6 +143,6 @@ class FakeAuthRepositoryTest {
         email = "nuevo@petmate.mx",
         password = "petmate123",
         passwordConfirmation = "petmate123",
-        privacyAccepted = true,
+        privacyAccepted = true
     )
 }

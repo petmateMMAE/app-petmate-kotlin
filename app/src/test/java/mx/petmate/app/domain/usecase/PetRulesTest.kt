@@ -17,8 +17,12 @@ import org.junit.Test
 class PetRulesTest {
 
     private val today = "2026-11-10"
-    private fun pet(name: String = "Firulais", species: PetSpecies? = PetSpecies.Dog, breed: String = "", birth: String? = null) =
-        PetDraft(name, species, breed, birth, PetSex.Unknown)
+    private fun pet(
+        name: String = "Firulais",
+        species: PetSpecies? = PetSpecies.Dog,
+        breed: String = "",
+        birth: String? = null
+    ) = PetDraft(name, species, breed, birth, PetSex.Unknown)
 
     @Test
     fun `una mascota con nombre y especie es valida`() {
@@ -29,8 +33,11 @@ class PetRulesTest {
     fun `nombre y especie son obligatorios`() {
         val issues = PetRules.validatePet(pet(name = "  ", species = null), today)
         assertEquals(
-            setOf(PetRules.Field.Name to PetRules.Problem.Required, PetRules.Field.Species to PetRules.Problem.Required),
-            issues.map { it.field to it.problem }.toSet(),
+            setOf(
+                PetRules.Field.Name to PetRules.Problem.Required,
+                PetRules.Field.Species to PetRules.Problem.Required
+            ),
+            issues.map { it.field to it.problem }.toSet()
         )
     }
 

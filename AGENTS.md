@@ -33,6 +33,46 @@ Lee, en este orden:
 No empieces a escribir código basándote solo en el prompt del usuario. Si el
 prompt pide algo que ninguna spec cubre, **detente y dilo**.
 
+### El repositorio del backend está en la máquina. Léelo.
+
+```
+C:\Users\lobop\Desktop\MemoriasClaude\edel\
+  ├─ backend-petmate-sdd-aspnetcore   ← el backend, ya desarrollado
+  └─ PetMateEdel                      ← esta app
+```
+
+Esta app consume ese backend. **No es un servicio ajeno del que haya que
+adivinar nada: está terminado, desplegado en Azure y su contrato completo está
+ahí.** Lo que hay que conocer:
+
+| Archivo | Qué contiene |
+|---|---|
+| `openapi\openapi.json` | El contrato completo: rutas, cuerpos, códigos, validaciones |
+| `docs\api\endpoints.md` | Lo mismo en prosa. **Es el archivo que citan los comentarios del código de esta app** |
+| `docs\versioning\version-matrix.md` | Qué versión trae qué endpoints y cuál está desplegada |
+| `VERSION` | La versión desplegada hoy |
+| `Memoria.md` y `FUENTES_Y_DECISIONES.md` | Decisiones tomadas y por qué |
+| `docs\decisions\ADR-*.md` | Almacenamiento de imágenes, CDN, balanceo, secretos |
+
+**Regla, y es la que importa: antes de declarar una tarea bloqueada por una
+pregunta del backend, búscala en `openapi.json` y en `docs\api\endpoints.md`.**
+
+Por qué está escrito esto: el 27/11/2026 una sesión trabajó un día entero solo
+desde las specs de la app, dio por bloqueadas tareas cuyas respuestas estaban en
+ese repo, se inventó valores que ya estaban decididos, y escribió un cliente
+HTTP contra endpoints sin comprobar si existían. El repo estaba en la carpeta de
+al lado todo el tiempo. No vuelvas a hacerlo.
+
+Dos cosas más que se aprendieron ahí:
+
+- **Comprueba que el endpoint exista en la versión desplegada**, no solo en el
+  contrato. `version-matrix.md` dice qué va en cada versión y cuál está en
+  desarrollo. Escribir un cliente para algo planeado y no desplegado es trabajo
+  que no se puede probar.
+- **Una pregunta marcada "Bloqueada por Q-XX" puede estar ya resuelta.** Las
+  respuestas suelen estar al final del `spec.md` de su unidad. Revisa antes de
+  saltarte la tarea.
+
 ---
 
 ## 3. El ciclo de trabajo

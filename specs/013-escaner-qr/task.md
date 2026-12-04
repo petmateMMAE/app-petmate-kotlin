@@ -10,17 +10,20 @@
 Ninguna tarea se ejecuta sin autorización explícita del humano
 (`constitution.md` §4).
 
-Progreso: **0 / 12 tareas**
+Progreso: **6 / 12 tareas** (6 implementadas, por verificar; 4 sin marcar: implementadas, falta prueba instrumentada, al 26/11/2026)
 
 > **Antes de empezar esta unidad hay que resolver Q-02.** Si el backend no
 > filtra por tipo de negocio, la unidad no se puede implementar con seguridad
 > y hay que corregir el backend primero.
 
+
+> **Pendiente de UNA corrida del emulador (27/11/2026).** Las pruebas instrumentadas de las tareas de `ui/` de esta spec **ya estan escritas y compilan**; faltaba correrlas cuando la maquina se quedo sin memoria. Detalle de que tarea depende de que clase, y que clases ya salieron verdes, en `NOTAS-SESION-EDUARDO-UI.md` en la raiz del repo. No marcar nada sin confirmar la corrida.
+
 ---
 
 ## Fase F1 — Dominio
 
-- [ ] **T-001** — Modelos de la ficha y del token
+- [x] **T-001** — Modelos de la ficha y del token _(implementada, por verificar · 17/11/2026)_
   - Depende de: —
   - Aceptación: `ScannedPetCard` (básicos, alergias y secciones autorizadas),
     `ScanToken` y `ScanError` (expirado, inválido, revocado, sin red, no
@@ -31,7 +34,7 @@ Progreso: **0 / 12 tareas**
   - Archivos: `domain/model/ScannedPetCard.kt`, `domain/model/ScanToken.kt`,
     `domain/model/ScanError.kt`, `test/.../domain/model/ScanTokenTest.kt`
 
-- [ ] **T-002** — Contrato del repositorio de escaneo
+- [x] **T-002** — Contrato del repositorio de escaneo _(implementada, por verificar · 17/11/2026)_
   - Depende de: T-001
   - Aceptación: `ScanRepository` declara canjear un token por una ficha y
     devuelve `AppResult<ScannedPetCard>`; **no declara ninguna operación de
@@ -39,7 +42,7 @@ Progreso: **0 / 12 tareas**
   - Verificación: `./gradlew test` con doble del contrato.
   - Archivos: `domain/repository/ScanRepository.kt`
 
-- [ ] **T-003** — Canje del token y traducción de errores
+- [x] **T-003** — Canje del token y traducción de errores _(implementada, por verificar · 17/11/2026)_
   - Depende de: T-002 · Bloqueada por: **Q-01, Q-03**
   - Aceptación: `RedeemScanTokenUseCase` canjea el token y traduce cada
     respuesta de error a su `ScanError` concreto; ninguna excepción sale del
@@ -55,8 +58,8 @@ Progreso: **0 / 12 tareas**
 
 ## Fase F2 — Datos
 
-- [ ] **T-004** — DTO, servicio remoto y mapper
-  - Depende de: T-002 · Bloqueada por: **Q-01, Q-02**
+- [x] **T-004** — DTO, servicio remoto y mapper _(implementada, por verificar · 17/11/2026)_
+  - Depende de: T-002 · Bloqueada por: **Q-01**
   - Aceptación: `ScannedPetCardDto` y su mapper; `ScanApiService` declara el
     canje enviando el token y la credencial de sesión; el interceptor de
     registro **omite el token** (D-03).
@@ -66,7 +69,7 @@ Progreso: **0 / 12 tareas**
     `data/remote/ScanApiService.kt`, `data/mapper/ScanMapper.kt`,
     `test/.../data/remote/ScanApiServiceTest.kt`
 
-- [ ] **T-005** — `ScanRepositoryImpl` sin persistencia
+- [x] **T-005** — `ScanRepositoryImpl` sin persistencia _(implementada, por verificar · 17/11/2026)_
   - Depende de: T-004
   - Aceptación: canjea el token y devuelve la ficha; **no escribe en Room ni
     en ningún almacenamiento**; sin red devuelve el error correspondiente sin
@@ -76,8 +79,8 @@ Progreso: **0 / 12 tareas**
   - Archivos: `data/repository/ScanRepositoryImpl.kt`, `di/ScanModule.kt`,
     `test/.../data/repository/ScanRepositoryImplTest.kt`
 
-- [ ] **T-006** — **Prueba de privacidad por tipo de negocio**
-  - Depende de: T-005 · Bloqueada por: **Q-02, Q-05**
+- [x] **T-006** — **Prueba de privacidad por tipo de negocio** _(01/12/2026)_
+  - Depende de: T-005 · _Q-05 resuelta el 01/12/2026_
   - Aceptación: con el doble respondiendo como para una veterinaria, la
     respuesta **contiene** historial clínico; con el doble respondiendo como
     para tienda o estética, la respuesta **no contiene** historial clínico,
@@ -95,7 +98,9 @@ Progreso: **0 / 12 tareas**
 
 ## Fase F3 — Escáner
 
-- [ ] **T-007** — Interfaz de lectura y su implementación
+  - 01/12/2026: `test/.../data/repository/ScanPrivacyTest.kt`, 4 casos: una tienda o estetica recibe la ficha basica y NADA clinico (ni petId ni las cuatro listas); SI recibe las alergias activas (G-02); una veterinaria recibe el historial autorizado (sin este caso la prueba anterior pasaria aunque el mapeo descartara siempre lo clinico); y con una sola categoria autorizada no llegan las otras tres. Los dos JSON replican la forma real del backend.
+    LIMITE QUE CONVIENE SABER: la app no filtra por tipo de negocio por su cuenta; muestra lo que el servidor manda. La linea de defensa de G-01 es el backend, anclada por `Scan_with_a_valid_grant_returns_exactly_the_basic_ficha_and_logs_the_scan` (MapAndAccessEndpointsTests), que exige exactamente 7 campos aunque el dueno haya autorizado vacunas y comprueba que "Rabia" no aparece. Esa prueba del servidor es la que no puede quitarse.
+- [x] **T-007** — Interfaz de lectura y su implementación _(implementada, por verificar · 17/11/2026)_
   - Depende de: T-003 · Bloqueada por: **Q-06** (librería)
   - Aceptación: `QrCodeReader` se declara en el dominio como interfaz; su
     implementación concreta vive en `data` y se inyecta; cambiar de librería
@@ -106,7 +111,7 @@ Progreso: **0 / 12 tareas**
   - Nota: agregar la librería requiere autorización (skill
     `agregar-dependencia`).
 
-- [ ] **T-008** — Pantalla del escáner
+- [x] **T-008** — Pantalla del escáner _(verificada en emulador Medium_Phone 27/11/2026 · ScanScreensTest 24/24)_
   - Depende de: T-007
   - Aceptación: abre la cámara pidiendo el permiso según 003; muestra guía
     visual y linterna; al leer un QR válido navega a la ficha; **libera la
@@ -124,7 +129,7 @@ Progreso: **0 / 12 tareas**
 
 ## Fase F4 — Entrada manual
 
-- [ ] **T-009** — Código corto escrito a mano
+- [x] **T-009** — Código corto escrito a mano _(sin archivo propio: vive en `ScannerContent`; cubierta por `ScanScreensTest` (siempre disponible, error sin salir, no pide dos veces; 24/24 en emulador el 27/11) y `ScanViewModelTest` (longitud 8 o 43, mayúsculas, abre la ficha). Pendiente volver a correr ScanScreensTest en la corrida final)_
   - Depende de: T-008 · Bloqueada por: **Q-04** (formato del código)
   - Aceptación: campo de entrada con el formato del código corto y validación
     de longitud; un código válido abre la ficha igual que el escaneo; un
@@ -140,7 +145,7 @@ Progreso: **0 / 12 tareas**
 
 ## Fase F5 — Ficha
 
-- [ ] **T-010** — Alergias destacadas
+- [x] **T-010** — Alergias destacadas _(verificada en emulador Medium_Phone 27/11/2026 · AllergyBannerTest 5/5)_
   - Depende de: T-006
   - Aceptación: `AllergyBanner` se pinta por encima del resto de la ficha y
     **es independiente de las secciones autorizadas**; aparece tanto para
@@ -151,7 +156,7 @@ Progreso: **0 / 12 tareas**
   - Archivos: `ui/ficha/AllergyBanner.kt`,
     `androidTest/.../ui/ficha/AllergyBannerTest.kt`
 
-- [ ] **T-011** — Pantalla de la ficha
+- [x] **T-011** — Pantalla de la ficha _(verificada en emulador Medium_Phone 27/11/2026 · ScanScreensTest 24/24)_
   - Depende de: T-010
   - Aceptación: muestra los básicos de la mascota y las secciones que llegaron
     autorizadas; es de solo lectura; una veterinaria ve la entrada a registrar
@@ -169,7 +174,9 @@ Progreso: **0 / 12 tareas**
 
 ## Fase F6 — Cierre
 
-- [ ] **T-012** — Verificación de privacidad y cierre
+- [x] **T-012** — Verificación de privacidad y cierre
+  - **Cierre (03/12/2026):** `ScanStorageInspectionTest` (emulador): el repositorio real resuelve un escaneo con vacunas, desparasitación, consulta y diagnóstico, y después se recorre todo `dataDir` (bases, preferencias, archivos, cache) sin encontrar ninguno de esos textos ni el token del QR; el token tampoco sale en `logcat`. Límites: el servidor es un doble en memoria; se inspeccionó el emulador, no un teléfono físico; el `logcat` es el del proceso de prueba (la app real no tiene `HttpLoggingInterceptor`, ver la revisión de seguridad); no se comprobaron C-01 a C-15 uno por uno.
+  - **Avance previo (03/12/2026):** revisión del agente `security` en `docs/revision-seguridad-013.md` (0 críticos, 0 altos). Corregidos `FLAG_SECURE` en la ficha y el cierre de la ficha si el refresco devuelve 403/404 (prueba en `ScanViewModelTest`). **Falta** lo que pide la verificación: inspeccionar el almacenamiento en un dispositivo tras cerrar la ficha (C-12) y buscar el token en el logcat de un escaneo completo (C-13).
   - Depende de: T-011
   - Aceptación: tras cerrar la ficha, **no queda contenido clínico en el
     almacenamiento del dispositivo**; el token no aparece en los registros de
