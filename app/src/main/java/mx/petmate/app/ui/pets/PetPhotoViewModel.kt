@@ -1,7 +1,9 @@
 package mx.petmate.app.ui.pets
 
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -24,6 +26,7 @@ import kotlinx.coroutines.launch
 import mx.petmate.app.R
 import mx.petmate.app.core.result.AppError
 import mx.petmate.app.core.result.AppResult
+import mx.petmate.app.core.upload.UploadProgress
 import mx.petmate.app.domain.moderation.ContentGate
 import mx.petmate.app.domain.moderation.ModerationGateway
 import mx.petmate.app.domain.moderation.ModerationRejected
@@ -77,6 +80,7 @@ class PetPhotoViewModel @Inject constructor(
     }
 
     private suspend fun send(petId: String, jpeg: ByteArray) {
+        UploadProgress.set(0f)
         _state.update { it.copy(isUploading = true, failed = false, queued = false, rejected = false) }
         val result = ContentGate.image(moderation, jpeg) { bytes, ok -> repository.uploadPetPhoto(petId, bytes, ok) }
         if (result is AppResult.Success) {
@@ -103,6 +107,18 @@ class PetPhotoViewModel @Inject constructor(
     }
 }
 
+/** Barra con el porcentaje de la subida de la foto. */
+@Composable
+fun UploadProgressBar() {
+    val progress by UploadProgress.value.collectAsStateWithLifecycle()
+    Column {
+        Text("Subiendo foto… ${(progress * PERCENT).toInt()}%  No cierres esta pantalla.")
+        LinearProgressIndicator(progress = { progress }, modifier = Modifier.fillMaxWidth())
+    }
+}
+
+private const val PERCENT = 100
+
 /** URL temporal de la foto subida de [petId], o null si no tiene o no hay red. */
 @Composable
 fun uploadedPetPhotoUrl(petId: String, viewModel: PetPhotoViewModel = hiltViewModel()): String? {
@@ -121,7 +137,7 @@ fun PetPhotoUpload(petId: String, viewModel: PetPhotoViewModel = hiltViewModel()
     val state by viewModel.state.collectAsStateWithLifecycle()
     Column {
         PhotoPicker(PhotoRepository.PET_MAX_BYTES, { viewModel.upload(petId, it) }, enabled = !state.isUploading)
-        if (state.isUploading) Text(stringResource(R.string.photo_uploading))
+        if (state.isUploading) UploadProgressBar()
         if (state.failed) Text(stringResource(R.string.photo_upload_failed))
         if (state.queued) Text(stringResource(R.string.photo_queued))
         if (state.rejected) Text(stringResource(R.string.moderation_content_not_allowed))
@@ -139,6 +155,6 @@ fun NewPetPhoto(viewModel: PetPhotoViewModel) {
             BreedSuggestions(it)
         }
         PhotoPicker(PhotoRepository.PET_MAX_BYTES, viewModel::chooseForNewPet, enabled = !state.isUploading)
-        if (state.isUploading) Text(stringResource(R.string.photo_uploading))
+        if (state.isUploading) UploadProgressBar()
     }
 }

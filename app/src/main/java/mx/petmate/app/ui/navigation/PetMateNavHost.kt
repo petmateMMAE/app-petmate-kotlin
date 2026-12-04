@@ -420,6 +420,9 @@ private fun NavGraphBuilder.petsGraph(navController: NavHostController, ui: Sess
     composable<Route.PetForm> {
         val editedId = it.toRoute<Route.PetForm>().petId
         val photos: PetPhotoViewModel = hiltViewModel(it)
+        val photoState by photos.state.collectAsStateWithLifecycle()
+        // Mientras sube la foto no se puede salir: si se cierra, la foto se pierde.
+        androidx.activity.compose.BackHandler(enabled = photoState.isUploading) {}
         PetFormScreen(
             photoSection = {
                 if (!isGuest) {
@@ -427,7 +430,7 @@ private fun NavGraphBuilder.petsGraph(navController: NavHostController, ui: Sess
                 }
             },
             uploadedPhotoUrl = if (editedId != null && !isGuest) uploadedPetPhotoUrl(editedId, photos) else null,
-            onBackClick = back,
+            onBackClick = { if (!photoState.isUploading) back() },
             onSaved = { petId, isNew ->
                 if (isNew) {
                     // Recien creada: directo a su carnet (petSaved de la maqueta), sin regresar al formulario.

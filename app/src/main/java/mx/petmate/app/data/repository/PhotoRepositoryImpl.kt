@@ -24,7 +24,13 @@ import mx.petmate.app.domain.sync.SyncEntityType
 import mx.petmate.app.domain.sync.SyncOperation
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.MultipartBody
+import okhttp3.RequestBody
 import okhttp3.RequestBody.Companion.toRequestBody
+import mx.petmate.app.core.upload.UploadProgress
+import okio.Buffer
+import okio.BufferedSink
+import okio.ForwardingSink
+import okio.buffer
 
 /** Carpeta de las fotos que esperan red; se vacia al borrar los datos locales. */
 const val PENDING_PHOTOS_DIR = "pending-photos"
@@ -109,5 +115,28 @@ class PhotoRepositoryImpl @Inject constructor(
         }
 
     private fun part(jpeg: ByteArray) =
-        MultipartBody.Part.createFormData("file", "photo.jpg", jpeg.toRequestBody("image/jpeg".toMediaType()))
+        MultipartBody.Part.createFormData("file", "photo.jpg", ProgressBody(jpeg.toRequestBody("image/jpeg".toMediaType())))
+}
+
+/** Cuerpo que avisa cuantos bytes ya salieron, para mostrar el porcentaje de la subida. */
+private class ProgressBody(private val body: RequestBody) : RequestBody() {
+    override fun contentType() = body.contentType()
+
+    override fun contentLength() = body.contentLength()
+
+    override fun writeTo(sink: BufferedSink) {
+        val total = contentLength().coerceAtLeast(1L)
+        val counting = object : ForwardingSink(sink) {
+            var written = 0L
+
+            override fun write(source: Buffer, byteCount: Long) {
+                super.write(source, byteCount)
+                written += byteCount
+                UploadProgress.set(written.toFloat() / total)
+            }
+        }.buffer()
+        UploadProgress.set(0f)
+        body.writeTo(counting)
+        counting.flush()
+    }
 }
