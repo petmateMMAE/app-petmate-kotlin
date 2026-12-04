@@ -5,6 +5,15 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.Send
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.ui.Alignment
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -50,7 +59,7 @@ fun ChatScreen(
     LaunchedEffect(conversationId, isClosed) { viewModel.open(conversationId, isClosed) }
     BackHandler(onBack = onClose)
 
-    Column(modifier = modifier.fillMaxSize().imePadding()) {
+    Column(modifier = modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).imePadding()) {
         PetMateBackBar(onBackClick = onClose)
         Column(modifier = Modifier.padding(horizontal = 20.dp)) {
             Text(stringResource(R.string.chat_title), style = MaterialTheme.typography.headlineSmall)
@@ -73,8 +82,8 @@ fun ChatScreen(
             }
         }
         Column(
-            verticalArrangement = Arrangement.spacedBy(8.dp),
-            modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp)
+            verticalArrangement = Arrangement.spacedBy(6.dp),
+            modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp)
         ) {
             if (!state.isLoading && state.messages.isEmpty()) {
                 Text(stringResource(R.string.chat_empty), color = colors.ink2)
@@ -84,26 +93,26 @@ fun ChatScreen(
                 Text(stringResource(R.string.chat_closed), color = colors.ink2)
             } else {
                 PhotoPicker(PhotoRepository.CHAT_MAX_BYTES, viewModel::sendPhoto, enabled = !state.isSending)
-                PetMateTextField(
-                    value = state.draft,
-                    onValueChange = viewModel::onDraft,
-                    label = stringResource(R.string.chat_message_label)
-                )
-                PetMateButton(
-                    stringResource(R.string.chat_send),
-                    viewModel::send,
-                    enabled = state.canSend,
-                    loading = state.isSending,
-                    modifier = Modifier.fillMaxWidth()
-                )
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    OutlinedTextField(
+                        value = state.draft,
+                        onValueChange = viewModel::onDraft,
+                        placeholder = { Text("Escribe un mensaje…") },
+                        shape = RoundedCornerShape(50),
+                        modifier = Modifier.weight(1f)
+                    )
+                    IconButton(
+                        onClick = viewModel::send,
+                        enabled = state.canSend,
+                        modifier = Modifier.size(48.dp).background(
+                            if (state.canSend) MaterialTheme.colorScheme.primary else colors.line,
+                            CircleShape
+                        )
+                    ) {
+                        Icon(Icons.AutoMirrored.Filled.Send, stringResource(R.string.chat_send), tint = MaterialTheme.colorScheme.onPrimary)
+                    }
+                }
             }
-            PetMateButton(
-                stringResource(R.string.chat_refresh),
-                viewModel::refresh,
-                style = PetMateButtonStyle.Outline,
-                enabled = !state.isLoading,
-                modifier = Modifier.fillMaxWidth()
-            )
         }
     }
 }

@@ -462,7 +462,6 @@ private fun NavGraphBuilder.petsGraph(navController: NavHostController, ui: Sess
             onAskAssistant = if (isGuest) null else ({ navController.navigate(Route.Assistant(petId)) }),
             syncStatus = { PetSyncStatus(it) },
             uploadedPhoto = { if (isGuest) null else uploadedPetPhotoUrl(it) },
-            photoSection = { if (!isGuest) PetPhotoUpload(it) },
             viewModel = viewModel,
             isGuest = isGuest,
             onBackClick = back,

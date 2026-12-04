@@ -23,6 +23,8 @@ import mx.petmate.app.ui.business.EditLocationScreen
 import mx.petmate.app.ui.business.ScannerScreen
 import mx.petmate.app.ui.business.ServiceFormScreen
 import mx.petmate.app.ui.business.ServicesScreen
+import mx.petmate.app.ui.chat.ChatListScreen
+import mx.petmate.app.ui.chat.ChatScreen
 import mx.petmate.app.ui.chat.unreadTotal
 import mx.petmate.app.ui.home.DeleteAccountScreen
 import mx.petmate.app.ui.home.HomeScreen
@@ -64,14 +66,25 @@ internal fun NavGraphBuilder.businessGraph(
         }
     }
     composable<Route.BizScanner> {
-        ScannerScreen(viewModel = hiltViewModel(), bottomBar = { bar(BusinessTab.Scanner) })
+        ScannerScreen(
+            viewModel = hiltViewModel(),
+            bottomBar = { bar(BusinessTab.Scanner) },
+            onChatsClick = { navController.navigate(Route.Chats) }
+        )
     }
     composable<Route.BizAttended> {
         AttendedScreen(
             viewModel = hiltViewModel(),
             bottomBar = { bar(BusinessTab.Attended) },
-            onPetClick = { navController.openBusinessTab(BusinessTab.Scanner) }
+            onPetClick = { navController.openBusinessTab(BusinessTab.Scanner) },
+            onChatsClick = { navController.navigate(Route.Chats) }
         )
+    }
+    composable<Route.Chats> {
+        ChatListScreen(onBackClick = back, onOpen = { navController.navigate(Route.Chat(it)) })
+    }
+    composable<Route.Chat> { entry ->
+        ChatScreen(entry.toRoute<Route.Chat>().conversationId, isClosed = false, onClose = back)
     }
     composable<Route.BizProfileTab> {
         val user = userState.value ?: return@composable

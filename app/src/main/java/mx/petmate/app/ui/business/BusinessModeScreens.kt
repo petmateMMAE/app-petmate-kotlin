@@ -522,7 +522,12 @@ object ScanTags {
  * nada de eso y por tanto se puede probar sin camara.
  */
 @Composable
-fun ScannerScreen(viewModel: ScanViewModel, bottomBar: @Composable () -> Unit, modifier: Modifier = Modifier) {
+fun ScannerScreen(
+    viewModel: ScanViewModel,
+    bottomBar: @Composable () -> Unit,
+    modifier: Modifier = Modifier,
+    onChatsClick: () -> Unit = {}
+) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val ficha = state.ficha
     if (ficha != null) {
@@ -531,6 +536,7 @@ fun ScannerScreen(viewModel: ScanViewModel, bottomBar: @Composable () -> Unit, m
             isVet = state.isVet,
             onClose = viewModel::closeFicha,
             onRefresh = viewModel::refreshFicha,
+            onChatsClick = onChatsClick,
             modifier = modifier
         )
         return
@@ -683,6 +689,7 @@ fun FichaScreen(
     isVet: Boolean,
     onClose: () -> Unit,
     onRefresh: () -> Unit = {},
+    onChatsClick: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     SecureWindow()
@@ -760,6 +767,7 @@ fun FichaScreen(
         onConsultClick = { action = FichaAction.Consult },
         onVaccineClick = { action = FichaAction.Vaccine },
         onDewormClick = { action = FichaAction.Deworm },
+        onChatsClick = onChatsClick,
         modifier = modifier
     )
 }
@@ -781,7 +789,8 @@ internal fun FichaContent(
     onConsultClick: () -> Unit,
     onVaccineClick: () -> Unit,
     onDewormClick: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    onChatsClick: () -> Unit = {}
 ) {
     val extra = MaterialTheme.petMateColors
     androidx.activity.compose.BackHandler(onBack = onClose)
@@ -815,6 +824,13 @@ internal fun FichaContent(
                             text = "Registrar consulta y receta",
                             onClick = onConsultClick,
                             icon = R.drawable.ic_pm_edit,
+                            modifier = Modifier.fillMaxWidth()
+                        )
+                        VSpace(8.dp)
+                        PetMateButton(
+                            text = "Ir al chat de seguimiento",
+                            onClick = onChatsClick,
+                            style = PetMateButtonStyle.Outline,
                             modifier = Modifier.fillMaxWidth()
                         )
                         VSpace(8.dp)
@@ -954,13 +970,16 @@ fun AttendedScreen(
     viewModel: AttendedViewModel,
     bottomBar: @Composable () -> Unit,
     modifier: Modifier = Modifier,
-    onPetClick: () -> Unit = {}
+    onPetClick: () -> Unit = {},
+    onChatsClick: () -> Unit = {}
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val extra = MaterialTheme.petMateColors
     Column(modifier = modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).statusBarsPadding()) {
         PetTopBar(title = "Mascotas atendidas", subtitle = "De la más reciente a la más antigua", onBackClick = null)
         Column(modifier = Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 18.dp)) {
+            PetMateButton("Ir a los chats de seguimiento", onChatsClick, modifier = Modifier.fillMaxWidth())
+            VSpace(12.dp)
             TipBox(
                 "Para volver a ver su ficha necesitas escanear su QR otra vez. Así cuidamos los datos del dueño.",
                 icon = R.drawable.ic_pm_lock

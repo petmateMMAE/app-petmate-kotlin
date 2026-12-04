@@ -84,6 +84,8 @@ object Route {
 
     @Serializable data class Chat(val conversationId: String)
 
+    @Serializable data object Chats
+
     // Negocios (specs 010 a 013)
     @Serializable data class BizProfile(val businessId: String)
 

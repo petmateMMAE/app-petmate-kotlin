@@ -2,6 +2,7 @@ package mx.petmate.app.data.push
 
 import javax.inject.Inject
 import javax.inject.Singleton
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.withContext
 import mx.petmate.app.core.coroutines.DispatcherProvider
 import mx.petmate.app.core.log.Logger
@@ -48,8 +49,10 @@ class PushRegistrar @Inject constructor(
      * Si no hay token (sin Firebase, o Firebase fallo) no se llama al backend: mandar un registro
      * vacio solo gastaria una peticion.
      */
-    override suspend fun register() {
-        val token = currentTokenOrNull() ?: return
+    override suspend fun register() = withContext(NonCancellable) {
+        // NonCancellable: el login navega y limpia el ViewModel mientras Firebase aun pide el token; sin esto
+        // el registro se cancelaba a medias y el telefono nunca quedaba registrado.
+        val token = currentTokenOrNull() ?: return@withContext
         val result = caller.call { bearer -> deviceApi.register(bearer, DeviceTokenRequestDto(token)) }
         // No se propaga: el push es opcional y no puede romper el login.
         result.onFailureLog("No se pudo registrar el dispositivo para notificaciones")

@@ -13,6 +13,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -46,21 +47,23 @@ fun MessageBubble(message: Message, modifier: Modifier = Modifier, photoUrl: Str
                 model = photoUrl,
                 contentDescription = stringResource(R.string.chat_photo),
                 contentScale = ContentScale.Fit,
-                modifier = Modifier.size(220.dp)
+                modifier = Modifier.size(200.dp, 160.dp).clip(RoundedCornerShape(14.dp))
             )
         }
         Text(
             text,
-            color = MaterialTheme.colorScheme.onSurface,
+            color = if (mine) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface,
             modifier = Modifier
                 .widthIn(max = 300.dp)
-                .background(if (mine) colors.brandSoft else colors.surface2, RoundedCornerShape(16.dp))
+                .background(
+                    if (mine) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surface,
+                    RoundedCornerShape(18.dp, 18.dp, if (mine) 6.dp else 18.dp, if (mine) 18.dp else 6.dp)
+                )
                 .padding(12.dp)
         )
-        val author = stringResource(if (mine) R.string.chat_author_me else R.string.chat_author_other)
         val status = if (mine) " · " + stringResource(message.status.label()) else ""
         Text(
-            "$author · ${localTime(message.sentAt)}$status",
+            "${localTime(message.sentAt)}$status",
             style = MaterialTheme.typography.labelSmall,
             color = if (message.status == MessageStatus.Failed) colors.alert else colors.ink2
         )
