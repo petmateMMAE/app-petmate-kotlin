@@ -7,9 +7,9 @@ import dagger.hilt.EntryPoint
 import dagger.hilt.InstallIn
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
+import javax.inject.Singleton
 import mx.petmate.app.core.permissions.AndroidPermissionGateway
 import mx.petmate.app.domain.permissions.PermissionGateway
-import javax.inject.Singleton
 
 /** Gateway de permisos unico para toda la app (spec 003, T-002). */
 @Module

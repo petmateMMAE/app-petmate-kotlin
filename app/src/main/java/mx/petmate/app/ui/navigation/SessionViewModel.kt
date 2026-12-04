@@ -3,6 +3,7 @@ package mx.petmate.app.ui.navigation
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.stateIn
@@ -10,7 +11,6 @@ import kotlinx.coroutines.launch
 import mx.petmate.app.domain.model.SessionState
 import mx.petmate.app.domain.repository.AuthRepository
 import mx.petmate.app.domain.usecase.ObserveSessionUseCase
-import javax.inject.Inject
 
 /**
  * Observa la sesion para decidir que grafo se muestra.
@@ -21,13 +21,13 @@ import javax.inject.Inject
 @HiltViewModel
 class SessionViewModel @Inject constructor(
     observeSession: ObserveSessionUseCase,
-    private val repository: AuthRepository,
+    private val repository: AuthRepository
 ) : ViewModel() {
 
     val sessionState: StateFlow<SessionState> = observeSession().stateIn(
         scope = viewModelScope,
         started = SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS),
-        initialValue = SessionState.Checking,
+        initialValue = SessionState.Checking
     )
 
     init {

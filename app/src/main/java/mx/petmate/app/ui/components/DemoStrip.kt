@@ -39,7 +39,7 @@ fun DemoStrip(onCreateAccountClick: () -> Unit, modifier: Modifier = Modifier) {
             .fillMaxWidth()
             .padding(start = 14.dp, end = 14.dp, bottom = 6.dp)
             .background(extra.sun, RoundedCornerShape(12.dp))
-            .padding(start = 12.dp, end = 10.dp, top = 7.dp, bottom = 7.dp),
+            .padding(start = 12.dp, end = 10.dp, top = 7.dp, bottom = 7.dp)
     ) {
         Text(
             text = stringResource(R.string.demo_tag),
@@ -48,14 +48,14 @@ fun DemoStrip(onCreateAccountClick: () -> Unit, modifier: Modifier = Modifier) {
             fontWeight = FontWeight.ExtraBold,
             modifier = Modifier
                 .background(extra.onSun, RoundedCornerShape(6.dp))
-                .padding(horizontal = 6.dp, vertical = 1.dp),
+                .padding(horizontal = 6.dp, vertical = 1.dp)
         )
         Text(
             text = stringResource(R.string.demo_sample_data),
             color = extra.onSun,
             fontSize = 13.sp,
             fontWeight = FontWeight.SemiBold,
-            modifier = Modifier.weight(1f),
+            modifier = Modifier.weight(1f)
         )
         Box(
             contentAlignment = Alignment.Center,
@@ -63,13 +63,13 @@ fun DemoStrip(onCreateAccountClick: () -> Unit, modifier: Modifier = Modifier) {
                 .heightIn(min = 32.dp)
                 .background(extra.onSun, CircleShape)
                 .clickable(onClick = onCreateAccountClick)
-                .padding(horizontal = 12.dp, vertical = 6.dp),
+                .padding(horizontal = 12.dp, vertical = 6.dp)
         ) {
             Text(
                 text = stringResource(R.string.demo_create_account),
                 color = Color.White,
                 fontSize = 12.sp,
-                fontWeight = FontWeight.Bold,
+                fontWeight = FontWeight.Bold
             )
         }
     }

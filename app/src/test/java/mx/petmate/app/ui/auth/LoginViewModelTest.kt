@@ -48,7 +48,7 @@ class LoginViewModelTest {
     @Test
     fun `un login exitoso marca la sesion como iniciada`() = runTest(dispatcher) {
         coEvery { loginUseCase(any()) } returns AppResult.Success(
-            User(id = "1", name = "Adrian", email = "demo@petmate.mx"),
+            User(id = "1", name = "Adrian", email = "demo@petmate.mx")
         )
         val viewModel = LoginViewModel(loginUseCase)
         viewModel.onEmailChanged("demo@petmate.mx")
@@ -85,8 +85,8 @@ class LoginViewModelTest {
         coEvery { loginUseCase(any()) } returns AppResult.Failure(
             AppError.Validation(
                 field = "email",
-                reason = mx.petmate.app.core.result.ValidationReason.INVALID_EMAIL,
-            ),
+                reason = mx.petmate.app.core.result.ValidationReason.INVALID_EMAIL
+            )
         )
         val viewModel = LoginViewModel(loginUseCase)
         viewModel.onEmailChanged("malo")
@@ -119,7 +119,7 @@ class LoginViewModelTest {
     @Test
     fun `no se envia dos veces si ya esta en curso`() = runTest(dispatcher) {
         coEvery { loginUseCase(any()) } returns AppResult.Success(
-            User(id = "1", name = "Adrian", email = "demo@petmate.mx"),
+            User(id = "1", name = "Adrian", email = "demo@petmate.mx")
         )
         val viewModel = LoginViewModel(loginUseCase)
         viewModel.onEmailChanged("demo@petmate.mx")

@@ -21,11 +21,10 @@ interface SyncableEntity {
 }
 
 /** Arma la operacion encolable de [action] sobre esta entidad. */
-fun SyncableEntity.toOperation(action: SyncAction, nowMillis: Long): SyncOperation =
-    SyncOperation(
-        target = ref,
-        action = action,
-        payload = serialize(action),
-        dependsOn = parent,
-        createdAtMillis = nowMillis,
-    )
+fun SyncableEntity.toOperation(action: SyncAction, nowMillis: Long): SyncOperation = SyncOperation(
+    target = ref,
+    action = action,
+    payload = serialize(action),
+    dependsOn = parent,
+    createdAtMillis = nowMillis
+)

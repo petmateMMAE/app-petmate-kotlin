@@ -6,7 +6,7 @@ enum class ConflictRule {
     ServerWins,
 
     /** Gana la version con la marca mas reciente. Datos de la mascota (R-08). */
-    LatestWins,
+    LatestWins
 }
 
 /** Lo que una entidad permite hacer sin conexion y como resuelve sus conflictos. */
@@ -16,7 +16,7 @@ data class EntitySyncRules(
     val canDelete: Boolean,
     val conflict: ConflictRule,
     /** Tipo de la entidad padre que debe sincronizarse antes (R-03), o `null`. */
-    val parentType: SyncEntityType?,
+    val parentType: SyncEntityType?
 )
 
 /**
@@ -35,7 +35,7 @@ object SyncPolicy {
             canUpdate = update,
             canDelete = delete,
             conflict = ConflictRule.ServerWins,
-            parentType = SyncEntityType.Pet,
+            parentType = SyncEntityType.Pet
         )
     }
 
@@ -45,13 +45,21 @@ object SyncPolicy {
             canUpdate = true,
             canDelete = true,
             conflict = ConflictRule.LatestWins,
-            parentType = null,
+            parentType = null
         ),
         SyncEntityType.Vaccine to clinicalChild(true, false, true),
         SyncEntityType.Deworming to clinicalChild(true, false, true),
         SyncEntityType.Weight to clinicalChild(true, false, false),
         SyncEntityType.Allergy to clinicalChild(true, true, false),
         SyncEntityType.Condition to clinicalChild(true, true, false),
+        SyncEntityType.PetPhoto to clinicalChild(true, false, false),
+        SyncEntityType.ChatMessage to EntitySyncRules(
+            canCreate = true,
+            canUpdate = false,
+            canDelete = false,
+            conflict = ConflictRule.ServerWins,
+            parentType = null
+        )
     )
 
     /** Reglas de [type]. Toda entidad de [SyncEntityType] tiene reglas declaradas. */

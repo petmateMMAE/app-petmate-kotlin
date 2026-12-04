@@ -51,18 +51,12 @@ import mx.petmate.app.ui.theme.petMateColors
  * como pantalla de espera mientras se revisa la sesion.
  */
 @Composable
-fun SplashScreen(
-    modifier: Modifier = Modifier,
-    onStartClick: (() -> Unit)? = null,
-) {
+fun SplashScreen(modifier: Modifier = Modifier, onStartClick: (() -> Unit)? = null) {
     SplashContent(onStartClick = onStartClick, modifier = modifier)
 }
 
 @Composable
-private fun SplashContent(
-    onStartClick: (() -> Unit)?,
-    modifier: Modifier = Modifier,
-) {
+private fun SplashContent(onStartClick: (() -> Unit)?, modifier: Modifier = Modifier) {
     val extra = MaterialTheme.petMateColors
     val onSplash = extra.onSplash
 
@@ -71,13 +65,13 @@ private fun SplashContent(
         initialValue = 0f,
         targetValue = -8f,
         animationSpec = infiniteRepeatable(tween(durationMillis = 1200), RepeatMode.Reverse),
-        label = "logoOffset",
+        label = "logoOffset"
     )
 
     Box(
         modifier = modifier
             .fillMaxSize()
-            .background(extra.splash),
+            .background(extra.splash)
     ) {
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,
@@ -85,24 +79,26 @@ private fun SplashContent(
             modifier = Modifier
                 .fillMaxSize()
                 .safeDrawingPadding()
-                .padding(24.dp),
+                .padding(24.dp)
         ) {
             PetMateLogo(
                 size = 112.dp,
-                modifier = Modifier.graphicsLayer { translationY = logoOffset * density },
+                modifier = Modifier.graphicsLayer { translationY = logoOffset * density }
             )
             Text(
                 text = stringResource(R.string.app_name),
                 style = MaterialTheme.typography.displayMedium,
                 color = onSplash,
-                modifier = Modifier.padding(top = 6.dp),
+                modifier = Modifier.padding(top = 6.dp)
             )
             Text(
                 text = stringResource(R.string.splash_tagline),
-                style = MaterialTheme.typography.bodyLarge.copy(fontSize = MaterialTheme.typography.titleMedium.fontSize),
+                style = MaterialTheme.typography.bodyLarge.copy(
+                    fontSize = MaterialTheme.typography.titleMedium.fontSize
+                ),
                 color = onSplash.copy(alpha = 0.9f),
                 textAlign = TextAlign.Center,
-                modifier = Modifier.widthIn(max = 280.dp),
+                modifier = Modifier.widthIn(max = 280.dp)
             )
             Spacer(Modifier.height(14.dp))
             SplashPhotos()
@@ -117,23 +113,25 @@ private fun SplashContent(
                 modifier = Modifier
                     .align(Alignment.BottomCenter)
                     .safeDrawingPadding()
-                    .padding(bottom = 24.dp),
+                    .padding(bottom = 24.dp)
             ) {
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                     modifier = Modifier
                         .height(48.dp)
-                        .padding(horizontal = 18.dp),
+                        .padding(horizontal = 18.dp)
                 ) {
                     Icon(
                         painter = painterResource(R.drawable.ic_pm_next),
                         contentDescription = null,
-                        modifier = Modifier.size(18.dp),
+                        modifier = Modifier.size(18.dp)
                     )
                     Text(
                         text = stringResource(R.string.splash_tap_to_start),
-                        style = MaterialTheme.typography.titleSmall.copy(fontSize = MaterialTheme.typography.bodyMedium.fontSize),
+                        style = MaterialTheme.typography.titleSmall.copy(
+                            fontSize = MaterialTheme.typography.bodyMedium.fontSize
+                        )
                     )
                 }
             }
@@ -161,7 +159,7 @@ private fun RoundPhoto(@DrawableRes photo: Int, modifier: Modifier = Modifier) {
             .shadow(10.dp, CircleShape)
             .size(76.dp)
             .clip(CircleShape)
-            .border(4.dp, ring, CircleShape),
+            .border(4.dp, ring, CircleShape)
     )
 }
 

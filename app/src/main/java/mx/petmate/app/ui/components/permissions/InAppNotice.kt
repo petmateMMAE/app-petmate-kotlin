@@ -39,7 +39,7 @@ fun InAppNotice(
     content: Color,
     modifier: Modifier = Modifier,
     actionText: String? = null,
-    onAction: () -> Unit = {},
+    onAction: () -> Unit = {}
 ) {
     Row(
         verticalAlignment = Alignment.Top,
@@ -48,7 +48,7 @@ fun InAppNotice(
             .fillMaxWidth()
             .background(container, MaterialTheme.shapes.medium)
             .padding(14.dp)
-            .testTag(PermissionFallbackTags.NOTICE),
+            .testTag(PermissionFallbackTags.NOTICE)
     ) {
         Icon(painterResource(icon), contentDescription = null, tint = content, modifier = Modifier.size(22.dp))
         Column(verticalArrangement = Arrangement.spacedBy(4.dp), modifier = Modifier.weight(1f)) {
@@ -58,7 +58,7 @@ fun InAppNotice(
                 PetMateSmallButton(
                     text = actionText,
                     onClick = onAction,
-                    modifier = Modifier.padding(top = 4.dp).testTag(PermissionFallbackTags.ACTION),
+                    modifier = Modifier.padding(top = 4.dp).testTag(PermissionFallbackTags.ACTION)
                 )
             }
         }

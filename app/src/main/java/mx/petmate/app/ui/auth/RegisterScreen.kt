@@ -59,7 +59,7 @@ fun RegisterScreen(
     onGoToLogin: () -> Unit,
     onBackClick: () -> Unit,
     modifier: Modifier = Modifier,
-    viewModel: RegisterViewModel = hiltViewModel(),
+    viewModel: RegisterViewModel = hiltViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
@@ -77,7 +77,7 @@ fun RegisterScreen(
         onSubmit = viewModel::onSubmit,
         onGoToLogin = onGoToLogin,
         onBackClick = onBackClick,
-        modifier = modifier,
+        modifier = modifier
     )
 }
 
@@ -92,25 +92,25 @@ private fun RegisterContent(
     onSubmit: () -> Unit,
     onGoToLogin: () -> Unit,
     onBackClick: () -> Unit,
-    modifier: Modifier = Modifier,
+    modifier: Modifier = Modifier
 ) {
     val enabled = !uiState.isSubmitting
     Column(
         modifier = modifier
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.background)
-            .safeDrawingPadding(),
+            .safeDrawingPadding()
     ) {
         PetMateBackBar(onBackClick = onBackClick)
         Column(
             modifier = Modifier
                 .fillMaxSize()
                 .verticalScroll(rememberScrollState())
-                .padding(start = 18.dp, end = 18.dp, bottom = 24.dp),
+                .padding(start = 18.dp, end = 18.dp, bottom = 24.dp)
         ) {
             AuthHeader(
                 title = stringResource(R.string.register_title),
-                lead = stringResource(R.string.register_lead),
+                lead = stringResource(R.string.register_lead)
             )
 
             PetMateTextField(
@@ -121,7 +121,7 @@ private fun RegisterContent(
                 leadingIcon = R.drawable.ic_pm_user,
                 required = true,
                 error = uiState.nameError,
-                enabled = enabled,
+                enabled = enabled
             )
             PetMateTextField(
                 value = uiState.email,
@@ -133,7 +133,7 @@ private fun RegisterContent(
                 hint = stringResource(R.string.register_email_hint),
                 error = uiState.emailError,
                 keyboardType = KeyboardType.Email,
-                enabled = enabled,
+                enabled = enabled
             )
             PetMateTextField(
                 value = uiState.password,
@@ -141,14 +141,14 @@ private fun RegisterContent(
                 label = stringResource(R.string.field_password),
                 placeholder = stringResource(
                     R.string.register_password_placeholder,
-                    ValidateCredentialsUseCase.MIN_PASSWORD_LENGTH,
+                    ValidateCredentialsUseCase.MIN_PASSWORD_LENGTH
                 ),
                 leadingIcon = R.drawable.ic_pm_lock,
                 required = true,
                 error = uiState.passwordError,
                 isPassword = true,
                 enabled = enabled,
-                bottomSpacing = 8.dp,
+                bottomSpacing = 8.dp
             )
             PasswordStrength(password = uiState.password)
 
@@ -162,13 +162,13 @@ private fun RegisterContent(
                 error = uiState.passwordConfirmationError,
                 isPassword = true,
                 imeAction = ImeAction.Done,
-                enabled = enabled,
+                enabled = enabled
             )
 
             PrivacyCheck(
                 checked = uiState.privacyAccepted,
                 onCheckedChange = onPrivacyChange,
-                enabled = enabled,
+                enabled = enabled
             )
             uiState.privacyError?.let {
                 FieldError(text = it.asString(), modifier = Modifier.padding(bottom = 12.dp))
@@ -179,7 +179,7 @@ private fun RegisterContent(
             PetMateButton(
                 text = stringResource(R.string.register_submit),
                 onClick = onSubmit,
-                loading = uiState.isSubmitting,
+                loading = uiState.isSubmitting
             )
 
             AuthSwitchRow(
@@ -187,7 +187,7 @@ private fun RegisterContent(
                 action = stringResource(R.string.register_go_login),
                 onClick = onGoToLogin,
                 enabled = enabled,
-                modifier = Modifier.padding(top = 8.dp),
+                modifier = Modifier.padding(top = 8.dp)
             )
         }
     }
@@ -196,18 +196,14 @@ private fun RegisterContent(
 // ---------- Fuerza de la contraseña ----------
 
 /** Reglas que muestra la maqueta. Solo orientan: la que se valida es la longitud. */
-private data class PasswordRules(
-    val longEnough: Boolean,
-    val hasDigit: Boolean,
-    val hasUppercase: Boolean,
-) {
+private data class PasswordRules(val longEnough: Boolean, val hasDigit: Boolean, val hasUppercase: Boolean) {
     val score: Int = listOf(longEnough, hasDigit, hasUppercase).count { it }
 }
 
 private fun passwordRules(password: String) = PasswordRules(
     longEnough = password.length >= ValidateCredentialsUseCase.MIN_PASSWORD_LENGTH,
     hasDigit = password.any(Char::isDigit),
-    hasUppercase = password.any(Char::isUpperCase),
+    hasUppercase = password.any(Char::isUpperCase)
 )
 
 /** Barra de fuerza (rojo, amarillo, verde) y lista de reglas con palomita. */
@@ -222,7 +218,7 @@ private fun PasswordStrength(password: String, modifier: Modifier = Modifier) {
             2 -> extra.sun
             else -> extra.ok
         },
-        label = "strengthColor",
+        label = "strengthColor"
     )
 
     Column(modifier = modifier.fillMaxWidth()) {
@@ -230,22 +226,22 @@ private fun PasswordStrength(password: String, modifier: Modifier = Modifier) {
             modifier = Modifier
                 .fillMaxWidth()
                 .height(6.dp)
-                .background(extra.surface2, CircleShape),
+                .background(extra.surface2, CircleShape)
         ) {
             Box(
                 modifier = Modifier
                     .fillMaxWidth(fraction)
                     .height(6.dp)
-                    .background(barColor, CircleShape),
+                    .background(barColor, CircleShape)
             )
         }
         Column(
             verticalArrangement = Arrangement.spacedBy(4.dp),
-            modifier = Modifier.padding(top = 10.dp, bottom = 14.dp),
+            modifier = Modifier.padding(top = 10.dp, bottom = 14.dp)
         ) {
             RuleRow(
                 text = stringResource(R.string.register_rule_length, ValidateCredentialsUseCase.MIN_PASSWORD_LENGTH),
-                met = rules.longEnough,
+                met = rules.longEnough
             )
             RuleRow(text = stringResource(R.string.register_rule_digit), met = rules.hasDigit)
             RuleRow(text = stringResource(R.string.register_rule_uppercase), met = rules.hasUppercase)
@@ -261,7 +257,7 @@ private fun RuleRow(text: String, met: Boolean) {
             painter = painterResource(if (met) R.drawable.ic_pm_check else R.drawable.ic_pm_minus),
             contentDescription = null,
             tint = color,
-            modifier = Modifier.size(15.dp),
+            modifier = Modifier.size(15.dp)
         )
         Text(text = text, style = MaterialTheme.typography.bodySmall, color = color)
     }
@@ -275,7 +271,7 @@ private fun PrivacyCheck(
     checked: Boolean,
     onCheckedChange: (Boolean) -> Unit,
     enabled: Boolean,
-    modifier: Modifier = Modifier,
+    modifier: Modifier = Modifier
 ) {
     val colors = MaterialTheme.colorScheme
     val extra = MaterialTheme.petMateColors
@@ -293,23 +289,23 @@ private fun PrivacyCheck(
                 value = checked,
                 enabled = enabled,
                 role = Role.Checkbox,
-                onValueChange = onCheckedChange,
+                onValueChange = onCheckedChange
             )
-            .padding(bottom = 8.dp),
+            .padding(bottom = 8.dp)
     ) {
         Box(
             contentAlignment = Alignment.Center,
             modifier = Modifier
                 .size(24.dp)
                 .background(boxColor, boxShape)
-                .border(2.dp, borderColor, boxShape),
+                .border(2.dp, borderColor, boxShape)
         ) {
             if (checked) {
                 Icon(
                     painter = painterResource(R.drawable.ic_pm_check),
                     contentDescription = null,
                     tint = colors.onPrimary,
-                    modifier = Modifier.size(16.dp),
+                    modifier = Modifier.size(16.dp)
                 )
             }
         }
@@ -325,7 +321,7 @@ private fun PrivacyCheck(
             },
             style = MaterialTheme.typography.bodyMedium.copy(fontSize = MaterialTheme.typography.titleSmall.fontSize),
             color = extra.ink2,
-            modifier = Modifier.weight(1f),
+            modifier = Modifier.weight(1f)
         )
     }
 }
@@ -344,7 +340,7 @@ private fun RegisterPreview(uiState: RegisterUiState) {
             onPrivacyChange = {},
             onSubmit = {},
             onGoToLogin = {},
-            onBackClick = {},
+            onBackClick = {}
         )
     }
 }
@@ -361,8 +357,8 @@ private fun RegisterFilledPreview() = RegisterPreview(
         email = "mariana@correo.com",
         password = "Firulais2026",
         passwordConfirmation = "Firulais2026",
-        privacyAccepted = true,
-    ),
+        privacyAccepted = true
+    )
 )
 
 @PetMatePreviews
@@ -374,8 +370,8 @@ private fun RegisterSubmittingPreview() = RegisterPreview(
         password = "Firulais2026",
         passwordConfirmation = "Firulais2026",
         privacyAccepted = true,
-        isSubmitting = true,
-    ),
+        isSubmitting = true
+    )
 )
 
 @PetMatePreviews
@@ -389,11 +385,11 @@ private fun RegisterErrorsPreview() = RegisterPreview(
         emailError = UiText.Resource(R.string.error_email_taken),
         passwordError = UiText.Resource(
             R.string.error_password_too_short,
-            listOf(ValidateCredentialsUseCase.MIN_PASSWORD_LENGTH),
+            listOf(ValidateCredentialsUseCase.MIN_PASSWORD_LENGTH)
         ),
         passwordConfirmationError = UiText.Resource(R.string.error_passwords_do_not_match),
-        privacyError = UiText.Resource(R.string.error_privacy_required),
-    ),
+        privacyError = UiText.Resource(R.string.error_privacy_required)
+    )
 )
 
 @PetMatePreviews
@@ -405,6 +401,6 @@ private fun RegisterNetworkErrorPreview() = RegisterPreview(
         password = "Firulais2026",
         passwordConfirmation = "Firulais2026",
         privacyAccepted = true,
-        generalError = UiText.Resource(R.string.error_network),
-    ),
+        generalError = UiText.Resource(R.string.error_network)
+    )
 )

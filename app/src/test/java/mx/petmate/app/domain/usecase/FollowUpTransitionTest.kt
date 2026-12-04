@@ -17,7 +17,7 @@ class FollowUpTransitionTest {
         Treating to Improving,
         Treating to Discharged,
         Improving to Treating,
-        Improving to Discharged,
+        Improving to Discharged
     )
 
     @Test

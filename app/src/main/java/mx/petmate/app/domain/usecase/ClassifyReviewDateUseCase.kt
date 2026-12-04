@@ -14,7 +14,7 @@ enum class ReviewDateClass {
     Normal,
 
     /** Sin fecha de revision o con una fecha que no se puede leer. */
-    None,
+    None
 }
 
 /**

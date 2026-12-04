@@ -12,13 +12,13 @@ import androidx.compose.ui.tooling.preview.Preview
     name = "Claro",
     showBackground = true,
     widthDp = 360,
-    heightDp = 760,
+    heightDp = 760
 )
 @Preview(
     name = "Oscuro",
     showBackground = true,
     widthDp = 360,
     heightDp = 760,
-    uiMode = Configuration.UI_MODE_NIGHT_YES or Configuration.UI_MODE_TYPE_NORMAL,
+    uiMode = Configuration.UI_MODE_NIGHT_YES or Configuration.UI_MODE_TYPE_NORMAL
 )
 annotation class PetMatePreviews

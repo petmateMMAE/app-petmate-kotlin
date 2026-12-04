@@ -39,7 +39,7 @@ class PetStorageTest {
     }
 
     private fun pet(owner: String, id: String, name: String, active: Boolean = true) =
-        PetEntity(owner, id, name, "Perro", null, null, "Unknown", active, syncedAtMillis = 1L)
+        PetEntity(owner, id, name, "Perro", null, null, "Unknown", active = active, syncedAtMillis = 1L)
 
     private fun vaccine(owner: String, pet: String, id: String) =
         VaccineEntity(owner, pet, id, "Rabia", "2026-10-01", null, null, null, byBusiness = false, businessName = null)
@@ -50,7 +50,7 @@ class PetStorageTest {
     @Test
     fun la_lista_filtra_por_dueno_y_por_activa() = runBlocking {
         pets.upsertAll(
-            listOf(pet("ana", "p-1", "Luna"), pet("ana", "p-2", "Rocky", active = false), pet("beto", "p-3", "Michi")),
+            listOf(pet("ana", "p-1", "Luna"), pet("ana", "p-2", "Rocky", active = false), pet("beto", "p-3", "Michi"))
         )
 
         assertEquals(listOf("Luna"), pets.observeActive("ana").first().map { it.name })
@@ -97,5 +97,44 @@ class PetStorageTest {
         assertTrue(health.carnet("ana", "p-1").vaccines.isEmpty())
         assertNull(health.syncedAt("ana", "p-1"))
         assertEquals(listOf("v-2"), health.carnet("ana", "p-2").vaccines.map { it.id })
+    }
+
+    @Test
+    fun mascotas_y_carnet_sobreviven_al_cierre_de_la_base_con_aislamiento() = runBlocking {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        val dbName = "pet_storage_disk_test.db"
+        context.deleteDatabase(dbName)
+        try {
+            val antes = Room.databaseBuilder(context, PetMateDatabase::class.java, dbName)
+                .addMigrations(
+                    PetMateDatabase.MIGRATION_1_2,
+                    PetMateDatabase.MIGRATION_2_3,
+                    PetMateDatabase.MIGRATION_3_4,
+                    PetMateDatabase.MIGRATION_4_5,
+                    PetMateDatabase.MIGRATION_5_6
+                )
+                .build()
+            antes.petDao().upsertAll(listOf(pet("ana", "p-1", "Luna"), pet("beto", "p-2", "Rocky")))
+            antes.healthDao().replaceCarnet("ana", "p-1", only(vaccine("ana", "p-1", "v-1")), 9L)
+            antes.close()
+
+            val despues = Room.databaseBuilder(context, PetMateDatabase::class.java, dbName)
+                .addMigrations(
+                    PetMateDatabase.MIGRATION_1_2,
+                    PetMateDatabase.MIGRATION_2_3,
+                    PetMateDatabase.MIGRATION_3_4,
+                    PetMateDatabase.MIGRATION_4_5,
+                    PetMateDatabase.MIGRATION_5_6
+                )
+                .build()
+            assertEquals(listOf("Luna"), despues.petDao().getActive("ana").map { it.name })
+            assertEquals(listOf("Rocky"), despues.petDao().getActive("beto").map { it.name })
+            assertNull(despues.petDao().get("ana", "p-2"))
+            assertEquals(listOf("v-1"), despues.healthDao().carnet("ana", "p-1").vaccines.map { it.id })
+            assertTrue(despues.healthDao().carnet("beto", "p-1").vaccines.isEmpty())
+            despues.close()
+        } finally {
+            context.deleteDatabase(dbName)
+        }
     }
 }

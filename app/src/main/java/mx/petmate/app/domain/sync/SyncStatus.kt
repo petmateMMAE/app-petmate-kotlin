@@ -12,5 +12,5 @@ enum class SyncStatus {
     Syncing,
 
     /** El servidor rechazo uno de sus cambios; se puede reintentar o descartar. */
-    Error,
+    Error
 }

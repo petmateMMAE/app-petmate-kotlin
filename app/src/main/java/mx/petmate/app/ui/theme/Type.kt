@@ -14,7 +14,7 @@ val Baloo2 = FontFamily(
     Font(R.font.baloo2_medium, FontWeight.Medium),
     Font(R.font.baloo2_semibold, FontWeight.SemiBold),
     Font(R.font.baloo2_bold, FontWeight.Bold),
-    Font(R.font.baloo2_extrabold, FontWeight.ExtraBold),
+    Font(R.font.baloo2_extrabold, FontWeight.ExtraBold)
 )
 
 /** Figtree: todo el texto corrido, etiquetas y botones. */
@@ -22,7 +22,7 @@ val Figtree = FontFamily(
     Font(R.font.figtree_regular, FontWeight.Normal),
     Font(R.font.figtree_medium, FontWeight.Medium),
     Font(R.font.figtree_semibold, FontWeight.SemiBold),
-    Font(R.font.figtree_bold, FontWeight.Bold),
+    Font(R.font.figtree_bold, FontWeight.Bold)
 )
 
 /*
@@ -46,80 +46,80 @@ val Typography = Typography(
         fontFamily = Baloo2,
         fontWeight = FontWeight.ExtraBold,
         fontSize = 52.sp,
-        lineHeight = 52.sp,
+        lineHeight = 52.sp
     ),
     headlineLarge = TextStyle(
         fontFamily = Baloo2,
         fontWeight = FontWeight.ExtraBold,
         fontSize = 30.sp,
         lineHeight = 32.sp,
-        letterSpacing = (-0.015).em,
+        letterSpacing = (-0.015).em
     ),
     headlineMedium = TextStyle(
         fontFamily = Baloo2,
         fontWeight = FontWeight.ExtraBold,
         fontSize = 29.sp,
-        lineHeight = 31.sp,
+        lineHeight = 31.sp
     ),
     headlineSmall = TextStyle(
         fontFamily = Baloo2,
         fontWeight = FontWeight.Bold,
         fontSize = 22.sp,
         lineHeight = 24.sp,
-        letterSpacing = (-0.01).em,
+        letterSpacing = (-0.01).em
     ),
     titleLarge = TextStyle(
         fontFamily = Baloo2,
         fontWeight = FontWeight.Bold,
         fontSize = 18.sp,
-        lineHeight = 20.sp,
+        lineHeight = 20.sp
     ),
     titleMedium = TextStyle(
         fontFamily = Figtree,
         fontWeight = FontWeight.Bold,
         fontSize = 16.sp,
-        lineHeight = 22.sp,
+        lineHeight = 22.sp
     ),
     titleSmall = TextStyle(
         fontFamily = Figtree,
         fontWeight = FontWeight.Bold,
         fontSize = 14.sp,
-        lineHeight = 20.sp,
+        lineHeight = 20.sp
     ),
     bodyLarge = TextStyle(
         fontFamily = Figtree,
         fontWeight = FontWeight.Normal,
         fontSize = 16.sp,
-        lineHeight = 22.sp,
+        lineHeight = 22.sp
     ),
     bodyMedium = TextStyle(
         fontFamily = Figtree,
         fontWeight = FontWeight.Normal,
         fontSize = 15.sp,
-        lineHeight = 21.sp,
+        lineHeight = 21.sp
     ),
     bodySmall = TextStyle(
         fontFamily = Figtree,
         fontWeight = FontWeight.Normal,
         fontSize = 13.sp,
-        lineHeight = 18.sp,
+        lineHeight = 18.sp
     ),
     labelLarge = TextStyle(
         fontFamily = Figtree,
         fontWeight = FontWeight.Bold,
         fontSize = 13.sp,
-        lineHeight = 18.sp,
+        lineHeight = 18.sp
     ),
     labelMedium = TextStyle(
         fontFamily = Figtree,
         fontWeight = FontWeight.Bold,
         fontSize = 12.sp,
-        lineHeight = 16.sp,
+        lineHeight = 16.sp
     ),
     labelSmall = TextStyle(
         fontFamily = Figtree,
         fontWeight = FontWeight.Bold,
         fontSize = 11.sp,
-        lineHeight = 14.sp,
-    ),
+        lineHeight = 14.sp
+    )
 )

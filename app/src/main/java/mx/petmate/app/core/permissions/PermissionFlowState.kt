@@ -20,17 +20,14 @@ enum class PermissionStep {
     Granted,
 
     /** Negado por ahora: la pantalla muestra su alternativa. */
-    Denied,
+    Denied
 }
 
 /**
  * Estado del flujo. Son solo un paso y un contador, para guardarse con `rememberSaveable` y sobrevivir a la
  * rotacion y a la muerte del proceso (R-10).
  */
-data class PermissionFlowState(
-    val step: PermissionStep = PermissionStep.Idle,
-    val denials: Int = 0,
-) {
+data class PermissionFlowState(val step: PermissionStep = PermissionStep.Idle, val denials: Int = 0) {
     fun toSaved(): List<Any> = listOf(step.name, denials)
 
     companion object {

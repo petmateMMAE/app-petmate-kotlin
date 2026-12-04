@@ -1,9 +1,9 @@
 package mx.petmate.app.ui.map
 
 import android.content.Context
+import java.io.File
 import mx.petmate.app.BuildConfig
 import org.osmdroid.config.Configuration
-import java.io.File
 
 /**
  * Configuracion de osmdroid y de las teselas de OpenStreetMap.

@@ -8,20 +8,23 @@ enum class SyncEntityType {
     Weight,
     Allergy,
     Condition,
+
+    /** Foto de mascota elegida sin red; el cuerpo apunta al archivo. */
+    PetPhoto,
+
+    /** Mensaje de texto del chat guardado sin red. */
+    ChatMessage
 }
 
 /** Lo que se le pide al servidor con una operacion encolada. */
 enum class SyncAction {
     Create,
     Update,
-    Delete,
+    Delete
 }
 
 /** Identidad de un elemento concreto: su tipo y su id de cliente. */
-data class SyncEntityRef(
-    val type: SyncEntityType,
-    val id: String,
-)
+data class SyncEntityRef(val type: SyncEntityType, val id: String)
 
 /**
  * Escritura pendiente de enviar al servidor (spec 005, R-01).
@@ -35,5 +38,5 @@ data class SyncOperation(
     val action: SyncAction,
     val payload: String,
     val dependsOn: SyncEntityRef?,
-    val createdAtMillis: Long,
+    val createdAtMillis: Long
 )

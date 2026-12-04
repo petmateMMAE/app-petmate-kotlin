@@ -76,19 +76,21 @@ fun WelcomeScreen(
     onRegisterClick: () -> Unit,
     modifier: Modifier = Modifier,
     onDemoClick: (() -> Unit)? = null,
+    onPrivacyClick: (() -> Unit)? = null
 ) {
     WelcomeContent(
         onLoginClick = onLoginClick,
         onRegisterClick = onRegisterClick,
         onDemoClick = onDemoClick,
-        modifier = modifier,
+        onPrivacyClick = onPrivacyClick,
+        modifier = modifier
     )
 }
 
 private enum class WelcomeSlide(@StringRes val title: Int, @StringRes val body: Int) {
     Carnet(R.string.welcome_slide1_title, R.string.welcome_slide1_body),
     Qr(R.string.welcome_slide2_title, R.string.welcome_slide2_body),
-    Map(R.string.welcome_slide3_title, R.string.welcome_slide3_body),
+    Map(R.string.welcome_slide3_title, R.string.welcome_slide3_body)
 }
 
 @Composable
@@ -98,6 +100,7 @@ private fun WelcomeContent(
     onDemoClick: (() -> Unit)?,
     modifier: Modifier = Modifier,
     initialSlide: Int = 0,
+    onPrivacyClick: (() -> Unit)? = null
 ) {
     val slides = WelcomeSlide.entries
     val pagerState = rememberPagerState(initialPage = initialSlide) { slides.size }
@@ -110,11 +113,11 @@ private fun WelcomeContent(
             .safeDrawingPadding()
             .verticalScroll(rememberScrollState())
             .padding(horizontal = 18.dp)
-            .padding(bottom = 24.dp),
+            .padding(bottom = 24.dp)
     ) {
         HorizontalPager(
             state = pagerState,
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier.fillMaxWidth()
         ) { page ->
             val slide = slides[page]
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
@@ -122,7 +125,7 @@ private fun WelcomeContent(
                     contentAlignment = Alignment.Center,
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(300.dp),
+                        .height(300.dp)
                 ) {
                     when (slide) {
                         WelcomeSlide.Carnet -> CarnetArt()
@@ -140,44 +143,61 @@ private fun WelcomeContent(
             horizontalAlignment = Alignment.CenterHorizontally,
             modifier = Modifier
                 .fillMaxWidth()
-                .heightIn(min = 118.dp),
+                .heightIn(min = 118.dp)
         ) {
             Text(
                 text = stringResource(slide.title),
                 style = MaterialTheme.typography.headlineMedium,
                 color = MaterialTheme.colorScheme.onBackground,
                 textAlign = TextAlign.Center,
-                modifier = Modifier.padding(top = 8.dp, bottom = 6.dp),
+                modifier = Modifier.padding(top = 8.dp, bottom = 6.dp)
             )
             Text(
                 text = stringResource(slide.body),
                 style = MaterialTheme.typography.bodyLarge,
                 color = MaterialTheme.petMateColors.ink2,
                 textAlign = TextAlign.Center,
-                modifier = Modifier.widthIn(max = 300.dp),
+                modifier = Modifier.widthIn(max = 300.dp)
             )
         }
 
         Spacer(Modifier.height(6.dp))
-        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        WelcomeActions(onLoginClick, onRegisterClick, onDemoClick, onPrivacyClick)
+    }
+}
+
+@Composable
+private fun WelcomeActions(
+    onLoginClick: () -> Unit,
+    onRegisterClick: () -> Unit,
+    onDemoClick: (() -> Unit)?,
+    onPrivacyClick: (() -> Unit)?
+) {
+    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        PetMateButton(
+            text = stringResource(R.string.welcome_register),
+            onClick = onRegisterClick,
+            icon = R.drawable.ic_pm_user
+        )
+        PetMateButton(
+            text = stringResource(R.string.welcome_login),
+            onClick = onLoginClick,
+            style = PetMateButtonStyle.Outline
+        )
+        if (onDemoClick != null) {
             PetMateButton(
-                text = stringResource(R.string.welcome_register),
-                onClick = onRegisterClick,
-                icon = R.drawable.ic_pm_user,
+                text = stringResource(R.string.welcome_demo),
+                onClick = onDemoClick,
+                style = PetMateButtonStyle.Ghost,
+                icon = R.drawable.ic_pm_play
             )
+        }
+        if (onPrivacyClick != null) {
             PetMateButton(
-                text = stringResource(R.string.welcome_login),
-                onClick = onLoginClick,
-                style = PetMateButtonStyle.Outline,
+                text = stringResource(R.string.legal_title),
+                onClick = onPrivacyClick,
+                style = PetMateButtonStyle.Ghost
             )
-            if (onDemoClick != null) {
-                PetMateButton(
-                    text = stringResource(R.string.welcome_demo),
-                    onClick = onDemoClick,
-                    style = PetMateButtonStyle.Ghost,
-                    icon = R.drawable.ic_pm_play,
-                )
-            }
         }
     }
 }
@@ -190,14 +210,14 @@ private fun PagerDots(pagerState: PagerState, modifier: Modifier = Modifier) {
     Row(
         horizontalArrangement = Arrangement.Center,
         verticalAlignment = Alignment.CenterVertically,
-        modifier = modifier.padding(top = 4.dp),
+        modifier = modifier.padding(top = 4.dp)
     ) {
         repeat(pagerState.pageCount) { index ->
             val active = index == pagerState.currentPage
             val width by animateDpAsState(if (active) 28.dp else 10.dp, label = "dotWidth")
             val color by animateColorAsState(
                 if (active) MaterialTheme.colorScheme.primary else extra.line,
-                label = "dotColor",
+                label = "dotColor"
             )
             val description = stringResource(R.string.welcome_step, index + 1)
             // Cada punto tiene un area tactil de 48 dp aunque se dibuje chico.
@@ -210,13 +230,13 @@ private fun PagerDots(pagerState: PagerState, modifier: Modifier = Modifier) {
                         contentDescription = description
                         selected = active
                         role = Role.Tab
-                    },
+                    }
             ) {
                 Box(
                     Modifier
                         .width(width)
                         .height(10.dp)
-                        .background(color, CircleShape),
+                        .background(color, CircleShape)
                 )
             }
         }
@@ -227,10 +247,7 @@ private fun PagerDots(pagerState: PagerState, modifier: Modifier = Modifier) {
 
 /** Foto girada 2° con esquinas de 36 dp y las tarjetas flotando encima. */
 @Composable
-private fun SlideArt(
-    @DrawableRes photo: Int,
-    content: @Composable BoxScope.() -> Unit,
-) {
+private fun SlideArt(@DrawableRes photo: Int, content: @Composable BoxScope.() -> Unit) {
     val shape = RoundedCornerShape(36.dp)
     Box(modifier = Modifier.size(width = 216.dp, height = 270.dp)) {
         Image(
@@ -241,7 +258,7 @@ private fun SlideArt(
                 .fillMaxSize()
                 .rotate(-2f)
                 .shadow(18.dp, shape)
-                .clip(shape),
+                .clip(shape)
         )
         content()
     }
@@ -255,7 +272,7 @@ private fun FloatingCard(
     title: String,
     subtitle: String,
     modifier: Modifier = Modifier,
-    @DrawableRes subtitleIcon: Int? = null,
+    @DrawableRes subtitleIcon: Int? = null
 ) {
     val shape = MaterialTheme.shapes.medium
     Row(
@@ -264,13 +281,13 @@ private fun FloatingCard(
         modifier = modifier
             .shadow(12.dp, shape)
             .background(MaterialTheme.colorScheme.surface, shape)
-            .padding(start = 8.dp, end = 12.dp, top = 8.dp, bottom = 8.dp),
+            .padding(start = 8.dp, end = 12.dp, top = 8.dp, bottom = 8.dp)
     ) {
         Box(
             contentAlignment = Alignment.Center,
             modifier = Modifier
                 .size(34.dp)
-                .background(iconBackground, RoundedCornerShape(11.dp)),
+                .background(iconBackground, RoundedCornerShape(11.dp))
         ) {
             Icon(painterResource(icon), contentDescription = null, tint = iconTint, modifier = Modifier.size(18.dp))
         }
@@ -279,7 +296,7 @@ private fun FloatingCard(
                 text = title,
                 style = MaterialTheme.typography.labelLarge,
                 color = MaterialTheme.colorScheme.onSurface,
-                maxLines = 1,
+                maxLines = 1
             )
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(3.dp)) {
                 if (subtitleIcon != null) {
@@ -287,14 +304,14 @@ private fun FloatingCard(
                         painterResource(subtitleIcon),
                         contentDescription = null,
                         tint = MaterialTheme.petMateColors.ink2,
-                        modifier = Modifier.size(11.dp),
+                        modifier = Modifier.size(11.dp)
                     )
                 }
                 Text(
                     text = subtitle,
                     style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.SemiBold),
                     color = MaterialTheme.petMateColors.ink2,
-                    maxLines = 1,
+                    maxLines = 1
                 )
             }
         }
@@ -302,12 +319,8 @@ private fun FloatingCard(
 }
 
 /** Posicion de una tarjeta respecto a la foto, como `left/top/right/bottom` del CSS. */
-private fun Modifier.place(
-    scope: BoxScope,
-    alignment: Alignment,
-    x: Dp,
-    y: Dp,
-): Modifier = with(scope) { this@place.align(alignment).offset(x = x, y = y) }
+private fun Modifier.place(scope: BoxScope, alignment: Alignment, x: Dp, y: Dp): Modifier =
+    with(scope) { this@place.align(alignment).offset(x = x, y = y) }
 
 @Composable
 private fun CarnetArt() {
@@ -319,7 +332,7 @@ private fun CarnetArt() {
             iconTint = extra.alert,
             title = stringResource(R.string.welcome_art_allergy),
             subtitle = stringResource(R.string.welcome_art_allergy_status),
-            modifier = Modifier.place(this, Alignment.TopEnd, x = 18.dp, y = 34.dp),
+            modifier = Modifier.place(this, Alignment.TopEnd, x = 18.dp, y = 34.dp)
         )
         FloatingCard(
             icon = R.drawable.ic_pm_syringe,
@@ -327,7 +340,7 @@ private fun CarnetArt() {
             iconTint = extra.onSun,
             title = stringResource(R.string.welcome_art_vaccine),
             subtitle = stringResource(R.string.welcome_art_vaccine_when),
-            modifier = Modifier.place(this, Alignment.TopStart, x = (-14).dp, y = 150.dp),
+            modifier = Modifier.place(this, Alignment.TopStart, x = (-14).dp, y = 150.dp)
         )
         FloatingCard(
             icon = R.drawable.ic_pm_weight,
@@ -335,7 +348,7 @@ private fun CarnetArt() {
             iconTint = extra.shop,
             title = stringResource(R.string.welcome_art_weight),
             subtitle = stringResource(R.string.welcome_art_weight_label),
-            modifier = Modifier.place(this, Alignment.BottomEnd, x = 6.dp, y = (-18).dp),
+            modifier = Modifier.place(this, Alignment.BottomEnd, x = 6.dp, y = (-18).dp)
         )
     }
 }
@@ -350,7 +363,7 @@ private fun QrArt() {
             iconTint = extra.onSplash,
             title = stringResource(R.string.business_type_vet),
             subtitle = stringResource(R.string.welcome_art_vet_sees),
-            modifier = Modifier.place(this, Alignment.TopStart, x = (-16).dp, y = 40.dp),
+            modifier = Modifier.place(this, Alignment.TopStart, x = (-16).dp, y = 40.dp)
         )
         val shape = RoundedCornerShape(20.dp)
         Column(
@@ -359,14 +372,16 @@ private fun QrArt() {
                 .place(this, Alignment.BottomEnd, x = 22.dp, y = 6.dp)
                 .shadow(14.dp, shape)
                 .background(extra.qrBackground, shape)
-                .padding(start = 10.dp, end = 10.dp, top = 10.dp, bottom = 6.dp),
+                .padding(start = 10.dp, end = 10.dp, top = 10.dp, bottom = 6.dp)
         ) {
             val code = stringResource(R.string.welcome_art_qr_code)
             DecorativeQr(seed = code, modifier = Modifier.size(104.dp))
             Text(
                 text = code,
-                style = MaterialTheme.typography.titleLarge.copy(fontSize = MaterialTheme.typography.bodyMedium.fontSize),
-                color = extra.qrInk,
+                style = MaterialTheme.typography.titleLarge.copy(
+                    fontSize = MaterialTheme.typography.bodyMedium.fontSize
+                ),
+                color = extra.qrInk
             )
         }
     }
@@ -383,7 +398,7 @@ private fun MapArt() {
             title = stringResource(R.string.welcome_art_biz_vet),
             subtitle = stringResource(R.string.welcome_art_distance, stringResource(R.string.welcome_art_biz_vet_km)),
             subtitleIcon = R.drawable.ic_pm_navigation,
-            modifier = Modifier.place(this, Alignment.TopStart, x = (-12).dp, y = 60.dp),
+            modifier = Modifier.place(this, Alignment.TopStart, x = (-12).dp, y = 60.dp)
         )
         FloatingCard(
             icon = R.drawable.ic_pm_scissors,
@@ -392,7 +407,7 @@ private fun MapArt() {
             title = stringResource(R.string.welcome_art_biz_spa),
             subtitle = stringResource(R.string.welcome_art_distance, stringResource(R.string.welcome_art_biz_spa_km)),
             subtitleIcon = R.drawable.ic_pm_navigation,
-            modifier = Modifier.place(this, Alignment.TopEnd, x = 16.dp, y = 140.dp),
+            modifier = Modifier.place(this, Alignment.TopEnd, x = 16.dp, y = 140.dp)
         )
         FloatingCard(
             icon = R.drawable.ic_pm_bag,
@@ -401,7 +416,7 @@ private fun MapArt() {
             title = stringResource(R.string.welcome_art_biz_shop),
             subtitle = stringResource(R.string.welcome_art_distance, stringResource(R.string.welcome_art_biz_shop_km)),
             subtitleIcon = R.drawable.ic_pm_navigation,
-            modifier = Modifier.place(this, Alignment.BottomStart, x = (-6).dp, y = (-30).dp),
+            modifier = Modifier.place(this, Alignment.BottomStart, x = (-6).dp, y = (-30).dp)
         )
     }
 }

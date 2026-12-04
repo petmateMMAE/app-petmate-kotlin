@@ -34,13 +34,14 @@ interface VeterinaryApiService {
     @POST("consultations/create")
     suspend fun createConsultation(
         @Header("Authorization") bearer: String,
-        @Body body: CreateConsultationRequestDto,
+        @Header(IDEMPOTENCY_HEADER) retryKey: String,
+        @Body body: CreateConsultationRequestDto
     ): ApiResponse<ConsultationResponseDto>
 
     @POST("consultations/add-medication")
     suspend fun addMedication(
         @Header("Authorization") bearer: String,
-        @Body body: AddMedicationRequestDto,
+        @Body body: AddMedicationRequestDto
     ): ApiResponse<ConsultationResponseDto>
 
     @GET("consultations/get-all")
@@ -48,26 +49,26 @@ interface VeterinaryApiService {
         @Header("Authorization") bearer: String,
         @Query("petId") petId: String,
         @Query("page") page: Int = 1,
-        @Query("pageSize") pageSize: Int = 50,
+        @Query("pageSize") pageSize: Int = 50
     ): ApiResponse<PagedDto<ConsultationSummaryResponseDto>>
 
     @GET("consultations/get-by-id/{id}")
     suspend fun getConsultationById(
         @Header("Authorization") bearer: String,
-        @Path("id") id: String,
+        @Path("id") id: String
     ): ApiResponse<ConsultationResponseDto>
 
     // ---------- Vacunas y desparasitaciones por veterinaria ----------
     @POST("vaccines/create-by-business")
     suspend fun createVaccineByBusiness(
         @Header("Authorization") bearer: String,
-        @Body body: VaccineByBusinessRequestDto,
+        @Body body: VaccineByBusinessRequestDto
     ): ApiResponse<VaccineDto>
 
     @POST("dewormings/create-by-business")
     suspend fun createDewormingByBusiness(
         @Header("Authorization") bearer: String,
-        @Body body: DewormingByBusinessRequestDto,
+        @Body body: DewormingByBusinessRequestDto
     ): ApiResponse<DewormingDto>
 
     // ---------- Historial medico unificado ----------
@@ -77,33 +78,33 @@ interface VeterinaryApiService {
         @Query("petId") petId: String,
         @Query("types") types: String? = null,
         @Query("page") page: Int = 1,
-        @Query("pageSize") pageSize: Int = 50,
+        @Query("pageSize") pageSize: Int = 50
     ): ApiResponse<PagedDto<HistoryItemResponseDto>>
 
     // ---------- Seguimiento ----------
     @POST("followups/create")
     suspend fun createFollowup(
         @Header("Authorization") bearer: String,
-        @Body body: CreateFollowupRequestDto,
+        @Body body: CreateFollowupRequestDto
     ): ApiResponse<FollowupResponseDto>
 
     @PUT("followups/update/{id}")
     suspend fun updateFollowup(
         @Header("Authorization") bearer: String,
         @Path("id") id: String,
-        @Body body: UpdateFollowupRequestDto,
+        @Body body: UpdateFollowupRequestDto
     ): ApiResponse<FollowupResponseDto>
 
     @POST("followups/add-note")
     suspend fun addFollowupNote(
         @Header("Authorization") bearer: String,
-        @Body body: AddFollowupNoteRequestDto,
+        @Body body: AddFollowupNoteRequestDto
     ): ApiResponse<FollowupResponseDto>
 
     @GET("followups/get-by-consultation/{id}")
     suspend fun getFollowupByConsultation(
         @Header("Authorization") bearer: String,
-        @Path("id") id: String,
+        @Path("id") id: String
     ): ApiResponse<FollowupResponseDto>
 
     @GET("followups/get-all")
@@ -112,6 +113,6 @@ interface VeterinaryApiService {
         @Query("reviewDate") reviewDate: String? = null,
         @Query("onlyActive") onlyActive: Boolean? = true,
         @Query("page") page: Int = 1,
-        @Query("pageSize") pageSize: Int = 50,
+        @Query("pageSize") pageSize: Int = 50
     ): ApiResponse<PagedDto<FollowupResponseDto>>
 }

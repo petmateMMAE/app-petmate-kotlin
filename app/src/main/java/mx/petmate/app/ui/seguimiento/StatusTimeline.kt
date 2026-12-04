@@ -54,7 +54,7 @@ fun ReviewDateBadge(reviewClass: ReviewDateClass, date: String?, modifier: Modif
         container = container,
         content = content,
         icon = R.drawable.ic_pm_calendar,
-        modifier = modifier.testTag(FollowUpTags.REVIEW_BADGE),
+        modifier = modifier.testTag(FollowUpTags.REVIEW_BADGE)
     )
 }
 

@@ -55,7 +55,7 @@ data class PetMateColors(
     val mapWater: Color,
     val mapLabel: Color,
     val qrInk: Color,
-    val qrBackground: Color,
+    val qrBackground: Color
 )
 
 internal val LightPetMateColors = PetMateColors(
@@ -97,7 +97,7 @@ internal val LightPetMateColors = PetMateColors(
     mapWater = LightMapWater,
     mapLabel = LightMapLabel,
     qrInk = QrInk,
-    qrBackground = QrBackground,
+    qrBackground = QrBackground
 )
 
 internal val DarkPetMateColors = PetMateColors(
@@ -140,7 +140,7 @@ internal val DarkPetMateColors = PetMateColors(
     mapWater = DarkMapWater,
     mapLabel = DarkMapLabel,
     qrInk = QrInk,
-    qrBackground = QrBackground,
+    qrBackground = QrBackground
 )
 
 internal val LocalPetMateColors = staticCompositionLocalOf { LightPetMateColors }

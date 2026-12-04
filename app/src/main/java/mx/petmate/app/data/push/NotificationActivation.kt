@@ -32,7 +32,7 @@ sealed interface ActivationResult {
  */
 class NotificationActivation(
     private val store: NotificationPreferencesStore,
-    private val permissions: PermissionGateway,
+    private val permissions: PermissionGateway
 ) {
 
     suspend fun set(category: NotificationCategory, on: Boolean): ActivationResult {

@@ -290,3 +290,22 @@ El backend PetMate v0.1.0 quedó desplegado en Azure (Chile Central) y la app se
 
 - **Q-09 resuelta:** el nombre se guarda en el servidor con `PUT /api/v1/users/me/update` (`{ displayName }`, 1–80 caracteres) justo después del registro, y se lee con `GET /api/v1/users/me/get` al iniciar sesión.
 - La pantalla de perfil muestra los datos del servidor y el estado de la sesión.
+
+## Preguntas resueltas contra el backend ya terminado
+
+Estas estaban marcadas como "esperando a Miguel". El backend se termino y se desplego, asi que
+se respondieron leyendo su codigo y su contrato. Las tareas que solo dependian de ellas YA NO
+ESTAN BLOQUEADAS.
+
+- **Q-01 RESUELTA (27/11/2026)** — 6 rutas bajo /api/v1/auth: login, register, refresh, logout, forgot-password, reset-password. Cuerpos y codigos en backend-petmate-sdd-aspnetcore/openapi/openapi.json (76 rutas, 132 esquemas). El backend esta TERMINADO y desplegado; el contrato completo esta ahi, no hay que preguntarle a nadie.
+- **Q-05 RESUELTA (27/11/2026)** — En el cuerpo. Igual que 001/Q-04.
+- **Q-10 RESUELTA (27/11/2026)** — La envoltura { statusCode, message, data } es la misma para exito y error.
+
+- **Q-07 RESUELTA (01/12/2026)** — El aviso de privacidad es el MISMO registrado en Play Console > Contenido de la app > Politica de privacidad; la landing esta publicada en petmatemx.netlify.app y Play ya acepto la URL. PENDIENTE de Eduardo, y no se inventa aqui: (a) pegar la URL completa tal como aparece en Play Console; (b) confirmar si la landing tiene una pagina propia de terminos. Ninguna de las dos bloquea codigo. URLs DEFINITIVAS (01/12/2026, dadas por el responsable): aviso de privacidad https://petmatemx.netlify.app/legal/aviso-privacidad-simplificado ; terminos y condiciones https://petmatemx.netlify.app/legal/terminos-condiciones . La app las lee de BuildConfig (PRIVACY_URL, TERMS_URL en app/build.gradle.kts).
+
+- **Q-03 RESUELTA (01/12/2026)** — El token de recuperacion vive 1 hora (`PasswordResetToken.Lifetime`). `forgot-password` admite 3 solicitudes cada 15 minutos y bloquea 15 minutos al pasarse. El servidor NO devuelve esos valores en la respuesta, asi que la app no puede mostrar una cuenta regresiva real, solo el aviso cuando llegue el 429.
+- **Q-04 RESUELTA (01/12/2026)** — Solo correo; la app recorta espacios y el backend normaliza (respuesta ya escrita en la tabla de esta spec).
+- **Q-08 RESUELTA (01/12/2026)** — Por TOKEN, no por codigo de 6 digitos: `ResetPasswordRequest` es `{ token, newPassword }` y CAMBIA la contrasena, no solo restablece la sesion. El token llega por enlace; una pantalla de "escribe los 6 digitos" no aplica.
+
+- **Q-06 RESUELTA (01/12/2026)** — Sin red, el logout borra la sesion local y la remota vence sola (refresh a los 30 dias de inactividad); no se encola (respuesta ya escrita en la tabla de esta spec).
+- **Q-09 RESUELTA (01/12/2026)** — `RegisterRequest` pide `email`, `password` y `displayName`, los tres OBLIGATORIOS. Nada mas: ni telefono ni fecha de nacimiento en el alta (el celular se agrega despues, en el perfil). La respuesta anterior de esta spec ("el backend v0.1.0 no acepta nombre") es de la version vieja: desde la 0.3.0 el nombre es obligatorio.

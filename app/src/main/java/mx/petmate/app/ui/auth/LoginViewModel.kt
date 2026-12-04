@@ -3,6 +3,7 @@ package mx.petmate.app.ui.auth
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -13,7 +14,6 @@ import mx.petmate.app.core.ui.UiText
 import mx.petmate.app.domain.model.LoginCredentials
 import mx.petmate.app.domain.usecase.LoginUseCase
 import mx.petmate.app.domain.usecase.ValidateCredentialsUseCase
-import javax.inject.Inject
 
 data class LoginUiState(
     val email: String = "",
@@ -22,13 +22,11 @@ data class LoginUiState(
     val passwordError: UiText? = null,
     val generalError: UiText? = null,
     val isSubmitting: Boolean = false,
-    val isSignedIn: Boolean = false,
+    val isSignedIn: Boolean = false
 )
 
 @HiltViewModel
-class LoginViewModel @Inject constructor(
-    private val login: LoginUseCase,
-) : ViewModel() {
+class LoginViewModel @Inject constructor(private val login: LoginUseCase) : ViewModel() {
 
     private val _uiState = MutableStateFlow(LoginUiState())
     val uiState: StateFlow<LoginUiState> = _uiState.asStateFlow()
@@ -48,7 +46,7 @@ class LoginViewModel @Inject constructor(
                 isSubmitting = true,
                 emailError = null,
                 passwordError = null,
-                generalError = null,
+                generalError = null
             )
         }
         viewModelScope.launch {
@@ -71,7 +69,7 @@ class LoginViewModel @Inject constructor(
             isSubmitting = false,
             emailError = message.takeIf { field == ValidateCredentialsUseCase.FIELD_EMAIL },
             passwordError = message.takeIf { field == ValidateCredentialsUseCase.FIELD_PASSWORD },
-            generalError = message.takeIf { field == null },
+            generalError = message.takeIf { field == null }
         )
     }
 }

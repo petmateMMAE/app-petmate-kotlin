@@ -272,3 +272,28 @@ Cada criterio es verificable por alguien que no escribió esta spec.
 - [ ] **Aprobada para pasar a `plan.md`.**
 
 Siguiente: [`plan.md`](plan.md) → [`task.md`](task.md)
+
+
+## Preguntas resueltas contra el backend ya terminado
+
+Estas estaban marcadas como "esperando a Miguel". El backend se termino y se desplego, asi que
+se respondieron leyendo su codigo y su contrato. Las tareas que solo dependian de ellas YA NO
+ESTAN BLOQUEADAS.
+
+- **Q-02 RESUELTA (27/11/2026)** — La URL base de produccion es https://petmate-api.purplefield-b84659a6.chilecentral.azurecontainerapps.io/api/v1 y la salud esta en health/live y health/ready. Verificado: responden 200.
+- **Q-03 RESUELTA (27/11/2026)** — Todas las respuestas usan la misma envoltura: { statusCode, message, data }. Los errores llegan con ese mismo sobre y data en null.
+- **Q-04 RESUELTA (27/11/2026)** — En el CUERPO, no en una cabecera. POST /api/v1/auth/refresh no declara ningun parametro de cabecera y si tiene requestBody.
+
+- **Q-05 RESUELTA (01/12/2026)** — El `applicationId` ya es `mx.petmate.app` (verificado en `app/build.gradle.kts`); no queda nada de `com.example.petmateedel`.
+- **Q-07 RESUELTA (01/12/2026) — DECISION DEL EQUIPO, no del backend: una matriz por repositorio.**
+  El requisito 11 de los lineamientos pide una matriz de versionamiento "y aplicarla en cada"
+  repositorio, no un documento unico. Y ya existen las dos por separado:
+  `docs/versioning/version-matrix.md` en el backend y `docs/matriz-versionamiento.md` en la app.
+  Un documento compartido tendria que actualizarlo quien libere primero y se desincroniza sin que
+  nadie lo note. Los dos repos liberan a ritmos distintos y con mecanismos distintos: el backend
+  etiqueta imagenes en ACR y revisiones de Container Apps, la app sube un `versionCode` a Play. Lo
+  unico que si debe coincidir es la version del contrato HTTP (`/api/v1`), y eso ya esta en la ruta.
+  **Pendiente de Adrian, aparte:** la matriz del backend declara que `1.0.0` es la version de la
+  evaluacion del 2 de diciembre y la app va en `0.2.0` (versionCode 3). Decidir si la app tambien
+  sube a `1.0.0` para la evaluacion. Es una linea en `app/build.gradle.kts`.
+- **Q-09 RESUELTA (01/12/2026)** — Cuenta personal de desarrollador de Eduardo en Google Play Console, app `mx.petmate.app`. Track actual: prueba cerrada (Alpha), version 0.1.1 (versionCode 2). El 27/11 Google nego el acceso a produccion y pide 14 dias mas de prueba cerrada con testers activos y cambios hechos a partir de sus comentarios: produccion va para mediados o finales de diciembre, y ESE PLAZO NO LO CONTROLAMOS. Cuenta de servicio: todavia no existe; Eduardo la crea en Google Cloud, la da de alta en Play Console > Usuarios y permisos con permiso solo de versiones, y el JSON va como secret de GitHub, nunca en el repositorio. El pipeline sube solo a interno o cerrado; produccion se promueve a mano.

@@ -26,11 +26,11 @@ fun ValidationReason.toUiText(): UiText = when (this) {
     ValidationReason.INVALID_EMAIL -> UiText.Resource(R.string.error_invalid_email)
     ValidationReason.PASSWORD_TOO_SHORT -> UiText.Resource(
         R.string.error_password_too_short,
-        listOf(ValidateCredentialsUseCase.MIN_PASSWORD_LENGTH),
+        listOf(ValidateCredentialsUseCase.MIN_PASSWORD_LENGTH)
     )
     ValidationReason.PASSWORD_TOO_LONG -> UiText.Resource(
         R.string.error_password_too_long,
-        listOf(ValidateCredentialsUseCase.MAX_PASSWORD_LENGTH),
+        listOf(ValidateCredentialsUseCase.MAX_PASSWORD_LENGTH)
     )
     ValidationReason.PASSWORDS_DO_NOT_MATCH -> UiText.Resource(R.string.error_passwords_do_not_match)
 }

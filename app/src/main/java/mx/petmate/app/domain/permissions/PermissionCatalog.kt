@@ -12,7 +12,7 @@ enum class PermissionMoment {
     PickPhoto,
 
     /** Al activar notificaciones en 006 o en los ajustes de 017. */
-    EnableNotifications,
+    EnableNotifications
 }
 
 /** Lo que la app ofrece si el permiso se niega (R-05 a R-08). */
@@ -27,7 +27,7 @@ enum class PermissionFallback {
     Initials,
 
     /** Avisos dentro de la interfaz. */
-    InAppNotice,
+    InAppNotice
 }
 
 /** Regla de un permiso: cuando se pide, que se ofrece sin el y si de verdad pasa por el sistema. */
@@ -40,7 +40,7 @@ data class PermissionRule(
      * permiso en ninguna version (en API 24-29 llega por Google Play Services), asi que no se declara
      * `READ_MEDIA_IMAGES` ni `READ_EXTERNAL_STORAGE` (spec 003, Q-05; R-14).
      */
-    val needsSystemDialog: Boolean,
+    val needsSystemDialog: Boolean
 )
 
 /**
@@ -54,26 +54,26 @@ object PermissionCatalog {
             PermissionType.Location,
             PermissionMoment.MapOrNearby,
             PermissionFallback.DefaultCenterAndList,
-            needsSystemDialog = true,
+            needsSystemDialog = true
         ),
         PermissionRule(
             PermissionType.Camera,
             PermissionMoment.ScanOrTakePhoto,
             PermissionFallback.ManualCode,
-            needsSystemDialog = true,
+            needsSystemDialog = true
         ),
         PermissionRule(
             PermissionType.Photos,
             PermissionMoment.PickPhoto,
             PermissionFallback.Initials,
-            needsSystemDialog = false,
+            needsSystemDialog = false
         ),
         PermissionRule(
             PermissionType.Notifications,
             PermissionMoment.EnableNotifications,
             PermissionFallback.InAppNotice,
-            needsSystemDialog = true,
-        ),
+            needsSystemDialog = true
+        )
     )
 
     fun ruleFor(type: PermissionType): PermissionRule = rules.first { it.type == type }

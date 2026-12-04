@@ -3,6 +3,7 @@ package mx.petmate.app.ui.auth
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -15,7 +16,6 @@ import mx.petmate.app.core.ui.UiText
 import mx.petmate.app.domain.model.RegisterData
 import mx.petmate.app.domain.usecase.RegisterUseCase
 import mx.petmate.app.domain.usecase.ValidateCredentialsUseCase
-import javax.inject.Inject
 
 data class RegisterUiState(
     val name: String = "",
@@ -30,19 +30,16 @@ data class RegisterUiState(
     val privacyError: UiText? = null,
     val generalError: UiText? = null,
     val isSubmitting: Boolean = false,
-    val isSignedIn: Boolean = false,
+    val isSignedIn: Boolean = false
 )
 
 @HiltViewModel
-class RegisterViewModel @Inject constructor(
-    private val register: RegisterUseCase,
-) : ViewModel() {
+class RegisterViewModel @Inject constructor(private val register: RegisterUseCase) : ViewModel() {
 
     private val _uiState = MutableStateFlow(RegisterUiState())
     val uiState: StateFlow<RegisterUiState> = _uiState.asStateFlow()
 
-    fun onNameChanged(value: String) =
-        _uiState.update { it.copy(name = value, nameError = null, generalError = null) }
+    fun onNameChanged(value: String) = _uiState.update { it.copy(name = value, nameError = null, generalError = null) }
 
     fun onEmailChanged(value: String) =
         _uiState.update { it.copy(email = value, emailError = null, generalError = null) }
@@ -54,7 +51,7 @@ class RegisterViewModel @Inject constructor(
         it.copy(
             passwordConfirmation = value,
             passwordConfirmationError = null,
-            generalError = null,
+            generalError = null
         )
     }
 
@@ -83,8 +80,8 @@ class RegisterViewModel @Inject constructor(
                     email = state.email,
                     password = state.password,
                     passwordConfirmation = state.passwordConfirmation,
-                    privacyAccepted = state.privacyAccepted,
-                ),
+                    privacyAccepted = state.privacyAccepted
+                )
             )
             when (result) {
                 is AppResult.Success ->
@@ -101,7 +98,7 @@ class RegisterViewModel @Inject constructor(
         passwordError = null,
         passwordConfirmationError = null,
         privacyError = null,
-        generalError = null,
+        generalError = null
     )
 
     private fun RegisterUiState.applyError(error: AppError): RegisterUiState {
@@ -115,7 +112,7 @@ class RegisterViewModel @Inject constructor(
             passwordConfirmationError = message.takeIf {
                 field == ValidateCredentialsUseCase.FIELD_PASSWORD_CONFIRMATION
             },
-            generalError = message.takeIf { field == null },
+            generalError = message.takeIf { field == null }
         )
     }
 }

@@ -8,7 +8,7 @@ enum class MessageStatus {
     Delivered,
 
     /** El servidor lo rechazo o la moderacion no lo aprobo; se puede reintentar o descartar. */
-    Failed,
+    Failed
 }
 
 /** Un mensaje del chat de seguimiento (spec 016, T-001). Fechas en ISO-8601 UTC, como el resto de la app. */
@@ -18,7 +18,15 @@ data class Message(
     val authorId: String,
     val content: MessageContent,
     val sentAt: String,
-    val status: MessageStatus,
+    val status: MessageStatus
 ) {
     fun isFrom(userId: String): Boolean = authorId == userId
+
+    companion object {
+        /** El contrato solo dice `isMine`: este es el autor de los mensajes propios. */
+        const val AUTHOR_ME = "me"
+
+        /** Largo maximo de un mensaje de texto en el backend. */
+        const val MAX_TEXT_LENGTH = 1000
+    }
 }

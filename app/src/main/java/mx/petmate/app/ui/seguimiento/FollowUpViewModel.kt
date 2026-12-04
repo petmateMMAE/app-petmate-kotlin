@@ -4,6 +4,7 @@ import androidx.annotation.StringRes
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -14,13 +15,14 @@ import mx.petmate.app.core.result.AppResult
 import mx.petmate.app.domain.model.FollowUpStatus
 import mx.petmate.app.domain.model.Followup
 import mx.petmate.app.domain.model.statusKind
+import mx.petmate.app.domain.moderation.ModerationGateway
+import mx.petmate.app.domain.moderation.ModerationVerdict
 import mx.petmate.app.domain.repository.VeterinaryRepository
 import mx.petmate.app.domain.usecase.ChangeFollowUpStatusUseCase
 import mx.petmate.app.domain.usecase.ClassifyReviewDateUseCase
 import mx.petmate.app.domain.usecase.FollowUpChange
 import mx.petmate.app.domain.usecase.FollowUpTransition
 import mx.petmate.app.domain.usecase.ReviewDateClass
-import javax.inject.Inject
 
 /** Estado de la pantalla de seguimiento (spec 015, T-009). */
 data class FollowUpUiState(
@@ -31,11 +33,13 @@ data class FollowUpUiState(
     /** Estados a los que se puede pasar; vacio si esta cerrado. La pantalla solo ofrece estos. */
     val nextOptions: List<FollowUpStatus> = emptyList(),
     val isClosed: Boolean = false,
+    /** Solo la veterinaria cambia estado, revision y notas; el dueno solo lee (D-04). */
+    val canEdit: Boolean = true,
     val reviewClass: ReviewDateClass = ReviewDateClass.None,
     val reviewDays: String = "",
     val note: String = "",
     val isSaving: Boolean = false,
-    @param:StringRes val error: Int? = null,
+    @param:StringRes val error: Int? = null
 )
 
 /**
@@ -46,16 +50,18 @@ data class FollowUpUiState(
 @HiltViewModel
 class FollowUpViewModel @Inject constructor(
     private val repository: VeterinaryRepository,
+    moderation: ModerationGateway
 ) : ViewModel() {
 
-    private val changeStatus = ChangeFollowUpStatusUseCase(repository)
+    private val changeStatus = ChangeFollowUpStatusUseCase(repository, moderation)
     private val classify = ClassifyReviewDateUseCase()
 
     private val _state = MutableStateFlow(FollowUpUiState())
     val state: StateFlow<FollowUpUiState> = _state.asStateFlow()
 
     /** Carga el seguimiento de [consultationId]. Si ya se cargo esa consulta, no repite la llamada. */
-    fun load(consultationId: String) {
+    fun load(consultationId: String, canEdit: Boolean = true) {
+        _state.update { it.copy(canEdit = canEdit) }
         if (_state.value.consultationId == consultationId && !_state.value.isLoading) return
         _state.update { it.copy(isLoading = true, consultationId = consultationId, error = null) }
         viewModelScope.launch {
@@ -75,32 +81,47 @@ class FollowUpViewModel @Inject constructor(
 
     /** Abre el seguimiento de la consulta; arranca "En tratamiento" (R-01). */
     fun open() {
+        if (!_state.value.canEdit) return
         val consultationId = _state.value.consultationId ?: return
         val days = parsedDays() ?: return
         save { repository.createFollowup(consultationId, days.value) }
     }
 
     fun changeTo(target: FollowUpStatus) {
+        if (!_state.value.canEdit) return
         val followup = _state.value.followup ?: return
         val days = parsedDays() ?: return
         _state.update { it.copy(isSaving = true, error = null) }
         viewModelScope.launch {
-            when (val change = changeStatus(followup, target, days.value)) {
-                is FollowUpChange.Done -> show(change.followup, keepInputs = false)
-                is FollowUpChange.InvalidTransition -> fail(R.string.followup_error_transition)
-                FollowUpChange.InvalidReviewDays -> fail(R.string.followup_error_days)
-                is FollowUpChange.Failed -> fail(R.string.followup_error_network)
-            }
+            handle(changeStatus(followup, target, days.value))
         }
     }
 
     fun addNote() {
+        if (!_state.value.canEdit) return
         val followup = _state.value.followup ?: return
         val text = _state.value.note.trim()
         if (text.isEmpty() || text.length > MAX_NOTE) {
             return _state.update { it.copy(error = R.string.followup_error_note) }
         }
-        save { repository.addFollowupNote(followup.id, text) }
+        _state.update { it.copy(isSaving = true, error = null) }
+        viewModelScope.launch { handle(changeStatus.addNote(followup.id, text)) }
+    }
+
+    private fun handle(change: FollowUpChange) {
+        when (change) {
+            is FollowUpChange.Done -> show(change.followup, keepInputs = false)
+            is FollowUpChange.InvalidTransition -> fail(R.string.followup_error_transition)
+            FollowUpChange.InvalidReviewDays -> fail(R.string.followup_error_days)
+            is FollowUpChange.Failed -> fail(R.string.followup_error_network)
+            is FollowUpChange.NoteNotPublished -> fail(
+                if (change.verdict is ModerationVerdict.Rejected) {
+                    R.string.moderation_content_not_allowed
+                } else {
+                    R.string.moderation_not_validated
+                }
+            )
+        }
     }
 
     private fun save(call: suspend () -> AppResult<Followup>) {
@@ -127,7 +148,7 @@ class FollowUpViewModel @Inject constructor(
                 reviewClass = classify(followup?.nextReviewOn),
                 reviewDays = if (keepInputs) it.reviewDays else "",
                 note = if (keepInputs) it.note else "",
-                error = null,
+                error = null
             )
         }
     }

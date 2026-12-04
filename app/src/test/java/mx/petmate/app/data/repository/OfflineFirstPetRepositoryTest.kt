@@ -21,9 +21,17 @@ import mx.petmate.app.data.local.PetDao
 import mx.petmate.app.data.local.PetEntity
 import mx.petmate.app.data.local.VaccineEntity
 import mx.petmate.app.data.local.WeightEntity
+import mx.petmate.app.data.sync.SyncOperationDao
+import mx.petmate.app.data.sync.SyncOperationEntity
+import mx.petmate.app.data.sync.SyncOutbox
+import mx.petmate.app.data.sync.TombstoneDao
+import mx.petmate.app.data.sync.TombstoneEntity
+import mx.petmate.app.data.sync.TombstoneStore
 import mx.petmate.app.domain.model.Allergy
 import mx.petmate.app.domain.model.AllergyKind
 import mx.petmate.app.domain.model.Carnet
+import mx.petmate.app.domain.model.DewormingDraft
+import mx.petmate.app.domain.model.DewormingType
 import mx.petmate.app.domain.model.Pet
 import mx.petmate.app.domain.model.PetDraft
 import mx.petmate.app.domain.model.PetSex
@@ -32,6 +40,9 @@ import mx.petmate.app.domain.model.RecordOrigin
 import mx.petmate.app.domain.model.Vaccine
 import mx.petmate.app.domain.model.VaccineDraft
 import mx.petmate.app.domain.repository.PetRepository
+import mx.petmate.app.domain.sync.SyncAction
+import mx.petmate.app.domain.sync.SyncEntityRef
+import mx.petmate.app.domain.sync.SyncEntityType
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -60,7 +71,7 @@ class OfflineFirstPetRepositoryTest {
 
     private fun onlineWith(
         pets: List<Pet>,
-        carnet: Carnet = Carnet(vaccines = listOf(rabia), allergies = listOf(alergia)),
+        carnet: Carnet = Carnet(vaccines = listOf(rabia), allergies = listOf(alergia))
     ) {
         coEvery { remote.getPets() } returns AppResult.Success(pets)
         coEvery { remote.getCarnet(any()) } returns AppResult.Success(carnet)
@@ -189,10 +200,192 @@ class OfflineFirstPetRepositoryTest {
 
         assertEquals(listOf(rabia), repository.observeCarnet("p-1").first().vaccines)
     }
+
+    @Test
+    fun `crear mascota sin red la guarda en Room y la encola en SyncOutbox`() = runTest(dispatcher) {
+        val outboxDao = InMemorySyncOperationDao()
+        val outbox = SyncOutbox(outboxDao, dispatchers)
+        val offlineRepo = OfflineFirstPetRepository(
+            remote = remote,
+            petDao = petDao,
+            healthDao = healthDao,
+            currentUserId = { user },
+            dispatchers = dispatchers,
+            now = { 10L },
+            outbox = outbox,
+            newId = { "local-pet-1" }
+        )
+        val draft = PetDraft("Sol", PetSpecies.Dog, "Labrador", "2024-01-01", PetSex.Female)
+        coEvery { remote.createPet(draft) } returns AppResult.Failure(AppError.Network)
+
+        val result = offlineRepo.createPet(draft)
+
+        assertTrue(result is AppResult.Success)
+        assertEquals("local-pet-1", (result as AppResult.Success).data.id)
+        assertEquals(listOf("Sol"), (offlineRepo.getPets() as AppResult.Success).data.map { it.name })
+        val queued = outbox.pending().single()
+        assertEquals(SyncEntityRef(SyncEntityType.Pet, "local-pet-1"), queued.operation.target)
+        assertEquals(SyncAction.Create, queued.operation.action)
+    }
+
+    @Test
+    fun `agregar vacuna y desparasitacion sin red guarda en carnet y encola con padre mascota`() = runTest(dispatcher) {
+        onlineWith(listOf(luna), Carnet())
+        val outboxDao = InMemorySyncOperationDao()
+        val outbox = SyncOutbox(outboxDao, dispatchers)
+        val offlineRepo = OfflineFirstPetRepository(
+            remote = remote,
+            petDao = petDao,
+            healthDao = healthDao,
+            currentUserId = { user },
+            dispatchers = dispatchers,
+            now = { 20L },
+            outbox = outbox,
+            newId = { "local-h-1" }
+        )
+        offlineRepo.refreshPets()
+        val vacDraft = VaccineDraft("Parvo", "2026-10-10", "B1", "Dr. Ana", null)
+        val dewDraft = DewormingDraft("Drontal", "2026-10-11", DewormingType.Internal, "", null)
+        coEvery { remote.addVaccine("p-1", vacDraft) } returns AppResult.Failure(AppError.Network)
+        coEvery { remote.addDeworming("p-1", dewDraft) } returns AppResult.Failure(AppError.Timeout)
+
+        offlineRepo.addVaccine("p-1", vacDraft)
+        offlineRepo.addDeworming("p-1", dewDraft)
+
+        val carnet = (offlineRepo.getCarnet("p-1") as AppResult.Success).data
+        assertEquals(1, carnet.vaccines.size)
+        assertEquals(1, carnet.dewormings.size)
+        val ops = outbox.pending()
+        assertEquals(2, ops.size)
+        assertEquals(SyncEntityRef(SyncEntityType.Pet, "p-1"), ops[0].operation.dependsOn)
+        assertEquals(SyncEntityRef(SyncEntityType.Pet, "p-1"), ops[1].operation.dependsOn)
+    }
+
+    @Test
+    fun `borrar mascota sin red registra lapida y evita que reaparezca al refrescar`() = runTest(dispatcher) {
+        onlineWith(listOf(luna, michi))
+        val outbox = SyncOutbox(InMemorySyncOperationDao(), dispatchers)
+        val tombstones = TombstoneStore(InMemoryTombstoneDao(), dispatchers, now = { 30L })
+        val offlineRepo = OfflineFirstPetRepository(
+            remote = remote,
+            petDao = petDao,
+            healthDao = healthDao,
+            currentUserId = { user },
+            dispatchers = dispatchers,
+            now = { 30L },
+            outbox = outbox,
+            tombstones = tombstones
+        )
+        offlineRepo.refreshPets()
+        coEvery { remote.deletePet("p-1") } returns AppResult.Failure(AppError.Network)
+
+        val deleted = offlineRepo.deletePet("p-1")
+        offlineRepo.refreshPets()
+
+        assertTrue(deleted is AppResult.Success)
+        assertTrue(tombstones.isDeleted(SyncEntityRef(SyncEntityType.Pet, "p-1")))
+        assertEquals(listOf(michi), (offlineRepo.getPets() as AppResult.Success).data)
+        assertEquals(SyncAction.Delete, outbox.pending().single().operation.action)
+    }
+
+    @Test
+    fun `sin sesion no escribe ni encola operaciones offline`() = runTest(dispatcher) {
+        user = null
+        val outbox = SyncOutbox(InMemorySyncOperationDao(), dispatchers)
+        val offlineRepo = OfflineFirstPetRepository(
+            remote = remote,
+            petDao = petDao,
+            healthDao = healthDao,
+            currentUserId = { user },
+            dispatchers = dispatchers,
+            outbox = outbox
+        )
+        val draft = PetDraft("Sol", PetSpecies.Dog, "", null, PetSex.Unknown)
+
+        val result = offlineRepo.createPet(draft)
+
+        assertEquals(AppResult.Failure(AppError.Unauthorized), result)
+        assertTrue(outbox.pending().isEmpty())
+    }
+}
+
+internal class InMemorySyncOperationDao : SyncOperationDao {
+    private val items = MutableStateFlow<List<SyncOperationEntity>>(emptyList())
+    private var nextId = 1L
+
+    override suspend fun insert(operation: SyncOperationEntity): Long {
+        val id = nextId++
+        items.value = items.value + operation.copy(localId = id)
+        return id
+    }
+
+    override fun observeAll(): Flow<List<SyncOperationEntity>> = items
+
+    // El remapeo de ids lo usa el ejecutor de la cola, no estas pruebas.
+    override suspend fun retarget(type: String, oldId: String, newId: String) = Unit
+
+    override suspend fun reparent(type: String, oldId: String, newId: String) = Unit
+
+    override suspend fun rewritePayload(oldFragment: String, newFragment: String) = Unit
+
+    override suspend fun getByState(state: String): List<SyncOperationEntity> = items.value.filter { it.state == state }
+
+    override suspend fun updateState(localId: Long, state: String, attempts: Int, lastError: String?) {
+        items.value = items.value.map {
+            if (it.localId == localId) it.copy(state = state, attempts = attempts, lastError = lastError) else it
+        }
+    }
+
+    override suspend fun moveAll(from: String, to: String): Int {
+        var moved = 0
+        items.value = items.value.map {
+            if (it.state == from) {
+                moved++
+                it.copy(state = to)
+            } else {
+                it
+            }
+        }
+        return moved
+    }
+
+    override suspend fun delete(localId: Long) {
+        items.value = items.value.filterNot { it.localId == localId }
+    }
+}
+
+private class InMemoryTombstoneDao : TombstoneDao {
+    private val rows = mutableListOf<TombstoneEntity>()
+
+    override suspend fun upsert(tombstone: TombstoneEntity) {
+        rows.removeAll { it.entityType == tombstone.entityType && it.entityId == tombstone.entityId }
+        rows.add(tombstone)
+    }
+
+    override suspend fun find(type: String, id: String) =
+        rows.firstOrNull { it.entityType == type && it.entityId == id }
+
+    override suspend fun idsOfType(type: String) = rows.filter { it.entityType == type }.map { it.entityId }
+
+    override suspend fun markConfirmed(type: String, id: String) {
+        rows.replaceAll {
+            if (it.entityType == type && it.entityId == id) it.copy(confirmed = true) else it
+        }
+    }
+
+    override suspend fun unconfirmed() = rows.filterNot { it.confirmed }
+
+    override suspend fun pruneConfirmed(beforeMillis: Long): Int {
+        val before = rows.size
+        rows.removeAll { it.confirmed && it.deletedAtMillis < beforeMillis }
+        return before - rows.size
+    }
 }
 
 /** PetDao en memoria con los mismos filtros que las consultas de Room. */
-private class InMemoryPetDao : PetDao() {
+internal class InMemoryPetDao : PetDao() {
+    override suspend fun changeId(ownerId: String, oldId: String, newId: String) = Unit
+
     private val rows = MutableStateFlow<List<PetEntity>>(emptyList())
     private fun active(owner: String) = rows.value.filter { it.ownerId == owner && it.active }
 
@@ -219,7 +412,17 @@ private class InMemoryPetDao : PetDao() {
 }
 
 /** HealthDao en memoria con los mismos filtros que las consultas de Room. */
-private class InMemoryHealthDao : HealthDao() {
+internal class InMemoryHealthDao : HealthDao() {
+    override suspend fun moveVaccines(ownerId: String, oldId: String, newId: String) = Unit
+    override suspend fun moveDewormings(ownerId: String, oldId: String, newId: String) = Unit
+    override suspend fun moveWeights(ownerId: String, oldId: String, newId: String) = Unit
+    override suspend fun moveAllergies(ownerId: String, oldId: String, newId: String) = Unit
+    override suspend fun moveSync(ownerId: String, oldId: String, newId: String) = Unit
+    override suspend fun changeVaccineId(ownerId: String, oldId: String, newId: String) = Unit
+    override suspend fun changeDewormingId(ownerId: String, oldId: String, newId: String) = Unit
+    override suspend fun changeWeightId(ownerId: String, oldId: String, newId: String) = Unit
+    override suspend fun changeAllergyId(ownerId: String, oldId: String, newId: String) = Unit
+
     private val vaccines = mutableListOf<VaccineEntity>()
     private val dewormings = mutableListOf<DewormingEntity>()
     private val weights = mutableListOf<WeightEntity>()

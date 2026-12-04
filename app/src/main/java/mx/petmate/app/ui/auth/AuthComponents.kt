@@ -34,30 +34,25 @@ internal fun AuthHeader(title: String, lead: String, modifier: Modifier = Modifi
             text = title,
             style = MaterialTheme.typography.headlineLarge,
             color = MaterialTheme.colorScheme.onBackground,
-            modifier = Modifier.padding(top = 4.dp, bottom = 6.dp),
+            modifier = Modifier.padding(top = 4.dp, bottom = 6.dp)
         )
         Text(
             text = lead,
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.petMateColors.ink2,
-            modifier = Modifier.padding(bottom = 18.dp),
+            modifier = Modifier.padding(bottom = 18.dp)
         )
     }
 }
 
 /** Enlace en texto morado y negritas (.link de la maqueta). */
 @Composable
-internal fun AuthLink(
-    text: String,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-    enabled: Boolean = true,
-) {
+internal fun AuthLink(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true) {
     TextButton(onClick = onClick, enabled = enabled, modifier = modifier) {
         Text(
             text = text,
             style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Bold),
-            color = MaterialTheme.petMateColors.brandText,
+            color = MaterialTheme.petMateColors.brandText
         )
     }
 }
@@ -69,17 +64,17 @@ internal fun AuthSwitchRow(
     action: String,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
-    enabled: Boolean = true,
+    enabled: Boolean = true
 ) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.Center,
-        modifier = modifier.fillMaxWidth(),
+        modifier = modifier.fillMaxWidth()
     ) {
         Text(
             text = question,
             style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.petMateColors.ink2,
+            color = MaterialTheme.petMateColors.ink2
         )
         AuthLink(text = action, onClick = onClick, enabled = enabled)
     }
@@ -91,10 +86,7 @@ internal fun AuthSwitchRow(
  * que existe igual en el backend real y en el simulado.
  */
 @Composable
-internal fun DemoAccountsNotice(
-    modifier: Modifier = Modifier,
-    onClick: (() -> Unit)? = null,
-) {
+internal fun DemoAccountsNotice(modifier: Modifier = Modifier, onClick: (() -> Unit)? = null) {
     val extra = MaterialTheme.petMateColors
     Row(
         horizontalArrangement = Arrangement.spacedBy(6.dp),
@@ -103,7 +95,7 @@ internal fun DemoAccountsNotice(
             .clip(MaterialTheme.shapes.medium)
             .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
             .background(extra.surface2, MaterialTheme.shapes.medium)
-            .padding(12.dp),
+            .padding(12.dp)
     ) {
         Icon(
             painter = painterResource(R.drawable.ic_pm_info),
@@ -111,7 +103,7 @@ internal fun DemoAccountsNotice(
             tint = extra.ink2,
             modifier = Modifier
                 .padding(top = 1.dp)
-                .size(16.dp),
+                .size(16.dp)
         )
         val title = stringResource(R.string.login_demo_accounts_title)
         val body = stringResource(R.string.demo_notice)
@@ -124,7 +116,7 @@ internal fun DemoAccountsNotice(
                 append(body)
             },
             style = MaterialTheme.typography.bodySmall,
-            color = extra.ink2,
+            color = extra.ink2
         )
     }
 }

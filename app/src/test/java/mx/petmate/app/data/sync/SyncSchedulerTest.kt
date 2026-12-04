@@ -21,14 +21,14 @@ class SyncSchedulerTest {
         at: Long,
         parent: SyncEntityRef? = null,
         action: SyncAction = SyncAction.Create,
-        state: SyncOperationState = SyncOperationState.Pending,
+        state: SyncOperationState = SyncOperationState.Pending
     ) = QueuedOperation(
         localId = nextId++,
         operation = SyncOperation(target, action, "{}", parent, at),
         idempotencyKey = "k-$nextId",
         state = state,
         attempts = 0,
-        lastError = null,
+        lastError = null
     )
 
     private fun vaccine(id: String) = SyncEntityRef(SyncEntityType.Vaccine, id)
@@ -48,8 +48,8 @@ class SyncSchedulerTest {
             listOf(
                 queued(pet, at = 30L, action = SyncAction.Update),
                 queued(otherPet, at = 10L),
-                queued(pet, at = 20L),
-            ),
+                queued(pet, at = 20L)
+            )
         )
 
         assertEquals(listOf("p-2:Create", "p-1:Create", "p-1:Update"), plan.ids())
@@ -71,8 +71,8 @@ class SyncSchedulerTest {
                 queued(pet, at = 2L, action = SyncAction.Update),
                 queued(vaccine("v-1"), at = 3L, parent = pet),
                 queued(otherPet, at = 4L),
-                queued(vaccine("v-2"), at = 5L, parent = otherPet),
-            ),
+                queued(vaccine("v-2"), at = 5L, parent = otherPet)
+            )
         )
 
         assertEquals(listOf("p-2:Create", "v-2:Create"), plan.ids())
@@ -83,8 +83,8 @@ class SyncSchedulerTest {
         val plan = scheduler.plan(
             listOf(
                 queued(pet, at = 1L, state = SyncOperationState.Sending),
-                queued(vaccine("v-1"), at = 2L, parent = pet),
-            ),
+                queued(vaccine("v-1"), at = 2L, parent = pet)
+            )
         )
 
         assertTrue(plan.isEmpty())

@@ -44,3 +44,4 @@ replay_pid*.log
 # Volcados de la JVM cuando Gradle se cae (D-02)
 hs_err_pid*.log
 replay_pid*.log
+.kotlin/

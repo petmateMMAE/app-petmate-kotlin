@@ -11,7 +11,8 @@ import org.junit.Test
 /** Reglas del formulario de afiliacion y textos del modo negocio (pm-107, pm-109). */
 class BusinessFormTest {
 
-    private val valid = BusinessForm(kind = BusinessKind.Store, name = "Tienda Tula", phone = "7711234567", address = "Centro, Tula")
+    private val valid =
+        BusinessForm(kind = BusinessKind.Store, name = "Tienda Tula", phone = "7711234567", address = "Centro, Tula")
 
     @Test
     fun `un formulario completo no tiene errores`() = assertTrue(valid.validate().isEmpty())
@@ -53,13 +54,26 @@ class BusinessFormTest {
     @Test
     fun `el horario se arma con los dias marcados`() {
         val schedule = valid.copy(days = setOf("monday", "saturday"), open = "10:00", close = "14:00").schedule()
-        assertEquals(mapOf("monday" to listOf(TimeRange("10:00", "14:00")), "saturday" to listOf(TimeRange("10:00", "14:00"))), schedule)
+        assertEquals(
+            mapOf(
+                "monday" to listOf(TimeRange("10:00", "14:00")),
+                "saturday" to listOf(TimeRange("10:00", "14:00"))
+            ),
+            schedule
+        )
     }
 
     @Test
     fun `el resumen agrupa dias seguidos con el mismo horario`() {
-        val week = listOf("monday", "tuesday", "wednesday", "thursday", "friday").associateWith { listOf(TimeRange("09:00", "18:00")) }
-        assertEquals("Lun a Vie 09:00–18:00 · Sáb 10:00–14:00", scheduleSummary(week + ("saturday" to listOf(TimeRange("10:00", "14:00")))))
+        val week = listOf("monday", "tuesday", "wednesday", "thursday", "friday").associateWith {
+            listOf(TimeRange("09:00", "18:00"))
+        }
+        assertEquals(
+            "Lun a Vie 09:00–18:00 · Sáb 10:00–14:00",
+            scheduleSummary(
+                week + ("saturday" to listOf(TimeRange("10:00", "14:00")))
+            )
+        )
         assertEquals("Sin horario", scheduleSummary(emptyMap()))
     }
 

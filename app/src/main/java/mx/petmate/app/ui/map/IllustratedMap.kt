@@ -79,16 +79,34 @@ internal data class BusinessStyle(
     @DrawableRes val icon: Int,
     val pin: Color,
     val soft: Color,
-    val text: Color,
+    val text: Color
 )
 
 @Composable
 internal fun BusinessType.style(): BusinessStyle {
     val c = MaterialTheme.petMateColors
     return when (this) {
-        BusinessType.Vet -> BusinessStyle(R.string.business_type_vet, R.drawable.ic_pm_cross, c.pinVet, c.vetSoft, c.vet)
-        BusinessType.Shop -> BusinessStyle(R.string.business_type_shop, R.drawable.ic_pm_bag, c.pinShop, c.shopSoft, c.shop)
-        BusinessType.Spa -> BusinessStyle(R.string.business_type_spa, R.drawable.ic_pm_scissors, c.pinSpa, c.spaSoft, c.spa)
+        BusinessType.Vet -> BusinessStyle(
+            R.string.business_type_vet,
+            R.drawable.ic_pm_cross,
+            c.pinVet,
+            c.vetSoft,
+            c.vet
+        )
+        BusinessType.Shop -> BusinessStyle(
+            R.string.business_type_shop,
+            R.drawable.ic_pm_bag,
+            c.pinShop,
+            c.shopSoft,
+            c.shop
+        )
+        BusinessType.Spa -> BusinessStyle(
+            R.string.business_type_spa,
+            R.drawable.ic_pm_scissors,
+            c.pinSpa,
+            c.spaSoft,
+            c.spa
+        )
     }
 }
 
@@ -106,25 +124,25 @@ internal fun IllustratedMap(
     selectedBusinessId: String?,
     showUserLocation: Boolean,
     onBusinessClick: (String) -> Unit,
-    modifier: Modifier = Modifier,
+    modifier: Modifier = Modifier
 ) {
     Box(
         modifier = modifier
             .fillMaxSize()
             .background(MaterialTheme.petMateColors.mapLand)
-            .clipToBounds(),
+            .clipToBounds()
     ) {
         Box(
             modifier = Modifier
                 .wrapContentSize(Alignment.TopStart, unbounded = true)
                 .offset(x = PAN_X.dp, y = PAN_Y.dp)
-                .requiredSize(WORLD_WIDTH.dp, WORLD_HEIGHT.dp),
+                .requiredSize(WORLD_WIDTH.dp, WORLD_HEIGHT.dp)
         ) {
             MapDrawing(modifier = Modifier.fillMaxSize())
 
             if (showUserLocation) {
                 UserLocationDot(
-                    modifier = Modifier.offset(x = (ME_X - 33).dp, y = (ME_Y - 33).dp),
+                    modifier = Modifier.offset(x = (ME_X - 33).dp, y = (ME_Y - 33).dp)
                 )
             }
 
@@ -138,8 +156,8 @@ internal fun IllustratedMap(
                         onClick = { onBusinessClick(business.id) },
                         modifier = Modifier.offset(
                             x = (business.previewX - PIN_BOX / 2).dp,
-                            y = (business.previewY - PIN_BOX).dp,
-                        ),
+                            y = (business.previewY - PIN_BOX).dp
+                        )
                     )
                 }
         }
@@ -183,7 +201,7 @@ private fun MapDrawing(modifier: Modifier = Modifier) {
             start = a,
             end = b,
             strokeWidth = 3 * u,
-            pathEffect = PathEffect.dashPathEffect(floatArrayOf(14 * u, 12 * u)),
+            pathEffect = PathEffect.dashPathEffect(floatArrayOf(14 * u, 12 * u))
         )
 
         labels.forEach { (label, text) ->
@@ -203,13 +221,7 @@ private fun DrawScope.road(colors: PetMateColors, start: Offset, end: Offset, u:
 }
 
 /** Escribe un nombre de calle; como en SVG, [at] es la linea base del texto. */
-private fun DrawScope.mapText(
-    measurer: TextMeasurer,
-    text: String,
-    style: TextStyle,
-    at: Offset,
-    angle: Float,
-) {
+private fun DrawScope.mapText(measurer: TextMeasurer, text: String, style: TextStyle, at: Offset, angle: Float) {
     val layout = measurer.measure(text, style)
     val topLeft = Offset(at.x, at.y - layout.firstBaseline)
     rotate(degrees = angle, pivot = at) {
@@ -224,7 +236,7 @@ private enum class MapLabel(
     val x: Float,
     val y: Float,
     val angle: Float = 0f,
-    val tint: LabelTint = LabelTint.Street,
+    val tint: LabelTint = LabelTint.Street
 ) {
     Insurgentes(R.string.map_street_insurgentes, 30f, 200f),
     Hidalgo(R.string.map_street_hidalgo, 450f, 380f),
@@ -233,7 +245,7 @@ private enum class MapLabel(
     Morelos(R.string.map_street_morelos, 612f, 470f, angle = 90f),
     Boulevard(R.string.map_street_boulevard, 120f, 828f, angle = -47f),
     Park(R.string.map_park_name, 452f, 725f, tint = LabelTint.Park),
-    River(R.string.map_river_name, 40f, 580f, tint = LabelTint.River),
+    River(R.string.map_river_name, 40f, 580f, tint = LabelTint.River)
 }
 
 private data class Block(val x: Float, val y: Float, val w: Float, val h: Float)
@@ -245,7 +257,7 @@ private val BLOCKS = listOf(
     Block(200f, 410f, 180f, 140f), Block(420f, 390f, 130f, 130f), Block(600f, 420f, 170f, 150f),
     Block(40f, 650f, 160f, 140f), Block(240f, 640f, 150f, 170f), Block(430f, 660f, 160f, 120f),
     Block(640f, 640f, 130f, 120f), Block(60f, 850f, 200f, 120f), Block(300f, 860f, 160f, 110f),
-    Block(500f, 840f, 240f, 130f),
+    Block(500f, 840f, 240f, 130f)
 )
 
 private val TREES = listOf(460f to 690f, 500f to 720f, 550f to 690f, 470f to 750f, 560f to 750f, 520f to 690f)
@@ -262,12 +274,7 @@ internal const val PIN_BOX = 48f
  * muestra su nombre; los cerrados se ven deslavados.
  */
 @Composable
-internal fun BusinessPin(
-    business: MapBusiness,
-    selected: Boolean,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
+internal fun BusinessPin(business: MapBusiness, selected: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
     val style = business.type.style()
     val extra = MaterialTheme.petMateColors
     val color = if (business.isOpen) style.pin else lerp(style.pin, extra.ink3, 0.55f)
@@ -275,7 +282,8 @@ internal fun BusinessPin(
     val description = stringResource(R.string.map_pin_description, business.name, stringResource(style.label))
     // Esquinas de la gota: redondas salvo la inferior izquierda, que al girar
     // -45° queda como punta hacia abajo.
-    val drop = RoundedCornerShape(topStartPercent = 50, topEndPercent = 50, bottomEndPercent = 50, bottomStartPercent = 10)
+    val drop =
+        RoundedCornerShape(topStartPercent = 50, topEndPercent = 50, bottomEndPercent = 50, bottomStartPercent = 10)
 
     Box(modifier = modifier.size(PIN_BOX.dp)) {
         Box(
@@ -287,7 +295,7 @@ internal fun BusinessPin(
                 .semantics {
                     contentDescription = description
                     this.selected = selected
-                },
+                }
         ) {
             Box(
                 contentAlignment = Alignment.Center,
@@ -296,7 +304,7 @@ internal fun BusinessPin(
                     .rotate(-45f)
                     .shadow(6.dp, drop)
                     .background(color, drop)
-                    .border(3.dp, extra.onPin, drop),
+                    .border(3.dp, extra.onPin, drop)
             ) {
                 Icon(
                     painter = painterResource(style.icon),
@@ -304,7 +312,7 @@ internal fun BusinessPin(
                     tint = extra.onPin,
                     modifier = Modifier
                         .size(20.dp)
-                        .rotate(45f),
+                        .rotate(45f)
                 )
             }
         }
@@ -322,7 +330,7 @@ internal fun BusinessPin(
                     .wrapContentSize(Alignment.TopCenter, unbounded = true)
                     .shadow(2.dp, labelShape)
                     .background(MaterialTheme.colorScheme.surface, labelShape)
-                    .padding(horizontal = 6.dp, vertical = 2.dp),
+                    .padding(horizontal = 6.dp, vertical = 2.dp)
             )
         }
     }
@@ -337,27 +345,27 @@ internal fun UserLocationDot(modifier: Modifier = Modifier) {
         initialValue = 0.4f,
         targetValue = 1f,
         animationSpec = infiniteRepeatable(tween(2000), RepeatMode.Restart),
-        label = "halo",
+        label = "halo"
     )
     val description = stringResource(R.string.map_you_are_here)
     Box(
         contentAlignment = Alignment.Center,
         modifier = modifier
             .size(66.dp)
-            .semantics { contentDescription = description },
+            .semantics { contentDescription = description }
     ) {
         Box(
             Modifier
                 .size(66.dp)
                 .scale(halo)
-                .background(extra.userLocation.copy(alpha = 0.22f * (1.4f - halo)), CircleShape),
+                .background(extra.userLocation.copy(alpha = 0.22f * (1.4f - halo)), CircleShape)
         )
         Box(
             Modifier
                 .size(22.dp)
                 .shadow(4.dp, CircleShape)
                 .background(extra.userLocation, CircleShape)
-                .border(4.dp, extra.onPin, CircleShape),
+                .border(4.dp, extra.onPin, CircleShape)
         )
     }
 }

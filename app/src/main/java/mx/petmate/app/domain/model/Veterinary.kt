@@ -10,7 +10,7 @@ data class MedicationDraft(
     val dose: String = "",
     val frequency: String = "",
     val duration: String = "",
-    val instructions: String? = null,
+    val instructions: String? = null
 )
 
 data class ConsultationDraft(
@@ -19,6 +19,7 @@ data class ConsultationDraft(
     val diagnosis: String,
     val weightKg: Double? = null,
     val medications: List<MedicationDraft> = emptyList(),
+    val charge: ChargeCapture? = null
 )
 
 data class Consultation(
@@ -31,6 +32,8 @@ data class Consultation(
     val weightKg: Double?,
     val medications: List<Medication>,
     val createdAt: String?,
+    /** null cuando la consulta no se cobro. */
+    val charge: RecordedCharge? = null
 )
 
 data class ConsultationSummary(
@@ -38,7 +41,7 @@ data class ConsultationSummary(
     val consultedOn: String,
     val businessName: String?,
     val reason: String,
-    val diagnosis: String,
+    val diagnosis: String
 )
 
 data class HistoryItem(
@@ -46,13 +49,10 @@ data class HistoryItem(
     val id: String,
     val date: String,
     val title: String,
-    val origin: RecordOrigin,
+    val origin: RecordOrigin
 )
 
-data class FollowupNote(
-    val at: String,
-    val text: String,
-)
+data class FollowupNote(val at: String, val text: String)
 
 data class Followup(
     val id: String,
@@ -65,5 +65,5 @@ data class Followup(
     val notes: List<FollowupNote>,
     val conversationId: String?,
     val createdAt: String?,
-    val updatedAt: String?,
+    val updatedAt: String?
 )

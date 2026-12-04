@@ -1,0 +1,164 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>ComplexCondition:Money.kt$Money.Companion$value == null || value.isNaN() || value.isInfinite() || value &lt; 0</ID>
+    <ID>ComplexCondition:ShareExpiry.kt$ShareExpiry$month !in 1..12 || day !in 1..31 || hour !in 0..23 || minute !in 0..59 || second !in 0..60</ID>
+    <ID>CyclomaticComplexMethod:CarnetScreens.kt$@Composable internal fun CarnetContent( state: CarnetUiState, isGuest: Boolean, onBackClick: () -&gt; Unit, onEditClick: () -&gt; Unit, onOpen: (CarnetSection) -&gt; Unit, onNeedAccount: () -&gt; Unit, onRetry: () -&gt; Unit, modifier: Modifier = Modifier, syncStatus: @Composable (petId: String) -&gt; Unit = {}, onAskAssistant: (() -&gt; Unit)? = null, uploadedPhoto: @Composable (petId: String) -&gt; String? = { null }, photoSection: @Composable (petId: String) -&gt; Unit = {} )</ID>
+    <ID>CyclomaticComplexMethod:PetSyncSender.kt$PetSyncSender$suspend fun send(item: QueuedOperation): AppResult&lt;String?&gt;</ID>
+    <ID>DestructuringDeclarationWithTooManyEntries:HistoryScreens.kt$val (iconRes, iconBg, iconTint, kindLabel) = when (item.kind) { "Consultation" -&gt; Quad(R.drawable.ic_pm_edit, extra.brandSoft, MaterialTheme.colorScheme.primary, "Consulta") "Vaccine" -&gt; Quad(R.drawable.ic_pm_syringe, extra.brandSoft, MaterialTheme.colorScheme.primary, "Vacuna") "Deworming" -&gt; Quad(R.drawable.ic_pm_pill, extra.okSoft, extra.ok, "Desparasitación") "Weight" -&gt; Quad(R.drawable.ic_pm_weight, extra.shopSoft, extra.shop, "Peso") else -&gt; Quad(R.drawable.ic_pm_calendar, extra.surface2, MaterialTheme.colorScheme.onSurface, item.kind) }</ID>
+    <ID>DestructuringDeclarationWithTooManyEntries:IllustratedMap.kt$(x, y, w, h)</ID>
+    <ID>LongMethod:AccountScreens.kt$@Composable fun DeleteAccountContent( state: DeleteAccountUiState, onBackClick: () -&gt; Unit, onPasswordChanged: (String) -&gt; Unit, onRequestConfirmation: () -&gt; Unit, onConfirmDeletion: () -&gt; Unit, onDismissConfirmation: () -&gt; Unit, modifier: Modifier = Modifier )</ID>
+    <ID>LongMethod:AffiliateScreens.kt$@Composable internal fun ServicesStep(state: AffiliateUiState, callbacks: ServicesCallbacks, modifier: Modifier = Modifier)</ID>
+    <ID>LongMethod:AffiliateScreens.kt$@OptIn(ExperimentalLayoutApi::class) @Composable fun BusinessDataForm( form: BusinessForm, onForm: ((BusinessForm) -&gt; BusinessForm) -&gt; Unit, onToggleDay: (String) -&gt; Unit, editing: Boolean, modifier: Modifier = Modifier, onKind: (BusinessKind) -&gt; Unit = {}, header: @Composable () -&gt; Unit = {}, footer: @Composable () -&gt; Unit = {} )</ID>
+    <ID>LongMethod:BusinessHeader.kt$@OptIn(ExperimentalLayoutApi::class) @Composable fun BusinessHeader( name: String, kinds: List&lt;BusinessKind&gt;, photoUrl: String?, summary: DashboardSummary, modifier: Modifier = Modifier, subtitle: String? = null )</ID>
+    <ID>LongMethod:BusinessModeScreens.kt$@Composable fun BizEditScreen( viewModel: MyBusinessViewModel, onBackClick: () -&gt; Unit, onEditLocationClick: () -&gt; Unit, modifier: Modifier = Modifier )</ID>
+    <ID>LongMethod:BusinessModeScreens.kt$@Composable fun BusinessPanelScreen( viewModel: MyBusinessViewModel, onEditClick: () -&gt; Unit, onServicesClick: () -&gt; Unit, onScanClick: () -&gt; Unit, onAttendedClick: () -&gt; Unit, bottomBar: @Composable () -&gt; Unit, modifier: Modifier = Modifier )</ID>
+    <ID>LongMethod:BusinessModeScreens.kt$@Composable internal fun FichaContent( ficha: ScanFicha, isVet: Boolean, onClose: () -&gt; Unit, onConsultClick: () -&gt; Unit, onVaccineClick: () -&gt; Unit, onDewormClick: () -&gt; Unit, modifier: Modifier = Modifier )</ID>
+    <ID>LongMethod:BusinessModeScreens.kt$@Composable internal fun ScannerContent( state: ScanUiState, cameraDenied: Boolean, onOpenCamera: () -&gt; Unit, onCode: (String) -&gt; Unit, onResolveCode: () -&gt; Unit, bottomBar: @Composable () -&gt; Unit, modifier: Modifier = Modifier )</ID>
+    <ID>LongMethod:CarnetScreens.kt$@Composable fun QrScreen( viewModel: PetCarnetViewModel, isGuest: Boolean, onBackClick: () -&gt; Unit, onNeedAccount: () -&gt; Unit, modifier: Modifier = Modifier, onShareClick: () -&gt; Unit = {}, shareExpiresAt: String? = null )</ID>
+    <ID>LongMethod:CarnetScreens.kt$@Composable internal fun CarnetContent( state: CarnetUiState, isGuest: Boolean, onBackClick: () -&gt; Unit, onEditClick: () -&gt; Unit, onOpen: (CarnetSection) -&gt; Unit, onNeedAccount: () -&gt; Unit, onRetry: () -&gt; Unit, modifier: Modifier = Modifier, syncStatus: @Composable (petId: String) -&gt; Unit = {}, onAskAssistant: (() -&gt; Unit)? = null, uploadedPhoto: @Composable (petId: String) -&gt; String? = { null }, photoSection: @Composable (petId: String) -&gt; Unit = {} )</ID>
+    <ID>LongMethod:HistoryScreens.kt$@Composable fun ConsultationDetailScreen( consultationId: String, onBackClick: () -&gt; Unit, viewModel: PetHistoryViewModel = hiltViewModel(), modifier: Modifier = Modifier )</ID>
+    <ID>LongMethod:HistoryScreens.kt$@Composable private fun HistoryCard(item: HistoryItem, onClick: () -&gt; Unit)</ID>
+    <ID>LongMethod:HomeScreen.kt$@Composable internal fun ProfileContent( isGuest: Boolean, name: String, email: String, isAffiliate: Boolean, isLoggingOut: Boolean, actions: ProfileActions, onConfirmLogout: () -&gt; Unit, modifier: Modifier = Modifier, businessMode: Boolean = false, bottomBar: (@Composable () -&gt; Unit)? = null )</ID>
+    <ID>LongMethod:MapScreen.kt$@Composable internal fun MapContent( uiState: MapUiState, onQueryChange: (String) -&gt; Unit, onTypeToggle: (BusinessType) -&gt; Unit, onBusinessClick: (String) -&gt; Unit, onDismissBusiness: () -&gt; Unit, onCallClick: (MapBusiness) -&gt; Unit, onWhatsAppClick: (MapBusiness) -&gt; Unit, onDirectionsClick: (MapBusiness) -&gt; Unit, onBusinessDetailsClick: (String) -&gt; Unit, onZoomInClick: () -&gt; Unit, onZoomOutClick: () -&gt; Unit, onMyLocationClick: () -&gt; Unit, onEnableLocationClick: () -&gt; Unit, onHelpClick: () -&gt; Unit, onRetryClick: () -&gt; Unit, onTabSelected: (OwnerTab) -&gt; Unit, modifier: Modifier = Modifier, /** * Quien dibuja el mapa (spec 010, T-006 y T-007). * * Por omision el adaptador de osmdroid. Las previsualizaciones pasan * [IllustratedMapSurface] y las pruebas [FakeMapSurface]: esta pantalla no * nombra a ningun proveedor. */ mapSurface: MapSurface = { state, mapModifier -&gt; OsmMapSurface(state, mapModifier) }, camera: MapCamera = MapCamera.Default, mapCommands: MapCommands? = null )</ID>
+    <ID>LongMethod:MapScreen.kt$@Composable private fun BusinessSheet( business: MapBusiness, onDismiss: () -&gt; Unit, onCallClick: () -&gt; Unit, onWhatsAppClick: () -&gt; Unit, onDirectionsClick: () -&gt; Unit, onDetailsClick: () -&gt; Unit, modifier: Modifier = Modifier )</ID>
+    <ID>LongMethod:OwnerBusinessScreens.kt$@Composable fun BizProfileScreen(viewModel: BizProfileViewModel, onBackClick: () -&gt; Unit, modifier: Modifier = Modifier)</ID>
+    <ID>LongMethod:PetMateButtons.kt$@Composable fun PetMateButton( text: String, onClick: () -&gt; Unit, modifier: Modifier = Modifier, style: PetMateButtonStyle = PetMateButtonStyle.Primary, @DrawableRes icon: Int? = null, @DrawableRes trailingIcon: Int? = null, enabled: Boolean = true, loading: Boolean = false )</ID>
+    <ID>LongMethod:BusinessNavGraph.kt$internal fun NavGraphBuilder.businessGraph( navController: NavHostController, userState: State&lt;User?&gt;, onSwitchToOwner: () -&gt; Unit )</ID>
+    <ID>LongMethod:PetMateNavHost.kt$private fun NavGraphBuilder.mainGraph(navController: NavHostController, ui: SessionUi)</ID>
+    <ID>LongMethod:PetMateNavHost.kt$private fun NavGraphBuilder.petsGraph(navController: NavHostController, ui: SessionUi)</ID>
+    <ID>LongMethod:PetMateTextField.kt$@Composable fun PetMateTextField( value: String, onValueChange: (String) -&gt; Unit, label: String, modifier: Modifier = Modifier, placeholder: String = "", @DrawableRes leadingIcon: Int? = null, required: Boolean = false, hint: String? = null, error: UiText? = null, isPassword: Boolean = false, keyboardType: KeyboardType = KeyboardType.Text, imeAction: ImeAction = ImeAction.Next, enabled: Boolean = true, bottomSpacing: Dp = 14.dp )</ID>
+    <ID>LongMethod:PetsScreens.kt$@Composable internal fun PetFormContent( state: PetFormUiState, onBackClick: () -&gt; Unit, callbacks: PetFormCallbacks, modifier: Modifier = Modifier, photoSection: @Composable () -&gt; Unit = {}, uploadedPhotoUrl: String? = null )</ID>
+    <ID>LongMethod:RecordScreens.kt$@Composable fun WeightScreen(viewModel: PetCarnetViewModel, isGuest: Boolean, onBackClick: () -&gt; Unit, onNeedAccount: () -&gt; Unit)</ID>
+    <ID>LongMethod:RecordScreens.kt$@Composable internal fun RecordCard( title: String, subtitle: String, meta: List&lt;Pair&lt;String, String&gt;&gt;, next: String?, origin: RecordOrigin, onDelete: (() -&gt; Unit)? )</ID>
+    <ID>LongMethod:RecordScreens.kt$@Composable private fun AllergyCard(allergy: Allergy, onToggle: () -&gt; Unit, onEdit: () -&gt; Unit, onDelete: () -&gt; Unit)</ID>
+    <ID>LongMethod:RegisterScreen.kt$@Composable private fun RegisterContent( uiState: RegisterUiState, onNameChange: (String) -&gt; Unit, onEmailChange: (String) -&gt; Unit, onPasswordChange: (String) -&gt; Unit, onPasswordConfirmationChange: (String) -&gt; Unit, onPrivacyChange: (Boolean) -&gt; Unit, onSubmit: () -&gt; Unit, onGoToLogin: () -&gt; Unit, onBackClick: () -&gt; Unit, modifier: Modifier = Modifier )</ID>
+    <ID>LongMethod:SettingsScreen.kt$@Composable fun SettingsScreen( onBack: () -&gt; Unit, onLoggedOut: () -&gt; Unit, onOpenLegal: (String) -&gt; Unit, modifier: Modifier = Modifier, onDeleteAccount: (() -&gt; Unit)? = null, viewModel: SettingsViewModel = hiltViewModel(), assistantSection: @Composable () -&gt; Unit = {} )</ID>
+    <ID>LongMethod:VeterinaryActionScreens.kt$@Composable fun DewormByBusinessScreen( petId: String, petName: String, onBackClick: () -&gt; Unit, onSaved: () -&gt; Unit, viewModel: VeterinaryActionViewModel = hiltViewModel(), modifier: Modifier = Modifier )</ID>
+    <ID>LongMethod:VeterinaryActionScreens.kt$@Composable fun VaccineByBusinessScreen( petId: String, petName: String, onBackClick: () -&gt; Unit, onSaved: () -&gt; Unit, viewModel: VeterinaryActionViewModel = hiltViewModel(), modifier: Modifier = Modifier )</ID>
+    <ID>LongParameterList:PetsModule.kt$PetsModule$( api: PetsApiService, caller: AuthorizedCaller, authRepository: AuthRepository, dispatchers: DispatcherProvider, petDao: PetDao, healthDao: HealthDao, syncOutbox: SyncOutbox, tombstoneStore: TombstoneStore, @ApplicationContext context: Context )</ID>
+    <ID>LongParameterList:PetsModule.kt$PetsModule$( api: PetsApiService, caller: AuthorizedCaller, authRepository: AuthRepository, dispatchers: DispatcherProvider, petDao: PetDao, healthDao: HealthDao, syncOutbox: SyncOutbox, tombstoneStore: TombstoneStore, operations: SyncOperationDao, logger: Logger, chatApi: ChatApiService, messageDao: MessageDao, photos: PhotoRepository )</ID>
+    <ID>MagicNumber:AuthRepositoryImpl.kt$AuthRepositoryImpl$401</ID>
+    <ID>MagicNumber:AuthorizedCaller.kt$AuthorizedCaller$401</ID>
+    <ID>MagicNumber:AuthorizedCaller.kt$AuthorizedCaller$403</ID>
+    <ID>MagicNumber:Business.kt$ShareDuration.OneDay$1440</ID>
+    <ID>MagicNumber:Business.kt$ShareDuration.SevenDays$10080</ID>
+    <ID>MagicNumber:Business.kt$ShareDuration.ThirtyMinutes$30</ID>
+    <ID>MagicNumber:ErrorMapper.kt$401</ID>
+    <ID>MagicNumber:ErrorMapper.kt$403</ID>
+    <ID>MagicNumber:PetRepository.kt$PetRepository$405</ID>
+    <ID>MagicNumber:PetRules.kt$PetDates$12</ID>
+    <ID>MagicNumber:PetRules.kt$PetDates$3</ID>
+    <ID>MagicNumber:PetRules.kt$PetRules$10</ID>
+    <ID>MagicNumber:PetRules.kt$PetRules$10.0</ID>
+    <ID>MagicNumber:PhotoCompressor.kt$180f</ID>
+    <ID>MagicNumber:PhotoCompressor.kt$270f</ID>
+    <ID>MagicNumber:PhotoCompressor.kt$90f</ID>
+    <ID>MagicNumber:RetryInterceptor.kt$RetryInterceptor$500</ID>
+    <ID>MagicNumber:RetryInterceptor.kt$RetryInterceptor$599</ID>
+    <ID>MagicNumber:SamplePetRepository.kt$SamplePetRepository$11</ID>
+    <ID>MagicNumber:SamplePetRepository.kt$SamplePetRepository$11.6</ID>
+    <ID>MagicNumber:SamplePetRepository.kt$SamplePetRepository$12.1</ID>
+    <ID>MagicNumber:SamplePetRepository.kt$SamplePetRepository$12.4</ID>
+    <ID>MagicNumber:SamplePetRepository.kt$SamplePetRepository$3.8</ID>
+    <ID>MagicNumber:SamplePetRepository.kt$SamplePetRepository$403</ID>
+    <ID>MagicNumber:SamplePetRepository.kt$SamplePetRepository$404</ID>
+    <ID>MagicNumber:ShareExpiry.kt$ShareExpiry$100</ID>
+    <ID>MagicNumber:ShareExpiry.kt$ShareExpiry$12</ID>
+    <ID>MagicNumber:ShareExpiry.kt$ShareExpiry$146_097L</ID>
+    <ID>MagicNumber:ShareExpiry.kt$ShareExpiry$153</ID>
+    <ID>MagicNumber:ShareExpiry.kt$ShareExpiry$23</ID>
+    <ID>MagicNumber:ShareExpiry.kt$ShareExpiry$3</ID>
+    <ID>MagicNumber:ShareExpiry.kt$ShareExpiry$31</ID>
+    <ID>MagicNumber:ShareExpiry.kt$ShareExpiry$365</ID>
+    <ID>MagicNumber:ShareExpiry.kt$ShareExpiry$399</ID>
+    <ID>MagicNumber:ShareExpiry.kt$ShareExpiry$4</ID>
+    <ID>MagicNumber:ShareExpiry.kt$ShareExpiry$400</ID>
+    <ID>MagicNumber:ShareExpiry.kt$ShareExpiry$5</ID>
+    <ID>MagicNumber:ShareExpiry.kt$ShareExpiry$59</ID>
+    <ID>MagicNumber:ShareExpiry.kt$ShareExpiry$6</ID>
+    <ID>MagicNumber:ShareExpiry.kt$ShareExpiry$60</ID>
+    <ID>MagicNumber:ShareExpiry.kt$ShareExpiry$719_468L</ID>
+    <ID>MagicNumber:ShareExpiry.kt$ShareExpiry$9</ID>
+    <ID>MagicNumber:TaxRate.kt$TaxRate$100</ID>
+    <ID>MagicNumber:TaxRate.kt$TaxRate.Companion$100</ID>
+    <ID>MaxLineLength:AiRepositoryImplTest.kt$AiRepositoryImplTest$"""{"statusCode":200,"message":"ok","data":{"answer":"Hola","disclaimer":"No sustituye al veterinario"}}"""</ID>
+    <ID>MaxLineLength:BusinessDto.kt$/* * Transporte de negocios, mapa publico, autorizaciones de acceso y escaneo (backend 0.4.0, pm-105 a pm-129). * Contrato: docs/api/endpoints.md del backend. Los cuerpos llevan SOLO los campos del contrato (miembro desconocido = 400). */</ID>
+    <ID>MaxLineLength:BusinessDto.kt$AccessGrantRequestDto$/** `data`: Vaccines, Dewormings, Weights, Consultations (las alergias siempre van). `durationMinutes`: 30, 1440 o 10080. */</ID>
+    <ID>MaxLineLength:BusinessModeScreens.kt$"Como estética o tienda solo ves datos básicos y alergias. Vacunas, consultas y recetas son solo para veterinarias."</ID>
+    <ID>MaxLineLength:BusinessModeScreens.kt$"Este teléfono aún no tiene los datos de tu negocio. Toca «Mi negocio» y guárdalos para verlos aquí."</ID>
+    <ID>MaxLineLength:BusinessRepositoryImplTest.kt$BusinessRepositoryImplTest$"""{"name":"Vet Tula","phone":"7711234567","whatsApp":"7719998888","schedule":{"monday":[{"open":"09:00","close":"18:00"}]}}"""</ID>
+    <ID>MaxLineLength:BusinessRepositoryImplTest.kt$BusinessRepositoryImplTest.&lt;no name provided&gt;$latitude</ID>
+    <ID>MaxLineLength:BusinessRepositoryImplTest.kt$BusinessRepositoryImplTest.&lt;no name provided&gt;$todayHours</ID>
+    <ID>MaxLineLength:PetDao.kt$PetDao$/** Cambia el id local de una mascota por el que le dio el servidor (spec 005, sincronizacion de lo creado sin red). */</ID>
+    <ID>MaxLineLength:PetMateDatabaseMigrationTest.kt$PetMateDatabaseMigrationTest$*</ID>
+    <ID>MaxLineLength:PetMateNavHost.kt$/** Mascotas, carnet y QR (specs 007, 008 y 009). En el modo demo se ven las mascotas de ejemplo y guardar pide cuenta. */</ID>
+    <ID>MaxLineLength:PetRepositoryImplTest.kt$PetRepositoryImplTest$"""{"accessToken":"acc-2","refreshToken":"ref-2","user":{"id":"u-1","email":"ana@petmate.mx","role":"User"}}"""</ID>
+    <ID>MaxLineLength:PetRepositoryImplTest.kt$PetRepositoryImplTest$"""{"id":"a-1","petId":"p-1","name":"Pollo","kind":"Allergy","status":"Resolved","origin":{"type":"Owner"}}"""</ID>
+    <ID>MaxLineLength:PetRepositoryImplTest.kt$PetRepositoryImplTest$"""{"id":"d-1","petId":"p-1","appliedOn":"2026-08-20","product":"Drontal","type":"Internal","origin":{"type":"Owner"}}"""</ID>
+    <ID>MaxLineLength:PetRepositoryImplTest.kt$PetRepositoryImplTest$"""{"id":"w-1","petId":"p-1","measuredOn":"2026-10-13","kilograms":12.4,"origin":{"type":"Owner"}}"""</ID>
+    <ID>MaxLineLength:SyncOperationDao.kt$SyncOperationDao$"UPDATE sync_operations SET payload = REPLACE(payload, :oldFragment, :newFragment) WHERE payload LIKE '%' || :oldFragment || '%'"</ID>
+    <ID>MaxLineLength:VeterinaryRepositoryImplTest.kt$VeterinaryRepositoryImplTest$""""medications":[{"name":"Amoxicilina","dose":"1 tableta","frequency":"cada 12 h","duration":"7 dias"}]}"""</ID>
+    <ID>MaxLineLength:VeterinaryRepositoryImplTest.kt$VeterinaryRepositoryImplTest$"""{"consultationId":"c-1","name":"Meloxicam","dose":"0.5 ml","frequency":"cada 24 h","duration":"3 dias","instructions":"con comida"}"""</ID>
+    <ID>ReturnCount:Money.kt$Money.Companion$fun parse(text: String?): Money?</ID>
+    <ID>ReturnCount:ShareExpiry.kt$ShareExpiry$private fun offsetOf(raw: String?): Long?</ID>
+    <ID>ReturnCount:SubmitAffiliationUseCase.kt$SubmitAffiliationUseCase$suspend operator fun invoke(draft: AffiliationDraft): AppResult&lt;Submission&gt;</ID>
+    <ID>TooManyFunctions:DatabaseModule.kt$DatabaseModule</ID>
+    <ID>TooManyFunctions:HealthDao.kt$HealthDao</ID>
+    <ID>TooManyFunctions:Route.kt$Route</ID>
+    <ID>UnusedParameter:MapSurface.kt$modifier: Modifier = Modifier</ID>
+    <ID>UnusedPrivateMember:AccountScreens.kt$@Preview(showBackground = true, heightDp = 800) @Composable private fun DeleteAccountPreview()</ID>
+    <ID>UnusedPrivateMember:AccountScreens.kt$@Preview(showBackground = true, heightDp = 900) @Composable private fun LegalPreview()</ID>
+    <ID>UnusedPrivateMember:AlertList.kt$@PetMatePreviews @Preview @Composable private fun AlertListEmptyPreview()</ID>
+    <ID>UnusedPrivateMember:AlertList.kt$@PetMatePreviews @Preview @Composable private fun AlertListPreview()</ID>
+    <ID>UnusedPrivateMember:AllergyBanner.kt$@Preview @Composable private fun AllergyBannerEmptyPreview()</ID>
+    <ID>UnusedPrivateMember:AllergyBanner.kt$@Preview @Composable private fun AllergyBannerPreview()</ID>
+    <ID>UnusedPrivateMember:BusinessHeader.kt$@PetMatePreviews @Composable private fun BusinessHeaderPreview()</ID>
+    <ID>UnusedPrivateMember:DemoStrip.kt$@Preview(showBackground = true) @Composable private fun DemoStripPreview()</ID>
+    <ID>UnusedPrivateMember:HomeScreen.kt$@Preview(showBackground = true, heightDp = 900) @Composable private fun ProfileDemoPreview()</ID>
+    <ID>UnusedPrivateMember:HomeScreen.kt$@Preview(showBackground = true, heightDp = 900) @Composable private fun ProfileSignedInPreview()</ID>
+    <ID>UnusedPrivateMember:LoginScreen.kt$@PetMatePreviews @Composable private fun LoginEmptyPreview()</ID>
+    <ID>UnusedPrivateMember:LoginScreen.kt$@PetMatePreviews @Composable private fun LoginFieldErrorsPreview()</ID>
+    <ID>UnusedPrivateMember:LoginScreen.kt$@PetMatePreviews @Composable private fun LoginFilledPreview()</ID>
+    <ID>UnusedPrivateMember:LoginScreen.kt$@PetMatePreviews @Composable private fun LoginSubmittingPreview()</ID>
+    <ID>UnusedPrivateMember:LoginScreen.kt$@PetMatePreviews @Composable private fun LoginWrongCredentialsPreview()</ID>
+    <ID>UnusedPrivateMember:MapScreen.kt$@PetMatePreviews @Composable private fun MapBusinessSelectedPreview()</ID>
+    <ID>UnusedPrivateMember:MapScreen.kt$@PetMatePreviews @Composable private fun MapClosedBusinessPreview()</ID>
+    <ID>UnusedPrivateMember:MapScreen.kt$@PetMatePreviews @Composable private fun MapEmptyPreview()</ID>
+    <ID>UnusedPrivateMember:MapScreen.kt$@PetMatePreviews @Composable private fun MapErrorPreview()</ID>
+    <ID>UnusedPrivateMember:MapScreen.kt$@PetMatePreviews @Composable private fun MapHelpPreview()</ID>
+    <ID>UnusedPrivateMember:MapScreen.kt$@PetMatePreviews @Composable private fun MapLoadingPreview()</ID>
+    <ID>UnusedPrivateMember:MapScreen.kt$@PetMatePreviews @Composable private fun MapOnlySpasPreview()</ID>
+    <ID>UnusedPrivateMember:MapScreen.kt$@PetMatePreviews @Composable private fun MapWithDataPreview()</ID>
+    <ID>UnusedPrivateMember:MapScreen.kt$@PetMatePreviews @Composable private fun MapWithoutLocationPreview()</ID>
+    <ID>UnusedPrivateMember:NextHealthCard.kt$@PetMatePreviews @Preview @Composable private fun NextHealthCardEmptyPreview()</ID>
+    <ID>UnusedPrivateMember:NextHealthCard.kt$@PetMatePreviews @Preview @Composable private fun NextHealthCardPreview()</ID>
+    <ID>UnusedPrivateMember:PermissionHarnessScreen.kt$@PetMatePreviews @Composable private fun PermissionHarnessPreview()</ID>
+    <ID>UnusedPrivateMember:RegisterScreen.kt$@PetMatePreviews @Composable private fun RegisterEmptyPreview()</ID>
+    <ID>UnusedPrivateMember:RegisterScreen.kt$@PetMatePreviews @Composable private fun RegisterErrorsPreview()</ID>
+    <ID>UnusedPrivateMember:RegisterScreen.kt$@PetMatePreviews @Composable private fun RegisterFilledPreview()</ID>
+    <ID>UnusedPrivateMember:RegisterScreen.kt$@PetMatePreviews @Composable private fun RegisterNetworkErrorPreview()</ID>
+    <ID>UnusedPrivateMember:RegisterScreen.kt$@PetMatePreviews @Composable private fun RegisterSubmittingPreview()</ID>
+    <ID>UnusedPrivateMember:ShareCountdown.kt$@PetMatePreviews @Preview @Composable private fun ShareCountdownExpiredPreview()</ID>
+    <ID>UnusedPrivateMember:ShareCountdown.kt$@PetMatePreviews @Preview @Composable private fun ShareCountdownPreview()</ID>
+    <ID>UnusedPrivateMember:SplashScreen.kt$@PetMatePreviews @Composable private fun SplashCheckingSessionPreview()</ID>
+    <ID>UnusedPrivateMember:SplashScreen.kt$@PetMatePreviews @Composable private fun SplashPreview()</ID>
+    <ID>UnusedPrivateMember:StateComponents.kt$@PetMatePreviews @Composable private fun EmptyStatePreview()</ID>
+    <ID>UnusedPrivateMember:StateComponents.kt$@PetMatePreviews @Composable private fun LoadingStatePreview()</ID>
+    <ID>UnusedPrivateMember:StateComponents.kt$@PetMatePreviews @Composable private fun RetryErrorStatePreview()</ID>
+    <ID>UnusedPrivateMember:SyncStatusIndicator.kt$@PetMatePreviews @Composable private fun SyncStatusIndicatorPreview()</ID>
+    <ID>UnusedPrivateMember:WelcomeScreen.kt$@PetMatePreviews @Composable private fun WelcomeCarnetPreview()</ID>
+    <ID>UnusedPrivateMember:WelcomeScreen.kt$@PetMatePreviews @Composable private fun WelcomeMapPreview()</ID>
+    <ID>UnusedPrivateMember:WelcomeScreen.kt$@PetMatePreviews @Composable private fun WelcomeQrPreview()</ID>
+    <ID>UnusedPrivateMember:WelcomeScreen.kt$@PetMatePreviews @Composable private fun WelcomeWithoutDemoPreview()</ID>
+    <ID>UseCheckOrError:AuthRepositoryImpl.kt$AuthRepositoryImpl$throw IllegalStateException("Respuesta de autenticacion sin data")</ID>
+    <ID>UseCheckOrError:AuthRepositoryImpl.kt$AuthRepositoryImpl$throw IllegalStateException("Respuesta de perfil sin data")</ID>
+    <ID>UseCheckOrError:BusinessRepositoryImpl.kt$BusinessRepositoryImpl$throw IllegalStateException("Respuesta sin data")</ID>
+    <ID>UseCheckOrError:ImageModeratorTest.kt$ImageModeratorTest.FakeGateway$throw IllegalStateException("sin red")</ID>
+    <ID>UseCheckOrError:InlineTextModeratorTest.kt$InlineTextModeratorTest.FakeGateway$throw IllegalStateException("sin red")</ID>
+    <ID>UseCheckOrError:ModerationMatrixTest.kt$ModerationMatrixTest.CountingGateway$throw IllegalStateException("sin respuesta")</ID>
+    <ID>UseCheckOrError:PetRepositoryImpl.kt$PetRepositoryImpl$throw IllegalStateException("Respuesta sin data")</ID>
+    <ID>UseCheckOrError:SessionStoreTest.kt$SessionStoreTest.&lt;no name provided&gt;$throw IllegalStateException("Almacenamiento no disponible (prueba)")</ID>
+  </CurrentIssues>
+</SmellBaseline>

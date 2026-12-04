@@ -15,5 +15,5 @@ fun UserDto.toDomain(localName: String? = null): User = User(
     name = localName?.takeIf { it.isNotBlank() } ?: email.substringBefore('@'),
     email = email,
     isAffiliate = business != null || role == UserDto.ROLE_BUSINESS,
-    businessType = business?.type,
+    businessType = business?.type
 )

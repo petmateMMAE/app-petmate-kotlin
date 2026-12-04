@@ -15,7 +15,7 @@ import android.provider.Settings
 fun Context.openAppSettings(): Boolean = try {
     startActivity(
         Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", packageName, null))
-            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
     )
     true
 } catch (_: ActivityNotFoundException) {

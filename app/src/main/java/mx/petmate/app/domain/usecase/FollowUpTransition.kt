@@ -16,7 +16,7 @@ object FollowUpTransition {
     private val allowed: Map<FollowUpStatus, Set<FollowUpStatus>> = mapOf(
         FollowUpStatus.Treating to setOf(FollowUpStatus.Improving, FollowUpStatus.Discharged),
         FollowUpStatus.Improving to setOf(FollowUpStatus.Treating, FollowUpStatus.Discharged),
-        FollowUpStatus.Discharged to emptySet(),
+        FollowUpStatus.Discharged to emptySet()
     )
 
     fun isAllowed(from: FollowUpStatus, to: FollowUpStatus): Boolean = to in nextOf(from)

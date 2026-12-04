@@ -22,6 +22,6 @@ fun CameraFallback(onRetry: () -> Unit, modifier: Modifier = Modifier) {
         content = colors.sunInk,
         actionText = stringResource(R.string.permission_fallback_camera_action),
         onAction = onRetry,
-        modifier = modifier,
+        modifier = modifier
     )
 }

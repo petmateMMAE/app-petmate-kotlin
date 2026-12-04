@@ -36,7 +36,7 @@ fun rememberLocationRequest(onResult: (Double?, Double?) -> Unit): (ask: Boolean
     val request = rememberPermissionRequest(
         type = PermissionType.Location,
         onGranted = { readLocation(context) { callback(it?.latitude, it?.longitude) } },
-        onDenied = { callback(null, null) },
+        onDenied = { callback(null, null) }
     )
     return remember(context, request) {
         { ask ->
@@ -49,16 +49,28 @@ fun rememberLocationRequest(onResult: (Double?, Double?) -> Unit): (ask: Boolean
     }
 }
 
-private fun Context.hasLocationPermission(): Boolean = permissionStatus(PermissionType.Location) == PermissionStatus.Granted
+private fun Context.hasLocationPermission(): Boolean =
+    permissionStatus(PermissionType.Location) == PermissionStatus.Granted
 
 @SuppressLint("MissingPermission") // Se llama solo con el permiso concedido.
 private fun readLocation(context: Context, onLocation: (Location?) -> Unit) {
     val manager = context.getSystemService(Context.LOCATION_SERVICE) as? LocationManager ?: return onLocation(null)
-    val providers = listOf(LocationManager.GPS_PROVIDER, LocationManager.NETWORK_PROVIDER).filter { runCatching { manager.isProviderEnabled(it) }.getOrDefault(false) }
-    val last = providers.mapNotNull { runCatching { manager.getLastKnownLocation(it) }.getOrNull() }.maxByOrNull { it.time }
+    val providers = listOf(LocationManager.GPS_PROVIDER, LocationManager.NETWORK_PROVIDER).filter {
+        runCatching { manager.isProviderEnabled(it) }.getOrDefault(false)
+    }
+    val last = providers.mapNotNull {
+        runCatching { manager.getLastKnownLocation(it) }.getOrNull()
+    }.maxByOrNull { it.time }
     if (last != null) return onLocation(last)
     val provider = providers.firstOrNull() ?: return onLocation(null)
-    LocationManagerCompat.getCurrentLocation(manager, provider, CancellationSignal(), ContextCompat.getMainExecutor(context)) { onLocation(it) }
+    LocationManagerCompat.getCurrentLocation(
+        manager,
+        provider,
+        CancellationSignal(),
+        ContextCompat.getMainExecutor(context)
+    ) {
+        onLocation(it)
+    }
 }
 
 fun Context.dial(phone: String) {
@@ -75,9 +87,15 @@ fun Context.openWhatsApp(phone: String) {
 }
 
 fun Context.openDirections(latitude: Double, longitude: Double, label: String) {
-    val geo = Intent(Intent.ACTION_VIEW, Uri.parse("geo:$latitude,$longitude?q=$latitude,$longitude(${Uri.encode(label)})"))
+    val geo =
+        Intent(Intent.ACTION_VIEW, Uri.parse("geo:$latitude,$longitude?q=$latitude,$longitude(${Uri.encode(label)})"))
     if (!safeStart(geo)) {
-        safeStart(Intent(Intent.ACTION_VIEW, Uri.parse("https://www.openstreetmap.org/?mlat=$latitude&mlon=$longitude#map=17/$latitude/$longitude")))
+        safeStart(
+            Intent(
+                Intent.ACTION_VIEW,
+                Uri.parse("https://www.openstreetmap.org/?mlat=$latitude&mlon=$longitude#map=17/$latitude/$longitude")
+            )
+        )
     }
 }
 

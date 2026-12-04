@@ -1,13 +1,10 @@
 package mx.petmate.app.ui.business
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -26,7 +23,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -39,28 +35,18 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import mx.petmate.app.R
+import mx.petmate.app.core.ui.UiText
 import mx.petmate.app.domain.model.SCHEDULE_DAYS
-import mx.petmate.app.domain.model.ShareDuration
-import mx.petmate.app.domain.model.SharedData
-import mx.petmate.app.data.repository.label
-import mx.petmate.app.ui.components.ErrorNotice
-import mx.petmate.app.ui.components.PetMateButton
 import mx.petmate.app.ui.components.PetMateIconButton
 import mx.petmate.app.ui.map.dial
-import mx.petmate.app.ui.map.formatDistance
 import mx.petmate.app.ui.map.openDirections
 import mx.petmate.app.ui.map.openWhatsApp
-import mx.petmate.app.ui.map.rememberLocationRequest
-import mx.petmate.app.ui.pets.PetBottomAction
-import mx.petmate.app.ui.pets.PetConfirmDialog
 import mx.petmate.app.ui.pets.PetError
 import mx.petmate.app.ui.pets.PetLoading
-import mx.petmate.app.ui.pets.PetScaffoldColumn
 import mx.petmate.app.ui.pets.PetSectionTitle
 import mx.petmate.app.ui.pets.PetTopBar
 import mx.petmate.app.ui.pets.VSpace
 import mx.petmate.app.ui.theme.petMateColors
-import mx.petmate.app.core.ui.UiText
 
 /* Lo que ve el dueno: perfil publico del negocio (bizProfile) y "Compartir historial" (share). */
 
@@ -87,7 +73,7 @@ fun BizProfileScreen(viewModel: BizProfileViewModel, onBackClick: () -> Unit, mo
                         icon = R.drawable.ic_pm_back,
                         contentDescription = "Regresar",
                         onClick = onBackClick,
-                        modifier = Modifier.statusBarsPadding().padding(12.dp),
+                        modifier = Modifier.statusBarsPadding().padding(12.dp)
                     )
                 }
                 Column(Modifier.padding(horizontal = 18.dp).offset(y = (-26).dp)) {
@@ -96,19 +82,51 @@ fun BizProfileScreen(viewModel: BizProfileViewModel, onBackClick: () -> Unit, mo
                             KindBadge(b.kind)
                             Text(
                                 b.name,
-                                style = MaterialTheme.typography.headlineSmall.copy(fontSize = 26.sp, fontWeight = FontWeight.ExtraBold),
-                                modifier = Modifier.padding(top = 6.dp, bottom = 4.dp),
+                                style = MaterialTheme.typography.headlineSmall.copy(
+                                    fontSize = 26.sp,
+                                    fontWeight = FontWeight.ExtraBold
+                                ),
+                                modifier = Modifier.padding(top = 6.dp, bottom = 4.dp)
                             )
                             Text(
                                 todayText(b.isOpen, b.todayHours),
                                 color = if (b.isOpen) extra.ok else extra.alert,
                                 fontWeight = FontWeight.Bold,
-                                fontSize = 14.sp,
+                                fontSize = 14.sp
                             )
-                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(top = 12.dp)) {
-                                b.phone?.let { phone -> ContactAction("Llamar", R.drawable.ic_pm_phone, extra.okSoft, extra.ok, Modifier.weight(1f)) { context.dial(phone) } }
-                                b.whatsApp?.let { wa -> ContactAction("WhatsApp", R.drawable.ic_pm_chat, extra.whatsApp, extra.whatsAppInk, Modifier.weight(1f)) { context.openWhatsApp(wa) } }
-                                ContactAction("Cómo llegar", R.drawable.ic_pm_navigation, extra.brandSoft, extra.brandText, Modifier.weight(1f)) {
+                            Row(
+                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                modifier = Modifier.padding(top = 12.dp)
+                            ) {
+                                b.phone?.let { phone ->
+                                    ContactAction(
+                                        "Llamar",
+                                        R.drawable.ic_pm_phone,
+                                        extra.okSoft,
+                                        extra.ok,
+                                        Modifier.weight(1f)
+                                    ) {
+                                        context.dial(phone)
+                                    }
+                                }
+                                b.whatsApp?.let { wa ->
+                                    ContactAction(
+                                        "WhatsApp",
+                                        R.drawable.ic_pm_chat,
+                                        extra.whatsApp,
+                                        extra.whatsAppInk,
+                                        Modifier.weight(1f)
+                                    ) {
+                                        context.openWhatsApp(wa)
+                                    }
+                                }
+                                ContactAction(
+                                    "Cómo llegar",
+                                    R.drawable.ic_pm_navigation,
+                                    extra.brandSoft,
+                                    extra.brandText,
+                                    Modifier.weight(1f)
+                                ) {
                                     context.openDirections(b.latitude, b.longitude, b.name)
                                 }
                             }
@@ -117,7 +135,12 @@ fun BizProfileScreen(viewModel: BizProfileViewModel, onBackClick: () -> Unit, mo
                     b.description?.let { Text(it, color = extra.ink2, modifier = Modifier.padding(top = 16.dp)) }
                     if (b.address.isNotBlank()) {
                         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 12.dp)) {
-                            Icon(painterResource(R.drawable.ic_pm_pin), contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(18.dp))
+                            Icon(
+                                painterResource(R.drawable.ic_pm_pin),
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.primary,
+                                modifier = Modifier.size(18.dp)
+                            )
                             Spacer(Modifier.width(6.dp))
                             Text(b.address, fontWeight = FontWeight.SemiBold)
                         }
@@ -128,10 +151,24 @@ fun BizProfileScreen(viewModel: BizProfileViewModel, onBackClick: () -> Unit, mo
                             SCHEDULE_DAYS.forEach { day ->
                                 val ranges = b.schedule[day].orEmpty()
                                 Row {
-                                    Text(DAY_LABELS.getValue(day), fontWeight = FontWeight.Bold, modifier = Modifier.width(56.dp))
                                     Text(
-                                        if (ranges.isEmpty()) "Cerrado" else ranges.joinToString(", ") { "${it.open}–${it.close}" },
-                                        color = if (ranges.isEmpty()) extra.ink3 else MaterialTheme.colorScheme.onSurface,
+                                        DAY_LABELS.getValue(day),
+                                        fontWeight = FontWeight.Bold,
+                                        modifier = Modifier.width(56.dp)
+                                    )
+                                    Text(
+                                        if (ranges.isEmpty()) {
+                                            "Cerrado"
+                                        } else {
+                                            ranges.joinToString(", ") {
+                                                "${it.open}–${it.close}"
+                                            }
+                                        },
+                                        color = if (ranges.isEmpty()) {
+                                            extra.ink3
+                                        } else {
+                                            MaterialTheme.colorScheme.onSurface
+                                        }
                                     )
                                 }
                             }
@@ -149,7 +186,17 @@ fun BizProfileScreen(viewModel: BizProfileViewModel, onBackClick: () -> Unit, mo
                                             Text(s.name, fontWeight = FontWeight.Bold)
                                             s.description?.let { Text(it, color = extra.ink2, fontSize = 13.sp) }
                                         }
-                                        Text(priceText(s.price), fontWeight = FontWeight.Bold, color = if (s.price != null) MaterialTheme.colorScheme.primary else extra.ink3)
+                                        Text(
+                                            priceText(s.price),
+                                            fontWeight = FontWeight.Bold,
+                                            color = if (s.price !=
+                                                null
+                                            ) {
+                                                MaterialTheme.colorScheme.primary
+                                            } else {
+                                                extra.ink3
+                                            }
+                                        )
                                     }
                                 }
                             }
@@ -163,10 +210,19 @@ fun BizProfileScreen(viewModel: BizProfileViewModel, onBackClick: () -> Unit, mo
 }
 
 @Composable
-private fun ContactAction(text: String, icon: Int, soft: Color, ink: Color, modifier: Modifier = Modifier, onClick: () -> Unit) {
+private fun ContactAction(
+    text: String,
+    icon: Int,
+    soft: Color,
+    ink: Color,
+    modifier: Modifier = Modifier,
+    onClick: () -> Unit
+) {
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
-        modifier = modifier.heightIn(min = 58.dp).clip(RoundedCornerShape(16.dp)).background(soft).clickable(onClick = onClick).padding(8.dp),
+        modifier = modifier.heightIn(
+            min = 58.dp
+        ).clip(RoundedCornerShape(16.dp)).background(soft).clickable(onClick = onClick).padding(8.dp)
     ) {
         Icon(painterResource(icon), contentDescription = null, tint = ink, modifier = Modifier.size(20.dp))
         Text(text, color = ink, fontWeight = FontWeight.Bold, fontSize = 13.sp)
@@ -174,92 +230,3 @@ private fun ContactAction(text: String, icon: Int, soft: Color, ink: Color, modi
 }
 
 // ---------- Compartir historial ----------
-
-private val SHARE_ITEMS = listOf(
-    SharedData.Vaccines to ("Vacunas" to R.drawable.ic_pm_syringe),
-    SharedData.Dewormings to ("Desparasitación" to R.drawable.ic_pm_pill),
-    SharedData.Weights to ("Peso" to R.drawable.ic_pm_weight),
-    SharedData.Consultations to ("Consultas y recetas" to R.drawable.ic_pm_file),
-)
-
-@OptIn(ExperimentalLayoutApi::class)
-@Composable
-fun ShareScreen(viewModel: ShareViewModel, petName: String, onBackClick: () -> Unit, modifier: Modifier = Modifier) {
-    val state by viewModel.state.collectAsStateWithLifecycle()
-    val extra = MaterialTheme.petMateColors
-    val requestLocation = rememberLocationRequest(viewModel::loadVets)
-    LaunchedEffect(Unit) { requestLocation(false) }
-
-    PetScaffoldColumn(
-        modifier = modifier.fillMaxSize(),
-        top = { PetTopBar(title = "Compartir historial", subtitle = petName.ifBlank { null }, onBackClick = onBackClick) },
-        bottom = {
-            PetBottomAction {
-                Column {
-                    state.error?.let { ErrorNotice(it, modifier = Modifier.padding(bottom = 10.dp)) }
-                    PetMateButton("Compartir", viewModel::share, icon = R.drawable.ic_pm_shield, loading = state.saving, modifier = Modifier.fillMaxWidth())
-                }
-            }
-        },
-    ) {
-        Column(modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 18.dp)) {
-            TipBox("Tú decides con quién y qué compartir. Después el negocio escanea el QR de tu mascota.")
-            StepTitle(1, "¿Con quién?")
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                if (state.loadingVets) PetLoading()
-                state.vets.forEach { v ->
-                    ShareOption(v.name, "Veterinaria · a ${formatDistance(v.distanceMeters)}${if (v.isOpen) " · abierta" else ""}", state.businessId == v.id) { viewModel.selectBusiness(v.id) }
-                }
-                ShareOption("Cualquier negocio que escanee", "Si vas a uno que no está en la lista", state.businessId == null) { viewModel.selectBusiness(null) }
-            }
-            StepTitle(2, "¿Qué puede ver?")
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                SelectChip("Alergias", selected = true, onClick = {}, icon = R.drawable.ic_pm_lock, enabled = false)
-                SHARE_ITEMS.forEach { (item, meta) ->
-                    SelectChip(meta.first, selected = item in state.data, onClick = { viewModel.toggle(item) }, icon = if (item in state.data) R.drawable.ic_pm_check else meta.second)
-                }
-            }
-            Text("Las alergias siempre se comparten para cuidar a ${petName.ifBlank { "tu mascota" }}.", color = extra.ink2, fontSize = 13.sp, modifier = Modifier.padding(top = 8.dp))
-            StepTitle(3, "¿Por cuánto tiempo?")
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                ShareDuration.entries.forEach { d -> SelectChip(d.label(), selected = state.duration == d, onClick = { viewModel.duration(d) }, modifier = Modifier.weight(1f)) }
-            }
-            VSpace(24.dp)
-        }
-    }
-
-    state.sharedWith?.let { who ->
-        PetConfirmDialog(
-            title = "¡Listo!",
-            text = "Compartiste el historial con $who por ${state.duration.label()}. Que escaneen el QR de ${petName.ifBlank { "tu mascota" }}.",
-            confirm = "Ver el QR",
-            icon = R.drawable.ic_pm_check,
-            onConfirm = {
-                viewModel.dismissShared()
-                onBackClick()
-            },
-            onDismiss = viewModel::dismissShared,
-        )
-    }
-}
-
-@Composable
-private fun ShareOption(title: String, subtitle: String, selected: Boolean, onClick: () -> Unit) {
-    val extra = MaterialTheme.petMateColors
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(18.dp))
-            .background(if (selected) extra.brandSoft else MaterialTheme.colorScheme.surface)
-            .border(2.dp, if (selected) MaterialTheme.colorScheme.primary else extra.line, RoundedCornerShape(18.dp))
-            .clickable(onClick = onClick)
-            .padding(14.dp),
-    ) {
-        Column(Modifier.weight(1f)) {
-            Text(title, fontWeight = FontWeight.Bold)
-            Text(subtitle, color = extra.ink2, fontSize = 13.sp)
-        }
-        if (selected) Icon(painterResource(R.drawable.ic_pm_check), contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(22.dp))
-    }
-}

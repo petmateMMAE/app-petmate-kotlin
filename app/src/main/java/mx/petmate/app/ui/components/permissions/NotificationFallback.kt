@@ -23,6 +23,6 @@ fun NotificationFallback(onEnable: () -> Unit, modifier: Modifier = Modifier) {
         content = colors.ink2,
         actionText = stringResource(R.string.permission_fallback_notifications_action),
         onAction = onEnable,
-        modifier = modifier,
+        modifier = modifier
     )
 }

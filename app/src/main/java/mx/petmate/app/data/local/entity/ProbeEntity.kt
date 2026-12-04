@@ -10,8 +10,4 @@ import java.util.Date
  * Se borra cuando la primera entidad real de producto llegue a la base y tenga su propia prueba.
  */
 @Entity(tableName = "probe")
-data class ProbeEntity(
-    @PrimaryKey(autoGenerate = true) val id: Long = 0,
-    val label: String,
-    val createdAt: Date,
-)
+data class ProbeEntity(@PrimaryKey(autoGenerate = true) val id: Long = 0, val label: String, val createdAt: Date)

@@ -11,7 +11,7 @@ interface GeneratedTextDao {
 
     @Query(
         "SELECT * FROM generated_texts WHERE ownerId = :ownerId AND requestKey = :requestKey " +
-            "AND sourceFingerprint = :fingerprint",
+            "AND sourceFingerprint = :fingerprint"
     )
     suspend fun get(ownerId: String, requestKey: String, fingerprint: String): GeneratedTextEntity?
 

@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
@@ -49,7 +50,7 @@ fun PetMateLogo(size: Dp, modifier: Modifier = Modifier) {
     Image(
         painter = painterResource(R.drawable.ic_pm_logo),
         contentDescription = stringResource(R.string.app_name),
-        modifier = modifier.size(size),
+        modifier = modifier.size(size)
     )
 }
 
@@ -67,7 +68,7 @@ fun PetMateIconButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     style: IconButtonStyle = IconButtonStyle.Raised,
-    tint: Color? = null,
+    tint: Color? = null
 ) {
     val extra = MaterialTheme.petMateColors
     val shape = RoundedCornerShape(14.dp)
@@ -84,13 +85,13 @@ fun PetMateIconButton(
         modifier = modifier
             .then(if (style == IconButtonStyle.Raised) Modifier.shadow(4.dp, shape) else Modifier)
             .size(48.dp)
-            .semantics { this.contentDescription = contentDescription },
+            .semantics { this.contentDescription = contentDescription }
     ) {
         Box(contentAlignment = Alignment.Center) {
             Icon(
                 painter = painterResource(icon),
                 contentDescription = null,
-                modifier = Modifier.size(24.dp),
+                modifier = Modifier.size(24.dp)
             )
         }
     }
@@ -103,26 +104,25 @@ fun PetMateBackBar(onBackClick: () -> Unit, modifier: Modifier = Modifier) {
         verticalAlignment = Alignment.CenterVertically,
         modifier = modifier
             .fillMaxWidth()
+            // Respeta la hora y la camara; si quien la usa ya aplico el margen, aqui no suma nada.
+            .statusBarsPadding()
             .defaultMinSize(minHeight = 56.dp)
-            .padding(start = 10.dp, end = 12.dp, top = 6.dp, bottom = 10.dp),
+            .padding(start = 10.dp, end = 12.dp, top = 6.dp, bottom = 10.dp)
     ) {
         PetMateIconButton(
             icon = R.drawable.ic_pm_back,
             contentDescription = stringResource(R.string.action_back),
-            onClick = onBackClick,
+            onClick = onBackClick
         )
     }
 }
 
 /** Pestañas de la barra inferior del dueño de mascota. */
-enum class OwnerTab(
-    @StringRes val label: Int,
-    @DrawableRes val icon: Int,
-) {
+enum class OwnerTab(@StringRes val label: Int, @DrawableRes val icon: Int) {
     Pets(R.string.tab_pets, R.drawable.ic_pm_paw),
     Map(R.string.tab_map, R.drawable.ic_pm_pin),
     Reminders(R.string.tab_reminders, R.drawable.ic_pm_bell),
-    Profile(R.string.tab_profile, R.drawable.ic_pm_user),
+    Profile(R.string.tab_profile, R.drawable.ic_pm_user)
 }
 
 /**
@@ -134,7 +134,7 @@ fun PetMateBottomBar(
     selected: OwnerTab,
     onTabSelected: (OwnerTab) -> Unit,
     modifier: Modifier = Modifier,
-    remindersCount: Int = 0,
+    remindersCount: Int = 0
 ) {
     val colors = MaterialTheme.colorScheme
     val extra = MaterialTheme.petMateColors
@@ -142,14 +142,14 @@ fun PetMateBottomBar(
         modifier = modifier
             .fillMaxWidth()
             .background(colors.surface)
-            .navigationBarsPadding(),
+            .navigationBarsPadding()
     ) {
         HorizontalDivider(thickness = 1.dp, color = extra.line)
         Row(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(start = 6.dp, end = 6.dp, top = 6.dp, bottom = 2.dp)
-                .selectableGroup(),
+                .selectableGroup()
         ) {
             OwnerTab.entries.forEach { tab ->
                 val isSelected = tab == selected
@@ -169,12 +169,12 @@ fun PetMateBottomBar(
                         .selectable(
                             selected = isSelected,
                             onClick = { onTabSelected(tab) },
-                            role = Role.Tab,
+                            role = Role.Tab
                         )
                         .semantics {
                             contentDescription = listOfNotNull(label, badgeDescription).joinToString(", ")
                         }
-                        .padding(vertical = 4.dp),
+                        .padding(vertical = 4.dp)
                 ) {
                     Box(
                         contentAlignment = Alignment.Center,
@@ -183,28 +183,28 @@ fun PetMateBottomBar(
                             .height(32.dp)
                             .background(
                                 color = if (isSelected) extra.brandSoft else Color.Transparent,
-                                shape = CircleShape,
-                            ),
+                                shape = CircleShape
+                            )
                     ) {
                         Icon(
                             painter = painterResource(tab.icon),
                             contentDescription = null,
                             tint = tint,
-                            modifier = Modifier.size(22.dp),
+                            modifier = Modifier.size(22.dp)
                         )
                         if (badgeDescription != null) {
                             CountBadge(
                                 count = remindersCount,
                                 modifier = Modifier
                                     .align(Alignment.Center)
-                                    .offset(x = 11.dp, y = (-9).dp),
+                                    .offset(x = 11.dp, y = (-9).dp)
                             )
                         }
                     }
                     Text(
                         text = label,
                         style = MaterialTheme.typography.labelMedium,
-                        color = tint,
+                        color = tint
                     )
                 }
             }
@@ -220,13 +220,13 @@ private fun CountBadge(count: Int, modifier: Modifier = Modifier) {
         modifier = modifier
             .defaultMinSize(minWidth = 17.dp, minHeight = 17.dp)
             .background(extra.alert, CircleShape)
-            .padding(horizontal = 4.dp),
+            .padding(horizontal = 4.dp)
     ) {
         Text(
             text = count.toString(),
             style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp, lineHeight = 12.sp),
             color = MaterialTheme.colorScheme.onError,
-            textAlign = TextAlign.Center,
+            textAlign = TextAlign.Center
         )
     }
 }
@@ -238,21 +238,21 @@ fun PetMateBadge(
     container: Color,
     content: Color,
     modifier: Modifier = Modifier,
-    @DrawableRes icon: Int? = null,
+    @DrawableRes icon: Int? = null
 ) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(4.dp),
         modifier = modifier
             .background(container, CircleShape)
-            .padding(horizontal = 9.dp, vertical = 3.dp),
+            .padding(horizontal = 9.dp, vertical = 3.dp)
     ) {
         if (icon != null) {
             Icon(
                 painter = painterResource(icon),
                 contentDescription = null,
                 tint = content,
-                modifier = Modifier.size(12.dp),
+                modifier = Modifier.size(12.dp)
             )
         }
         Text(text = text, style = MaterialTheme.typography.labelMedium, color = content, maxLines = 1)

@@ -11,21 +11,31 @@ import androidx.compose.ui.test.performClick
 import androidx.core.content.ContextCompat
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import dagger.hilt.android.testing.HiltAndroidRule
+import dagger.hilt.android.testing.HiltAndroidTest
 import mx.petmate.app.R
 import mx.petmate.app.domain.permissions.PermissionType
 import mx.petmate.app.ui.theme.PetMateEdelTheme
 import org.junit.Assert.assertEquals
 import org.junit.Assume.assumeTrue
+import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 
 /** Explicacion previa, secuencia y rotacion (spec 003, T-003 y T-004, C-02, C-09). */
+@HiltAndroidTest
 @RunWith(AndroidJUnit4::class)
 class PermissionRationaleTest {
 
-    @get:Rule
+    @get:Rule(order = 0)
+    val hilt = HiltAndroidRule(this)
+
+    @get:Rule(order = 1)
     val compose = createComposeRule()
+
+    @Before
+    fun injectHilt() = hilt.inject()
 
     private val context = InstrumentationRegistry.getInstrumentation().targetContext
 
@@ -52,7 +62,7 @@ class PermissionRationaleTest {
     fun pedir_muestra_primero_la_explicacion_y_sobrevive_a_la_rotacion() {
         assumeTrue(
             ContextCompat.checkSelfPermission(context, android.Manifest.permission.CAMERA) !=
-                android.content.pm.PackageManager.PERMISSION_GRANTED,
+                android.content.pm.PackageManager.PERMISSION_GRANTED
         )
         val restoration = StateRestorationTester(compose)
         restoration.setContent {
@@ -74,7 +84,7 @@ class PermissionRationaleTest {
     fun ahora_no_cierra_la_explicacion_sin_lanzar_el_dialogo_del_sistema() {
         assumeTrue(
             ContextCompat.checkSelfPermission(context, android.Manifest.permission.CAMERA) !=
-                android.content.pm.PackageManager.PERMISSION_GRANTED,
+                android.content.pm.PackageManager.PERMISSION_GRANTED
         )
         var denied = 0
         compose.setContent {

@@ -14,6 +14,9 @@ import mx.petmate.app.core.result.AppResult
 import mx.petmate.app.domain.model.FollowUpStatus
 import mx.petmate.app.domain.model.Followup
 import mx.petmate.app.domain.model.FollowupNote
+import mx.petmate.app.domain.moderation.ModerationGateway
+import mx.petmate.app.domain.moderation.ModerationRejection
+import mx.petmate.app.domain.moderation.ModerationVerdict
 import mx.petmate.app.domain.repository.VeterinaryRepository
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -28,6 +31,7 @@ class FollowUpViewModelTest {
 
     private val repository: VeterinaryRepository = mockk(relaxed = true)
     private val dispatcher = UnconfinedTestDispatcher()
+    private val moderation: ModerationGateway = mockk()
     private lateinit var viewModel: FollowUpViewModel
 
     private fun followup(status: String, notes: List<FollowupNote> = emptyList()) = Followup(
@@ -41,13 +45,14 @@ class FollowUpViewModelTest {
         notes = notes,
         conversationId = null,
         createdAt = null,
-        updatedAt = null,
+        updatedAt = null
     )
 
     @Before
     fun setUp() {
         Dispatchers.setMain(dispatcher)
-        viewModel = FollowUpViewModel(repository)
+        coEvery { moderation.moderateText(any()) } returns ModerationVerdict.Approved
+        viewModel = FollowUpViewModel(repository, moderation)
     }
 
     @After
@@ -91,7 +96,8 @@ class FollowUpViewModelTest {
     @Test
     fun `dar de alta cierra el seguimiento y ya no ofrece cambios`() {
         coEvery { repository.getFollowupByConsultation("c-1") } returns AppResult.Success(followup("Improving"))
-        coEvery { repository.updateFollowup("f-1", "Discharged", null) } returns AppResult.Success(followup("Discharged"))
+        coEvery { repository.updateFollowup("f-1", "Discharged", null) } returns
+            AppResult.Success(followup("Discharged"))
         viewModel.load("c-1")
 
         viewModel.changeTo(FollowUpStatus.Discharged)
@@ -137,5 +143,100 @@ class FollowUpViewModelTest {
 
         assertEquals(R.string.followup_error_network, viewModel.state.value.error)
         assertEquals("Come mejor", viewModel.state.value.note)
+    }
+
+    @Test
+    fun `una nota rechazada se explica y se conserva escrita`() {
+        coEvery { repository.getFollowupByConsultation("c-1") } returns AppResult.Success(followup("Treating"))
+        coEvery { moderation.moderateText(any()) } returns
+            ModerationVerdict.Rejected(ModerationRejection.ContentNotAllowed)
+        viewModel.load("c-1")
+
+        viewModel.onNote("texto")
+        viewModel.addNote()
+
+        assertEquals(R.string.moderation_content_not_allowed, viewModel.state.value.error)
+        assertEquals("texto", viewModel.state.value.note)
+        coVerify(exactly = 0) { repository.addFollowupNote(any(), any()) }
+    }
+
+    @Test
+    fun `el dueno solo lee, no abre ni cambia ni anota`() {
+        coEvery { repository.getFollowupByConsultation("c-1") } returns AppResult.Success(followup("Treating"))
+        viewModel.load("c-1", canEdit = false)
+
+        viewModel.changeTo(FollowUpStatus.Improving)
+        viewModel.onNote("texto")
+        viewModel.addNote()
+        viewModel.open()
+
+        assertEquals(false, viewModel.state.value.canEdit)
+        coVerify(exactly = 0) { repository.updateFollowup(any(), any(), any()) }
+        coVerify(exactly = 0) { repository.addFollowupNote(any(), any()) }
+        coVerify(exactly = 0) { repository.createFollowup(any(), any()) }
+    }
+
+    @Test
+    fun `abrir la misma consulta dos veces pide el seguimiento una sola vez`() {
+        coEvery { repository.getFollowupByConsultation("c-1") } returns AppResult.Success(followup("Treating"))
+
+        viewModel.load("c-1")
+        viewModel.load("c-1")
+
+        coVerify(exactly = 1) { repository.getFollowupByConsultation("c-1") }
+    }
+
+    @Test
+    fun `si la carga falla deja el aviso de red y apaga la carga`() {
+        coEvery { repository.getFollowupByConsultation("c-1") } returns AppResult.Failure(AppError.Network)
+
+        viewModel.load("c-1")
+
+        assertEquals(R.string.followup_error_network, viewModel.state.value.error)
+        assertEquals(false, viewModel.state.value.isLoading)
+    }
+
+    @Test
+    fun `abrir o cambiar estado sin nada cargado no llama al servidor`() {
+        viewModel.open()
+        viewModel.changeTo(FollowUpStatus.Treating)
+
+        coVerify(exactly = 0) { repository.createFollowup(any(), any()) }
+        coVerify(exactly = 0) { repository.updateFollowup(any(), any(), any()) }
+    }
+
+    @Test
+    fun `unos dias fuera de rango no salen del telefono`() {
+        coEvery { repository.getFollowupByConsultation("c-1") } returns AppResult.Success(null)
+        viewModel.load("c-1")
+
+        viewModel.onReviewDays("999")
+        viewModel.open()
+
+        assertEquals(R.string.followup_error_days, viewModel.state.value.error)
+        coVerify(exactly = 0) { repository.createFollowup(any(), any()) }
+    }
+
+    @Test
+    fun `si abrir falla en el servidor avisa de red`() {
+        coEvery { repository.getFollowupByConsultation("c-1") } returns AppResult.Success(null)
+        coEvery { repository.createFollowup("c-1", null) } returns AppResult.Failure(AppError.Network)
+        viewModel.load("c-1")
+
+        viewModel.open()
+
+        assertEquals(R.string.followup_error_network, viewModel.state.value.error)
+    }
+
+    @Test
+    fun `una nota sin validar por falta de servicio avisa que no se pudo validar`() {
+        coEvery { repository.getFollowupByConsultation("c-1") } returns AppResult.Success(followup("Treating"))
+        coEvery { moderation.moderateText(any()) } returns ModerationVerdict.NotValidated
+        viewModel.load("c-1")
+
+        viewModel.onNote("revisar en una semana")
+        viewModel.addNote()
+
+        assertEquals(R.string.moderation_not_validated, viewModel.state.value.error)
     }
 }

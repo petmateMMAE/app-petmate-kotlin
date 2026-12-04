@@ -14,7 +14,7 @@ class SyncPolicyTest {
         SyncEntityType.Deworming,
         SyncEntityType.Weight,
         SyncEntityType.Allergy,
-        SyncEntityType.Condition,
+        SyncEntityType.Condition
     )
 
     @Test

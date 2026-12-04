@@ -33,11 +33,7 @@ object SyncStatusIndicatorTags {
  * nada, para no llenar las tarjetas de etiquetas. Solo el error ofrece "Reintentar".
  */
 @Composable
-fun SyncStatusIndicator(
-    status: SyncStatus,
-    onRetry: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
+fun SyncStatusIndicator(status: SyncStatus, onRetry: () -> Unit, modifier: Modifier = Modifier) {
     val colors = MaterialTheme.petMateColors
     when (status) {
         SyncStatus.Synced -> Unit
@@ -46,31 +42,31 @@ fun SyncStatusIndicator(
             container = colors.sunSoft,
             content = colors.sunInk,
             icon = R.drawable.ic_pm_calendar,
-            modifier = modifier.testTag(SyncStatusIndicatorTags.BADGE),
+            modifier = modifier.testTag(SyncStatusIndicatorTags.BADGE)
         )
         SyncStatus.Syncing -> PetMateBadge(
             text = stringResource(R.string.sync_status_syncing),
             container = colors.brandSoft,
             content = colors.brandText,
             icon = R.drawable.ic_pm_refresh,
-            modifier = modifier.testTag(SyncStatusIndicatorTags.BADGE),
+            modifier = modifier.testTag(SyncStatusIndicatorTags.BADGE)
         )
         SyncStatus.Error -> Row(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(8.dp),
-            modifier = modifier,
+            modifier = modifier
         ) {
             PetMateBadge(
                 text = stringResource(R.string.sync_status_error),
                 container = colors.alertSoft,
                 content = colors.alert,
                 icon = R.drawable.ic_pm_alert,
-                modifier = Modifier.testTag(SyncStatusIndicatorTags.BADGE),
+                modifier = Modifier.testTag(SyncStatusIndicatorTags.BADGE)
             )
             PetMateSmallButton(
                 text = stringResource(R.string.sync_status_retry),
                 onClick = onRetry,
-                modifier = Modifier.testTag(SyncStatusIndicatorTags.RETRY),
+                modifier = Modifier.testTag(SyncStatusIndicatorTags.RETRY)
             )
         }
     }
@@ -83,7 +79,7 @@ private fun SyncStatusIndicatorPreview() {
         Surface {
             Column(
                 verticalArrangement = Arrangement.spacedBy(12.dp),
-                modifier = Modifier.padding(16.dp),
+                modifier = Modifier.padding(16.dp)
             ) {
                 SyncStatus.entries.forEach { SyncStatusIndicator(status = it, onRetry = {}) }
             }

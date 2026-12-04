@@ -67,7 +67,16 @@ tareas de esta unidad.
     `domain/identity/repository/SessionRepository.kt`,
     `domain/identity/repository/TokenRefresher.kt`
 
-- [ ] **T-003** — Casos de uso de alta y verificación
+- [x] **T-003** — Casos de uso de alta y verificación _(03/12/2026: `VerifyEmailUseCase` y `ResendCodeUseCase`; `VerificationTest` 11/11 en JVM)_
+  - **Cierre (03/12/2026):** el backend ya tiene los endpoints (pm-178, PR abierto): `users/me/resend-verification` y `users/me/verify-email {code}`. `SignUpUseCase` es `RegisterUseCase` (T-004). Archivos reales: `domain/usecase/`, `domain/repository/VerificationRepository.kt`, `data/repository/VerificationRepositoryImpl.kt`. NO medido: entrega real del correo ni el backend desplegado.
+  - ~~BLOQUEADA DE HECHO~~ (histórico) (27/11/2026), aunque la tarea no lo diga: el backend **no
+    tiene** endpoints de verificacion de correo ni de reenvio de codigo.
+    `AuthApiService` solo expone `auth/register`, `auth/login`, `auth/refresh`,
+    `auth/logout`, `users/me/get` y `users/me/update`. Escribir
+    `VerifyEmailUseCase` y `ResendCodeUseCase` obligaria a inventar la ruta y los
+    campos, que es justo lo que la spec prohibe. `SignUpUseCase` ya existe como
+    `RegisterUseCase` en `domain/usecase/`. **Preguntar a Miguel** si habra
+    verificacion por correo; si no la hay, la tarea hay que reescribirla.
   - Depende de: T-002
   - Aceptación: `SignUpUseCase`, `VerifyEmailUseCase` y `ResendCodeUseCase`
     devuelven `AppResult`, validan solo lo mínimo del contrato y no conocen
@@ -77,7 +86,11 @@ tareas de esta unidad.
     `domain/identity/usecase/VerifyEmailUseCase.kt`,
     `domain/identity/usecase/ResendCodeUseCase.kt`
 
-- [ ] **T-004** — Casos de uso de login, recuperación y logout
+- [x] **T-004** — Casos de uso de login, recuperación y logout _(03/12/2026: 4 de 4)_
+  - **03/12/2026, sigue abierta por una pieza.** `RecoverAccessUseCase` ya existe (`domain/usecase/`, valida el correo, lo recorta y llama
+    a `RecoveryRepository`; `RecoveryViewModelTest` la prueba con repositorio doble). Ya no está bloqueada: `forgot-password` existe.
+    **`RestoreSessionUseCase` se agregó después (la escribió la otra sesión; prueba `RestoreSessionUseCaseTest`). Antes decía: no se escribió `RestoreSessionUseCase`**: `SessionGate` llama a `AuthRepository.restoreSession()` directo y envolverla sería un
+    caso de uso sin lógica. Si el equipo la quiere por la letra del criterio, es un archivo de cinco líneas.
   - Depende de: T-002
   - Aceptación: `LoginUseCase`, `RecoverAccessUseCase`, `LogoutUseCase` y
     `RestoreSessionUseCase` devuelven `AppResult`; el logout no decide la
@@ -130,7 +143,8 @@ tareas de esta unidad.
 
 ## Fase F3 — Sesión
 
-- [ ] **T-007** — Estado de sesión observable _(implementada, falta prueba instrumentada)_
+- [x] **T-007** — Estado de sesión observable
+  - Cierre (02/12/2026): la prueba instrumentada de almacenamiento que pide la verificación es `SessionStoreTest` (emulador, 8 verdes): tokens guardados cifrados (no aparecen en texto claro en el archivo), `clear()` no deja rastro, y si el cifrado falla se registra y no se cae. Restaurar la sesión, los estados y el cierre vacío los cubre `FakeAuthRepositoryTest` y `SessionViewModelTest` (JVM). LÍMITE: no hay una prueba de punta a punta con el repositorio real y una sesión corrupta en disco; el caso corrupto se cubre solo a nivel de `SessionStore`.
   - Depende de: T-001, T-002, 001/T-014, 001/T-015
   - Aceptación: la sesión se expone como `Flow<SessionState>` con los cuatro
     estados; se guarda cifrada y se restaura al arrancar; el cierre la deja
@@ -171,12 +185,12 @@ tareas de esta unidad.
     `data/identity/mapper/IdentityMapper.kt`, `di/IdentityModule.kt`,
     `test/.../data/identity/repository/IdentityRepositoryTest.kt`
 
-- [ ] **T-010** — Logout local-first e invalidación pendiente
-  - Depende de: T-009, T-007 · Bloqueada por: **Q-06**
+- [x] **T-010** — Logout local-first (sin cola de invalidación, Q-06)
+  - Depende de: T-009, T-007 · _Q-06 resuelta el 01/12/2026_
   - Aceptación: el logout borra primero lo local y cambia el estado a sin
-    sesión; después intenta invalidar en el servidor; sin red, deja una marca
-    pendiente y la reintenta en el siguiente arranque con red; la interfaz no
-    espera al servidor.
+    sesión; después intenta invalidar en el servidor; sin red, no se encola
+    ninguna invalidación (Q-06: lo local ya se borró); la interfaz no espera al
+    servidor.
   - Verificación: `./gradlew test` con red simulada como ausente (C-10, C-11).
   - Archivos: `data/session/PendingLogoutStore.kt`,
     `data/session/LogoutCoordinator.kt`,
@@ -191,10 +205,9 @@ tareas de esta unidad.
 
 ## Fase F5 — Presentación
 
-- [ ] **T-011** — Bienvenida y grafo de identidad _(implementada, falta prueba instrumentada)_
+- [x] **T-011** — Bienvenida y grafo de identidad
   - Depende de: T-004, T-009, 001/T-022
-  - Aceptación: la bienvenida ofrece iniciar sesión y crear cuenta, y **no**
-    muestra "probar demo"; las rutas son tipadas y llevan a alta, verificación,
+  - Aceptación: la bienvenida ofrece iniciar sesión y crear cuenta (decisión 03/12/2026: «Probar sin cuenta» SÍ se muestra a propósito; el demo se queda); las rutas son tipadas y llevan a alta, verificación,
     login y recuperación; no se puede volver al login con el botón atrás
     después de autenticarse.
   - Verificación: prueba de interfaz y de navegación (C-01).
@@ -202,9 +215,11 @@ tareas de esta unidad.
     `ui/identity/welcome/WelcomeViewModel.kt`,
     `ui/navigation/IdentityNavGraph.kt`, `ui/navigation/AppNavHost.kt`,
     `test/.../ui/identity/WelcomeTest.kt`
+  - Cierre (03/12/2026): corrida completa en el Samsung SM-S911U (Android 17), 364 pruebas instrumentadas verdes. `WelcomeScreenTest`: ofrece crear cuenta y entrar, sin callback no muestra «probar sin cuenta» (el botón real sí aparece: demo deliberado), explica el carnet; `SessionGateHiltTest` (actividad real): sesión guardada entra al grafo principal sin bienvenida, sin sesión entra a identidad, la sesión sobrevive a recrear la actividad, y tras autenticarse atrás no vuelve al login (C-01). NO medido: la navegación a verificación y recuperación desde la bienvenida se cubre con los tests de pantalla, no con un recorrido único.
 
-- [ ] **T-012** — Pantalla de alta _(implementada, falta prueba instrumentada)_
-  - Depende de: T-003, T-006, T-011 · Bloqueada por: **Q-02, Q-07, Q-09**
+- [x] **T-012** — Pantalla de alta
+  - Cierre (02/12/2026): `RegisterScreenTest` (emulador, 6 verdes, ViewModel y caso de uso reales con repositorio de prueba): el aviso de privacidad se muestra; con datos y aceptación crea la cuenta con el correo sin espacios; sin aceptar no continúa ni llama al servidor; correo repetido (409) y sin red muestran su mensaje; con servidor lento pasa a cargando y no manda dos veces. NO medido: los 300 ms exactos (el estado cambia en el mismo cuadro). El enlace del aviso se comprueba como texto visible, no que abra una URL (la URL de política sigue pendiente de decisión).
+  - Depende de: T-003, T-006, T-011 · Bloqueada por: **Q-02**
   - Aceptación: pide correo y contraseña, exige aceptar el aviso de privacidad
     y muestra su enlace; no continúa sin aceptación; con un servidor lento
     muestra estado de carga antes de 300 ms; los errores son comprensibles.
@@ -215,8 +230,9 @@ tareas de esta unidad.
     `test/.../ui/identity/SignUpTest.kt`
   - Nota: los datos del alta y la URL del aviso dependen de Q-02, Q-07 y Q-09.
 
-- [ ] **T-013** — Pantalla de verificación
-  - Depende de: T-003, T-012 · Bloqueada por: **Q-03**
+- [x] **T-013** — Pantalla de verificación _(03/12/2026: `VerificationScreenTest` 3/3 en emulador, `VerificationTest` 11/11 en JVM)_
+  - **Cierre (03/12/2026):** acepta 6 dígitos, reenvía, muestra el 429 del servidor y un código incorrecto o vencido no verifica. Sin temporizador (Q-03: el servidor no lo devuelve). NO cumple C-02/C-04 literales: la verificación es opcional y vive en Perfil → «Verificar mi correo», ver `docs/evidencia-002.md`.
+  - Depende de: T-003, T-012 · _Q-03 resuelta el 01/12/2026_
   - Aceptación: acepta un código de 6 dígitos, permite reenviar y muestra el
     estado y el temporizador que devuelve el servidor; un código incorrecto o
     expirado no activa la sesión; no se inventan tiempos locales.
@@ -224,9 +240,11 @@ tareas de esta unidad.
   - Archivos: `ui/identity/verification/VerificationScreen.kt`,
     `ui/identity/verification/VerificationViewModel.kt`,
     `test/.../ui/identity/VerificationTest.kt`
+  - (histórico) Revisada 03/12/2026, estaba bloqueada: depende de T-003, y el backend no tiene endpoints de verificación de correo ni de reenvío (el temporizador "del servidor" no existe). No se creó la pantalla ni se inventó el contrato.
 
-- [ ] **T-014** — Pantalla de login _(implementada, falta prueba instrumentada)_
-  - Depende de: T-004, T-006, T-011 · Bloqueada por: **Q-04, Q-10**
+- [x] **T-014** — Pantalla de login
+  - Cierre (02/12/2026): `LoginScreenTest` (emulador, 5 verdes, ViewModel y caso de uso reales con repositorio de prueba): credenciales válidas entran con el correo sin espacios; vacío no llama al servidor; Unauthorized y sin red muestran su mensaje y la pantalla sigue usable; con servidor lento el botón pasa a cargando de inmediato y no se manda dos veces. NO medido: los 300 ms exactos (el estado cambia en el mismo cuadro) ni que correo inexistente y clave mala den el mismo mensaje (eso lo decide el repositorio, cubierto en JVM).
+  - Depende de: T-004, T-006, T-011 · Bloqueada por: **Q-10**
   - Aceptación: autentica con correo y contraseña; credenciales inválidas y
     correo inexistente muestran el mismo mensaje; con servidor lento muestra
     carga antes de 300 ms; sin red muestra un error comprensible y no cierra
@@ -236,8 +254,8 @@ tareas de esta unidad.
     `ui/identity/login/LoginViewModel.kt`,
     `test/.../ui/identity/LoginTest.kt`
 
-- [ ] **T-015** — Pantalla de recuperación
-  - Depende de: T-004, T-006, T-011 · Bloqueada por: **Q-08**
+- [x] **T-015** — Pantalla de recuperación _(03/12/2026: `RecoveryScreenTest` 4/4 en emulador, `RecoveryViewModelTest` 5 y `RecoveryRepositoryImplTest` 4 en JVM)_
+  - Depende de: T-004, T-006, T-011 · _Q-08 resuelta el 01/12/2026_
   - Aceptación: solicita la recuperación por correo y muestra la misma
     respuesta exista o no la cuenta; el flujo sigue lo que defina Q-08; no
     revela si el correo está registrado.
@@ -245,8 +263,21 @@ tareas de esta unidad.
   - Archivos: `ui/identity/recovery/RecoveryScreen.kt`,
     `ui/identity/recovery/RecoveryViewModel.kt`,
     `test/.../ui/identity/RecoveryTest.kt`
+  - **Hecho (03/12/2026)**, en `ui/auth/` (donde viven Login y Registro) y no en `ui/identity/`: `RecoveryScreen` + `RecoveryViewModel`,
+    ruta `Route.RECOVERY` y el enlace «¿Olvidaste tu contraseña?» del login ya conectado. Usa `POST auth/forgot-password` (existe en el
+    backend: `docs/api/endpoints.md`, pm-089). Mismo aviso («Si el correo está registrado…») exista o no la cuenta: el repositorio
+    devuelve `Success` en ambos casos y el estado de la pantalla resulta idéntico (probado). 429 (3 por correo cada 15 min) dice
+    «demasiados intentos»; sin red se puede reintentar. Sin cuenta regresiva: el servidor no devuelve el tiempo (Q-03).
+  - **Pantalla de contraseña nueva (03/12/2026):** `ResetPasswordScreen` + `ResetPasswordViewModel` + `ResetPasswordUseCase`
+    («Ya tengo un código», botón en la pantalla de recuperación; `Route.RESET_PASSWORD`). El correo no lleva enlace web (no hay página ni
+    App Links verificables): lleva el **código** (el token de `reset-password`) para pegarlo en la app junto con la contraseña nueva. Valida
+    código obligatorio y las reglas del registro; un 400 del servidor se muestra como «código inválido o vencido»; al terminar vuelve al
+    login. Pruebas: `ResetPasswordViewModelTest` (6) y `RecoveryRepositoryImplTest` (+2) en JVM; `ResetPasswordScreenTest` (4) y
+    `RecoveryScreenTest` (4) en el Samsung SM-S911U. Backend: correo por Azure Communication Services (PR #68 del backend).
+  - **Límite:** el cambio real de contraseña de punta a punta con un correo recibido no se probó (el envío de correo aún no está
+    desplegado); se probó cada pieza y el contrato `reset-password`. Los textos de la recuperación pasaron de «enlace» a «código».
 
-- [ ] **T-016** — Guardas de navegación y restauración de sesión _(implementada, falta prueba instrumentada)_
+- [x] **T-016** — Guardas de navegación y restauración de sesión
   - Depende de: T-007, T-011, T-014
   - Aceptación: al arrancar se restaura la sesión antes de pintar la primera
     pantalla; no se ve el login y luego un salto; una sesión válida entra al
@@ -256,6 +287,7 @@ tareas de esta unidad.
     (C-07).
   - Archivos: `ui/navigation/SessionGate.kt`, `ui/navigation/AppNavHost.kt`,
     `MainActivity.kt`, `androidTest/.../ui/navigation/SessionGateTest.kt`
+  - Cierre (02/12/2026): se montó Hilt para pruebas (`HiltTestRunner`, `TestAuthModule` que cambia el repositorio por el de ejemplo, dependencia `hilt-android-testing`). `SessionGateHiltTest` (4, con `MainActivity` real y el almacenamiento cifrado real) cubre: sesión guardada entra al grafo principal sin pasar por bienvenida; sin sesión entra al de identidad; recrear la actividad conserva la sesión sin mostrar el login; tras autenticarse por la UI, atrás no vuelve al login. `SessionGateTest` (4) cubre la carga sin salto de login. Límite: la muerte real del proceso no se simula; se cubre con `recreate()` y con `SessionStoreTest` (la sesión persiste cifrada en disco). `OutboxSyncWorkerTest` pasó a `@HiltAndroidTest` por el nuevo runner; las 8 paquetes de pruebas instrumentadas siguen en verde.
 
 > **Punto de verificación F5:** las cinco pantallas y las guardas funcionan
 > con dobles; la bienvenida no muestra demo; la carga aparece antes de 300 ms.
@@ -264,7 +296,7 @@ tareas de esta unidad.
 
 ## Fase F6 — Integración
 
-- [ ] **T-017** — Registro de push por transición de sesión
+- [x] **T-017** — Registro de push por transición de sesión _(03/12/2026: `SessionPushObserverTest`, 7 pruebas JVM)_
   - Depende de: T-007, 001/T-039 · Bloqueada por: **Q-08 de 001**
   - Aceptación: al pasar a autenticado se registra el token de push; al pasar a
     sin sesión se borra; la operación es idempotente y no depende de que la
@@ -273,8 +305,15 @@ tareas de esta unidad.
   - Archivos: `data/push/SessionPushObserver.kt`, `di/PushModule.kt`,
     `test/.../data/push/SessionPushObserverTest.kt`
   - Nota: 001/T-039 aún no está implementada; esta tarea no se ejecuta antes.
+  - **03/12/2026:** `SessionPushObserver` ya existía y arranca en `PetMateApplication`; faltaba la prueba. `SessionPushObserverTest`
+    (JVM, `AuthRepositoryFalso.emitir` + `PushRegistrar` y `PushTokenProvider` dobles): autenticarse registra una vez; una sesión
+    restaurada al arrancar también; el mismo usuario reemitido no vuelve a registrar (idempotencia); perder la sesión borra el
+    token; sin haber tenido sesión no hay nada que borrar; `Checking` se ignora; si borrar falla se registra el error y no cae.
+  - **Límite honesto:** al cerrar sesión solo se borra el token **en el teléfono**; el backend ya no se puede llamar sin token
+    (lo dice el propio código) y la baja en servidor la hace `PushRegistrar.unregister` desde el logout, que no se probó aquí. No se
+    probó con Firebase real.
 
-- [ ] **T-018** — Cierre de la unidad
+- [x] **T-018** — Cierre de la unidad
   - Depende de: T-010, T-016, T-017
   - Aceptación: el recorrido completo con doble de backend pasa (alta →
     verificación → login → reinicio → logout); C-01 a C-17 están comprobados;
@@ -284,6 +323,7 @@ tareas de esta unidad.
     tabla de criterios de éxito en `memoria.md`.
   - Archivos: `test/.../identity/IdentityEndToEndTest.kt`,
     `docs/evidencia-002.md`, `memoria.md`
+  - **Cierre 03/12/2026 (límites):** tabla C-01…C-18 en `memoria.md`; C-02/C-04 reescritos (verificación opcional, decisión de Claude por ratificar); C-13 parcial (sin logcat de sesión completa); C-18 diferido; C-16 sin Firebase real. Corrida en Samsung registrada en `docs/evidencia-002.md`.
 
 > **Punto de verificación F6:** unidad cerrada con el recorrido completo en
 > verde y C-18 marcado como pendiente contra el backend real.

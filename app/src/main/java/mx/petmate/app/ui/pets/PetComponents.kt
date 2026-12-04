@@ -47,6 +47,7 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -56,14 +57,15 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import coil.compose.AsyncImage
 import com.google.zxing.BarcodeFormat
 import com.google.zxing.EncodeHintType
 import com.google.zxing.qrcode.QRCodeWriter
 import com.google.zxing.qrcode.decoder.ErrorCorrectionLevel
 import mx.petmate.app.R
 import mx.petmate.app.core.ui.UiText
-import mx.petmate.app.data.repository.SamplePetRepository
 import mx.petmate.app.domain.model.PetSpecies
+import mx.petmate.app.domain.model.SamplePetIds
 import mx.petmate.app.domain.usecase.PetDates
 import mx.petmate.app.ui.components.PetMateIconButton
 import mx.petmate.app.ui.theme.petMateColors
@@ -77,19 +79,19 @@ fun PetTopBar(
     onBackClick: (() -> Unit)?,
     modifier: Modifier = Modifier,
     subtitle: String? = null,
-    actions: @Composable () -> Unit = {},
+    actions: @Composable () -> Unit = {}
 ) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = modifier
             .fillMaxWidth()
-            .padding(start = if (onBackClick != null) 10.dp else 20.dp, end = 12.dp, top = 6.dp, bottom = 10.dp),
+            .padding(start = if (onBackClick != null) 10.dp else 20.dp, end = 12.dp, top = 6.dp, bottom = 10.dp)
     ) {
         if (onBackClick != null) {
             PetMateIconButton(
                 icon = R.drawable.ic_pm_back,
                 contentDescription = stringResource(R.string.action_back),
-                onClick = onBackClick,
+                onClick = onBackClick
             )
             Spacer(Modifier.width(10.dp))
         }
@@ -98,7 +100,7 @@ fun PetTopBar(
                 text = title,
                 style = MaterialTheme.typography.headlineSmall,
                 maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
+                overflow = TextOverflow.Ellipsis
             )
             if (subtitle != null) {
                 Text(subtitle, fontSize = 14.sp, color = MaterialTheme.petMateColors.ink2, maxLines = 1)
@@ -114,12 +116,12 @@ fun PetScaffoldColumn(
     top: @Composable () -> Unit,
     modifier: Modifier = Modifier,
     bottom: @Composable () -> Unit = {},
-    content: @Composable BoxScope.() -> Unit,
+    content: @Composable BoxScope.() -> Unit
 ) {
     Column(
         modifier = modifier
             .background(MaterialTheme.colorScheme.background)
-            .statusBarsPadding(),
+            .statusBarsPadding()
     ) {
         top()
         Box(modifier = Modifier.weight(1f).fillMaxWidth(), content = content)
@@ -128,16 +130,38 @@ fun PetScaffoldColumn(
 }
 
 /**
- * Foto de la mascota, como petArt() de la maqueta. El backend aun no guarda fotos (pm-079), asi que se usan
- * las imagenes de la maqueta: las mascotas de ejemplo tienen la suya y las demas la foto por defecto de su especie.
+ * Foto de la mascota, como petArt() de la maqueta: las mascotas de ejemplo tienen la suya y las demas la foto
+ * por defecto de su especie.
+ *
+ * Esta funcion decide solo la imagen LOCAL. La foto remota la pinta [PetAvatar] cuando la mascota tiene
+ * `photoUrl`, y entonces estas imagenes quedan como marcador de posicion y como respaldo si la carga falla.
  */
 @DrawableRes
 fun petPhoto(species: PetSpecies, petId: String? = null): Int = when (petId) {
-    SamplePetRepository.FIRULAIS_ID -> R.drawable.splash_firulais
-    SamplePetRepository.MICHI_ID -> R.drawable.splash_michi
+    SamplePetIds.FIRULAIS -> R.drawable.splash_firulais
+    SamplePetIds.MICHI -> R.drawable.splash_michi
     else -> if (species == PetSpecies.Cat) R.drawable.pet_default_cat else R.drawable.pet_default_dog
 }
 
+/** Etiquetas de [PetAvatar] para las pruebas de interfaz. */
+object PetAvatarTags {
+    /** Se pinto la foto remota de la mascota. */
+    const val REMOTE = "pet_avatar_remote"
+
+    /** Se pinto la imagen local: la mascota no tiene foto, o su URL venia vacia. */
+    const val LOCAL = "pet_avatar_local"
+}
+
+/**
+ * Foto de la mascota.
+ *
+ * Con [photoUrl] se carga la foto real desde la red (007/T-005). Las imagenes locales de [petPhoto] siguen
+ * sirviendo mientras carga y si la carga falla, asi que un error de red nunca deja un hueco en la tarjeta.
+ * Sin [photoUrl] se pinta directamente la imagen local y no se toca la red.
+ *
+ * `photoUrl` es el campo que manda el backend en `PetResponse` (decidido el 27/11/2026). El contenedor privado
+ * con URL firmada de pm-081 es otro camino, y queda anotado en 007/T-005 y T-006.
+ */
 @Composable
 fun PetAvatar(
     name: String,
@@ -146,15 +170,30 @@ fun PetAvatar(
     modifier: Modifier = Modifier,
     radius: Dp = 20.dp,
     petId: String? = null,
+    photoUrl: String? = null
 ) {
-    Image(
-        painter = painterResource(petPhoto(species, petId)),
-        contentDescription = name.ifBlank { null },
-        contentScale = ContentScale.Crop,
-        modifier = modifier
-            .size(size)
-            .clip(RoundedCornerShape(radius)),
-    )
+    val local = painterResource(petPhoto(species, petId))
+    val shape = modifier
+        .size(size)
+        .clip(RoundedCornerShape(radius))
+    if (photoUrl.isNullOrBlank()) {
+        Image(
+            painter = local,
+            contentDescription = name.ifBlank { null },
+            contentScale = ContentScale.Crop,
+            modifier = shape.testTag(PetAvatarTags.LOCAL)
+        )
+    } else {
+        AsyncImage(
+            model = photoUrl,
+            contentDescription = name.ifBlank { null },
+            placeholder = local,
+            error = local,
+            fallback = local,
+            contentScale = ContentScale.Crop,
+            modifier = shape.testTag(PetAvatarTags.REMOTE)
+        )
+    }
 }
 
 /** Fondo del encabezado del carnet segun la especie (.hero). */
@@ -174,13 +213,13 @@ fun PetEmptyState(
     iconBackground: Color = MaterialTheme.petMateColors.brandSoft,
     iconTint: Color = MaterialTheme.colorScheme.primary,
     @DrawableRes photo: Int? = null,
-    action: @Composable () -> Unit = {},
+    action: @Composable () -> Unit = {}
 ) {
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
         modifier = modifier
             .fillMaxWidth()
-            .padding(start = 8.dp, end = 8.dp, top = 26.dp, bottom = 8.dp),
+            .padding(start = 8.dp, end = 8.dp, top = 26.dp, bottom = 8.dp)
     ) {
         if (photo != null) {
             // petsEmpty de la maqueta: foto redonda de 176 con el "+" amarillo.
@@ -192,7 +231,7 @@ fun PetEmptyState(
                     modifier = Modifier
                         .size(176.dp)
                         .shadow(14.dp, CircleShape)
-                        .clip(CircleShape),
+                        .clip(CircleShape)
                 )
                 Box(
                     contentAlignment = Alignment.Center,
@@ -202,15 +241,20 @@ fun PetEmptyState(
                         .size(52.dp)
                         .background(MaterialTheme.colorScheme.background, RoundedCornerShape(18.dp))
                         .padding(4.dp)
-                        .background(MaterialTheme.petMateColors.sun, RoundedCornerShape(14.dp)),
+                        .background(MaterialTheme.petMateColors.sun, RoundedCornerShape(14.dp))
                 ) {
-                    Icon(painterResource(R.drawable.ic_pm_plus), contentDescription = null, tint = MaterialTheme.petMateColors.onSun, modifier = Modifier.size(26.dp))
+                    Icon(
+                        painterResource(R.drawable.ic_pm_plus),
+                        contentDescription = null,
+                        tint = MaterialTheme.petMateColors.onSun,
+                        modifier = Modifier.size(26.dp)
+                    )
                 }
             }
         } else {
             Box(
                 contentAlignment = Alignment.Center,
-                modifier = Modifier.size(84.dp).background(iconBackground, RoundedCornerShape(26.dp)),
+                modifier = Modifier.size(84.dp).background(iconBackground, RoundedCornerShape(26.dp))
             ) {
                 Icon(painterResource(icon), contentDescription = null, tint = iconTint, modifier = Modifier.size(40.dp))
             }
@@ -219,9 +263,14 @@ fun PetEmptyState(
             text = title,
             style = MaterialTheme.typography.headlineSmall.copy(fontSize = 24.sp, fontWeight = FontWeight.ExtraBold),
             textAlign = TextAlign.Center,
-            modifier = Modifier.padding(top = 14.dp, bottom = 6.dp),
+            modifier = Modifier.padding(top = 14.dp, bottom = 6.dp)
         )
-        Text(text, color = MaterialTheme.petMateColors.ink2, textAlign = TextAlign.Center, modifier = Modifier.padding(bottom = 18.dp))
+        Text(
+            text,
+            color = MaterialTheme.petMateColors.ink2,
+            textAlign = TextAlign.Center,
+            modifier = Modifier.padding(bottom = 18.dp)
+        )
         action()
     }
 }
@@ -242,7 +291,7 @@ fun PetError(message: UiText, onRetry: () -> Unit, modifier: Modifier = Modifier
         iconBackground = MaterialTheme.petMateColors.alertSoft,
         iconTint = MaterialTheme.petMateColors.alert,
         modifier = modifier,
-        action = { TextButton(onClick = onRetry) { Text(stringResource(R.string.action_retry)) } },
+        action = { TextButton(onClick = onRetry) { Text(stringResource(R.string.action_retry)) } }
     )
 }
 
@@ -255,7 +304,7 @@ fun PetBottomAction(modifier: Modifier = Modifier, content: @Composable () -> Un
             .fillMaxWidth()
             .background(Brush.verticalGradient(0f to bg.copy(alpha = 0f), 0.35f to bg, 1f to bg))
             .navigationBarsPadding()
-            .padding(start = 18.dp, end = 18.dp, top = 12.dp, bottom = 10.dp),
+            .padding(start = 18.dp, end = 18.dp, top = 12.dp, bottom = 10.dp)
     ) { content() }
 }
 
@@ -265,7 +314,7 @@ fun PetSectionTitle(text: String, modifier: Modifier = Modifier) {
     Text(
         text = text,
         style = MaterialTheme.typography.headlineSmall.copy(fontSize = 19.sp, fontWeight = FontWeight.Bold),
-        modifier = modifier.padding(top = 20.dp, bottom = 10.dp),
+        modifier = modifier.padding(top = 20.dp, bottom = 10.dp)
     )
 }
 
@@ -275,7 +324,7 @@ fun <T> PetSegmented(
     options: List<Pair<T, String>>,
     selected: T?,
     onSelect: (T) -> Unit,
-    modifier: Modifier = Modifier,
+    modifier: Modifier = Modifier
 ) {
     val extra = MaterialTheme.petMateColors
     Row(
@@ -283,7 +332,7 @@ fun <T> PetSegmented(
         modifier = modifier
             .fillMaxWidth()
             .background(extra.surface2, RoundedCornerShape(14.dp))
-            .padding(4.dp),
+            .padding(4.dp)
     ) {
         options.forEach { (value, label) ->
             val on = value == selected
@@ -294,9 +343,13 @@ fun <T> PetSegmented(
                     .heightIn(min = 42.dp)
                     .clip(RoundedCornerShape(11.dp))
                     .background(if (on) MaterialTheme.colorScheme.surface else Color.Transparent)
-                    .clickable { onSelect(value) },
+                    .clickable { onSelect(value) }
             ) {
-                Text(label, fontWeight = FontWeight.Bold, color = if (on) MaterialTheme.colorScheme.onSurface else extra.ink2)
+                Text(
+                    label,
+                    fontWeight = FontWeight.Bold,
+                    color = if (on) MaterialTheme.colorScheme.onSurface else extra.ink2
+                )
             }
         }
     }
@@ -322,7 +375,7 @@ fun PetDateField(
     required: Boolean = false,
     hint: String? = null,
     error: UiText? = null,
-    clearable: Boolean = !required,
+    clearable: Boolean = !required
 ) {
     val extra = MaterialTheme.petMateColors
     var open by rememberSaveable { mutableStateOf(false) }
@@ -337,32 +390,48 @@ fun PetDateField(
                 .background(if (error != null) extra.alertSoft else MaterialTheme.colorScheme.surface)
                 .border(2.dp, if (error != null) extra.alert else extra.line, RoundedCornerShape(16.dp))
                 .clickable { open = true }
-                .padding(horizontal = 14.dp),
+                .padding(horizontal = 14.dp)
         ) {
-            Icon(painterResource(R.drawable.ic_pm_calendar), contentDescription = null, tint = extra.ink2, modifier = Modifier.size(20.dp))
+            Icon(
+                painterResource(R.drawable.ic_pm_calendar),
+                contentDescription = null,
+                tint = extra.ink2,
+                modifier = Modifier.size(20.dp)
+            )
             Spacer(Modifier.width(10.dp))
             Text(
                 text = value?.let { formatDate(it) } ?: stringResource(R.string.pets_pick_date),
                 color = if (value != null) MaterialTheme.colorScheme.onSurface else extra.ink3,
                 fontSize = 16.sp,
-                modifier = Modifier.weight(1f),
+                modifier = Modifier.weight(1f)
             )
             if (clearable && value != null) {
                 Text(
                     stringResource(R.string.pets_clear),
                     color = MaterialTheme.colorScheme.primary,
                     fontWeight = FontWeight.Bold,
-                    modifier = Modifier.clickable { onValueChange(null) }.padding(6.dp),
+                    modifier = Modifier.clickable { onValueChange(null) }.padding(6.dp)
                 )
             }
         }
         when {
-            error != null -> Text(error.asString(), color = extra.alert, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(top = 6.dp))
+            error != null -> Text(
+                error.asString(),
+                color = extra.alert,
+                fontSize = 13.sp,
+                fontWeight = FontWeight.SemiBold,
+                modifier = Modifier.padding(top = 6.dp)
+            )
             hint != null -> Text(hint, color = extra.ink2, fontSize = 13.sp, modifier = Modifier.padding(top = 6.dp))
         }
     }
     if (open) {
-        val state = rememberDatePickerState(initialSelectedDateMillis = (value ?: PetDates.today()).let { PetDates.toMillisUtc(it) })
+        val state =
+            rememberDatePickerState(
+                initialSelectedDateMillis = (value ?: PetDates.today()).let {
+                    PetDates.toMillisUtc(it)
+                }
+            )
         DatePickerDialog(
             onDismissRequest = { open = false },
             confirmButton = {
@@ -371,7 +440,9 @@ fun PetDateField(
                     open = false
                 }) { Text(stringResource(R.string.pets_ok)) }
             },
-            dismissButton = { TextButton(onClick = { open = false }) { Text(stringResource(R.string.profile_cancel)) } },
+            dismissButton = {
+                TextButton(onClick = { open = false }) { Text(stringResource(R.string.profile_cancel)) }
+            }
         ) { DatePicker(state = state) }
     }
 }
@@ -385,7 +456,7 @@ fun PetConfirmDialog(
     onConfirm: () -> Unit,
     onDismiss: () -> Unit,
     danger: Boolean = false,
-    @DrawableRes icon: Int = R.drawable.ic_pm_info,
+    @DrawableRes icon: Int = R.drawable.ic_pm_info
 ) {
     val extra = MaterialTheme.petMateColors
     AlertDialog(
@@ -393,21 +464,32 @@ fun PetConfirmDialog(
         icon = {
             Box(
                 contentAlignment = Alignment.Center,
-                modifier = Modifier.size(56.dp).background(if (danger) extra.alertSoft else extra.brandSoft, RoundedCornerShape(18.dp)),
+                modifier = Modifier.size(
+                    56.dp
+                ).background(if (danger) extra.alertSoft else extra.brandSoft, RoundedCornerShape(18.dp))
             ) {
-                Icon(painterResource(icon), contentDescription = null, tint = if (danger) extra.alert else MaterialTheme.colorScheme.primary, modifier = Modifier.size(28.dp))
+                Icon(
+                    painterResource(icon),
+                    contentDescription = null,
+                    tint = if (danger) extra.alert else MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.size(28.dp)
+                )
             }
         },
         title = { Text(title, style = MaterialTheme.typography.headlineSmall, textAlign = TextAlign.Center) },
         text = { Text(text, color = extra.ink2, textAlign = TextAlign.Center) },
         confirmButton = {
             TextButton(onClick = onConfirm) {
-                Text(confirm, color = if (danger) extra.alert else MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold)
+                Text(
+                    confirm,
+                    color = if (danger) extra.alert else MaterialTheme.colorScheme.primary,
+                    fontWeight = FontWeight.Bold
+                )
             }
         },
         dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.profile_cancel)) } },
         containerColor = MaterialTheme.colorScheme.surface,
-        shape = RoundedCornerShape(24.dp),
+        shape = RoundedCornerShape(24.dp)
     )
 }
 
@@ -421,7 +503,7 @@ fun PetQrCode(content: String, size: Dp, modifier: Modifier = Modifier) {
                 BarcodeFormat.QR_CODE,
                 0,
                 0,
-                mapOf(EncodeHintType.ERROR_CORRECTION to ErrorCorrectionLevel.H, EncodeHintType.MARGIN to 0),
+                mapOf(EncodeHintType.ERROR_CORRECTION to ErrorCorrectionLevel.H, EncodeHintType.MARGIN to 0)
             )
         }.getOrNull()
     }
@@ -431,7 +513,16 @@ fun PetQrCode(content: String, size: Dp, modifier: Modifier = Modifier) {
         val cell = this.size.width / m.width
         for (y in 0 until m.height) {
             for (x in 0 until m.width) {
-                if (m.get(x, y)) drawRect(ink, topLeft = Offset(x * cell, y * cell), size = Size(cell + 0.5f, cell + 0.5f))
+                if (m.get(x, y)) {
+                    drawRect(
+                        ink,
+                        topLeft = Offset(x * cell, y * cell),
+                        size = Size(
+                            cell + 0.5f,
+                            cell + 0.5f
+                        )
+                    )
+                }
             }
         }
     }

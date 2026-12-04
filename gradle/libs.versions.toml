@@ -1,14 +1,24 @@
 [versions]
+work = "2.9.1"
+firebaseBom = "33.7.0"
+googleServices = "4.4.2"
 agp = "8.9.1"
 coreKtx = "1.15.0"
 junit = "4.13.2"
 junitVersion = "1.2.1"
-espressoCore = "3.6.1"
+espressoCore = "3.7.0"
 lifecycleRuntimeKtx = "2.8.7"
 activityCompose = "1.9.3"
 kotlin = "2.2.10"
 composeBom = "2024.12.01"
 ksp = "2.2.10-2.0.2"
+kover = "0.9.1"
+# Puerta de estilo (001/T-004). Autorizado por Adrian el 27/11/2026.
+# ktlintPlugin es el plugin de Gradle; ktlint es la version de la herramienta que ejecuta.
+# Se fija la herramienta porque la que trae el plugin por omision es anterior a Kotlin 2.
+ktlintPlugin = "12.1.1"
+ktlint = "1.5.0"
+detekt = "1.23.8"
 hilt = "2.56.2"
 hiltNavigationCompose = "1.2.0"
 navigationCompose = "2.8.5"
@@ -23,10 +33,27 @@ coroutines = "1.9.0"
 mockk = "1.13.13"
 turbine = "1.2.0"
 osmdroid = "6.1.20"
+# Imagenes remotas de las fotos de mascotas (007/T-005). Autorizado por Adrian el 27/11/2026.
+# Coil 2.7.0 y no la 3.x: la 3.x arrastra Compose 1.12.0, que exige AGP 9.1.0 y el proyecto usa
+# 8.9.1, asi que rompia `checkDebugAarMetadata` y nadie podia compilar (bajada el 27/11/2026,
+# autorizada por Adrian). La 2.7.0 es la ultima linea compatible con Compose 1.7.x y AGP 8.x.
+# Depende de OkHttp 4.12.0, la misma del catalogo: no sube OkHttp
+# ni afecta a Retrofit. El cargador de red se registra solo por ServiceLoader, sin codigo de arranque.
+coil = "2.7.0"
 zxing = "3.5.3"
 zxingEmbedded = "4.3.0"
+# Inferencia en el telefono (018): LiteRT, la sucesora de TensorFlow Lite. Autorizado por Adrian el 03/12/2026
+# porque TensorFlow Lite 2.16.1 no cumple las paginas de 16 KB de Play. La 1.4.x conserva la API org.tensorflow.lite.
+litert = "1.4.2"
 
 [libraries]
+litert = { group = "com.google.ai.edge.litert", name = "litert", version.ref = "litert" }
+# Push (006): FCM con el proyecto de Firebase petmate-616f4. Autorizado por Adrian el 02/12/2026.
+# Sincronizacion en segundo plano (005). Autorizado por Adrian el 02/12/2026.
+androidx-work-runtime = { group = "androidx.work", name = "work-runtime-ktx", version.ref = "work" }
+androidx-work-testing = { group = "androidx.work", name = "work-testing", version.ref = "work" }
+firebase-bom = { group = "com.google.firebase", name = "firebase-bom", version.ref = "firebaseBom" }
+firebase-messaging = { group = "com.google.firebase", name = "firebase-messaging-ktx" }
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
 junit = { group = "junit", name = "junit", version.ref = "junit" }
 androidx-junit = { group = "androidx.test.ext", name = "junit", version.ref = "junitVersion" }
@@ -46,6 +73,7 @@ androidx-compose-material3 = { group = "androidx.compose.material3", name = "mat
 
 # Inyeccion de dependencias
 hilt-android = { group = "com.google.dagger", name = "hilt-android", version.ref = "hilt" }
+hilt-android-testing = { group = "com.google.dagger", name = "hilt-android-testing", version.ref = "hilt" }
 hilt-compiler = { group = "com.google.dagger", name = "hilt-android-compiler", version.ref = "hilt" }
 androidx-hilt-navigation-compose = { group = "androidx.hilt", name = "hilt-navigation-compose", version.ref = "hiltNavigationCompose" }
 
@@ -70,6 +98,9 @@ androidx-security-crypto = { group = "androidx.security", name = "security-crypt
 
 # Mapas: OpenStreetMap sin API key ni tarjeta (spec 010, Q-07)
 osmdroid-android = { group = "org.osmdroid", name = "osmdroid-android", version.ref = "osmdroid" }
+coil-compose = { group = "io.coil-kt", name = "coil-compose", version.ref = "coil" }
+# En Coil 2 el cargador de red ya viene en coil-compose; no hay artefacto aparte.
+coil-okhttp = { group = "io.coil-kt", name = "coil", version.ref = "coil" }
 zxing-core = { group = "com.google.zxing", name = "core", version.ref = "zxing" }
 zxing-android-embedded = { group = "com.journeyapps", name = "zxing-android-embedded", version.ref = "zxingEmbedded" }
 
@@ -82,9 +113,15 @@ androidx-room-testing = { group = "androidx.room", name = "room-testing", versio
 androidx-navigation-testing = { group = "androidx.navigation", name = "navigation-testing", version.ref = "navigationCompose" }
 
 [plugins]
+google-services = { id = "com.google.gms.google-services", version.ref = "googleServices" }
 android-application = { id = "com.android.application", version.ref = "agp" }
 kotlin-android = { id = "org.jetbrains.kotlin.android", version.ref = "kotlin" }
 kotlin-compose = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
 kotlin-serialization = { id = "org.jetbrains.kotlin.plugin.serialization", version.ref = "kotlin" }
 ksp = { id = "com.google.devtools.ksp", version.ref = "ksp" }
 hilt = { id = "com.google.dagger.hilt.android", version.ref = "hilt" }
+# Cobertura (001/T-023 y T-027). Autorizado por Adrian el 27/11/2026.
+kover = { id = "org.jetbrains.kotlinx.kover", version.ref = "kover" }
+# Puerta de estilo (001/T-004). Autorizado por Adrian el 27/11/2026.
+ktlint = { id = "org.jlleitschuh.gradle.ktlint", version.ref = "ktlintPlugin" }
+detekt = { id = "io.gitlab.arturbosch.detekt", version.ref = "detekt" }

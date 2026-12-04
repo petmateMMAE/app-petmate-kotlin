@@ -4,10 +4,10 @@ import android.content.Context
 import android.content.SharedPreferences
 import androidx.security.crypto.EncryptedSharedPreferences
 import androidx.security.crypto.MasterKey
-import mx.petmate.app.core.log.Logger
-import mx.petmate.app.domain.model.User
 import javax.inject.Inject
 import javax.inject.Singleton
+import mx.petmate.app.core.log.Logger
+import mx.petmate.app.domain.model.User
 
 /**
  * Guarda las credenciales de sesion cifradas en el dispositivo.
@@ -20,10 +20,7 @@ import javax.inject.Singleton
  * guardar en texto claro (spec 002, G-05).
  */
 @Singleton
-class SessionStore @Inject constructor(
-    private val context: Context,
-    private val logger: Logger,
-) {
+class SessionStore @Inject constructor(private val context: Context, private val logger: Logger) {
 
     private val prefs: SharedPreferences? by lazy {
         runCatching {
@@ -35,7 +32,7 @@ class SessionStore @Inject constructor(
                 FILE_NAME,
                 masterKey,
                 EncryptedSharedPreferences.PrefKeyEncryptionScheme.AES256_SIV,
-                EncryptedSharedPreferences.PrefValueEncryptionScheme.AES256_GCM,
+                EncryptedSharedPreferences.PrefValueEncryptionScheme.AES256_GCM
             ) as SharedPreferences
         }.onFailure {
             logger.error(TAG, "No se pudo abrir el almacenamiento cifrado", it)
@@ -64,7 +61,7 @@ class SessionStore @Inject constructor(
             name = store.getString(KEY_NAME, "").orEmpty(),
             email = store.getString(KEY_EMAIL, "").orEmpty(),
             isAffiliate = store.getBoolean(KEY_AFFILIATE, false),
-            businessType = store.getString(KEY_BUSINESS_TYPE, null),
+            businessType = store.getString(KEY_BUSINESS_TYPE, null)
         )
     }
 
@@ -78,6 +75,13 @@ class SessionStore @Inject constructor(
             ?.putString(KEY_BUSINESS_TYPE, user.businessType)
             ?.apply()
     }
+
+    /** URL publica de la foto del local: el servidor no la devuelve con los datos del negocio propio. */
+    fun saveBusinessPhoto(url: String) {
+        prefs?.edit()?.putString(KEY_BUSINESS_PHOTO, url)?.apply()
+    }
+
+    fun readBusinessPhoto(): String? = prefs?.getString(KEY_BUSINESS_PHOTO, null)
 
     fun readAccessToken(): String? = prefs?.getString(KEY_ACCESS_TOKEN, null)
 
@@ -136,6 +140,7 @@ class SessionStore @Inject constructor(
             ?.remove(KEY_AFFILIATE)
             ?.remove(KEY_BUSINESS_TYPE)
             ?.remove(KEY_BUSINESS_JSON)
+            ?.remove(KEY_BUSINESS_PHOTO)
             ?.remove(KEY_MODE)
             ?.remove(KEY_ACCESS_TOKEN)
             ?.remove(KEY_REFRESH_TOKEN)
@@ -155,6 +160,7 @@ class SessionStore @Inject constructor(
         const val KEY_KNOWN_NAME = "known_name"
         const val KEY_BUSINESS_TYPE = "business_type"
         const val KEY_BUSINESS_JSON = "business_json"
+        const val KEY_BUSINESS_PHOTO = "business_photo"
         const val KEY_MODE = "mode"
     }
 }

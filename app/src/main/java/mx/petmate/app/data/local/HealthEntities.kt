@@ -28,7 +28,7 @@ data class VaccineEntity(
     val appliedBy: String?,
     val nextDoseOn: String?,
     val byBusiness: Boolean,
-    val businessName: String?,
+    val businessName: String?
 )
 
 @Entity(tableName = "dewormings", primaryKeys = ["ownerId", "id"], indices = [Index(value = ["ownerId", "petId"])])
@@ -42,7 +42,7 @@ data class DewormingEntity(
     val appliedBy: String?,
     val nextOn: String?,
     val byBusiness: Boolean,
-    val businessName: String?,
+    val businessName: String?
 )
 
 @Entity(tableName = "weights", primaryKeys = ["ownerId", "id"], indices = [Index(value = ["ownerId", "petId"])])
@@ -53,7 +53,7 @@ data class WeightEntity(
     val measuredOn: String,
     val kilograms: Double,
     val byBusiness: Boolean,
-    val businessName: String?,
+    val businessName: String?
 )
 
 @Entity(tableName = "allergies", primaryKeys = ["ownerId", "id"], indices = [Index(value = ["ownerId", "petId"])])
@@ -66,7 +66,7 @@ data class AllergyEntity(
     val notes: String?,
     val active: Boolean,
     val byBusiness: Boolean,
-    val businessName: String?,
+    val businessName: String?
 )
 
 /**
@@ -74,40 +74,59 @@ data class AllergyEntity(
  * bajo": sin conexion, lo segundo es un error y lo primero no.
  */
 @Entity(tableName = "carnet_sync", primaryKeys = ["ownerId", "petId"])
-data class CarnetSyncEntity(
-    val ownerId: String,
-    val petId: String,
-    val syncedAtMillis: Long,
-)
+data class CarnetSyncEntity(val ownerId: String, val petId: String, val syncedAtMillis: Long)
 
 private fun origin(byBusiness: Boolean, businessName: String?) = RecordOrigin(byBusiness, businessName)
 
 fun VaccineEntity.toDomain() = Vaccine(
-    id, name, appliedOn, batch, appliedBy, nextDoseOn, origin(byBusiness, businessName),
+    id,
+    name,
+    appliedOn,
+    batch,
+    appliedBy,
+    nextDoseOn,
+    origin(byBusiness, businessName)
 )
 
 fun Vaccine.toEntity(ownerId: String, petId: String) = VaccineEntity(
-    ownerId, petId, id, name, appliedOn, batch, appliedBy, nextDoseOn, origin.byBusiness, origin.businessName,
+    ownerId, petId, id, name, appliedOn, batch, appliedBy, nextDoseOn, origin.byBusiness, origin.businessName
 )
 
 fun DewormingEntity.toDomain() = Deworming(
-    id, product, appliedOn, DewormingType.fromApi(type), appliedBy, nextOn, origin(byBusiness, businessName),
+    id,
+    product,
+    appliedOn,
+    DewormingType.fromApi(type),
+    appliedBy,
+    nextOn,
+    origin(byBusiness, businessName)
 )
 
 fun Deworming.toEntity(ownerId: String, petId: String) = DewormingEntity(
-    ownerId, petId, id, product, appliedOn, type?.apiValue, appliedBy, nextOn, origin.byBusiness, origin.businessName,
+    ownerId, petId, id, product, appliedOn, type?.apiValue, appliedBy, nextOn, origin.byBusiness, origin.businessName
 )
 
 fun WeightEntity.toDomain() = WeightRecord(id, measuredOn, kilograms, origin(byBusiness, businessName))
 
 fun WeightRecord.toEntity(ownerId: String, petId: String) = WeightEntity(
-    ownerId, petId, id, measuredOn, kilograms, origin.byBusiness, origin.businessName,
+    ownerId,
+    petId,
+    id,
+    measuredOn,
+    kilograms,
+    origin.byBusiness,
+    origin.businessName
 )
 
 fun AllergyEntity.toDomain() = Allergy(
-    id, name, AllergyKind.fromApi(kind), notes, active, origin(byBusiness, businessName),
+    id,
+    name,
+    AllergyKind.fromApi(kind),
+    notes,
+    active,
+    origin(byBusiness, businessName)
 )
 
 fun Allergy.toEntity(ownerId: String, petId: String) = AllergyEntity(
-    ownerId, petId, id, name, kind.apiValue, notes, active, origin.byBusiness, origin.businessName,
+    ownerId, petId, id, name, kind.apiValue, notes, active, origin.byBusiness, origin.businessName
 )

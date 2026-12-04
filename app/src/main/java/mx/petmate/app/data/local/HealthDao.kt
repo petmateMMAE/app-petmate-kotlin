@@ -11,7 +11,7 @@ data class CarnetRows(
     val vaccines: List<VaccineEntity>,
     val dewormings: List<DewormingEntity>,
     val weights: List<WeightEntity>,
-    val allergies: List<AllergyEntity>,
+    val allergies: List<AllergyEntity>
 )
 
 /**
@@ -74,12 +74,50 @@ abstract class HealthDao {
     @Query("DELETE FROM carnet_sync WHERE ownerId = :ownerId AND petId = :petId")
     abstract suspend fun clearSync(ownerId: String, petId: String)
 
+    // ---- Cambio de id local por el del servidor (spec 005): una mascota creada sin red y todo lo que cuelga de ella.
+
+    @Query("UPDATE vaccines SET petId = :newId WHERE ownerId = :ownerId AND petId = :oldId")
+    abstract suspend fun moveVaccines(ownerId: String, oldId: String, newId: String)
+
+    @Query("UPDATE dewormings SET petId = :newId WHERE ownerId = :ownerId AND petId = :oldId")
+    abstract suspend fun moveDewormings(ownerId: String, oldId: String, newId: String)
+
+    @Query("UPDATE weights SET petId = :newId WHERE ownerId = :ownerId AND petId = :oldId")
+    abstract suspend fun moveWeights(ownerId: String, oldId: String, newId: String)
+
+    @Query("UPDATE allergies SET petId = :newId WHERE ownerId = :ownerId AND petId = :oldId")
+    abstract suspend fun moveAllergies(ownerId: String, oldId: String, newId: String)
+
+    @Query("UPDATE carnet_sync SET petId = :newId WHERE ownerId = :ownerId AND petId = :oldId")
+    abstract suspend fun moveSync(ownerId: String, oldId: String, newId: String)
+
+    @Transaction
+    open suspend fun changePetId(ownerId: String, oldId: String, newId: String) {
+        moveVaccines(ownerId, oldId, newId)
+        moveDewormings(ownerId, oldId, newId)
+        moveWeights(ownerId, oldId, newId)
+        moveAllergies(ownerId, oldId, newId)
+        moveSync(ownerId, oldId, newId)
+    }
+
+    @Query("UPDATE vaccines SET id = :newId WHERE ownerId = :ownerId AND id = :oldId")
+    abstract suspend fun changeVaccineId(ownerId: String, oldId: String, newId: String)
+
+    @Query("UPDATE dewormings SET id = :newId WHERE ownerId = :ownerId AND id = :oldId")
+    abstract suspend fun changeDewormingId(ownerId: String, oldId: String, newId: String)
+
+    @Query("UPDATE weights SET id = :newId WHERE ownerId = :ownerId AND id = :oldId")
+    abstract suspend fun changeWeightId(ownerId: String, oldId: String, newId: String)
+
+    @Query("UPDATE allergies SET id = :newId WHERE ownerId = :ownerId AND id = :oldId")
+    abstract suspend fun changeAllergyId(ownerId: String, oldId: String, newId: String)
+
     @Transaction
     open suspend fun carnet(ownerId: String, petId: String) = CarnetRows(
         vaccines(ownerId, petId),
         dewormings(ownerId, petId),
         weights(ownerId, petId),
-        allergies(ownerId, petId),
+        allergies(ownerId, petId)
     )
 
     /** Deja en Room el carnet que mando el servidor y lo marca como descargado. */

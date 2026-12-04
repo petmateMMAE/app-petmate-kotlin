@@ -36,7 +36,7 @@ class AndroidPermissionGateway(private val context: Context) : PermissionGateway
         return when (type) {
             PermissionType.Location -> listOf(
                 Manifest.permission.ACCESS_FINE_LOCATION,
-                Manifest.permission.ACCESS_COARSE_LOCATION,
+                Manifest.permission.ACCESS_COARSE_LOCATION
             )
             PermissionType.Camera -> listOf(Manifest.permission.CAMERA)
             PermissionType.Notifications ->

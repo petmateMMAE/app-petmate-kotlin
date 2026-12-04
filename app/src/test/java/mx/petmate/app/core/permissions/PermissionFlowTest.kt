@@ -68,7 +68,10 @@ class PermissionFlowTest {
         val waiting = PermissionFlow.onSettingsOpened(PermissionFlowState(PermissionStep.OfferSettings, 2))
 
         assertEquals(PermissionStep.WaitingSettings, waiting.step)
-        assertEquals(PermissionStep.Granted, PermissionFlow.onReturnFromSettings(waiting, PermissionStatus.Granted).step)
+        assertEquals(
+            PermissionStep.Granted,
+            PermissionFlow.onReturnFromSettings(waiting, PermissionStatus.Granted).step
+        )
         assertEquals(PermissionStep.Denied, PermissionFlow.onReturnFromSettings(waiting, PermissionStatus.Denied).step)
     }
 

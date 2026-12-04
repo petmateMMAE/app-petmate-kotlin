@@ -8,7 +8,6 @@ import mx.petmate.app.domain.sync.SyncAction
 import mx.petmate.app.domain.sync.SyncEntityRef
 import mx.petmate.app.domain.sync.SyncEntityType
 import mx.petmate.app.domain.sync.SyncOperation
-import java.util.UUID
 
 /** Operacion de la cola con su estado. */
 data class QueuedOperation(
@@ -17,7 +16,7 @@ data class QueuedOperation(
     val idempotencyKey: String,
     val state: SyncOperationState,
     val attempts: Int,
-    val lastError: String?,
+    val lastError: String?
 )
 
 /**
@@ -30,7 +29,13 @@ data class QueuedOperation(
 class SyncOutbox(
     private val dao: SyncOperationDao,
     private val dispatchers: DispatcherProvider,
-    private val newKey: () -> String = { UUID.randomUUID().toString() },
+    /**
+     * De dónde sale la clave de idempotencia. Por omisión se **deriva** de la operación
+     * ([SyncIdempotencyKey]) y no se sortea: si la fila se pierde y la app vuelve a encolar la
+     * misma escritura, la clave vuelve a ser la misma y el servidor la reconoce como repetida en
+     * vez de aplicarla dos veces (spec 005, T-004, R-04). Se deja inyectable para las pruebas.
+     */
+    private val newKey: (SyncOperation) -> String = SyncIdempotencyKey::of
 ) {
 
     /** Toda la cola en orden FIFO, para pintar el estado de cada elemento. */
@@ -38,7 +43,7 @@ class SyncOutbox(
 
     /** Guarda [operation] como pendiente y devuelve su id local. */
     suspend fun enqueue(operation: SyncOperation): Long = withContext(dispatchers.io) {
-        dao.insert(operation.toEntity(newKey()))
+        dao.insert(operation.toEntity(newKey(operation)))
     }
 
     /** Operaciones listas para enviarse, en orden FIFO. */
@@ -47,11 +52,17 @@ class SyncOutbox(
     }
 
     /** Marca el inicio del envio y suma un intento. */
-    suspend fun markSending(item: QueuedOperation) = withContext(dispatchers.io) {
+    suspend fun markSending(item: QueuedOperation): QueuedOperation = withContext(dispatchers.io) {
         dao.updateState(item.localId, SyncOperationState.Sending.name, item.attempts + 1, null)
+        item.copy(state = SyncOperationState.Sending, attempts = item.attempts + 1, lastError = null)
     }
 
-    /** Devuelve a la espera una operacion que fallo por un error transitorio. */
+    /**
+     * Devuelve a la espera una operacion que fallo por un error transitorio.
+     *
+     * [item] debe ser el que devolvio [markSending]: ese ya trae el intento contado. Con el que se leyo
+     * antes de enviar, el contador retrocede y la operacion nunca llega al tope de intentos.
+     */
     suspend fun markRetry(item: QueuedOperation, reason: String) = withContext(dispatchers.io) {
         dao.updateState(item.localId, SyncOperationState.Pending.name, item.attempts, reason)
     }
@@ -96,7 +107,7 @@ private fun SyncOperation.toEntity(idempotencyKey: String) = SyncOperationEntity
     state = SyncOperationState.Pending.name,
     attempts = 0,
     lastError = null,
-    createdAtMillis = createdAtMillis,
+    createdAtMillis = createdAtMillis
 )
 
 private fun SyncOperationEntity.toQueued(): QueuedOperation {
@@ -112,11 +123,11 @@ private fun SyncOperationEntity.toQueued(): QueuedOperation {
             action = SyncAction.valueOf(action),
             payload = payload,
             dependsOn = parent,
-            createdAtMillis = createdAtMillis,
+            createdAtMillis = createdAtMillis
         ),
         idempotencyKey = idempotencyKey,
         state = SyncOperationState.valueOf(state),
         attempts = attempts,
-        lastError = lastError,
+        lastError = lastError
     )
 }

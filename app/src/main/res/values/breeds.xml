@@ -1,0 +1,127 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Razas que reconoce el modelo (018/T-004), en el orden de BreedOutputs: 118 de perro y 3 de gato. -->
+    <string-array name="breed_model_names" translatable="false">
+        <item>Chihuahua</item>
+        <item>Spaniel japonés</item>
+        <item>Bichón maltés</item>
+        <item>Pequinés</item>
+        <item>Shih Tzu</item>
+        <item>Spaniel Blenheim</item>
+        <item>Papillón</item>
+        <item>Toy terrier</item>
+        <item>Crestado rodesiano</item>
+        <item>Lebrel afgano</item>
+        <item>Basset hound</item>
+        <item>Beagle</item>
+        <item>Sabueso de San Huberto</item>
+        <item>Coonhound bluetick</item>
+        <item>Coonhound negro y fuego</item>
+        <item>Walker hound</item>
+        <item>Foxhound inglés</item>
+        <item>Coonhound redbone</item>
+        <item>Borzoi</item>
+        <item>Lobero irlandés</item>
+        <item>Galgo italiano</item>
+        <item>Whippet</item>
+        <item>Podenco ibicenco</item>
+        <item>Elkhound noruego</item>
+        <item>Perro de nutria</item>
+        <item>Saluki</item>
+        <item>Lebrel escocés</item>
+        <item>Braco de Weimar</item>
+        <item>Staffordshire bull terrier</item>
+        <item>American Staffordshire terrier</item>
+        <item>Bedlington terrier</item>
+        <item>Border terrier</item>
+        <item>Kerry blue terrier</item>
+        <item>Terrier irlandés</item>
+        <item>Norfolk terrier</item>
+        <item>Norwich terrier</item>
+        <item>Yorkshire terrier</item>
+        <item>Fox terrier de pelo duro</item>
+        <item>Lakeland terrier</item>
+        <item>Sealyham terrier</item>
+        <item>Airedale terrier</item>
+        <item>Cairn terrier</item>
+        <item>Terrier australiano</item>
+        <item>Dandie Dinmont terrier</item>
+        <item>Boston terrier</item>
+        <item>Schnauzer miniatura</item>
+        <item>Schnauzer gigante</item>
+        <item>Schnauzer estándar</item>
+        <item>Terrier escocés</item>
+        <item>Terrier tibetano</item>
+        <item>Silky terrier</item>
+        <item>Wheaten terrier</item>
+        <item>West Highland white terrier</item>
+        <item>Lhasa apso</item>
+        <item>Retriever de pelo liso</item>
+        <item>Retriever de pelo rizado</item>
+        <item>Golden retriever</item>
+        <item>Labrador retriever</item>
+        <item>Retriever de Chesapeake</item>
+        <item>Braco alemán de pelo corto</item>
+        <item>Vizsla</item>
+        <item>Setter inglés</item>
+        <item>Setter irlandés</item>
+        <item>Setter gordon</item>
+        <item>Spaniel bretón</item>
+        <item>Clumber spaniel</item>
+        <item>Springer spaniel inglés</item>
+        <item>Springer spaniel galés</item>
+        <item>Cocker spaniel</item>
+        <item>Sussex spaniel</item>
+        <item>Spaniel de agua irlandés</item>
+        <item>Kuvasz</item>
+        <item>Schipperke</item>
+        <item>Pastor belga groenendael</item>
+        <item>Pastor belga malinois</item>
+        <item>Pastor de Brie</item>
+        <item>Kelpie australiano</item>
+        <item>Komondor</item>
+        <item>Antiguo pastor inglés</item>
+        <item>Pastor de Shetland</item>
+        <item>Collie</item>
+        <item>Border collie</item>
+        <item>Boyero de Flandes</item>
+        <item>Rottweiler</item>
+        <item>Pastor alemán</item>
+        <item>Dóberman</item>
+        <item>Pinscher miniatura</item>
+        <item>Gran boyero suizo</item>
+        <item>Boyero de Berna</item>
+        <item>Boyero de Appenzell</item>
+        <item>Boyero de Entlebuch</item>
+        <item>Bóxer</item>
+        <item>Bullmastiff</item>
+        <item>Mastín tibetano</item>
+        <item>Bulldog francés</item>
+        <item>Gran danés</item>
+        <item>San bernardo</item>
+        <item>Perro esquimal</item>
+        <item>Alaskan malamute</item>
+        <item>Husky siberiano</item>
+        <item>Dálmata</item>
+        <item>Affenpinscher</item>
+        <item>Basenji</item>
+        <item>Pug</item>
+        <item>Leonberger</item>
+        <item>Terranova</item>
+        <item>Montaña de los Pirineos</item>
+        <item>Samoyedo</item>
+        <item>Pomerania</item>
+        <item>Chow chow</item>
+        <item>Keeshond</item>
+        <item>Grifón de Brabante</item>
+        <item>Corgi galés de Pembroke</item>
+        <item>Corgi galés Cardigan</item>
+        <item>Poodle toy</item>
+        <item>Poodle miniatura</item>
+        <item>Poodle estándar</item>
+        <item>Xoloitzcuintle</item>
+        <item>Persa</item>
+        <item>Siamés</item>
+        <item>Mau egipcio</item>
+    </string-array>
+</resources>

@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -25,6 +24,9 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -37,8 +39,13 @@ import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import mx.petmate.app.R
+import mx.petmate.app.domain.model.FollowUpStatus
 import mx.petmate.app.domain.model.HistoryItem
+import mx.petmate.app.domain.model.statusKind
+import mx.petmate.app.ui.chat.ChatScreen
+import mx.petmate.app.ui.chat.OpenChatButton
 import mx.petmate.app.ui.components.PetMateBadge
+import mx.petmate.app.ui.consulta.ChargeDetail
 import mx.petmate.app.ui.theme.petMateColors
 
 @Composable
@@ -48,7 +55,7 @@ fun PetHistoryScreen(
     onBackClick: () -> Unit,
     onConsultationClick: (id: String) -> Unit,
     viewModel: PetHistoryViewModel = hiltViewModel(),
-    modifier: Modifier = Modifier,
+    modifier: Modifier = Modifier
 ) {
     val state by viewModel.historyState.collectAsStateWithLifecycle()
     val extra = MaterialTheme.petMateColors
@@ -63,9 +70,9 @@ fun PetHistoryScreen(
             PetTopBar(
                 title = "Historial médico",
                 subtitle = petName,
-                onBackClick = onBackClick,
+                onBackClick = onBackClick
             )
-        },
+        }
     ) {
         when {
             state.isLoading -> {
@@ -78,7 +85,7 @@ fun PetHistoryScreen(
                     modifier = Modifier
                         .fillMaxSize()
                         .padding(24.dp),
-                    contentAlignment = Alignment.Center,
+                    contentAlignment = Alignment.Center
                 ) {
                     Text(state.error.orEmpty(), color = extra.alert, fontWeight = FontWeight.SemiBold)
                 }
@@ -88,20 +95,20 @@ fun PetHistoryScreen(
                     modifier = Modifier
                         .fillMaxSize()
                         .padding(24.dp),
-                    contentAlignment = Alignment.Center,
+                    contentAlignment = Alignment.Center
                 ) {
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
                         Icon(
                             painter = painterResource(R.drawable.ic_pm_calendar),
                             contentDescription = null,
                             tint = extra.ink2,
-                            modifier = Modifier.size(54.dp),
+                            modifier = Modifier.size(54.dp)
                         )
                         Spacer(Modifier.height(12.dp))
                         Text(
                             "Sin registros en el historial médico de $petName.",
                             color = extra.ink2,
-                            fontWeight = FontWeight.Medium,
+                            fontWeight = FontWeight.Medium
                         )
                     }
                 }
@@ -112,7 +119,7 @@ fun PetHistoryScreen(
                         .fillMaxSize()
                         .verticalScroll(rememberScrollState())
                         .padding(horizontal = 18.dp, vertical = 12.dp),
-                    verticalArrangement = Arrangement.spacedBy(10.dp),
+                    verticalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
                     state.items.forEach { item ->
                         HistoryCard(
@@ -121,7 +128,7 @@ fun PetHistoryScreen(
                                 if (item.kind.equals("Consultation", ignoreCase = true)) {
                                     onConsultationClick(item.id)
                                 }
-                            },
+                            }
                         )
                     }
                     Spacer(Modifier.height(24.dp))
@@ -132,10 +139,7 @@ fun PetHistoryScreen(
 }
 
 @Composable
-private fun HistoryCard(
-    item: HistoryItem,
-    onClick: () -> Unit,
-) {
+private fun HistoryCard(item: HistoryItem, onClick: () -> Unit) {
     val extra = MaterialTheme.petMateColors
     val shape = RoundedCornerShape(18.dp)
     val isConsultation = item.kind.equals("Consultation", ignoreCase = true)
@@ -155,27 +159,32 @@ private fun HistoryCard(
             .clip(shape)
             .background(MaterialTheme.colorScheme.surface)
             .clickable(enabled = isConsultation, onClick = onClick)
-            .padding(14.dp),
+            .padding(14.dp)
     ) {
         Row(
             modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            horizontalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             Box(
                 contentAlignment = Alignment.Center,
                 modifier = Modifier
                     .size(44.dp)
                     .clip(CircleShape)
-                    .background(iconBg),
+                    .background(iconBg)
             ) {
-                Icon(painterResource(iconRes), contentDescription = null, tint = iconTint, modifier = Modifier.size(22.dp))
+                Icon(
+                    painterResource(iconRes),
+                    contentDescription = null,
+                    tint = iconTint,
+                    modifier = Modifier.size(22.dp)
+                )
             }
             Column(modifier = Modifier.weight(1f)) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically,
+                    verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(kindLabel, fontSize = 12.sp, fontWeight = FontWeight.Bold, color = iconTint)
                     Text(item.date, fontSize = 12.sp, color = extra.ink2)
@@ -185,7 +194,7 @@ private fun HistoryCard(
                     fontWeight = FontWeight.Bold,
                     fontSize = 15.sp,
                     color = Color(0xFF1D1733),
-                    modifier = Modifier.padding(top = 2.dp),
+                    modifier = Modifier.padding(top = 2.dp)
                 )
             }
         }
@@ -194,13 +203,13 @@ private fun HistoryCard(
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically,
+            verticalAlignment = Alignment.CenterVertically
         ) {
             if (item.origin.byBusiness) {
                 PetMateBadge(
                     text = "Registrado por: ${item.origin.businessName ?: "Veterinaria"}",
                     container = extra.brandSoft,
-                    content = MaterialTheme.colorScheme.primary,
+                    content = MaterialTheme.colorScheme.primary
                 )
             } else {
                 Text("Registrado por el dueño", fontSize = 12.sp, color = extra.ink2)
@@ -211,7 +220,7 @@ private fun HistoryCard(
                     "Ver receta ›",
                     fontSize = 13.sp,
                     fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.primary,
+                    color = MaterialTheme.colorScheme.primary
                 )
             }
         }
@@ -229,13 +238,26 @@ fun ConsultationDetailScreen(
     consultationId: String,
     onBackClick: () -> Unit,
     viewModel: PetHistoryViewModel = hiltViewModel(),
-    modifier: Modifier = Modifier,
+    modifier: Modifier = Modifier
 ) {
     val state by viewModel.detailState.collectAsStateWithLifecycle()
     val extra = MaterialTheme.petMateColors
 
     LaunchedEffect(consultationId) {
         viewModel.loadConsultation(consultationId)
+    }
+    var showChat by rememberSaveable { mutableStateOf(false) }
+
+    val chatFollowup = state.followup
+    val conversationId = chatFollowup?.conversationId
+    if (showChat && conversationId != null) {
+        ChatScreen(
+            conversationId = conversationId,
+            isClosed = chatFollowup.statusKind == FollowUpStatus.Discharged,
+            onClose = { showChat = false },
+            modifier = modifier
+        )
+        return
     }
 
     PetScaffoldColumn(
@@ -244,9 +266,9 @@ fun ConsultationDetailScreen(
             PetTopBar(
                 title = "Detalle de consulta",
                 subtitle = "Solo lectura",
-                onBackClick = onBackClick,
+                onBackClick = onBackClick
             )
-        },
+        }
     ) {
         when {
             state.isLoading -> {
@@ -259,7 +281,7 @@ fun ConsultationDetailScreen(
                     modifier = Modifier
                         .fillMaxSize()
                         .padding(24.dp),
-                    contentAlignment = Alignment.Center,
+                    contentAlignment = Alignment.Center
                 ) {
                     Text(state.error.orEmpty(), color = extra.alert, fontWeight = FontWeight.SemiBold)
                 }
@@ -273,7 +295,7 @@ fun ConsultationDetailScreen(
                     modifier = Modifier
                         .fillMaxSize()
                         .verticalScroll(rememberScrollState())
-                        .padding(horizontal = 18.dp, vertical = 8.dp),
+                        .padding(horizontal = 18.dp, vertical = 8.dp)
                 ) {
                     // Tarjeta principal de la consulta
                     Column(
@@ -282,18 +304,18 @@ fun ConsultationDetailScreen(
                             .shadow(2.dp, shape)
                             .clip(shape)
                             .background(MaterialTheme.colorScheme.surface)
-                            .padding(18.dp),
+                            .padding(18.dp)
                     ) {
                         Row(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically,
+                            verticalAlignment = Alignment.CenterVertically
                         ) {
                             Text(
                                 "Fecha: ${c.consultedOn}",
                                 fontWeight = FontWeight.Bold,
                                 color = MaterialTheme.colorScheme.primary,
-                                fontSize = 14.sp,
+                                fontSize = 14.sp
                             )
                             c.origin.businessName?.let {
                                 PetMateBadge(it, extra.brandSoft, MaterialTheme.colorScheme.primary)
@@ -325,7 +347,7 @@ fun ConsultationDetailScreen(
                                 .clip(RoundedCornerShape(16.dp))
                                 .background(extra.surface2)
                                 .padding(16.dp),
-                            contentAlignment = Alignment.Center,
+                            contentAlignment = Alignment.Center
                         ) {
                             Text("No se recetaron medicamentos en esta consulta.", color = extra.ink2, fontSize = 13.sp)
                         }
@@ -339,17 +361,25 @@ fun ConsultationDetailScreen(
                                     .clip(medShape)
                                     .background(MaterialTheme.colorScheme.surface)
                                     .border(1.dp, extra.line, medShape)
-                                    .padding(14.dp),
+                                    .padding(14.dp)
                             ) {
                                 Text(
                                     "${i + 1}. ${med.name}",
                                     fontWeight = FontWeight.Bold,
                                     fontSize = 15.sp,
-                                    color = MaterialTheme.colorScheme.primary,
+                                    color = MaterialTheme.colorScheme.primary
                                 )
                                 Spacer(Modifier.height(4.dp))
-                                Text("Dosis: ${med.dose} · Frecuencia: ${med.frequency}", fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurface)
-                                Text("Duración: ${med.duration}", fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurface)
+                                Text(
+                                    "Dosis: ${med.dose} · Frecuencia: ${med.frequency}",
+                                    fontSize = 13.sp,
+                                    color = MaterialTheme.colorScheme.onSurface
+                                )
+                                Text(
+                                    "Duración: ${med.duration}",
+                                    fontSize = 13.sp,
+                                    color = MaterialTheme.colorScheme.onSurface
+                                )
                                 med.instructions?.let {
                                     Spacer(Modifier.height(4.dp))
                                     Text("Indicaciones: $it", fontSize = 12.sp, color = extra.ink2)
@@ -357,6 +387,8 @@ fun ConsultationDetailScreen(
                             }
                         }
                     }
+
+                    ChargeDetail(c.charge)
 
                     // Seguimiento (si existe)
                     if (followup != null) {
@@ -375,12 +407,12 @@ fun ConsultationDetailScreen(
                                 .fillMaxWidth()
                                 .clip(shape)
                                 .background(extra.sunSoft)
-                                .padding(16.dp),
+                                .padding(16.dp)
                         ) {
                             Row(
                                 modifier = Modifier.fillMaxWidth(),
                                 horizontalArrangement = Arrangement.SpaceBetween,
-                                verticalAlignment = Alignment.CenterVertically,
+                                verticalAlignment = Alignment.CenterVertically
                             ) {
                                 Text("Estado: $statusLabel", fontWeight = FontWeight.Bold, color = extra.sunInk)
                                 followup.nextReviewOn?.let {
@@ -390,11 +422,30 @@ fun ConsultationDetailScreen(
 
                             if (followup.notes.isNotEmpty()) {
                                 Spacer(Modifier.height(8.dp))
-                                Text("Notas de evolución:", fontWeight = FontWeight.Bold, fontSize = 12.sp, color = extra.sunInk)
+                                Text(
+                                    "Notas de evolución:",
+                                    fontWeight = FontWeight.Bold,
+                                    fontSize = 12.sp,
+                                    color = extra.sunInk
+                                )
                                 followup.notes.forEach { n ->
-                                    Text("• ${n.text}", fontSize = 13.sp, color = extra.sunInk, modifier = Modifier.padding(top = 2.dp))
+                                    Text(
+                                        "• ${n.text}",
+                                        fontSize = 13.sp,
+                                        color = extra.sunInk,
+                                        modifier = Modifier.padding(top = 2.dp)
+                                    )
                                 }
                             }
+                        }
+
+                        if (followup.conversationId != null) {
+                            Spacer(Modifier.height(12.dp))
+                            OpenChatButton(
+                                followup.conversationId,
+                                { showChat = true },
+                                modifier = Modifier.fillMaxWidth()
+                            )
                         }
                     }
 

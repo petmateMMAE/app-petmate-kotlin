@@ -11,5 +11,5 @@ data class User(
     val name: String,
     val email: String,
     val isAffiliate: Boolean = false,
-    val businessType: String? = null,
+    val businessType: String? = null
 )

@@ -3,6 +3,7 @@ package mx.petmate.app.data.push
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import io.mockk.every
 import io.mockk.mockk
+import java.io.File
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
@@ -20,7 +21,6 @@ import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
-import java.io.File
 
 /** Preferencias que sobreviven al cierre y permiso al encender (spec 006, T-007 y T-009, C-02, C-03, C-07). */
 @OptIn(ExperimentalCoroutinesApi::class)

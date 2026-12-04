@@ -15,7 +15,7 @@ import mx.petmate.app.domain.model.PetSpecies
 @Entity(
     tableName = "pets",
     primaryKeys = ["ownerId", "id"],
-    indices = [Index(value = ["ownerId", "active"])],
+    indices = [Index(value = ["ownerId", "active"])]
 )
 data class PetEntity(
     val ownerId: String,
@@ -25,9 +25,14 @@ data class PetEntity(
     val breed: String?,
     val birthDate: String?,
     val sex: String,
+    /**
+     * URL de la foto, tal como la devuelve el servidor. Nullable a proposito: sin foto la tarjeta
+     * pinta el avatar generico y esa diferencia se nota.
+     */
+    val photoUrl: String? = null,
     /** Falso mientras se borra: deja de verse en la lista aunque el servidor aun no confirme. */
     val active: Boolean = true,
-    val syncedAtMillis: Long,
+    val syncedAtMillis: Long
 )
 
 fun PetEntity.toDomain() = Pet(
@@ -37,6 +42,7 @@ fun PetEntity.toDomain() = Pet(
     breed = breed,
     birthDate = birthDate,
     sex = PetSex.fromApi(sex),
+    photoUrl = photoUrl
 )
 
 fun Pet.toEntity(ownerId: String, nowMillis: Long) = PetEntity(
@@ -47,5 +53,6 @@ fun Pet.toEntity(ownerId: String, nowMillis: Long) = PetEntity(
     breed = breed,
     birthDate = birthDate,
     sex = sex.apiValue,
-    syncedAtMillis = nowMillis,
+    photoUrl = photoUrl,
+    syncedAtMillis = nowMillis
 )

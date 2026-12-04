@@ -219,3 +219,20 @@ historial.
 - [ ] Los requisitos y los criterios de éxito son suficientes para planificar.
 - [ ] Las preguntas abiertas están identificadas y se sabe a quién preguntar.
 - [ ] **Aprobada para pasar a `plan.md`.**
+
+
+## Preguntas resueltas contra el backend ya terminado
+
+Estas estaban marcadas como "esperando a Miguel". El backend se termino y se desplego, asi que
+se respondieron leyendo su codigo y su contrato. Las tareas que solo dependian de ellas YA NO
+ESTAN BLOQUEADAS.
+
+- **Q-01 RESUELTA (27/11/2026)** — vaccines (create, create-by-business, get-all, delete/{id}), dewormings (los mismos 4), weights (create, get-all) y conditions. Detalle en backend-petmate-sdd-aspnetcore/openapi/openapi.json (76 rutas, 132 esquemas). El backend esta TERMINADO y desplegado; el contrato completo esta ahi, no hay que preguntarle a nadie.
+
+- **Q-02 RESUELTA (01/12/2026)** — Texto libre. `VaccineResponse` trae id, petId, appliedOn, name, batch, appliedBy, nextDoseOn, origin y createdAt: ningun identificador de catalogo. Igual en desparasitacion.
+- **Q-05 RESUELTA (01/12/2026)** — `AllergyResponse` trae `kind` y `status`: una sola `kind` por registro, asi que no se combinan en un mismo renglon (una mascota si puede tener varios registros). La app ya modela `AllergyKind { Allergy, Condition }`.
+- **Q-06 RESUELTA (01/12/2026)** — La pregunta no aplica: el campo dosis NO existe. `VaccineResponse` no tiene dosis ni dosage. Si la maqueta la pinta es un desacuerdo maqueta-contrato; el formulario no debe ofrecerla.
+- **Q-08 RESUELTA (01/12/2026)** — La escribe el usuario y es opcional: `nextDoseOn` llega en la peticion y es nullable; el servidor no la calcula.
+- **Q-10 RESUELTA (01/12/2026)** — Si: `appliedBy` es nullable, en la peticion y en la respuesta.
+
+- **Q-03 RESUELTA (01/12/2026) — DECISION DEL EQUIPO, apoyada en el contrato: el peso es en kilogramos y se muestra como LISTA, no como grafica.** Unidad: el campo del backend es `kilograms` y no admite otra (`weightKg` en la consulta). Presentacion: con dos o tres pesos una grafica no dice nada y es trabajo de `ui/` que no aporta; si mas adelante hay historial largo, se agrega.

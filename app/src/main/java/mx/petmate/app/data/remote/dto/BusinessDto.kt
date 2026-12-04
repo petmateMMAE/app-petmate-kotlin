@@ -23,7 +23,7 @@ data class CreateBusinessRequestDto(
     val latitude: Double,
     val longitude: Double,
     val licenseNumber: String? = null,
-    val schedule: Map<String, List<TimeRangeDto>>? = null,
+    val schedule: Map<String, List<TimeRangeDto>>? = null
 )
 
 /** Reemplaza el perfil completo: lo que no se envie se borra (pm-109). El tipo no se cambia. */
@@ -33,7 +33,7 @@ data class UpdateBusinessRequestDto(
     val description: String? = null,
     val phone: String,
     val whatsApp: String? = null,
-    val schedule: Map<String, List<TimeRangeDto>>? = null,
+    val schedule: Map<String, List<TimeRangeDto>>? = null
 )
 
 @Serializable
@@ -52,23 +52,14 @@ data class BusinessDto(
     val latitude: Double,
     val longitude: Double,
     val licenseNumber: String? = null,
-    val schedule: Map<String, List<TimeRangeDto>> = emptyMap(),
+    val schedule: Map<String, List<TimeRangeDto>> = emptyMap()
 )
 
 @Serializable
-data class ServiceRequestDto(
-    val name: String,
-    val description: String? = null,
-    val price: Double? = null,
-)
+data class ServiceRequestDto(val name: String, val description: String? = null, val price: Double? = null)
 
 @Serializable
-data class ServiceDto(
-    val id: String,
-    val name: String,
-    val description: String? = null,
-    val price: Double? = null,
-)
+data class ServiceDto(val id: String, val name: String, val description: String? = null, val price: Double? = null)
 
 /** Elemento de `businesses/get-nearby` (publico). */
 @Serializable
@@ -79,7 +70,7 @@ data class NearbyBusinessDto(
     val photoUrl: String? = null,
     val isOpenNow: Boolean = false,
     val todayHours: List<TimeRangeDto> = emptyList(),
-    val distanceMeters: Double = 0.0,
+    val distanceMeters: Double = 0.0
 )
 
 /** `businesses/get-by-id/{id}` (publico; nunca trae la cedula). */
@@ -98,7 +89,7 @@ data class PublicBusinessDto(
     val address: String = "",
     val phone: String? = null,
     val whatsApp: String? = null,
-    val services: List<ServiceDto> = emptyList(),
+    val services: List<ServiceDto> = emptyList()
 )
 
 /** `data`: Vaccines, Dewormings, Weights, Consultations (las alergias siempre van). `durationMinutes`: 30, 1440 o 10080. */
@@ -107,7 +98,7 @@ data class AccessGrantRequestDto(
     val petId: String,
     val businessId: String? = null,
     val data: List<String>,
-    val durationMinutes: Int,
+    val durationMinutes: Int
 )
 
 @Serializable
@@ -116,7 +107,7 @@ data class AccessGrantDto(
     val petId: String,
     val businessId: String? = null,
     val data: List<String> = emptyList(),
-    val expiresAt: String = "",
+    val expiresAt: String = ""
 )
 
 @Serializable
@@ -126,16 +117,34 @@ data class ResolveScanRequestDto(val code: String)
 data class ScanAllergyDto(val name: String, val kind: String = "Allergy", val notes: String? = null)
 
 @Serializable
-data class ScanVaccineDto(val name: String, val appliedOn: String, val nextDoseOn: String? = null, val batch: String? = null, val appliedBy: String? = null)
+data class ScanVaccineDto(
+    val name: String,
+    val appliedOn: String,
+    val nextDoseOn: String? = null,
+    val batch: String? = null,
+    val appliedBy: String? = null
+)
 
 @Serializable
-data class ScanDewormingDto(val product: String, val type: String? = null, val appliedOn: String, val nextOn: String? = null, val appliedBy: String? = null)
+data class ScanDewormingDto(
+    val product: String,
+    val type: String? = null,
+    val appliedOn: String,
+    val nextOn: String? = null,
+    val appliedBy: String? = null
+)
 
 @Serializable
 data class ScanWeightDto(val measuredOn: String, val kilograms: Double)
 
 @Serializable
-data class MedicationDto(val name: String, val dose: String, val frequency: String, val duration: String, val instructions: String? = null)
+data class MedicationDto(
+    val name: String,
+    val dose: String,
+    val frequency: String,
+    val duration: String,
+    val instructions: String? = null
+)
 
 @Serializable
 data class ScanConsultationDto(
@@ -144,7 +153,7 @@ data class ScanConsultationDto(
     val businessName: String? = null,
     val reason: String,
     val diagnosis: String,
-    val medications: List<MedicationDto> = emptyList(),
+    val medications: List<MedicationDto> = emptyList()
 )
 
 /** Ficha que recibe el negocio al escanear (pm-127, pm-128). Una tienda o estetica solo recibe lo basico. */
@@ -161,7 +170,7 @@ data class ScanFichaDto(
     val vaccines: List<ScanVaccineDto>? = null,
     val dewormings: List<ScanDewormingDto>? = null,
     val weights: List<ScanWeightDto>? = null,
-    val consultations: List<ScanConsultationDto>? = null,
+    val consultations: List<ScanConsultationDto>? = null
 )
 
 @Serializable

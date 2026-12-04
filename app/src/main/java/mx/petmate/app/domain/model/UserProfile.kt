@@ -10,7 +10,7 @@ data class UserProfile(
     val email: String,
     val name: String,
     val isAffiliate: Boolean,
-    val memberSince: String?,
+    val memberSince: String?
 )
 
 /**
