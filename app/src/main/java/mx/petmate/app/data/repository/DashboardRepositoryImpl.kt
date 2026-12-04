@@ -78,8 +78,12 @@ class DashboardRepositoryImpl @Inject constructor(
     override suspend fun refreshDashboard(): AppResult<Unit> = io {
         val ownerId = currentOwnerId() ?: return@io AppResult.Failure(AppError.Unauthorized)
         // La portada sale del negocio propio, que ya guarda BusinessRepository.
-        val own = businesses.cachedOwnBusiness()
-            ?: return@io AppResult.Failure(AppError.Server(NOT_AFFILIATED))
+        // Sin los datos del negocio en este telefono (nunca se guardaron aqui) no hay portada que armar, pero eso no es
+        // un fallo de red: solo se actualiza el contador de mensajes y no se marca el panel como desactualizado.
+        val own = businesses.cachedOwnBusiness() ?: run {
+            chat.refreshUnread()
+            return@io AppResult.Success(Unit)
+        }
 
         // Si la red falla se sale antes de tocar Room: lo guardado no se pierde (C-11).
         val attended = when (val result = businesses.getAttended(ATTENDED_PERIOD)) {
