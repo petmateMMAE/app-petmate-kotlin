@@ -745,8 +745,6 @@
     <string name="consultation_draft_discard">Descartar borrador</string>
 
     <!-- Modo negocio (specs 011 y 012) -->
-    <string name="mode_business">Modo negocio</string>
-    <string name="mode_to_owner">Mis mascotas</string>
     <string name="attended_today">Hoy</string>
     <string name="attended_yesterday">Ayer</string>
     <string name="attended_week">Esta semana</string>
@@ -771,7 +769,6 @@
 
     <!-- Chat: sin leer y reintento (spec 016) -->
     <string name="chat_open_unread">Abrir chat (%1$d sin leer)</string>
-    <string name="mode_unread">%1$d sin leer</string>
     <string name="chat_retry">Reintentar</string>
 
     <!-- Asistente de IA (spec 019, backend pm-170 a pm-173) -->

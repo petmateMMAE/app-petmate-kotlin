@@ -1085,3 +1085,14 @@ Límite: se afilió una **tienda**; el camino de veterinaria (que pide cédula) 
 ## 03/12/2026 — NavHost único y cierre de 001 T-022/T-024
 
 Un solo `NavHost` con tres grafos anidados y destinos `@Serializable`. Suite instrumentada completa en el Samsung: OK (407). 001 T-022 y T-024 cerradas. 020 T-002 y T-004 cerradas (llave nueva en secretos de GitHub, ficha y recursos de Play en `docs/play-assets/`).
+
+## 04/12/2026 — Revisión en celular: márgenes, escáner, foto del local, modo negocio
+
+Cinco hallazgos al revisar la app en el Samsung, todos corregidos:
+- **Margen de la cámara/barra de estado:** el NavHost único consumía el inset de la barra de estado en todas las pantallas (antes solo en modo negocio), y títulos como «Afilia tu negocio» quedaban bajo la cámara. Se quitó; cada pantalla pone su margen.
+- **Escáner de negocio sin salida:** la cámara usaba la actividad estándar de ZXing, sin botón. Ahora `QrScanActivity` trae «Cerrar» con el margen de la barra de estado.
+- **Foto del local (011 A-11, pm-111):** no existía; las pantallas mostraban una imagen genérica. Ahora Mi negocio sube la foto (Galería o Cámara) con moderación previa, la URL pública se guarda en el teléfono y se ve en la vista previa y en el Panel. Probado de punta a punta contra producción. **Límite:** el perfil público que ven los demás no la muestra (el modelo `PublicBusiness` no trae foto), y el backend no devuelve la foto con los datos del negocio propio.
+- **Perfil en modo dueño:** una cuenta con negocio pero con role de dueño en el servidor veía «Afíliate» y no «Ir a mi negocio». `rememberProfile` ahora también cuenta la sesión con negocio (`isAffiliate`).
+- **Barra «Modo negocio / Mis mascotas»:** se quitó de arriba; el cambio de modo queda solo en Perfil («Ir a mis mascotas»).
+
+**Moderación en producción (PR #77–#79):** Hate y Sexual rechazan desde severidad 2; Violence y SelfHarm desde 4. Medido contra producción con una cuenta de prueba: «Eres un idiota», «Hijo de puta, muérete» y «Pinche veterinario ladrón» se rechazan; «Castración de macho, sangró poco» se acepta. Límite: «Te voy a matar» sale con severidad 0 en Azure y no se rechaza por texto; no se probó una imagen inapropiada real.

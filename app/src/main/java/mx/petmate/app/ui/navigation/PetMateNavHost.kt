@@ -1,13 +1,10 @@
 package mx.petmate.app.ui.navigation
 
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -48,7 +45,6 @@ import mx.petmate.app.ui.auth.WelcomeScreen
 import mx.petmate.app.ui.business.AffiliateScreen
 import mx.petmate.app.ui.business.BizProfileScreen
 import mx.petmate.app.ui.chat.ChatScreen
-import mx.petmate.app.ui.chat.unreadTotal
 import mx.petmate.app.ui.components.DemoStrip
 import mx.petmate.app.ui.components.OwnerTab
 import mx.petmate.app.ui.components.PetMateBottomBar
@@ -146,7 +142,6 @@ fun PetMateNavHost(
         )
     }
     val state = sessionState
-    val isBusiness = state is SessionState.SignedIn && state.businessMode
     val inContent = state == SessionState.Guest || (state is SessionState.SignedIn && !state.businessMode)
     // Una sola instancia para toda la sesion de contenido: Avisos y el numero de la pestana salen de lo mismo.
     reminders.value = if (inContent) {
@@ -157,26 +152,19 @@ fun PetMateNavHost(
     val entry by navController.currentBackStackEntryAsState()
     reminders.value?.let { vm -> LaunchedEffect(entry?.destination?.route) { vm.reloadSaved() } }
 
-    Column(modifier = modifier.fillMaxSize()) {
-        if (isBusiness) ModeSwitcher(onSwitchToOwner = { viewModel.setBusinessMode(false) }, unread = unreadTotal())
-        NavHost(
-            navController = navController,
-            startDestination = Route.Boot,
-            // Solo en modo negocio: ahi ModeSwitcher ya ocupa el margen superior. En las demas pantallas cada una
-            // pone su propio margen bajo la camara y la hora; consumirlo aqui las deja debajo de la barra de estado.
-            modifier = Modifier.weight(1f).then(
-                if (isBusiness) Modifier.consumeWindowInsets(WindowInsets.statusBars) else Modifier
-            )
-        ) {
-            // Mientras se revisa la sesion se ve la splash, sin el boton de empezar.
-            composable<Route.Boot> { SplashScreen() }
-            navigation<Route.AuthGraph>(startDestination = Route.Splash) {
-                authGraph(navController, onDemoClick = viewModel::enterGuestMode)
-            }
-            navigation<Route.MainGraph>(startDestination = Route.Map) { mainGraph(navController, ui) }
-            navigation<Route.BizGraph>(startDestination = Route.BizPanel) {
-                businessGraph(navController, ui.user, onSwitchToOwner = { viewModel.setBusinessMode(false) })
-            }
+    NavHost(
+        navController = navController,
+        startDestination = Route.Boot,
+        modifier = modifier.fillMaxSize()
+    ) {
+        // Mientras se revisa la sesion se ve la splash, sin el boton de empezar.
+        composable<Route.Boot> { SplashScreen() }
+        navigation<Route.AuthGraph>(startDestination = Route.Splash) {
+            authGraph(navController, onDemoClick = viewModel::enterGuestMode)
+        }
+        navigation<Route.MainGraph>(startDestination = Route.Map) { mainGraph(navController, ui) }
+        navigation<Route.BizGraph>(startDestination = Route.BizPanel) {
+            businessGraph(navController, ui.user, onSwitchToOwner = { viewModel.setBusinessMode(false) })
         }
     }
 
