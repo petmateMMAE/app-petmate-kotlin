@@ -63,6 +63,7 @@ llega a la evaluación del 02/12/2026 con la app publicada.
 ## Fase F2 — Ficha y declaraciones · límite 03/11/2026
 
 - [ ] **T-004** — Ficha de la tienda
+  - **03/12/2026, redactada, sigue abierta:** `docs/ficha-play.md` tiene título, descripciones corta y larga, categoría y datos de la ficha. **Faltan** el correo de contacto, el icono 512×512, el gráfico de funciones 1024×500 y las capturas (se pueden sacar del Samsung). La verificación (C-05) solo se ve en Play Console.
   - Depende de: T-003 · _Q-07 resuelta el 01/12/2026_
   - Aceptación: título, descripción corta y larga, icono, gráfico de
     presentación y al menos dos capturas por tamaño de pantalla requerido;
@@ -73,7 +74,8 @@ llega a la evaluación del 02/12/2026 con la app publicada.
     versiones)
   - Respuesta de Eduardo (01/12/2026): primera publicacion SOLO en Mexico (acuerdo con la recomendacion).
 
-- [ ] **T-005** — Formulario de seguridad de datos
+- [x] **T-005** — Formulario de seguridad de datos _(redactado 03/12/2026; el envío en Play Console lo hace quien suba la app)_
+  - **03/12/2026:** `docs/seguridad-datos-play.md` declara cada dato recopilado con su finalidad y si se comparte, incluidos los datos de salud de la mascota y el envío al proveedor de IA (con consentimiento), y trae la revisión cruzada contra 002, 007, 008, 014 y 019 (C-06). **Límite:** no se pudo ver el formulario real en Play Console; quien lo envíe debe compararlo con las preguntas vigentes.
   - Depende de: T-004
   - Aceptación: se recorren las specs **002, 007, 008, 014 y 019** y se
     declara cada dato recolectado, incluidos los **datos de salud** de la
