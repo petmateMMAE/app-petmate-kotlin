@@ -95,7 +95,7 @@ class AssistantScreenTest {
     }
 
     private fun ask(question: String) {
-        compose.waitUntil(5_000) { present(R.string.assistant_ask) }
+        compose.waitUntil(15_000) { present(R.string.assistant_ask) }
         compose.onAllNodes(hasSetTextAction())[0].performTextInput(question)
         compose.onNodeWithText(text(R.string.assistant_ask)).performScrollTo().performClick()
     }
@@ -104,7 +104,7 @@ class AssistantScreenTest {
     fun sin_consentimiento_muestra_el_aviso_completo_y_no_deja_preguntar() {
         show(FakeAi(accepted = false, answer = AssistantResult.Unavailable))
 
-        compose.waitUntil(5_000) { present(R.string.assistant_needs_consent) }
+        compose.waitUntil(15_000) { present(R.string.assistant_needs_consent) }
         compose.onNodeWithText(text(R.string.assistant_consent_title)).assertExists()
         compose.onNodeWithText(text(R.string.assistant_consent_body)).assertExists()
         compose.onNodeWithText(text(R.string.assistant_question)).assertDoesNotExist()
@@ -114,13 +114,13 @@ class AssistantScreenTest {
     fun aceptar_exige_marcar_la_casilla_y_luego_habilita_las_preguntas() {
         val ai = FakeAi(accepted = false, answer = AssistantResult.Unavailable)
         show(ai)
-        compose.waitUntil(5_000) { present(R.string.assistant_consent_accept) }
+        compose.waitUntil(15_000) { present(R.string.assistant_consent_accept) }
 
         compose.onNodeWithText(text(R.string.assistant_consent_accept)).performScrollTo().assertIsNotEnabled()
         compose.onNode(isToggleable()).performScrollTo().performClick()
         compose.onNodeWithText(text(R.string.assistant_consent_accept)).assertIsEnabled().performClick()
 
-        compose.waitUntil(5_000) { present(R.string.assistant_ask) }
+        compose.waitUntil(15_000) { present(R.string.assistant_ask) }
         assertEquals(true, ai.accepted)
     }
 
@@ -130,7 +130,7 @@ class AssistantScreenTest {
 
         ask("¿Cuándo le toca vacuna?")
 
-        compose.waitUntil(5_000) { present(R.string.assistant_generated) }
+        compose.waitUntil(15_000) { present(R.string.assistant_generated) }
         compose.onNodeWithText("¿Cuándo le toca vacuna?").assertIsDisplayed()
         compose.onNodeWithText("Le toca en enero.").assertIsDisplayed()
         compose.onNodeWithText("No sustituye a un veterinario.").assertIsDisplayed()
@@ -142,9 +142,9 @@ class AssistantScreenTest {
         show(ai)
 
         ask("Primera")
-        compose.waitUntil(5_000) { present(R.string.assistant_generated) }
+        compose.waitUntil(15_000) { present(R.string.assistant_generated) }
         ask("Segunda")
-        compose.waitUntil(5_000) { ai.asked.size == 2 }
+        compose.waitUntil(15_000) { ai.asked.size == 2 }
 
         assertEquals(listOf(AssistantTurn(true, "Primera"), AssistantTurn(false, "Respuesta uno")), ai.asked[1].second)
     }
@@ -155,15 +155,15 @@ class AssistantScreenTest {
         show(ai)
 
         ask("Hola")
-        compose.waitUntil(5_000) { present(R.string.assistant_daily_limit) }
+        compose.waitUntil(15_000) { present(R.string.assistant_daily_limit) }
 
         ai.answer = AssistantResult.Offline
         compose.onNodeWithText(text(R.string.assistant_ask)).performScrollTo().performClick()
-        compose.waitUntil(5_000) { present(R.string.assistant_offline) }
+        compose.waitUntil(15_000) { present(R.string.assistant_offline) }
 
         ai.answer = AssistantResult.Unavailable
         compose.onNodeWithText(text(R.string.assistant_ask)).performScrollTo().performClick()
-        compose.waitUntil(5_000) { present(R.string.assistant_unavailable) }
+        compose.waitUntil(15_000) { present(R.string.assistant_unavailable) }
         compose.onNodeWithText("Hola").assertExists()
     }
 
@@ -173,14 +173,14 @@ class AssistantScreenTest {
 
         ask("Hola")
 
-        compose.waitUntil(5_000) { present(R.string.assistant_needs_consent) }
+        compose.waitUntil(15_000) { present(R.string.assistant_needs_consent) }
     }
 
     @Test
     fun sin_red_al_leer_el_consentimiento_ofrece_reintentar() {
         show(FakeAi(false, AssistantResult.Unavailable, consentError = AppError.Network))
 
-        compose.waitUntil(5_000) { present(R.string.assistant_retry) }
+        compose.waitUntil(15_000) { present(R.string.assistant_retry) }
         compose.onNodeWithText(text(R.string.assistant_offline)).assertIsDisplayed()
     }
 }

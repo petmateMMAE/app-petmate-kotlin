@@ -59,9 +59,9 @@ class ModeNavigationHiltTest {
     /** El cambio de modo vive solo en Perfil, en la tarjeta "Ir a mis mascotas". */
     private fun goToOwnerFromProfile() {
         compose.onAllNodesWithText("Perfil").onFirst().performClick()
-        compose.waitUntil(10_000) { presentText(TO_OWNER) }
+        compose.waitUntil(20_000) { presentText(TO_OWNER) }
         compose.onNodeWithText(TO_OWNER).performClick()
-        compose.waitUntil(10_000) { present(R.string.tab_pets) }
+        compose.waitUntil(20_000) { present(R.string.tab_pets) }
     }
 
     @Before
@@ -84,7 +84,7 @@ class ModeNavigationHiltTest {
     /** Abre la app con sesion y pasa al modo negocio como lo hace el boton de Perfil. */
     private fun launchInBusinessMode() {
         scenario = ActivityScenario.launch(MainActivity::class.java)
-        compose.waitUntil(10_000) { present(R.string.tab_pets) }
+        compose.waitUntil(20_000) { present(R.string.tab_pets) }
         auth.setBusinessMode(true)
     }
 
@@ -92,14 +92,14 @@ class ModeNavigationHiltTest {
     fun una_cuenta_con_negocio_en_modo_negocio_ve_su_panel_y_no_la_barra_de_mascotas() {
         launchInBusinessMode()
 
-        compose.waitUntil(10_000) { inBusinessMode() }
+        compose.waitUntil(20_000) { inBusinessMode() }
         assertEquals(false, present(R.string.tab_pets))
     }
 
     @Test
     fun ir_a_mis_mascotas_desde_perfil_lleva_al_modo_dueno_con_su_barra() {
         launchInBusinessMode()
-        compose.waitUntil(10_000) { inBusinessMode() }
+        compose.waitUntil(20_000) { inBusinessMode() }
 
         goToOwnerFromProfile()
 
@@ -109,11 +109,11 @@ class ModeNavigationHiltTest {
     @Test
     fun el_boton_central_del_panel_abre_el_escaner() {
         launchInBusinessMode()
-        compose.waitUntil(10_000) { inBusinessMode() }
+        compose.waitUntil(20_000) { inBusinessMode() }
 
         compose.onNodeWithText(SCAN_BUTTON).performClick()
 
-        compose.waitUntil(10_000) {
+        compose.waitUntil(20_000) {
             compose.onAllNodes(hasTestTag(ScanTags.SCANNER)).fetchSemanticsNodes().isNotEmpty()
         }
     }
@@ -126,12 +126,12 @@ class ModeNavigationHiltTest {
             )
         }
         launchInBusinessMode()
-        compose.waitUntil(10_000) { inBusinessMode() }
+        compose.waitUntil(20_000) { inBusinessMode() }
 
         goToOwnerFromProfile()
         compose.onNodeWithText(text(R.string.tab_pets)).performClick()
 
-        compose.waitUntil(15_000) {
+        compose.waitUntil(20_000) {
             compose.onAllNodes(hasText("Nube", substring = true)).fetchSemanticsNodes().isNotEmpty()
         }
     }

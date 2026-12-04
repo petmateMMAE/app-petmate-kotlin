@@ -518,6 +518,8 @@ jobs:
             tests: 'mx.petmate.app.ui.business.AffiliateViewModelTest'
           - feature: mi-negocio
             tests: 'mx.petmate.app.ui.business.MyBusinessViewModelTest'
+          - feature: foto-negocio
+            tests: 'mx.petmate.app.ui.business.BusinessPhotoViewModelTest'
           - feature: historial-mascota-pantalla
             tests: 'mx.petmate.app.ui.pets.PetHistoryViewModelTest'
           - feature: carnet-pantalla
