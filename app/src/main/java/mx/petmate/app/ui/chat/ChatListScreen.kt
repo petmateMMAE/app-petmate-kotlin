@@ -39,7 +39,13 @@ import mx.petmate.app.data.remote.dto.ConversationSummaryDto
 import mx.petmate.app.ui.pets.PetTopBar
 import mx.petmate.app.ui.theme.petMateColors
 
-data class ChatListState(val loading: Boolean = true, val items: List<ConversationSummaryDto> = emptyList(), val failed: Boolean = false)
+data class ChatListState(
+    val loading: Boolean = true,
+    val items: List<ConversationSummaryDto> = emptyList(),
+    val failed: Boolean = false,
+    /** Mascota de cada seguimiento (followupId -> nombre). */
+    val pets: Map<String, String> = emptyMap()
+)
 
 /** Lista de chats de seguimiento de la cuenta (maqueta `chats`). */
 @HiltViewModel
@@ -53,7 +59,7 @@ class ChatListViewModel @Inject constructor(
     fun load() {
         viewModelScope.launch {
             when (val r = caller.call { api.getConversations(it).data }) {
-                is AppResult.Success -> _state.update { ChatListState(false, r.data?.items.orEmpty()) }
+                is AppResult.Success -> _state.update { ChatListState(false, r.data?.items.orEmpty(), pets = it.pets) }
                 is AppResult.Failure -> _state.update { it.copy(loading = false, failed = true) }
             }
         }
@@ -61,7 +67,7 @@ class ChatListViewModel @Inject constructor(
 }
 
 @Composable
-fun ChatListScreen(onBackClick: () -> Unit, onOpen: (String) -> Unit, viewModel: ChatListViewModel = hiltViewModel()) {
+fun ChatListScreen(onBackClick: () -> Unit, onOpen: (String, String?) -> Unit, viewModel: ChatListViewModel = hiltViewModel()) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val colors = MaterialTheme.petMateColors
     LaunchedEffect(Unit) { viewModel.load() }
@@ -85,11 +91,11 @@ fun ChatListScreen(onBackClick: () -> Unit, onOpen: (String) -> Unit, viewModel:
                     modifier = Modifier
                         .fillMaxWidth()
                         .background(MaterialTheme.colorScheme.surface, RoundedCornerShape(16.dp))
-                        .clickable { onOpen(c.id) }
+                        .clickable { onOpen(c.id, ChatPetNames.get(c.id)) }
                         .padding(14.dp)
                 ) {
                     Column(Modifier.weight(1f)) {
-                        Text("Chat de seguimiento", fontWeight = FontWeight.Bold)
+                        Text(ChatPetNames.get(c.id) ?: "Chat de seguimiento", fontWeight = FontWeight.Bold)
                         Text(
                             c.lastMessage?.let { if (it.hasPhoto) "Foto" else it.text } ?: "Sin mensajes",
                             color = colors.ink2,

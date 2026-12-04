@@ -36,6 +36,7 @@ class MainActivity : ComponentActivity() {
         // Al recrearse la actividad el intent sigue trayendo el enlace ya abierto.
         if (savedInstanceState == null) deepLink = intent?.dataString
         ThemeSettings.load(this)
+        mx.petmate.app.ui.chat.ChatPetNames.init(this)
         enableEdgeToEdge()
         setContent {
             PetMateEdelTheme(darkTheme = ThemeSettings.darkMode ?: isSystemInDarkTheme()) {

@@ -336,6 +336,7 @@ private fun NavGraphBuilder.mainGraph(navController: NavHostController, ui: Sess
     composable<Route.Chat> { entry ->
         ChatScreen(
             conversationId = entry.toRoute<Route.Chat>().conversationId,
+            petName = entry.toRoute<Route.Chat>().petName,
             isClosed = false,
             onClose = { navController.popBackStack() }
         )

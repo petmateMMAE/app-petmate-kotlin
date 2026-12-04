@@ -110,6 +110,7 @@ class PetMateMessagingService : FirebaseMessagingService() {
             .setSmallIcon(R.drawable.ic_pm_bell)
             .setContentTitle(title)
             .setContentText(body)
+            .setPriority(NotificationCompat.PRIORITY_HIGH)
             .setAutoCancel(true)
             .setContentIntent(open)
             .build()

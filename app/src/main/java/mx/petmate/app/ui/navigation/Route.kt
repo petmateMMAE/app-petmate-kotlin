@@ -82,7 +82,7 @@ object Route {
 
     @Serializable data class FollowUp(val consultationId: String)
 
-    @Serializable data class Chat(val conversationId: String)
+    @Serializable data class Chat(val conversationId: String, val petName: String? = null)
 
     @Serializable data object Chats
 

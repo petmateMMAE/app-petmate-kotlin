@@ -81,10 +81,11 @@ internal fun NavGraphBuilder.businessGraph(
         )
     }
     composable<Route.Chats> {
-        ChatListScreen(onBackClick = back, onOpen = { navController.navigate(Route.Chat(it)) })
+        ChatListScreen(onBackClick = back, onOpen = { id, pet -> navController.navigate(Route.Chat(id, pet)) })
     }
     composable<Route.Chat> { entry ->
-        ChatScreen(entry.toRoute<Route.Chat>().conversationId, isClosed = false, onClose = back)
+        val route = entry.toRoute<Route.Chat>()
+        ChatScreen(route.conversationId, isClosed = false, onClose = back, petName = route.petName)
     }
     composable<Route.BizProfileTab> {
         val user = userState.value ?: return@composable

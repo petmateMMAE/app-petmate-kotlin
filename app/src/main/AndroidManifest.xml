@@ -78,7 +78,7 @@
         </provider>
         <meta-data
             android:name="com.google.firebase.messaging.default_notification_channel_id"
-            android:value="petmate_default" />
+            android:value="petmate_alerts" />
         <activity
             android:name=".ui.business.QrScanActivity"
             android:exported="false"

@@ -52,9 +52,11 @@ fun ChatScreen(
     isClosed: Boolean,
     onClose: () -> Unit,
     modifier: Modifier = Modifier,
+    petName: String? = null,
     viewModel: ChatViewModel = hiltViewModel(key = "chat-$conversationId")
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    val petName = petName ?: ChatPetNames.get(conversationId)
     val colors = MaterialTheme.petMateColors
     LaunchedEffect(conversationId, isClosed) { viewModel.open(conversationId, isClosed) }
     BackHandler(onBack = onClose)
@@ -62,7 +64,10 @@ fun ChatScreen(
     Column(modifier = modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).imePadding()) {
         PetMateBackBar(onBackClick = onClose)
         Column(modifier = Modifier.padding(horizontal = 20.dp)) {
-            Text(stringResource(R.string.chat_title), style = MaterialTheme.typography.headlineSmall)
+            Text(petName ?: stringResource(R.string.chat_title), style = MaterialTheme.typography.headlineSmall)
+            if (petName != null) {
+                Text(stringResource(R.string.chat_title), color = colors.ink2, style = MaterialTheme.typography.bodyMedium)
+            }
             ChatDisclaimer()
         }
         if (state.isLoading) CircularProgressIndicator(Modifier.padding(horizontal = 20.dp))
