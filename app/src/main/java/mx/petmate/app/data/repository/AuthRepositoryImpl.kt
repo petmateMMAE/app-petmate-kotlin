@@ -190,7 +190,8 @@ class AuthRepositoryImpl @Inject constructor(
             id = dto.id,
             email = dto.email,
             name = name,
-            isAffiliate = dto.role == UserDto.ROLE_BUSINESS,
+            // Una cuenta con negocio puede seguir con role de dueno en el servidor: la sesion sabe que tiene negocio.
+            isAffiliate = dto.role == UserDto.ROLE_BUSINESS || current?.businessType != null,
             memberSince = dto.createdAt
         )
     }

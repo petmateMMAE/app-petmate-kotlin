@@ -185,6 +185,21 @@ class AuthRepositoryImplTest {
     }
 
     @Test
+    fun `una cuenta con negocio sigue afiliada aunque el servidor la tenga como dueno`() = runTest(dispatcher) {
+        // Tras afiliarse, el perfil trae role de dueno: sin esto Perfil ofrecia "Afiliate" y no "Modo negocio".
+        every { sessionStore.readAccessToken() } returns "acc"
+        every { sessionStore.readRefreshToken() } returns "ref"
+        every { sessionStore.readUser() } returns
+            User("u1", "Ana", "ana@petmate.mx", isAffiliate = false, businessType = "Store")
+        every { sessionStore.knownNameFor(any()) } returns null
+        server.enqueue(json(200, profileBody("Ana", role = "Owner")))
+
+        val profile = (repository().loadProfile() as AppResult.Success).data
+
+        assertTrue(profile.isAffiliate)
+    }
+
+    @Test
     fun `credenciales invalidas devuelven Unauthorized`() = runTest(dispatcher) {
         server.enqueue(json(401, """{"statusCode":401,"message":"Credenciales inválidas.","data":null}"""))
 

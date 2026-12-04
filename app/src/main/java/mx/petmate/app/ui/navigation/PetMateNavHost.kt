@@ -162,7 +162,11 @@ fun PetMateNavHost(
         NavHost(
             navController = navController,
             startDestination = Route.Boot,
-            modifier = Modifier.weight(1f).consumeWindowInsets(WindowInsets.statusBars)
+            // Solo en modo negocio: ahi ModeSwitcher ya ocupa el margen superior. En las demas pantallas cada una
+            // pone su propio margen bajo la camara y la hora; consumirlo aqui las deja debajo de la barra de estado.
+            modifier = Modifier.weight(1f).then(
+                if (isBusiness) Modifier.consumeWindowInsets(WindowInsets.statusBars) else Modifier
+            )
         ) {
             // Mientras se revisa la sesion se ve la splash, sin el boton de empezar.
             composable<Route.Boot> { SplashScreen() }
