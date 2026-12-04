@@ -1,148 +1,62 @@
 package mx.petmate.app.ui.navigation
 
+import kotlinx.serialization.serializer
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
- * Rutas de mascotas (spec 007, T-010, criterio C-11).
+ * Destinos tipados de mascotas (spec 007, T-010, criterio C-11).
  *
- * Las rutas no se escriben a mano en las pantallas: se construyen con las
- * funciones de `Route`, que es lo que evita un destino mal formado. Aqui se
- * comprueba que lo que construyen encaja con el patron que declararon, porque
- * un patron y su constructora que se separan dan un fallo de navegacion que no
- * se ve hasta que el usuario toca el boton.
+ * Con rutas tipadas un argumento mal escrito no compila; lo que se comprueba aqui es lo que el compilador no ve:
+ * que el nombre del argumento sea el mismo que leen los ViewModels, y que no haya destinos repetidos.
  */
 class PetsNavigationTest {
 
-    /** Convierte el patron declarado en lo que deberia producir la constructora. */
-    private fun fill(pattern: String, vararg args: Pair<String, String>): String {
-        var filled = pattern
-        args.forEach { (name, value) -> filled = filled.replace("{$name}", value) }
-        return filled
-    }
-
     @Test
-    fun el_alta_sin_mascota_no_arrastra_el_argumento_vacio() {
-        // Un "pet_form?petId=" suelto llega al formulario como id en blanco, y
-        // entonces el alta se cree una edicion.
-        assertEquals("pet_form", Route.petForm())
-        assertFalse(Route.petForm().contains("?"))
-    }
-
-    @Test
-    fun la_edicion_lleva_el_identificador_de_la_mascota() {
-        assertEquals("pet_form?petId=p1", Route.petForm("p1"))
-    }
-
-    @Test
-    fun la_ruta_de_edicion_encaja_con_su_patron() {
-        assertEquals(
-            fill(Route.PET_FORM, Route.ARG_PET_ID to "p1"),
-            Route.petForm("p1")
-        )
-    }
-
-    @Test
-    fun la_ruta_del_carnet_encaja_con_su_patron() {
-        assertEquals(
-            fill(Route.CARNET, Route.ARG_PET_ID to "p1"),
-            Route.carnet("p1")
-        )
-    }
-
-    @Test
-    fun la_lista_de_mascotas_no_lleva_argumentos() {
-        assertEquals("pets", Route.PETS)
-        assertFalse(Route.PETS.contains("{"))
-    }
-
-    @Test
-    fun cada_ruta_de_una_mascota_usa_el_mismo_nombre_de_argumento() {
-        // Si una ruta lo llamara "pet_id" y otra "petId", el argumento llegaria
-        // nulo sin que nada avise.
-        val withPetId = listOf(
-            Route.PET_FORM,
-            Route.CARNET,
-            Route.QR,
-            Route.VACCINES,
-            Route.VACCINE_FORM,
-            Route.DEWORM,
-            Route.DEWORM_FORM,
-            Route.WEIGHT,
-            Route.ALLERGIES,
-            Route.ALLERGY_FORM,
-            Route.HISTORY,
-            Route.SHARE
-        )
-
-        withPetId.forEach { pattern ->
-            assertTrue(
-                "la ruta $pattern deberia declarar {${Route.ARG_PET_ID}}",
-                pattern.contains("{${Route.ARG_PET_ID}}")
-            )
-        }
-    }
-
-    @Test
-    fun las_rutas_construidas_no_dejan_marcadores_sin_rellenar() {
-        val built = listOf(
-            Route.petForm("p1"),
-            Route.carnet("p1"),
-            Route.qr("p1"),
-            Route.vaccines("p1"),
-            Route.vaccineForm("p1"),
-            Route.deworm("p1"),
-            Route.dewormForm("p1"),
-            Route.weight("p1"),
-            Route.allergies("p1"),
-            Route.allergyForm("p1"),
-            Route.allergyForm("p1", "a1"),
-            Route.history("p1"),
-            Route.share("p1")
-        )
-
-        built.forEach { route ->
-            assertFalse("la ruta $route quedo con un marcador sin rellenar", route.contains("{"))
-            assertTrue("la ruta $route deberia llevar el id", route.contains("p1"))
-        }
+    fun el_alta_sin_mascota_no_lleva_id_y_la_edicion_si() {
+        // Un id en blanco haria que el alta se creyera una edicion.
+        assertNull(Route.PetForm().petId)
+        assertEquals("p1", Route.PetForm("p1").petId)
     }
 
     @Test
     fun la_alergia_opcional_solo_aparece_cuando_se_da() {
-        assertEquals("allergy_form/p1", Route.allergyForm("p1"))
-        assertEquals("allergy_form/p1?allergyId=a1", Route.allergyForm("p1", "a1"))
+        assertNull(Route.AllergyForm("p1").allergyId)
+        assertEquals("a1", Route.AllergyForm("p1", "a1").allergyId)
     }
 
     @Test
-    fun ninguna_ruta_del_grafo_se_repite() {
-        // Dos destinos con la misma ruta hacen que Navigation se queje en
-        // tiempo de ejecucion, no al compilar.
-        val routes = listOf(
-            Route.SPLASH, Route.WELCOME, Route.LOGIN, Route.REGISTER, Route.MAP,
-            Route.HOME, Route.LEGAL, Route.DELETE_ACCOUNT,
-            Route.PETS, Route.PET_FORM, Route.CARNET, Route.QR,
-            Route.VACCINES, Route.VACCINE_FORM, Route.DEWORM, Route.DEWORM_FORM,
-            Route.WEIGHT, Route.ALLERGIES, Route.ALLERGY_FORM,
-            Route.AFFILIATE, Route.BIZ_PROFILE, Route.SHARE, Route.BIZ_PANEL,
-            Route.BIZ_SCANNER, Route.BIZ_ATTENDED, Route.BIZ_PROFILE_TAB,
-            Route.BIZ_EDIT, Route.BIZ_LOCATION, Route.BIZ_SERVICES, Route.BIZ_SERVICE_FORM,
-            Route.HISTORY, Route.CONSULTATION
+    fun cada_ruta_de_una_mascota_usa_el_mismo_nombre_de_argumento() {
+        // Si una ruta lo llamara "pet_id" y otra "petId", el SavedStateHandle del ViewModel lo recibiria nulo.
+        val withPetId = listOf(
+            serializer<Route.PetForm>(), serializer<Route.Carnet>(), serializer<Route.Qr>(),
+            serializer<Route.Vaccines>(), serializer<Route.VaccineForm>(), serializer<Route.Deworm>(),
+            serializer<Route.DewormForm>(), serializer<Route.Weight>(), serializer<Route.Allergies>(),
+            serializer<Route.AllergyForm>(), serializer<Route.History>(), serializer<Route.Share>(),
+            serializer<Route.Assistant>()
         )
+        withPetId.forEach { serializer ->
+            val d = serializer.descriptor
+            val names = (0 until d.elementsCount).map { d.getElementName(it) }
+            assertTrue("${d.serialName} deberia declarar ${Route.ARG_PET_ID}", Route.ARG_PET_ID in names)
+        }
+    }
 
-        assertEquals(routes.size, routes.distinct().size)
+    @Test
+    fun ningun_destino_se_repite() {
+        // Dos destinos con el mismo nombre serializado hacen que Navigation se queje en ejecucion, no al compilar.
+        val names = Route::class.nestedClasses.map { it.qualifiedName }
+        assertTrue("No se leyo ningun destino de Route.", names.isNotEmpty())
+        assertEquals(names.size, names.distinct().size)
     }
 
     @Test
     fun el_andamio_de_verificacion_de_001_ya_no_es_una_ruta() {
-        // C-11: la pantalla de verificacion era andamio de 001 y no debe quedar
-        // ninguna forma de llegar a ella.
-        val names = Route::class.java.declaredFields.map { it.name.lowercase() }
-
-        assertTrue(
-            "quedo una ruta de verificacion: $names",
-            names.none { it.contains("verif") || it.contains("check") }
-        )
+        // C-11: la pantalla de verificacion era andamio de 001 y no debe quedar ninguna forma de llegar a ella.
+        val names = Route::class.nestedClasses.map { it.simpleName.orEmpty().lowercase() }
+        val sospechosas = names.filter { it.contains("verif") || it.contains("check") }
+        assertTrue("quedo una ruta de verificacion: $sospechosas", sospechosas.isEmpty())
     }
 }

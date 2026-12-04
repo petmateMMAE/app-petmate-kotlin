@@ -134,8 +134,8 @@ class HomeMatrixTest {
         val grafo = File("src/main/java/mx/petmate/app/ui/navigation/PetMateNavHost.kt").readText()
 
         assertTrue(
-            "El grafo del dueno debe arrancar en Route.MAP (C-01)",
-            grafo.contains("startDestination = Route.MAP,")
+            "El grafo del dueno debe arrancar en Route.Map (C-01)",
+            grafo.contains("navigation<Route.MainGraph>(startDestination = Route.Map)")
         )
     }
 

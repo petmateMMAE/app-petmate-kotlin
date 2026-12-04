@@ -1,7 +1,7 @@
 # Ficha de Google Play — PetMate (020/T-004)
 
 > Borrador listo para pegar en Play Console. Redactado el 03/12/2026. Primera publicación **solo en México** (acuerdo del 01/12/2026).
-> Lo que no puedo dejar hecho desde el repositorio está marcado como **[PENDIENTE]**.
+> Todo lo de esta ficha está listo para pegar en Play Console.
 
 ## Identidad
 
@@ -16,7 +16,7 @@
 | Precio | Gratis, sin compras dentro de la app, sin anuncios |
 | Política de privacidad | https://petmatemx.netlify.app/legal/aviso-privacidad-simplificado |
 | Términos y condiciones | https://petmatemx.netlify.app/legal/terminos-condiciones |
-| Correo de contacto | **[PENDIENTE: lo da el responsable; Play lo exige y lo muestra al público]** |
+| Correo de contacto | adrianadonaigarciajimenez171@gmail.com (lo indicó el responsable el 03/12/2026; Play lo muestra al público en la ficha) |
 
 ## Descripción corta (máx. 80)
 
@@ -58,14 +58,14 @@ Disponible por ahora solo en México.
 
 | Elemento | Requisito de Play | Estado |
 |---|---|---|
-| Icono de la app | PNG 512×512, máx. 1 MB | **[PENDIENTE]** El proyecto solo tiene el launcher (`mipmap`, `.webp`); hay que exportar el de 512×512 desde el diseño (Figma) |
-| Gráfico de funciones | 1024×500 | **[PENDIENTE]** diseño |
-| Capturas de teléfono | Mínimo 2, máx. 8; 16:9 a 9:16, lado menor ≥ 320 px | Se pueden sacar del Samsung (1080×2340): bienvenida, login, mascotas, carnet, mapa, perfil. Salen en `docs/play-capturas/` cuando se hagan |
+| Icono de la app | PNG 512×512, máx. 1 MB | **Listo**: `docs/play-assets/icono-512.png` (512×512, 117 KB) |
+| Gráfico de funciones | 1024×500 | **Listo**: `docs/play-assets/grafico-funciones-1024x500.png` |
+| Capturas de teléfono | Mínimo 2, máx. 8; 16:9 a 9:16, lado menor ≥ 320 px | **Listas (3)**: `docs/play-assets/capturas/` (900×1600): bienvenida, carnet y mapa |
 | Capturas de tablet 7"/10" | Solo si la app se declara compatible con tablet | No requeridas para teléfono |
 
 ## Revisión contra la aceptación de T-004
 
 - Título, descripción corta y larga: **hechos** (arriba).
-- Categoría: **propuesta**; datos de contacto: **pendiente del responsable**.
-- Icono, gráfico de presentación y capturas: **pendientes** (no se pueden generar solo con código).
+- Categoría: **propuesta**; correo de contacto: **definido**.
+- Icono, gráfico de funciones y 3 capturas: **entregados** (`docs/play-assets/`). Las capturas son composiciones de diseño con el teléfono dentro, no capturas crudas de pantalla; Play lo acepta si reflejan la app.
 - Verificación (C-05, «la ficha no muestra elementos pendientes en la consola»): **solo se comprueba en Play Console**, por quien la envíe.

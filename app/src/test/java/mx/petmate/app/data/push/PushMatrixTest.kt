@@ -117,10 +117,10 @@ class PushMatrixTest {
 
     @Test
     fun `el enlace de cada seccion lleva a su pantalla y lo raro al mapa`() {
-        assertEquals(Route.carnet("p-1"), routeForLink("petmate://pet/p-1"))
-        assertEquals(Route.chat("c-9"), routeForLink("petmate://chat/c-9"))
-        assertEquals(Route.consultation("k1"), routeForLink("petmate://followup/k1"))
-        assertEquals(Route.MAP, routeForLink("petmate://pet/../settings"))
-        assertEquals(Route.MAP, routeForLink("petmate://otra/1"))
+        assertEquals(Route.Carnet("p-1"), routeForLink("petmate://pet/p-1"))
+        assertEquals(Route.Chat("c-9"), routeForLink("petmate://chat/c-9"))
+        assertEquals(Route.Consultation("k1"), routeForLink("petmate://followup/k1"))
+        assertEquals(Route.Map, routeForLink("petmate://pet/../settings"))
+        assertEquals(Route.Map, routeForLink("petmate://otra/1"))
     }
 }

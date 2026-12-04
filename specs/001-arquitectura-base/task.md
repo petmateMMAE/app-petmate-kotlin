@@ -377,8 +377,8 @@ Puerta de calidad de toda tarea que toque código:
     estados de carga, vacio y ERROR CON REINTENTO como componentes compartidos y no existen. `ErrorNotice` solo recibe un
     texto, sin reintento, y no hay componente de carga ni de vacio reutilizable; cada pantalla pinta el suyo.
   - 01/12/2026: Ahora SI existen los estados de carga (`LoadingState`), vacio (`EmptyState`) y error con REINTENTO (`RetryErrorState`) en `ui/components/StateComponents.kt`, con 3 @Preview. `BaseComponentsTest`, 9 casos en emulador: OK (9 tests): boton (toque, deshabilitado no dispara, area tactil >= 48 dp), campo de texto, y los tres estados incluyendo que el boton de reintento DISPARE el reintento y cumpla el area tactil. El estado de carga anuncia su contenido para accesibilidad.
-- [ ] **T-022** — Navegación con rutas tipadas _(parcial, ver nota)_
-  - **03/12/2026, sigue abierta:** `NavigationTest` (emulador, 1/1) prueba lo de C-13: bienvenida → login, `recreate()` de la actividad y la pila sigue igual; atrás regresa a la bienvenida. Lo que NO se cumple: sigue habiendo tres `NavHost` (identidad, principal y negocio, por sesión) y las rutas son cadenas (`"carnet/{petId}"`), no rutas tipadas. Migrar ~60 rutas a `@Serializable` toca toda la app; se deja para después de la entrega por el riesgo de regresión.
+- [x] **T-022** — Navegación con rutas tipadas _(cerrada 03/12/2026)_
+  - **03/12/2026, cerrada:** un solo `NavHost` (`PetMateNavHost`) con tres grafos anidados (identidad, principal y negocio) que la sesión sustituye entera, y ~45 destinos `@Serializable` en `Route` (sin cadenas concatenadas; el nombre de cada propiedad es la llave que lee el `SavedStateHandle`). Los Composables de pantalla reciben lambdas; solo los constructores de grafo (`mainGraph`, `petsGraph`, `businessGraph`) reciben el `NavController`. Verificación: suite instrumentada completa en el Samsung, OK (407); paquete de navegación 20/20 (`NavigationTest` recrea la actividad y la pila sobrevive; `DeepLinkHiltTest`, `ModeNavigationHiltTest`); suite JVM, ktlint y detekt en verde. Límite: la rotación se probó con `recreate()`, no con un giro físico.
   - Depende de: T-021
   - Aceptación: un solo `NavHost`; rutas tipadas (sin cadenas concatenadas);
     ningún Composable recibe el `NavController`, la navegación sube como
@@ -469,7 +469,7 @@ Puerta de calidad de toda tarea que toque código:
     `app/build.gradle.kts`
   - Nota: puede adelantarse y correr en paralelo desde la fase F2.
 
-- [ ] **T-024** — Pantalla de verificación desechable
+- [x] **T-024** — Pantalla de verificación desechable _(cerrada 03/12/2026: ninguna ruta lleva a ella, PetsNavigationTest)_
   - Depende de: T-022, T-019
   - Aceptación: una pantalla con su `UiState`, su `ViewModel` y su Composable
     sin estado recorre el camino completo pantalla → ViewModel → caso de uso →

@@ -1,16 +1,23 @@
 package mx.petmate.app.ui.navigation
 
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.MutableState
+import androidx.compose.runtime.State
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -19,14 +26,16 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.navigation.NavDestination.Companion.hasRoute
+import androidx.navigation.NavDestination.Companion.hierarchy
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavHostController
-import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
+import androidx.navigation.compose.navigation
 import androidx.navigation.compose.rememberNavController
-import androidx.navigation.navArgument
+import androidx.navigation.toRoute
 import mx.petmate.app.R
 import mx.petmate.app.domain.model.SessionState
 import mx.petmate.app.domain.model.User
@@ -39,6 +48,7 @@ import mx.petmate.app.ui.auth.WelcomeScreen
 import mx.petmate.app.ui.business.AffiliateScreen
 import mx.petmate.app.ui.business.BizProfileScreen
 import mx.petmate.app.ui.chat.ChatScreen
+import mx.petmate.app.ui.chat.unreadTotal
 import mx.petmate.app.ui.components.DemoStrip
 import mx.petmate.app.ui.components.OwnerTab
 import mx.petmate.app.ui.components.PetMateBottomBar
@@ -80,16 +90,35 @@ import mx.petmate.app.ui.sharing.ShareScreen
 import mx.petmate.app.ui.sharing.ShareablePet
 import mx.petmate.app.ui.splash.SplashScreen
 
+/** Estado de sesion que leen los destinos. Son `State`: el grafo se arma una vez y los destinos recomponen solos. */
+/** Pantalla de identidad que se abre al salir de la demo. */
+private enum class AuthTarget { Welcome, Login, Register }
+
+private class SessionUi(
+    val user: State<User?>,
+    val isGuest: State<Boolean>,
+    val reminders: State<RemindersViewModel?>,
+    val leaveDemo: (AuthTarget) -> Unit,
+    val switchToBusiness: () -> Unit
+) {
+    val createAccount: () -> Unit = { leaveDemo(AuthTarget.Register) }
+
+    @Composable
+    fun remindersCount(): Int {
+        val vm = reminders.value ?: return 0
+        return vm.state.collectAsStateWithLifecycle().value.count
+    }
+}
+
 /**
- * Grafo unico de navegacion.
+ * Un solo `NavHost` para toda la app.
  *
- * El grafo que se muestra depende del estado de la sesion: no hay rutas de
- * identidad y de contenido mezcladas, asi que el boton atras nunca regresa al
- * login despues de autenticarse (spec 002, C-07).
+ * La sesion decide a que grafo se navega (identidad, contenido o negocio), y al cambiar se sustituye todo lo
+ * anterior: el boton atras nunca regresa al login despues de autenticarse (spec 002, C-07). El grafo se arma una
+ * sola vez; lo que cambia con la sesion lo leen los destinos desde [SessionUi].
  *
- * "Probar sin cuenta" (SessionState.Guest) usa el mismo grafo de contenido que una sesion real,
- * con la franja DEMO arriba. Al salir de la demo se abre el registro, el login o la bienvenida
- * segun el boton que se toco.
+ * "Probar sin cuenta" (SessionState.Guest) usa el mismo grafo de contenido que una sesion real, con la franja DEMO
+ * arriba. Al salir de la demo se abre el registro, el login o la bienvenida segun el boton que se toco.
  */
 @Composable
 fun PetMateNavHost(
@@ -100,288 +129,275 @@ fun PetMateNavHost(
 ) {
     val sessionState by viewModel.sessionState.collectAsStateWithLifecycle()
     // Pantalla de identidad que se abre al salir de la demo (null = flujo normal desde la splash).
-    var authTarget by rememberSaveable { mutableStateOf<String?>(null) }
-
-    when (val state = sessionState) {
-        // Mientras se revisa la sesion se ve la splash, sin el boton de empezar.
-        SessionState.Checking -> SplashScreen(modifier = modifier)
-
-        SessionState.SignedOut -> AuthGraph(
-            target = authTarget,
-            onTargetOpened = { authTarget = null },
-            onDemoClick = viewModel::enterGuestMode,
-            modifier = modifier
-        )
-
-        SessionState.Guest -> MainGraph(
-            user = null,
-            onLeaveDemo = { target ->
-                authTarget = target
+    val authTarget = rememberSaveable { mutableStateOf<AuthTarget?>(null) }
+    val navController = rememberNavController()
+    val session = rememberUpdatedState(sessionState)
+    val reminders = remember { mutableStateOf<RemindersViewModel?>(null) }
+    val ui = remember {
+        SessionUi(
+            user = derivedStateOf { (session.value as? SessionState.SignedIn)?.user },
+            isGuest = derivedStateOf { session.value == SessionState.Guest },
+            reminders = reminders,
+            leaveDemo = { target ->
+                authTarget.value = target
                 viewModel.exitGuestMode()
             },
-            modifier = modifier
+            switchToBusiness = { viewModel.setBusinessMode(true) }
         )
+    }
+    val state = sessionState
+    val isBusiness = state is SessionState.SignedIn && state.businessMode
+    val inContent = state == SessionState.Guest || (state is SessionState.SignedIn && !state.businessMode)
+    // Una sola instancia para toda la sesion de contenido: Avisos y el numero de la pestana salen de lo mismo.
+    reminders.value = if (inContent) {
+        hiltViewModel<RemindersViewModel>(key = "reminders-${(state as? SessionState.SignedIn)?.user?.id}")
+    } else {
+        null
+    }
+    val entry by navController.currentBackStackEntryAsState()
+    reminders.value?.let { vm -> LaunchedEffect(entry?.destination?.route) { vm.reloadSaved() } }
 
-        // Con negocio y en modo negocio se ve el grafo del vendedor (panel, escanear, atendidas).
-        is SessionState.SignedIn -> if (state.businessMode) {
-            BusinessGraph(user = state.user, onSwitchToOwner = {
-                viewModel.setBusinessMode(false)
-            }, modifier = modifier)
-        } else {
-            MainGraph(
-                user = state.user,
-                onLeaveDemo = {},
-                onSwitchToBusiness = { viewModel.setBusinessMode(true) },
-                modifier = modifier,
-                deepLink = deepLink,
-                onDeepLinkOpened = onDeepLinkOpened
-            )
+    Column(modifier = modifier.fillMaxSize()) {
+        if (isBusiness) ModeSwitcher(onSwitchToOwner = { viewModel.setBusinessMode(false) }, unread = unreadTotal())
+        NavHost(
+            navController = navController,
+            startDestination = Route.Boot,
+            modifier = Modifier.weight(1f).consumeWindowInsets(WindowInsets.statusBars)
+        ) {
+            // Mientras se revisa la sesion se ve la splash, sin el boton de empezar.
+            composable<Route.Boot> { SplashScreen() }
+            navigation<Route.AuthGraph>(startDestination = Route.Splash) {
+                authGraph(navController, onDemoClick = viewModel::enterGuestMode)
+            }
+            navigation<Route.MainGraph>(startDestination = Route.Map) { mainGraph(navController, ui) }
+            navigation<Route.BizGraph>(startDestination = Route.BizPanel) {
+                businessGraph(navController, ui.user, onSwitchToOwner = { viewModel.setBusinessMode(false) })
+            }
+        }
+    }
+
+    // La sesion decide el grafo: al cambiar, se sustituye todo lo anterior.
+    val graphKey = graphKeyOf(state)
+    LaunchedEffect(graphKey) { navController.openGraphFor(session.value, authTarget) }
+    // Despues de armar el grafo de contenido: ya existe cuando se navega.
+    LaunchedEffect(deepLink, graphKey) {
+        if (deepLink != null && state is SessionState.SignedIn && !state.businessMode) {
+            navController.navigate(routeForLink(deepLink)) { launchSingleTop = true }
+            onDeepLinkOpened()
         }
     }
 }
 
-@Composable
-private fun AuthGraph(
-    target: String?,
-    onTargetOpened: () -> Unit,
-    onDemoClick: () -> Unit,
-    modifier: Modifier = Modifier
-) {
-    val navController = rememberNavController()
-    // Se fija una sola vez: si cambiara, NavHost rearmaria el grafo y perderia la pila.
-    val startDestination = remember { if (target != null) Route.WELCOME else Route.SPLASH }
-    NavHost(
-        navController = navController,
-        startDestination = startDestination,
-        modifier = modifier
-    ) {
-        composable(Route.SPLASH) {
-            SplashScreen(
-                onStartClick = {
-                    navController.navigate(Route.WELCOME) {
-                        popUpTo(Route.SPLASH) { inclusive = true }
-                    }
-                }
-            )
-        }
-        composable(Route.WELCOME) {
-            WelcomeScreen(
-                onLoginClick = { navController.navigate(Route.LOGIN) },
-                onRegisterClick = { navController.navigate(Route.REGISTER) },
-                onDemoClick = onDemoClick,
-                onPrivacyClick = { navController.navigate(Route.LEGAL) }
-            )
-        }
-        composable(Route.LEGAL) { LegalScreen(onBackClick = { navController.popBackStack() }) }
-        composable(Route.LOGIN) {
-            LoginScreen(
-                // Al autenticarse cambia el estado de sesion y el grafo entero
-                // se sustituye: esta pantalla no navega por su cuenta.
-                onSignedIn = {},
-                onGoToRegister = {
-                    navController.navigate(Route.REGISTER) {
-                        popUpTo(Route.WELCOME)
-                    }
-                },
-                onBackClick = { navController.popBackStack() },
-                onForgotPasswordClick = { navController.navigate(Route.RECOVERY) }
-            )
-        }
-        composable(Route.RECOVERY) {
-            RecoveryScreen(
-                onBackClick = { navController.popBackStack() },
-                onHaveCodeClick = { navController.navigate(Route.RESET_PASSWORD) }
-            )
-        }
-        composable(Route.RESET_PASSWORD) {
-            ResetPasswordScreen(
-                onBackClick = { navController.popBackStack() },
-                onDone = { navController.popBackStack(Route.LOGIN, inclusive = false) }
-            )
-        }
-        composable(Route.REGISTER) {
-            RegisterScreen(
-                onSignedIn = {},
-                onGoToLogin = {
-                    navController.navigate(Route.LOGIN) {
-                        popUpTo(Route.WELCOME)
-                    }
-                },
-                onBackClick = { navController.popBackStack() }
-            )
-        }
-    }
+private fun graphKeyOf(state: SessionState): String = when (state) {
+    SessionState.Checking -> "boot"
+    SessionState.SignedOut -> "auth"
+    SessionState.Guest -> "guest"
+    is SessionState.SignedIn -> if (state.businessMode) "business" else "owner-${state.user.id}"
+}
 
-    // Viene de "Crear cuenta" o "Ya tengo cuenta" en la demo: se abre esa pantalla encima
-    // de la bienvenida, para que atras regrese ahi.
-    LaunchedEffect(target) {
-        if (target != null) {
-            if (target != Route.WELCOME) navController.navigate(target)
-            onTargetOpened()
+/** Lleva al grafo que le toca a la sesion, borrando la pila anterior. */
+private fun NavHostController.openGraphFor(state: SessionState, authTarget: MutableState<AuthTarget?>) {
+    val target = authTarget.value
+    val signedOut = state == SessionState.SignedOut
+    val business = state is SessionState.SignedIn && state.businessMode
+    val destination: Any = when {
+        state == SessionState.Checking -> return
+        signedOut -> if (target != null) Route.Welcome else Route.AuthGraph
+        business -> Route.BizGraph
+        else -> Route.MainGraph
+    }
+    // Tras recrear la actividad la pila se restaura sola: si ya estamos en ese grafo, no se reinicia.
+    val alreadyThere = currentDestination?.hierarchy?.any {
+        when {
+            signedOut -> it.hasRoute<Route.AuthGraph>()
+            business -> it.hasRoute<Route.BizGraph>()
+            else -> it.hasRoute<Route.MainGraph>()
         }
+    } == true
+    if (alreadyThere && target == null) return
+    navigate(destination) { popUpTo(graph.id) { inclusive = true } }
+    // Viene de "Crear cuenta" o "Ya tengo cuenta" en la demo: se abre esa pantalla encima de la bienvenida.
+    if (state == SessionState.SignedOut && target != null) {
+        when (target) {
+            AuthTarget.Login -> navigate(Route.Login)
+            AuthTarget.Register -> navigate(Route.Register)
+            else -> Unit
+        }
+        authTarget.value = null
+    }
+}
+
+private fun NavGraphBuilder.authGraph(navController: NavHostController, onDemoClick: () -> Unit) {
+    composable<Route.Splash> {
+        SplashScreen(
+            onStartClick = {
+                navController.navigate(Route.Welcome) {
+                    popUpTo<Route.Splash> { inclusive = true }
+                }
+            }
+        )
+    }
+    composable<Route.Welcome> {
+        WelcomeScreen(
+            onLoginClick = { navController.navigate(Route.Login) },
+            onRegisterClick = { navController.navigate(Route.Register) },
+            onDemoClick = onDemoClick,
+            onPrivacyClick = { navController.navigate(Route.Legal) }
+        )
+    }
+    composable<Route.Legal> { LegalScreen(onBackClick = { navController.popBackStack() }) }
+    composable<Route.Login> {
+        LoginScreen(
+            // Al autenticarse cambia el estado de sesion y el grafo entero
+            // se sustituye: esta pantalla no navega por su cuenta.
+            onSignedIn = {},
+            onGoToRegister = {
+                navController.navigate(Route.Register) {
+                    popUpTo<Route.Welcome>()
+                }
+            },
+            onBackClick = { navController.popBackStack() },
+            onForgotPasswordClick = { navController.navigate(Route.Recovery) }
+        )
+    }
+    composable<Route.Recovery> {
+        RecoveryScreen(
+            onBackClick = { navController.popBackStack() },
+            onHaveCodeClick = { navController.navigate(Route.ResetPassword) }
+        )
+    }
+    composable<Route.ResetPassword> {
+        ResetPasswordScreen(
+            onBackClick = { navController.popBackStack() },
+            onDone = { navController.popBackStack<Route.Login>(inclusive = false) }
+        )
+    }
+    composable<Route.Register> {
+        RegisterScreen(
+            onSignedIn = {},
+            onGoToLogin = {
+                navController.navigate(Route.Login) {
+                    popUpTo<Route.Welcome>()
+                }
+            },
+            onBackClick = { navController.popBackStack() }
+        )
     }
 }
 
 /**
  * Contenido de la app: el mapa es la pantalla de inicio (spec 010, A-01).
- * [user] es null en el modo demo.
+ * El usuario es nulo en el modo demo.
  */
-@Composable
-private fun MainGraph(
-    user: User?,
-    onLeaveDemo: (authRoute: String) -> Unit,
-    modifier: Modifier = Modifier,
-    onSwitchToBusiness: () -> Unit = {},
-    deepLink: String? = null,
-    onDeepLinkOpened: () -> Unit = {}
-) {
-    val isGuest = user == null
-    val navController = rememberNavController()
-    val createAccount = { onLeaveDemo(Route.REGISTER) }
-    // Una sola instancia para todo el grafo: la pantalla de Avisos y el numero de la pestana salen de lo mismo.
-    val reminders: RemindersViewModel = hiltViewModel(key = "reminders-${user?.id}")
-    val remindersState by reminders.state.collectAsStateWithLifecycle()
-    val entry by navController.currentBackStackEntryAsState()
-    LaunchedEffect(entry?.destination?.route) { reminders.reloadSaved() }
-
-    NavHost(
-        navController = navController,
-        startDestination = Route.MAP,
-        modifier = modifier
-    ) {
-        composable(Route.MAP) {
-            if (isGuest) {
-                // La franja DEMO va arriba del mapa; statusBarsPadding consume el inset
-                // para que el mapa no lo vuelva a sumar.
-                Column(modifier = Modifier.statusBarsPadding()) {
-                    DemoStrip(onCreateAccountClick = createAccount)
-                    MapScreen(
-                        onTabSelected = { navController.openTab(it) },
-                        onBusinessDetailsClick = { createAccount() },
-                        remindersCount = remindersState.count,
-                        modifier = Modifier.weight(1f)
-                    )
-                }
-            } else {
+private fun NavGraphBuilder.mainGraph(navController: NavHostController, ui: SessionUi) {
+    val user by ui.user
+    val isGuest by ui.isGuest
+    val createAccount = ui.createAccount
+    composable<Route.Map> {
+        if (isGuest) {
+            // La franja DEMO va arriba del mapa; statusBarsPadding consume el inset
+            // para que el mapa no lo vuelva a sumar.
+            Column(modifier = Modifier.statusBarsPadding()) {
+                DemoStrip(onCreateAccountClick = createAccount)
                 MapScreen(
                     onTabSelected = { navController.openTab(it) },
-                    onBusinessDetailsClick = { navController.navigate(Route.bizProfile(it)) },
-                    remindersCount = remindersState.count
+                    onBusinessDetailsClick = { createAccount() },
+                    remindersCount = ui.remindersCount(),
+                    modifier = Modifier.weight(1f)
                 )
             }
-        }
-        composable(Route.HOME) {
-            HomeScreen(
-                isGuest = isGuest,
-                bottomBar = {
-                    PetMateBottomBar(
-                        selected = OwnerTab.Profile,
-                        onTabSelected = { navController.openTab(it) },
-                        remindersCount = remindersState.count
-                    )
-                },
-                userName = user?.name.orEmpty(),
-                userEmail = user?.email.orEmpty(),
-                isAffiliate = user?.isAffiliate ?: false,
-                actions = ProfileActions(
-                    onTabSelected = { navController.openTab(it) },
-                    onCreateAccountClick = createAccount,
-                    onLoginClick = { onLeaveDemo(Route.LOGIN) },
-                    onExitDemoClick = { onLeaveDemo(Route.WELCOME) },
-                    onRemindersClick = { navController.navigate(Route.SETTINGS) },
-                    onPrivacyClick = { navController.navigate(Route.LEGAL) },
-                    onDeleteAccountClick = { navController.navigate(Route.DELETE_ACCOUNT) },
-                    onVerifyEmailClick = { navController.navigate(Route.EMAIL_CODE) },
-                    onAffiliateClick = { if (isGuest) createAccount() else navController.navigate(Route.AFFILIATE) },
-                    onSwitchModeClick = onSwitchToBusiness
-                )
-            )
-        }
-        composable(Route.CHAT) { entry ->
-            ChatScreen(
-                conversationId = entry.arguments?.getString(Route.ARG_CONVERSATION_ID).orEmpty(),
-                isClosed = false,
-                onClose = { navController.popBackStack() }
-            )
-        }
-        composable(Route.LEGAL) {
-            LegalScreen(
-                onBackClick = { navController.popBackStack() },
-                isGuest = isGuest,
-                onCreateAccountClick = createAccount
-            )
-        }
-        composable(Route.DELETE_ACCOUNT) {
-            DeleteAccountScreen(onBackClick = { navController.popBackStack() })
-        }
-        composable(Route.EMAIL_CODE) {
-            VerificationScreen(onBackClick = { navController.popBackStack() })
-        }
-        composable(Route.SETTINGS) {
-            val uriHandler = LocalUriHandler.current
-            SettingsScreen(
-                onBack = { navController.popBackStack() },
-                // Al cerrar sesion el estado pasa a SignedOut y PetMateNavHost cambia solo de MainGraph a
-                // AuthGraph: navegar aqui tambien pelearia con ese cambio.
-                onLoggedOut = {},
-                onOpenLegal = { url -> uriHandler.openUri(url) },
-                onDeleteAccount = { navController.navigate(Route.DELETE_ACCOUNT) },
-                assistantSection = { if (!isGuest) AssistantConsentSettings() }
-            )
-        }
-
-        petsGraph(
-            navController = navController,
-            user = user,
-            isGuest = isGuest,
-            onNeedAccount = createAccount,
-            reminders = reminders
-        )
-
-        composable(Route.AFFILIATE) {
-            AffiliateScreen(viewModel = hiltViewModel(), onBackClick = { navController.popBackStack() })
-        }
-        composable(
-            Route.BIZ_PROFILE,
-            arguments = listOf(
-                navArgument(Route.ARG_BUSINESS_ID) {
-                    type = NavType.StringType
-                }
-            )
-        ) {
-            BizProfileScreen(viewModel = hiltViewModel(), onBackClick = { navController.popBackStack() })
-        }
-        composable(
-            Route.SHARE,
-            arguments = listOf(
-                navArgument(Route.ARG_PET_ID) {
-                    type = NavType.StringType
-                }
-            )
-        ) { entry ->
-            val pets: PetsViewModel = hiltViewModel(entry)
-            val petsState by pets.uiState.collectAsStateWithLifecycle()
-            LaunchedEffect(Unit) { pets.refresh() }
-            val originPet = entry.arguments?.getString(Route.ARG_PET_ID)
-            ShareScreen(
-                viewModel = hiltViewModel(entry),
-                pets = petsState.pets.map { ShareablePet(it.pet.id, it.pet.name) },
-                onBackClick = { navController.popBackStack() },
-                onShared = { petId, expiresAt ->
-                    // La cuenta regresiva del QR anterior solo aplica a su misma mascota.
-                    if (petId == originPet) {
-                        navController.previousBackStackEntry?.savedStateHandle?.set(SHARE_EXPIRES_AT, expiresAt)
-                    }
-                }
+        } else {
+            MapScreen(
+                onTabSelected = { navController.openTab(it) },
+                onBusinessDetailsClick = { navController.navigate(Route.BizProfile(it)) },
+                remindersCount = ui.remindersCount()
             )
         }
     }
-    // Despues del NavHost: el grafo ya existe cuando se navega.
-    LaunchedEffect(deepLink) {
-        if (deepLink != null) {
-            navController.navigate(routeForLink(deepLink)) { launchSingleTop = true }
-            onDeepLinkOpened()
-        }
+    composable<Route.Home> {
+        HomeScreen(
+            isGuest = isGuest,
+            bottomBar = {
+                PetMateBottomBar(
+                    selected = OwnerTab.Profile,
+                    onTabSelected = { navController.openTab(it) },
+                    remindersCount = ui.remindersCount()
+                )
+            },
+            userName = user?.name.orEmpty(),
+            userEmail = user?.email.orEmpty(),
+            isAffiliate = user?.isAffiliate ?: false,
+            actions = ProfileActions(
+                onTabSelected = { navController.openTab(it) },
+                onCreateAccountClick = createAccount,
+                onLoginClick = { ui.leaveDemo(AuthTarget.Login) },
+                onExitDemoClick = { ui.leaveDemo(AuthTarget.Welcome) },
+                onRemindersClick = { navController.navigate(Route.Settings) },
+                onPrivacyClick = { navController.navigate(Route.Legal) },
+                onDeleteAccountClick = { navController.navigate(Route.DeleteAccount) },
+                onVerifyEmailClick = { navController.navigate(Route.EmailCode) },
+                onAffiliateClick = { if (isGuest) createAccount() else navController.navigate(Route.Affiliate) },
+                onSwitchModeClick = ui.switchToBusiness
+            )
+        )
+    }
+    composable<Route.Chat> { entry ->
+        ChatScreen(
+            conversationId = entry.toRoute<Route.Chat>().conversationId,
+            isClosed = false,
+            onClose = { navController.popBackStack() }
+        )
+    }
+    composable<Route.Legal> {
+        LegalScreen(
+            onBackClick = { navController.popBackStack() },
+            isGuest = isGuest,
+            onCreateAccountClick = createAccount
+        )
+    }
+    composable<Route.DeleteAccount> {
+        DeleteAccountScreen(onBackClick = { navController.popBackStack() })
+    }
+    composable<Route.EmailCode> {
+        VerificationScreen(onBackClick = { navController.popBackStack() })
+    }
+    composable<Route.Settings> {
+        val uriHandler = LocalUriHandler.current
+        SettingsScreen(
+            onBack = { navController.popBackStack() },
+            // Al cerrar sesion el estado pasa a SignedOut y PetMateNavHost cambia solo de MainGraph a
+            // AuthGraph: navegar aqui tambien pelearia con ese cambio.
+            onLoggedOut = {},
+            onOpenLegal = { url -> uriHandler.openUri(url) },
+            onDeleteAccount = { navController.navigate(Route.DeleteAccount) },
+            assistantSection = { if (!isGuest) AssistantConsentSettings() }
+        )
+    }
+
+    petsGraph(navController, ui)
+
+    composable<Route.Affiliate> {
+        AffiliateScreen(viewModel = hiltViewModel(), onBackClick = { navController.popBackStack() })
+    }
+    composable<Route.BizProfile> {
+        BizProfileScreen(viewModel = hiltViewModel(), onBackClick = { navController.popBackStack() })
+    }
+    composable<Route.Share> { entry ->
+        val pets: PetsViewModel = hiltViewModel(entry)
+        val petsState by pets.uiState.collectAsStateWithLifecycle()
+        LaunchedEffect(Unit) { pets.refresh() }
+        val originPet = entry.toRoute<Route.Share>().petId
+        ShareScreen(
+            viewModel = hiltViewModel(entry),
+            pets = petsState.pets.map { ShareablePet(it.pet.id, it.pet.name) },
+            onBackClick = { navController.popBackStack() },
+            onShared = { petId, expiresAt ->
+                // La cuenta regresiva del QR anterior solo aplica a su misma mascota.
+                if (petId == originPet) {
+                    navController.previousBackStackEntry?.savedStateHandle?.set(SHARE_EXPIRES_AT, expiresAt)
+                }
+            }
+        )
     }
 }
 
@@ -389,41 +405,27 @@ private fun MainGraph(
 private const val SHARE_EXPIRES_AT = "shareExpiresAt"
 
 /** Mascotas, carnet y QR (specs 007, 008 y 009). En el modo demo se ven las mascotas de ejemplo y guardar pide cuenta. */
-private fun NavGraphBuilder.petsGraph(
-    navController: NavHostController,
-    user: User?,
-    isGuest: Boolean,
-    onNeedAccount: () -> Unit,
-    reminders: RemindersViewModel
-) {
-    val petArg = listOf(navArgument(Route.ARG_PET_ID) { type = NavType.StringType })
+private fun NavGraphBuilder.petsGraph(navController: NavHostController, ui: SessionUi) {
+    val user by ui.user
+    val isGuest by ui.isGuest
+    val onNeedAccount = ui.createAccount
     val back: () -> Unit = { navController.popBackStack() }
 
-    composable(Route.PETS) {
+    composable<Route.Pets> {
         PetsScreen(
             userName = user?.name.orEmpty(),
             isGuest = isGuest,
             onTabSelected = { navController.openTab(it) },
-            onPetClick = { navController.navigate(Route.carnet(it)) },
-            onAddPet = { navController.navigate(Route.petForm()) },
-            remindersCount = reminders.state.collectAsStateWithLifecycle().value.count,
+            onPetClick = { navController.navigate(Route.Carnet(it)) },
+            onAddPet = { navController.navigate(Route.PetForm()) },
+            remindersCount = ui.remindersCount(),
             onNeedAccount = onNeedAccount,
             syncStatus = { PetSyncStatus(it) },
             uploadedPhoto = { uploadedPetPhotoUrl(it) }
         )
     }
-    composable(
-        Route.PET_FORM,
-        arguments = listOf(
-            navArgument(Route.ARG_PET_ID) {
-                type = NavType.StringType
-                nullable = true
-                defaultValue =
-                    null
-            }
-        )
-    ) {
-        val editedId = it.arguments?.getString(Route.ARG_PET_ID)
+    composable<Route.PetForm> {
+        val editedId = it.toRoute<Route.PetForm>().petId
         val photos: PetPhotoViewModel = hiltViewModel(it)
         PetFormScreen(
             photoSection = {
@@ -437,56 +439,58 @@ private fun NavGraphBuilder.petsGraph(
                 if (isNew) {
                     // Recien creada: directo a su carnet (petSaved de la maqueta), sin regresar al formulario.
                     photos.attachToNewPet(petId) {
-                        navController.navigate(Route.carnet(petId)) { popUpTo(Route.PET_FORM) { inclusive = true } }
+                        navController.navigate(Route.Carnet(petId)) { popUpTo<Route.PetForm> { inclusive = true } }
                     }
                 } else {
                     navController.popBackStack()
                 }
             },
-            onDeleted = { navController.popBackStack(Route.PETS, inclusive = false) }
+            onDeleted = { navController.popBackStack<Route.Pets>(inclusive = false) }
         )
     }
-    composable(Route.REMINDERS) {
-        RemindersScreen(
-            viewModel = reminders,
-            onTabSelected = { navController.openTab(it) },
-            onPetClick = { navController.navigate(Route.carnet(it)) }
-        )
+    composable<Route.Reminders> {
+        ui.reminders.value?.let { reminders ->
+            RemindersScreen(
+                viewModel = reminders,
+                onTabSelected = { navController.openTab(it) },
+                onPetClick = { navController.navigate(Route.Carnet(it)) }
+            )
+        }
     }
-    composable(Route.ASSISTANT, arguments = petArg) { entry ->
+    composable<Route.Assistant> { entry ->
         val pets: PetCarnetViewModel = hiltViewModel(entry)
         val petState by pets.uiState.collectAsStateWithLifecycle()
         LaunchedEffect(Unit) { pets.refresh() }
         AssistantScreen(petId = pets.petId, petName = petState.pet?.name.orEmpty(), onBackClick = back)
     }
-    composable(Route.CARNET, arguments = petArg) { entry ->
+    composable<Route.Carnet> { entry ->
         val viewModel: PetCarnetViewModel = hiltViewModel(entry)
         val petId = viewModel.petId
         CarnetScreen(
-            onAskAssistant = if (isGuest) null else ({ navController.navigate(Route.assistant(petId)) }),
+            onAskAssistant = if (isGuest) null else ({ navController.navigate(Route.Assistant(petId)) }),
             syncStatus = { PetSyncStatus(it) },
             uploadedPhoto = { if (isGuest) null else uploadedPetPhotoUrl(it) },
             photoSection = { if (!isGuest) PetPhotoUpload(it) },
             viewModel = viewModel,
             isGuest = isGuest,
             onBackClick = back,
-            onEditClick = { navController.navigate(Route.petForm(petId)) },
+            onEditClick = { navController.navigate(Route.PetForm(petId)) },
             onOpen = { section ->
                 navController.navigate(
                     when (section) {
-                        CarnetSection.Vaccines -> Route.vaccines(petId)
-                        CarnetSection.Deworm -> Route.deworm(petId)
-                        CarnetSection.Weight -> Route.weight(petId)
-                        CarnetSection.Allergies -> Route.allergies(petId)
-                        CarnetSection.Qr -> Route.qr(petId)
-                        CarnetSection.History -> Route.history(petId)
+                        CarnetSection.Vaccines -> Route.Vaccines(petId)
+                        CarnetSection.Deworm -> Route.Deworm(petId)
+                        CarnetSection.Weight -> Route.Weight(petId)
+                        CarnetSection.Allergies -> Route.Allergies(petId)
+                        CarnetSection.Qr -> Route.Qr(petId)
+                        CarnetSection.History -> Route.History(petId)
                     }
                 )
             },
             onNeedAccount = onNeedAccount
         )
     }
-    composable(Route.HISTORY, arguments = petArg) { entry ->
+    composable<Route.History> { entry ->
         val pets: PetCarnetViewModel = hiltViewModel(entry)
         val petState by pets.uiState.collectAsStateWithLifecycle()
         LaunchedEffect(Unit) { pets.refresh() }
@@ -494,18 +498,11 @@ private fun NavGraphBuilder.petsGraph(
             petId = pets.petId,
             petName = petState.pet?.name.orEmpty(),
             onBackClick = back,
-            onConsultationClick = { navController.navigate(Route.consultation(it)) }
+            onConsultationClick = { navController.navigate(Route.Consultation(it)) }
         )
     }
-    composable(
-        Route.CONSULTATION,
-        arguments = listOf(
-            navArgument(Route.ARG_CONSULTATION_ID) {
-                type = NavType.StringType
-            }
-        )
-    ) { entry ->
-        val consultationId = entry.arguments?.getString(Route.ARG_CONSULTATION_ID).orEmpty()
+    composable<Route.Consultation> { entry ->
+        val consultationId = entry.toRoute<Route.Consultation>().consultationId
         Column(modifier = Modifier.fillMaxSize()) {
             ConsultationDetailScreen(
                 consultationId = consultationId,
@@ -515,24 +512,21 @@ private fun NavGraphBuilder.petsGraph(
             // El dueno abre el seguimiento en solo lectura (spec 015, T-009).
             PetMateButton(
                 stringResource(R.string.followup_view),
-                { navController.navigate(Route.followUp(consultationId)) },
+                { navController.navigate(Route.FollowUp(consultationId)) },
                 style = PetMateButtonStyle.Outline,
                 modifier = Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 18.dp, vertical = 8.dp)
             )
         }
     }
-    composable(
-        Route.FOLLOW_UP,
-        arguments = listOf(navArgument(Route.ARG_CONSULTATION_ID) { type = NavType.StringType })
-    ) { entry ->
+    composable<Route.FollowUp> { entry ->
         FollowUpScreen(
-            consultationId = entry.arguments?.getString(Route.ARG_CONSULTATION_ID).orEmpty(),
+            consultationId = entry.toRoute<Route.FollowUp>().consultationId,
             petName = "",
             onClose = back,
             canEdit = false
         )
     }
-    composable(Route.QR, arguments = petArg) { entry ->
+    composable<Route.Qr> { entry ->
         val shareExpiresAt by entry.savedStateHandle.getStateFlow<String?>(
             SHARE_EXPIRES_AT,
             null
@@ -544,55 +538,46 @@ private fun NavGraphBuilder.petsGraph(
             onBackClick = back,
             onNeedAccount = onNeedAccount,
             onShareClick = {
-                entry.arguments?.getString(Route.ARG_PET_ID)?.let { navController.navigate(Route.share(it)) }
+                entry.toRoute<Route.Share>().petId?.let { navController.navigate(Route.Share(it)) }
             }
         )
     }
-    composable(Route.VACCINES, arguments = petArg) { entry ->
+    composable<Route.Vaccines> { entry ->
         val viewModel: PetCarnetViewModel = hiltViewModel(entry)
         VaccinesScreen(viewModel, isGuest, back, onAddClick = {
-            navController.navigate(Route.vaccineForm(viewModel.petId))
+            navController.navigate(Route.VaccineForm(viewModel.petId))
         }, onNeedAccount = onNeedAccount)
     }
-    composable(Route.VACCINE_FORM, arguments = petArg) { entry ->
+    composable<Route.VaccineForm> { entry ->
         VaccineFormScreen(hiltViewModel(entry), onBackClick = back, onSaved = back)
     }
-    composable(Route.DEWORM, arguments = petArg) { entry ->
+    composable<Route.Deworm> { entry ->
         val viewModel: PetCarnetViewModel = hiltViewModel(entry)
         DewormScreen(viewModel, isGuest, back, onAddClick = {
-            navController.navigate(Route.dewormForm(viewModel.petId))
+            navController.navigate(Route.DewormForm(viewModel.petId))
         }, onNeedAccount = onNeedAccount)
     }
-    composable(Route.DEWORM_FORM, arguments = petArg) { entry ->
+    composable<Route.DewormForm> { entry ->
         DewormFormScreen(hiltViewModel(entry), onBackClick = back, onSaved = back)
     }
-    composable(Route.WEIGHT, arguments = petArg) { entry ->
+    composable<Route.Weight> { entry ->
         WeightScreen(hiltViewModel(entry), isGuest, onBackClick = back, onNeedAccount = onNeedAccount)
     }
-    composable(Route.ALLERGIES, arguments = petArg) { entry ->
+    composable<Route.Allergies> { entry ->
         val viewModel: PetCarnetViewModel = hiltViewModel(entry)
         AllergiesScreen(
             viewModel = viewModel,
             isGuest = isGuest,
             onBackClick = back,
-            onAddClick = { navController.navigate(Route.allergyForm(viewModel.petId)) },
-            onEditClick = { navController.navigate(Route.allergyForm(viewModel.petId, it)) },
+            onAddClick = { navController.navigate(Route.AllergyForm(viewModel.petId)) },
+            onEditClick = { navController.navigate(Route.AllergyForm(viewModel.petId, it)) },
             onNeedAccount = onNeedAccount
         )
     }
-    composable(
-        Route.ALLERGY_FORM,
-        arguments =
-        petArg +
-            navArgument(Route.ARG_ALLERGY_ID) {
-                type = NavType.StringType
-                nullable = true
-                defaultValue = null
-            }
-    ) { entry ->
+    composable<Route.AllergyForm> { entry ->
         AllergyFormScreen(
             viewModel = hiltViewModel(entry),
-            allergyId = entry.arguments?.getString(Route.ARG_ALLERGY_ID),
+            allergyId = entry.toRoute<Route.AllergyForm>().allergyId,
             onBackClick = back,
             onSaved = back
         )
@@ -602,22 +587,22 @@ private fun NavGraphBuilder.petsGraph(
 /** Pestanas de la barra inferior. Avisos aun no tiene pantalla (spec 006). */
 private fun NavHostController.openTab(tab: OwnerTab) {
     when (tab) {
-        OwnerTab.Map -> popBackStack(Route.MAP, inclusive = false)
-        OwnerTab.Pets -> if (currentDestination?.route != Route.PETS) {
-            navigate(Route.PETS) {
-                popUpTo(Route.MAP)
+        OwnerTab.Map -> popBackStack<Route.Map>(inclusive = false)
+        OwnerTab.Pets -> if (currentDestination?.hasRoute<Route.Pets>() != true) {
+            navigate(Route.Pets) {
+                popUpTo<Route.Map>()
                 launchSingleTop = true
             }
         }
-        OwnerTab.Profile -> if (currentDestination?.route != Route.HOME) {
-            navigate(Route.HOME) {
-                popUpTo(Route.MAP)
+        OwnerTab.Profile -> if (currentDestination?.hasRoute<Route.Home>() != true) {
+            navigate(Route.Home) {
+                popUpTo<Route.Map>()
                 launchSingleTop = true
             }
         }
-        OwnerTab.Reminders -> if (currentDestination?.route != Route.REMINDERS) {
-            navigate(Route.REMINDERS) {
-                popUpTo(Route.MAP)
+        OwnerTab.Reminders -> if (currentDestination?.hasRoute<Route.Reminders>() != true) {
+            navigate(Route.Reminders) {
+                popUpTo<Route.Map>()
                 launchSingleTop = true
             }
         }

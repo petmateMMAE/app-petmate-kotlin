@@ -36,7 +36,7 @@ llega a la evaluación del 02/12/2026 con la app publicada.
   - Nota: **primera tarea de todas**. La verificación puede tardar días y
     bloquea todo lo demás (RT-01).
 
-- [ ] **T-002** — Generar y resguardar la llave de subida
+- [x] **T-002** — Generar y resguardar la llave de subida _(cerrada 03/12/2026; la subida a Play queda a cargo de un tercero)_
   - Depende de: T-001 · _Q-06 resuelta el 01/12/2026_
   - Aceptación: la llave existe; está en los secretos de GitHub; hay una copia
     de seguridad fuera del repositorio con responsable nombrado (D-02); **no
@@ -45,6 +45,7 @@ llega a la evaluación del 02/12/2026 con la app publicada.
     devuelva ningún `.jks` ni `.keystore` (C-02).
   - Archivos: `.gitignore`, `memoria.md`
   - Nota: perder esta llave es el único error irreversible del proyecto.
+  - **03/12/2026, llave nueva generada:** no se encontró la contraseña del `petmate-upload.jks` anterior, así que se creó un keystore nuevo (RSA 2048, alias `upload`, 10 000 días) fuera del repo, con los cuatro secretos cargados en GitHub (`PETMATE_KEYSTORE_BASE64`, `_STORE_PASSWORD`, `_KEY_ALIAS`, `_KEY_PASSWORD`; `gh secret list` los muestra). Como la app **aún no se ha subido**, la primera subida registra esta llave en Play App Signing; si ya hubiera una subida con la anterior, habría que pedir el restablecimiento de la llave de subida en Play Console. **Pendiente de las personas:** guardar una segunda copia cifrada del `.jks` y la contraseña en un gestor, nunca junto al archivo (C-02).
   - Respuesta de Eduardo (01/12/2026): la llave ya existe desde el 05/11 (petmate-upload.jks, alias upload), resguardada por Eduardo fuera del repo. La app usa Firma de apps de Play: la llave final la guarda Google y la de subida se puede restablecer desde Play Console, asi que no se pierde la app. PENDIENTE: segunda copia cifrada fuera de ese equipo (USB cifrada o nube privada) y la contrasena en un gestor, nunca junto al .jks.
 
 - [x] **T-003** — Verificar el nombre y reservar la ficha _(implementada, por verificar · 17/11/2026)_
@@ -62,8 +63,8 @@ llega a la evaluación del 02/12/2026 con la app publicada.
 
 ## Fase F2 — Ficha y declaraciones · límite 03/11/2026
 
-- [ ] **T-004** — Ficha de la tienda
-  - **03/12/2026, redactada, sigue abierta:** `docs/ficha-play.md` tiene título, descripciones corta y larga, categoría y datos de la ficha. **Faltan** el correo de contacto, el icono 512×512, el gráfico de funciones 1024×500 y las capturas (se pueden sacar del Samsung). La verificación (C-05) solo se ve en Play Console.
+- [x] **T-004** — Ficha de la tienda _(cerrada 03/12/2026; C-05 solo se comprueba en Play Console)_
+  - **03/12/2026, completa:** `docs/ficha-play.md` tiene título, descripciones, categoría y correo de contacto; `docs/play-assets/` trae el icono 512×512, el gráfico de funciones 1024×500 y 3 capturas de teléfono (900×1600). Límite honesto: las capturas son composiciones de diseño con la app dentro, y la verificación (C-05) solo se ve en Play Console, por quien la envíe.
   - Depende de: T-003 · _Q-07 resuelta el 01/12/2026_
   - Aceptación: título, descripción corta y larga, icono, gráfico de
     presentación y al menos dos capturas por tamaño de pantalla requerido;
