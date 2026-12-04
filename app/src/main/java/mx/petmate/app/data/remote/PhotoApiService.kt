@@ -16,6 +16,10 @@ import retrofit2.http.Query
 @Serializable
 data class SignedPetPhotoDto(val url: String)
 
+/** Foto del local (pm-111): la URL es publica, sale en el perfil del negocio y en el mapa. */
+@Serializable
+data class BusinessPhotoDto(val photoUrl: String)
+
 /** Endpoints de fotos (pm-080, pm-081 y pm-146). */
 interface PhotoApiService {
 
@@ -26,6 +30,13 @@ interface PhotoApiService {
         @Path("id") petId: String,
         @Part file: MultipartBody.Part
     ): ApiResponse<SignedPetPhotoDto>
+
+    @Multipart
+    @POST("businesses/upload-photo")
+    suspend fun uploadBusinessPhoto(
+        @Header("Authorization") bearer: String,
+        @Part file: MultipartBody.Part
+    ): ApiResponse<BusinessPhotoDto>
 
     @GET("pets/get-photo-url/{id}")
     suspend fun getPetPhotoUrl(

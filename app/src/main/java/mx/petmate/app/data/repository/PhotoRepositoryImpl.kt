@@ -70,6 +70,15 @@ class PhotoRepositoryImpl @Inject constructor(
         caller.call { api.uploadPetPhoto(it, petId, part(jpeg)).data!!.url }
     }
 
+    override suspend fun uploadBusinessPhoto(jpeg: ByteArray, approval: ModerationApproval): AppResult<String> =
+        signedIn {
+            val result = caller.call { api.uploadBusinessPhoto(it, part(jpeg)).data!!.photoUrl }
+            if (result is AppResult.Success) sessionStore.saveBusinessPhoto(result.data)
+            result
+        }
+
+    override fun savedBusinessPhoto(): String? = sessionStore.readBusinessPhoto()
+
     override suspend fun petPhotoUrl(petId: String): AppResult<String> = signedIn {
         caller.call { api.getPetPhotoUrl(it, petId).data!!.url }
     }

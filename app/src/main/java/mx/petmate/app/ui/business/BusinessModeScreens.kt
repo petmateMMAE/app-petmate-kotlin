@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
@@ -40,6 +41,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.journeyapps.barcodescanner.ScanContract
 import com.journeyapps.barcodescanner.ScanOptions
@@ -135,7 +137,7 @@ fun BusinessPanelScreen(
             BusinessHeader(
                 name = b?.name ?: stringResource(R.string.dashboard_header_business_fallback),
                 kinds = listOf(kind),
-                photoUrl = null,
+                photoUrl = hiltViewModel<BusinessPhotoViewModel>().state.collectAsStateWithLifecycle().value.url,
                 summary = DashboardSummary(unreadMessages = LocalUnreadMessages.current),
                 subtitle = b?.let { scheduleSummary(it.schedule) }
             )
@@ -218,6 +220,8 @@ fun BizEditScreen(
     var confirmDelete by rememberSaveable { mutableStateOf(false) }
     val extra = MaterialTheme.petMateColors
     val kind = state.form.kind ?: state.kind ?: BusinessKind.Store
+    val photos: BusinessPhotoViewModel = hiltViewModel()
+    val photo by photos.state.collectAsStateWithLifecycle()
 
     PetScaffoldColumn(
         modifier = modifier.fillMaxSize(),
@@ -242,7 +246,7 @@ fun BizEditScreen(
                 // Vista previa en el mapa.
                 BizCard(modifier = Modifier.padding(bottom = 16.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        BusinessPhoto(kind, size = 64.dp)
+                        BusinessPhoto(kind, size = 64.dp, photoUrl = photo.url)
                         Spacer(Modifier.width(12.dp))
                         Column {
                             KindBadge(kind)
@@ -263,6 +267,8 @@ fun BizEditScreen(
                         }
                     }
                 }
+                BusinessPhotoUpload(photos)
+                Spacer(Modifier.height(16.dp))
             },
             footer = {
                 PetMateButton(
@@ -536,6 +542,7 @@ fun ScannerScreen(viewModel: ScanViewModel, bottomBar: @Composable () -> Unit, m
             ScanOptions()
                 .setDesiredBarcodeFormats(ScanOptions.QR_CODE)
                 .setPrompt("Pon el QR de la mascota dentro del cuadro")
+                .setCaptureActivity(QrScanActivity::class.java)
                 .setBeepEnabled(false)
                 .setOrientationLocked(false)
         )

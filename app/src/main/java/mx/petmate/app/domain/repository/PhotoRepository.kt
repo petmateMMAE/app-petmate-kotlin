@@ -16,6 +16,12 @@ interface PhotoRepository {
     /** URL temporal de la foto subida de la mascota. */
     suspend fun petPhotoUrl(petId: String): AppResult<String>
 
+    /** Sube o reemplaza la foto del local (publica, hasta 1 MB). Exige el comprobante de moderacion. */
+    suspend fun uploadBusinessPhoto(jpeg: ByteArray, approval: ModerationApproval): AppResult<String>
+
+    /** La ultima foto que este telefono subio para el local, o null. */
+    fun savedBusinessPhoto(): String?
+
     suspend fun sendChatPhoto(conversationId: String, jpeg: ByteArray, approval: ModerationApproval): AppResult<Unit>
 
     suspend fun chatPhotoUrl(conversationId: String, messageId: String): AppResult<String>
@@ -23,5 +29,6 @@ interface PhotoRepository {
     companion object {
         const val PET_MAX_BYTES = 2 * 1024 * 1024
         const val CHAT_MAX_BYTES = 1024 * 1024
+        const val BUSINESS_MAX_BYTES = 1024 * 1024
     }
 }

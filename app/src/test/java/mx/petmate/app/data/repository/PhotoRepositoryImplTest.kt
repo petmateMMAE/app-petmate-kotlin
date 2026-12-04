@@ -14,6 +14,7 @@ import mx.petmate.app.core.result.AppError
 import mx.petmate.app.core.result.AppResult
 import mx.petmate.app.data.local.dao.MessageDao
 import mx.petmate.app.data.remote.AuthorizedCaller
+import mx.petmate.app.data.remote.BusinessPhotoDto
 import mx.petmate.app.data.remote.PhotoApiService
 import mx.petmate.app.data.remote.SignedPetPhotoDto
 import mx.petmate.app.data.remote.dto.ApiResponse
@@ -84,6 +85,18 @@ class PhotoRepositoryImplTest {
             "https://f/p1",
             (repository.uploadPetPhoto("p1", jpeg, ModerationApproval()) as AppResult.Success).data
         )
+    }
+
+    @Test
+    fun `subir la foto del local devuelve la URL publica y la recuerda`() = runTest {
+        coEvery { api.uploadBusinessPhoto(any(), any()) } returns
+            ApiResponse(200, "ok", BusinessPhotoDto("https://f/local.jpg"))
+        every { store.saveBusinessPhoto(any()) } returns Unit
+
+        val url = (repository.uploadBusinessPhoto(jpeg, ModerationApproval()) as AppResult.Success).data
+
+        assertEquals("https://f/local.jpg", url)
+        verify { store.saveBusinessPhoto("https://f/local.jpg") }
     }
 
     @Test

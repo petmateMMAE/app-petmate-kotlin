@@ -41,6 +41,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import coil.compose.AsyncImage
 import java.util.Locale
 import mx.petmate.app.R
 import mx.petmate.app.domain.model.BusinessKind
@@ -154,15 +155,29 @@ fun KindBadge(kind: BusinessKind, modifier: Modifier = Modifier) {
     }
 }
 
-/** Foto del negocio: la del tipo mientras no exista la carga de imagenes (pm-111). */
+/** Foto del negocio: la que subio el local (pm-111) o, si no tiene, la del tipo. */
 @Composable
-fun BusinessPhoto(kind: BusinessKind, modifier: Modifier = Modifier, size: Dp? = null, radius: Dp = 18.dp) {
-    Image(
-        painter = painterResource(kind.style().photo),
-        contentDescription = null,
-        contentScale = ContentScale.Crop,
-        modifier = (if (size != null) modifier.size(size) else modifier).clip(RoundedCornerShape(radius))
-    )
+fun BusinessPhoto(
+    kind: BusinessKind,
+    modifier: Modifier = Modifier,
+    size: Dp? = null,
+    radius: Dp = 18.dp,
+    photoUrl: String? = null
+) {
+    val fallback = painterResource(kind.style().photo)
+    val shaped = (if (size != null) modifier.size(size) else modifier).clip(RoundedCornerShape(radius))
+    if (photoUrl.isNullOrBlank()) {
+        Image(painter = fallback, contentDescription = null, contentScale = ContentScale.Crop, modifier = shaped)
+    } else {
+        AsyncImage(
+            model = photoUrl,
+            contentDescription = null,
+            placeholder = fallback,
+            error = fallback,
+            contentScale = ContentScale.Crop,
+            modifier = shaped
+        )
+    }
 }
 
 /** .card */

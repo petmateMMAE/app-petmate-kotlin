@@ -66,6 +66,9 @@ class ChatScreenTest {
         ): AppResult<String> = error("no")
         override suspend fun queuePetPhoto(petId: String, jpeg: ByteArray): AppResult<Unit> = error("no")
         override suspend fun petPhotoUrl(petId: String): AppResult<String> = error("no")
+        override fun savedBusinessPhoto(): String? = null
+        override suspend fun uploadBusinessPhoto(jpeg: ByteArray, approval: ModerationApproval): AppResult<String> =
+            error("no")
         override suspend fun sendChatPhoto(
             conversationId: String,
             jpeg: ByteArray,
