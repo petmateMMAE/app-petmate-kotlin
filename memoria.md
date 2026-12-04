@@ -1075,3 +1075,13 @@ Corte: rama `integra-pr`. «Cumple» = hay prueba o evidencia verificable; «Par
 | C-30 | Cumple | `RetryInterceptorTest` (sensible a la carga de la PC; repetir si da timeout) |
 
 **Resumen:** 26 cumplen, 3 parciales (C-12, C-21, C-29), 1 no (C-23). T-032 sigue abierta hasta cerrar C-23 (llave de subida); no se marca `[x]` para no afirmar lo que no se comprobó.
+
+## 03/12/2026 — Cierre de 011 (afiliación): recorrido manual en celular
+
+Recorrido real en el Samsung (producción, backend con moderación activa): cuenta nueva → Perfil → «Afíliate gratis» → paso 1 (tienda, nombre, teléfono, dirección, horario) → paso 2 (Alimento con precio, Accesorios) → paso 3 (ubicación, «Confirmar y terminar») → **Modo negocio** con el negocio creado. Se cerró la app y se reabrió: sigue en Modo negocio (C-09, C-08). Captura: `docs/evidencia-011/modo-negocio-tras-afiliar.png`. La cuenta y el negocio de prueba se borran después de la captura para no dejar un negocio falso en el mapa público.
+
+Límite: se afilió una **tienda**; el camino de veterinaria (que pide cédula) quedó cubierto por las pruebas JVM, no en celular.
+
+## 03/12/2026 — NavHost único y cierre de 001 T-022/T-024
+
+Un solo `NavHost` con tres grafos anidados y destinos `@Serializable`. Suite instrumentada completa en el Samsung: OK (407). 001 T-022 y T-024 cerradas. 020 T-002 y T-004 cerradas (llave nueva en secretos de GitHub, ficha y recursos de Play en `docs/play-assets/`).
