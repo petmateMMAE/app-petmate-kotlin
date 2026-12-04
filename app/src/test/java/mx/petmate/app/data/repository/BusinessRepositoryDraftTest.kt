@@ -15,6 +15,7 @@ import mx.petmate.app.data.business.BusinessCache
 import mx.petmate.app.data.cache.CachePolicy
 import mx.petmate.app.data.local.dao.AffiliationDraftDao
 import mx.petmate.app.data.local.entity.AffiliationDraftEntity
+import mx.petmate.app.data.moderation.ApprovingGateway
 import mx.petmate.app.data.remote.AuthorizedCaller
 import mx.petmate.app.data.remote.BusinessApiService
 import mx.petmate.app.data.session.SessionStore
@@ -81,7 +82,8 @@ class BusinessRepositoryDraftTest {
         draftDao = draftDao,
         json = Json { ignoreUnknownKeys = true },
         dispatchers = dispatchers,
-        cache = BusinessCache(CachePolicy(Clock.SYSTEM), Clock.SYSTEM)
+        cache = BusinessCache(CachePolicy(Clock.SYSTEM), Clock.SYSTEM),
+        moderation = ApprovingGateway()
     )
 
     private val ana = User(id = "u1", name = "Ana", email = "ana@petmate.mx")

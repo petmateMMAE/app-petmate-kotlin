@@ -21,6 +21,8 @@ import mx.petmate.app.data.remote.BusinessApiService
 import mx.petmate.app.data.repository.BusinessRepositoryImpl
 import mx.petmate.app.data.session.SessionStore
 import mx.petmate.app.domain.model.User
+import mx.petmate.app.domain.moderation.ModerationGateway
+import mx.petmate.app.domain.moderation.ModerationVerdict
 import mx.petmate.app.domain.repository.AuthRepository
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
@@ -97,7 +99,8 @@ class ScanStorageInspectionTest {
             database.affiliationDraftDao(),
             json,
             DefaultDispatcherProvider(),
-            BusinessCache(CachePolicy(Clock.SYSTEM), Clock.SYSTEM)
+            BusinessCache(CachePolicy(Clock.SYSTEM), Clock.SYSTEM),
+            AprobarTodo
         )
 
         val ficha = repository.resolveScan("K7Q2M9XA")
@@ -120,5 +123,11 @@ class ScanStorageInspectionTest {
 
     private companion object {
         const val MAX_BYTES = 50_000_000L
+    }
+
+    private object AprobarTodo : ModerationGateway {
+        override suspend fun moderateText(text: String) = ModerationVerdict.Approved
+        override suspend fun moderateImage(bytes: ByteArray, mimeType: String) = ModerationVerdict.Approved
+        override suspend fun moderateVideo(bytes: ByteArray, mimeType: String) = ModerationVerdict.Approved
     }
 }

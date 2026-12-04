@@ -22,6 +22,7 @@ import mx.petmate.app.data.local.dao.AffiliationDraftDao
 import mx.petmate.app.data.local.entity.AffiliationDraftEntity
 import mx.petmate.app.data.local.entity.DraftServiceJson
 import mx.petmate.app.data.local.entity.DraftTimeRangeJson
+import mx.petmate.app.data.moderation.ModeratedContent
 import mx.petmate.app.data.remote.AuthorizedCaller
 import mx.petmate.app.data.remote.BusinessApiService
 import mx.petmate.app.data.remote.dto.AccessGrantRequestDto
@@ -63,6 +64,8 @@ import mx.petmate.app.domain.model.SharedData
 import mx.petmate.app.domain.model.TimeRange
 import mx.petmate.app.domain.model.Vaccine
 import mx.petmate.app.domain.model.WeightRecord
+import mx.petmate.app.domain.moderation.ModerationGateway
+import mx.petmate.app.domain.moderation.ModerationRequest
 import mx.petmate.app.domain.repository.BusinessRepository
 
 /** Negocios, mapa, autorizaciones y escaneo contra el backend 0.4.0 (docs/api/endpoints.md). */
@@ -74,7 +77,8 @@ class BusinessRepositoryImpl @Inject constructor(
     private val draftDao: AffiliationDraftDao,
     private val json: Json,
     private val dispatchers: DispatcherProvider,
-    private val cache: BusinessCache
+    private val cache: BusinessCache,
+    private val moderation: ModerationGateway
 ) : BusinessRepository {
 
     override suspend fun getNearby(latitude: Double, longitude: Double): AppResult<List<NearbyBusiness>> = io {
@@ -126,33 +130,44 @@ class BusinessRepositoryImpl @Inject constructor(
         draft: BusinessDraft,
         latitude: Double,
         longitude: Double
-    ): AppResult<OwnBusiness> = io {
-        val kind = requireNotNull(draft.kind) { "El tipo de negocio es obligatorio" }
-        val body = CreateBusinessRequestDto(
-            type = kind.apiValue,
-            name = draft.name.trim(),
-            phone = draft.phone.trim(),
-            whatsApp = draft.whatsApp.trim().ifEmpty { null },
-            address = draft.address.trim(),
-            description = draft.description.trim().ifEmpty { null },
-            latitude = latitude,
-            longitude = longitude,
-            licenseNumber = draft.licenseNumber.trim().ifEmpty { null }.takeIf { kind == BusinessKind.Veterinary },
-            schedule = draft.schedule.toDto()
-        )
-        caller.call { remember(required(api.createBusiness(it, body).data)) }
+    ): AppResult<OwnBusiness> = moderatedText(draft) {
+        io {
+            val kind = requireNotNull(draft.kind) { "El tipo de negocio es obligatorio" }
+            val body = CreateBusinessRequestDto(
+                type = kind.apiValue,
+                name = draft.name.trim(),
+                phone = draft.phone.trim(),
+                whatsApp = draft.whatsApp.trim().ifEmpty { null },
+                address = draft.address.trim(),
+                description = draft.description.trim().ifEmpty { null },
+                latitude = latitude,
+                longitude = longitude,
+                licenseNumber = draft.licenseNumber.trim().ifEmpty { null }.takeIf { kind == BusinessKind.Veterinary },
+                schedule = draft.schedule.toDto()
+            )
+            caller.call { remember(required(api.createBusiness(it, body).data)) }
+        }
     }
 
-    override suspend fun updateBusiness(draft: BusinessDraft): AppResult<OwnBusiness> = io {
-        // Reemplazo completo (pm-109): se manda todo lo que se quiere conservar.
-        val body = UpdateBusinessRequestDto(
-            name = draft.name.trim(),
-            description = draft.description.trim().ifEmpty { null },
-            phone = draft.phone.trim(),
-            whatsApp = draft.whatsApp.trim().ifEmpty { null },
-            schedule = draft.schedule.toDto()
-        )
-        caller.call { remember(required(api.updateBusiness(it, body).data)) }
+    override suspend fun updateBusiness(draft: BusinessDraft): AppResult<OwnBusiness> = moderatedText(draft) {
+        io {
+            // Reemplazo completo (pm-109): se manda todo lo que se quiere conservar.
+            val body = UpdateBusinessRequestDto(
+                name = draft.name.trim(),
+                description = draft.description.trim().ifEmpty { null },
+                phone = draft.phone.trim(),
+                whatsApp = draft.whatsApp.trim().ifEmpty { null },
+                schedule = draft.schedule.toDto()
+            )
+            caller.call { remember(required(api.updateBusiness(it, body).data)) }
+        }
+    }
+
+    /** El texto que escribe el negocio y se vuelve publico pasa por moderacion antes de enviarse (C-11). */
+    private suspend fun <T> moderatedText(draft: BusinessDraft, send: suspend () -> AppResult<T>): AppResult<T> {
+        val text = listOf(draft.name, draft.description, draft.address).filter { it.isNotBlank() }.joinToString(" | ")
+        if (text.isBlank()) return send()
+        return ModeratedContent(moderation).publish(ModerationRequest.Text(text)) { _ -> send() }
     }
 
     override suspend fun updateLocation(latitude: Double, longitude: Double): AppResult<OwnBusiness> = io {

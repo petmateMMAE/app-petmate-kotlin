@@ -715,7 +715,7 @@ Puerta de calidad de toda tarea que toque código:
     → 404 y `.../rules/branches/*` → `[]`). Con la puerta en rojo, **nada impide
     integrar**. Falta marcar `5 · Puerta de calidad` como check requerido. Es de
     Adrián (tiene `admin`); no lo toqué.
-    Y sigue faltando la evidencia en una ejecución real de Actions (C-17).
+    **Evidencia C-17 (03/12/2026):** rama desechable con una prueba que falla a propósito (PR #21, ya cerrado y borrado), corrida 47227257783: 3 jobs en rojo (`4 · Prueba · seguridad-reglas-respaldo`, `4 · Cobertura por capa` y `5 · Puerta de calidad`), 154 en verde, y **`6 · APK y AAB de release` y `7 · Entrega` omitidos**. El pipeline reprueba y no entrega. Lo único que sigue sin cumplirse es «no se puede integrar»: falta la protección de rama (decisión de Adrián, suspendida hasta el final).
   - Aceptación: un cambio propuesto con una prueba que falla a propósito deja
     el pipeline en rojo y no se puede integrar.
   - Verificación: evidencia de la ejecución en rojo (C-17); después se

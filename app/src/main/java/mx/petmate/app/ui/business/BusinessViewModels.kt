@@ -33,6 +33,7 @@ import mx.petmate.app.domain.model.SessionState
 import mx.petmate.app.domain.model.ShareDuration
 import mx.petmate.app.domain.model.SharedData
 import mx.petmate.app.domain.model.TimeRange
+import mx.petmate.app.domain.moderation.ModerationRejected
 import mx.petmate.app.domain.repository.AuthRepository
 import mx.petmate.app.domain.repository.BusinessRepository
 import mx.petmate.app.domain.usecase.ValidateAffiliationStepUseCase
@@ -53,7 +54,11 @@ fun AppError.businessMessage(): String = when (this) {
         429 -> "Demasiados intentos. Espera unos minutos."
         else -> "Algo salió mal en el servidor ($code). Intenta más tarde."
     }
-    is AppError.Unknown -> "Algo salió mal. Intenta de nuevo."
+    is AppError.Unknown -> when (cause) {
+        is ModerationRejected.NotAllowed -> "Ese texto no está permitido. Cámbialo e intenta de nuevo."
+        ModerationRejected.CouldNotValidate -> "No pudimos revisar el texto ahora. Intenta de nuevo."
+        else -> "Algo salió mal. Intenta de nuevo."
+    }
 }
 
 /**

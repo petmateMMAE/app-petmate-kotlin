@@ -1059,7 +1059,7 @@ Corte: rama `integra-pr`. «Cumple» = hay prueba o evidencia verificable; «Par
 | C-14 | Cumple | Capturas claro/oscuro en el Samsung (`docs/evidencia-002.md`) |
 | C-15 | Cumple | `ktlintCheck detekt test` en CI verde |
 | C-16 | Cumple | Corrida 47203136564 (`d721f1c`): 156/158 jobs en verde, 2 omitidos |
-| C-17 | **No** | Falta la corrida en rojo a propósito (T-030) |
+| C-17 | Cumple | Corrida 47227257783 (03/12): prueba fallida a propósito → 3 jobs en rojo, release y entrega omitidos. «No se puede integrar» depende de la protección de rama (pendiente) |
 | C-18 | Cumple | `release-build`: minificado, sin depuración, verificado con apkanalyzer |
 | C-19 | Cumple | Auditoría `security` 03/12: 0 críticos, 0 altos; sin secretos en 212 commits |
 | C-20 | Cumple | 4 versiones literales pasadas a `version.ref` el 03/12 (confirmar en CI) |
@@ -1074,4 +1074,4 @@ Corte: rama `integra-pr`. «Cumple» = hay prueba o evidencia verificable; «Par
 | C-29 | Parcial | Registro y baja del token con doble; no con Firebase real |
 | C-30 | Cumple | `RetryInterceptorTest` (sensible a la carga de la PC; repetir si da timeout) |
 
-**Resumen:** 25 cumplen, 3 parciales (C-12, C-21, C-29), 2 no (C-17, C-23). T-032 sigue abierta hasta cerrar C-17 y C-23; no se marca `[x]` para no afirmar lo que no se comprobó.
+**Resumen:** 26 cumplen, 3 parciales (C-12, C-21, C-29), 1 no (C-23). T-032 sigue abierta hasta cerrar C-23 (llave de subida); no se marca `[x]` para no afirmar lo que no se comprobó.

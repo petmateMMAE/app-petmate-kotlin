@@ -12,6 +12,7 @@ import mx.petmate.app.core.result.AppResult
 import mx.petmate.app.core.time.Clock
 import mx.petmate.app.data.business.BusinessCache
 import mx.petmate.app.data.cache.CachePolicy
+import mx.petmate.app.data.moderation.ApprovingGateway
 import mx.petmate.app.data.remote.AuthApiService
 import mx.petmate.app.data.remote.AuthorizedCaller
 import mx.petmate.app.data.remote.BusinessApiService
@@ -80,7 +81,8 @@ class ScanPrivacyTest {
             BusinessRepositoryDraftTest.FakeAffiliationDraftDao(),
             json,
             dispatchers,
-            BusinessCache(CachePolicy(Clock.SYSTEM), Clock.SYSTEM)
+            BusinessCache(CachePolicy(Clock.SYSTEM), Clock.SYSTEM),
+            ApprovingGateway()
         )
     }
 

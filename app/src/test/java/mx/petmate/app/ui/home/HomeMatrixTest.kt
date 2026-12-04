@@ -14,6 +14,7 @@ import mx.petmate.app.core.time.Clock
 import mx.petmate.app.data.business.BusinessCache
 import mx.petmate.app.data.cache.CachePolicy
 import mx.petmate.app.data.local.dao.AffiliationDraftDao
+import mx.petmate.app.data.moderation.ApprovingGateway
 import mx.petmate.app.data.remote.AuthorizedCaller
 import mx.petmate.app.data.remote.BusinessApiService
 import mx.petmate.app.data.remote.dto.ApiResponse
@@ -113,7 +114,8 @@ class HomeMatrixTest {
             draftDao = mockk<AffiliationDraftDao>(relaxed = true),
             json = Json { ignoreUnknownKeys = true },
             dispatchers = dispatchers,
-            cache = cache
+            cache = cache,
+            moderation = ApprovingGateway()
         )
         return MapViewModel(repository, auth)
     }

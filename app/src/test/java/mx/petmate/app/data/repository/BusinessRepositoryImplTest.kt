@@ -16,6 +16,7 @@ import mx.petmate.app.core.result.AppResult
 import mx.petmate.app.core.time.Clock
 import mx.petmate.app.data.business.BusinessCache
 import mx.petmate.app.data.cache.CachePolicy
+import mx.petmate.app.data.moderation.ApprovingGateway
 import mx.petmate.app.data.remote.AuthApiService
 import mx.petmate.app.data.remote.AuthorizedCaller
 import mx.petmate.app.data.remote.BusinessApiService
@@ -25,6 +26,9 @@ import mx.petmate.app.domain.model.BusinessKind
 import mx.petmate.app.domain.model.ShareDuration
 import mx.petmate.app.domain.model.SharedData
 import mx.petmate.app.domain.model.TimeRange
+import mx.petmate.app.domain.moderation.ModerationRejected
+import mx.petmate.app.domain.moderation.ModerationRejection
+import mx.petmate.app.domain.moderation.ModerationVerdict
 import mx.petmate.app.domain.repository.AuthRepository
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.mockwebserver.Dispatcher
@@ -60,6 +64,8 @@ class BusinessRepositoryImplTest {
         explicitNulls = false
     }
 
+    private val gateway = ApprovingGateway()
+
     @Before
     fun setUp() {
         server = MockWebServer().apply { start() }
@@ -78,7 +84,8 @@ class BusinessRepositoryImplTest {
                 BusinessRepositoryDraftTest.FakeAffiliationDraftDao(),
                 json,
                 dispatchers,
-                BusinessCache(CachePolicy(clock), clock)
+                BusinessCache(CachePolicy(clock), clock),
+                gateway
             )
     }
 
@@ -123,6 +130,42 @@ class BusinessRepositoryImplTest {
         )
         assertEquals("Vet Tula", (result as AppResult.Success).data.name)
         assertTrue(saved.captured.contains("\"id\":\"b-1\""))
+    }
+
+    @Test
+    fun `un texto rechazado no sale a la red al afiliar ni al editar`() = runTest(dispatcher) {
+        gateway.verdict = ModerationVerdict.Rejected(ModerationRejection.ContentNotAllowed)
+
+        val creada = repository.createBusiness(draft, 20.05, -99.34)
+        val editada = repository.updateBusiness(draft)
+
+        assertEquals(0, server.requestCount)
+        assertTrue(((creada as AppResult.Failure).error as AppError.Unknown).cause is ModerationRejected.NotAllowed)
+        assertTrue(((editada as AppResult.Failure).error as AppError.Unknown).cause is ModerationRejected.NotAllowed)
+    }
+
+    @Test
+    fun `si no se puede revisar el texto tampoco se envia (falla cerrado)`() = runTest(dispatcher) {
+        gateway.verdict = ModerationVerdict.NotValidated
+
+        val result = repository.createBusiness(draft, 20.05, -99.34)
+
+        assertEquals(0, server.requestCount)
+        assertEquals(
+            ModerationRejected.CouldNotValidate,
+            ((result as AppResult.Failure).error as AppError.Unknown).cause
+        )
+    }
+
+    @Test
+    fun `al afiliar se modera el nombre, la descripcion y la direccion juntos`() = runTest(dispatcher) {
+        server.enqueue(response(201, businessJson))
+        every { sessionStore.saveBusinessJson(any()) } returns Unit
+
+        repository.createBusiness(draft.copy(description = "Atencion 24 horas"), 20.05, -99.34)
+
+        assertEquals(1, gateway.calls)
+        assertTrue(server.takeRequest().body.readUtf8().contains("Vet Tula"))
     }
 
     @Test
