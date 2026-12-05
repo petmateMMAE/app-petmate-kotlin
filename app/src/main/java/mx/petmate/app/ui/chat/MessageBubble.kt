@@ -42,43 +42,53 @@ fun MessageBubble(message: Message, modifier: Modifier = Modifier, photoUrl: Str
             is MessageContent.Text -> content.text
             is MessageContent.Image -> content.caption ?: stringResource(R.string.chat_photo)
         }
-        if (photoUrl != null) {
-            AsyncImage(
-                model = photoUrl,
-                contentDescription = stringResource(R.string.chat_photo),
-                contentScale = ContentScale.Fit,
-                modifier = Modifier.size(200.dp, 160.dp).clip(RoundedCornerShape(14.dp))
-            )
-        }
-        Text(
-            text,
-            color = if (mine) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface,
+        val fg = if (mine) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface
+        // Burbuja como la maqueta: foto adentro, hora y estado abajo a la derecha.
+        Column(
+            horizontalAlignment = Alignment.End,
             modifier = Modifier
                 .widthIn(max = 300.dp)
                 .background(
                     if (mine) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surface,
-                    RoundedCornerShape(18.dp, 18.dp, if (mine) 6.dp else 18.dp, if (mine) 18.dp else 6.dp)
+                    RoundedCornerShape(20.dp, 20.dp, if (mine) 6.dp else 20.dp, if (mine) 20.dp else 6.dp)
                 )
-                .padding(12.dp)
-        )
-        val status = if (mine) " · " + stringResource(message.status.label()) else ""
-        Text(
-            "${localTime(message.sentAt)}$status",
-            style = MaterialTheme.typography.labelSmall,
-            color = if (message.status == MessageStatus.Failed) colors.alert else colors.ink2
-        )
+                .padding(if (photoUrl != null) 6.dp else 12.dp)
+        ) {
+            if (photoUrl != null) {
+                AsyncImage(
+                    model = photoUrl,
+                    contentDescription = stringResource(R.string.chat_photo),
+                    contentScale = ContentScale.Crop,
+                    modifier = Modifier.size(220.dp, 170.dp).clip(RoundedCornerShape(16.dp))
+                )
+            }
+            Text(
+                text,
+                color = fg,
+                modifier = Modifier.align(Alignment.Start).padding(
+                    horizontal = if (photoUrl != null) 6.dp else 0.dp,
+                    vertical = if (photoUrl != null) 6.dp else 0.dp
+                )
+            )
+            val status = if (mine) " " + message.status.mark() else ""
+            Text(
+                "${localTime(message.sentAt)}$status",
+                style = MaterialTheme.typography.labelSmall,
+                color = if (message.status == MessageStatus.Failed) colors.alert else fg.copy(alpha = 0.7f),
+                modifier = Modifier.padding(horizontal = if (photoUrl != null) 6.dp else 0.dp)
+            )
+        }
         if (message.status == MessageStatus.Failed) {
             PetMateSmallButton(stringResource(R.string.chat_retry), onRetry)
         }
     }
 }
 
-@StringRes
-private fun MessageStatus.label(): Int = when (this) {
-    MessageStatus.Pending -> R.string.chat_status_pending
-    MessageStatus.Sent -> R.string.chat_status_sent
-    MessageStatus.Delivered -> R.string.chat_status_delivered
-    MessageStatus.Failed -> R.string.chat_status_failed
+private fun MessageStatus.mark(): String = when (this) {
+    MessageStatus.Pending -> "🕓"
+    MessageStatus.Sent -> "✓"
+    MessageStatus.Delivered -> "✓✓"
+    MessageStatus.Failed -> "⚠"
 }
 
 /** ISO-8601 UTC a hora local. Sin `java.time` (minSdk 24); si no se entiende, se muestra tal cual. */

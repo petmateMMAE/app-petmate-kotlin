@@ -108,19 +108,19 @@ class ChatViewModel @Inject constructor(
 
     fun onDraft(value: String) = _state.update { it.copy(draft = value.take(Message.MAX_TEXT_LENGTH), error = null) }
 
+    /** Estilo WhatsApp: el mensaje se pinta ya (reloj), el campo queda libre y el envio sigue en segundo plano. */
     fun send() {
         val id = conversationId ?: return
         val current = _state.value
         if (!current.canSend) return
-        _state.update { it.copy(isSending = true, error = null) }
+        val text = current.draft.trim()
+        _state.update { it.copy(draft = "", error = null) }
         viewModelScope.launch {
-            when (val result = sendMessage(id, current.draft)) {
-                // Solo se limpia si no se escribio otra cosa mientras salia.
-                is AppResult.Success -> _state.update {
-                    it.copy(isSending = false, draft = if (it.draft == current.draft) "" else it.draft)
-                }
-                is AppResult.Failure -> fail(result.error)
+            if (repository.queue(id, text) is AppResult.Failure) {
+                _state.update { it.copy(draft = text, error = R.string.chat_error_send) }
+                return@launch
             }
+            repository.refresh(id)
         }
     }
 

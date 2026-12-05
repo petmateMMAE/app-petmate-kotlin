@@ -26,15 +26,28 @@ class MainActivity : ComponentActivity() {
     /** Enlace `petmate://` pendiente de abrir. */
     private var deepLink by mutableStateOf<String?>(null)
 
+    /** Enlace del intent; con la app cerrada FCM entrega `category` y `targetId` como extras, sin URI. */
+    private fun linkOf(intent: Intent): String? {
+        intent.dataString?.let { return it }
+        val id = intent.getStringExtra("targetId") ?: return null
+        val section = when (intent.getStringExtra("category")) {
+            "chat" -> "chat"
+            "followup" -> "followup"
+            "health" -> "pet"
+            else -> return null
+        }
+        return "petmate://$section/$id"
+    }
+
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
-        intent.dataString?.let { deepLink = it }
+        linkOf(intent)?.let { deepLink = it }
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         // Al recrearse la actividad el intent sigue trayendo el enlace ya abierto.
-        if (savedInstanceState == null) deepLink = intent?.dataString
+        if (savedInstanceState == null) deepLink = intent?.let(::linkOf)
         ThemeSettings.load(this)
         mx.petmate.app.ui.chat.ChatPetNames.init(this)
         enableEdgeToEdge()
