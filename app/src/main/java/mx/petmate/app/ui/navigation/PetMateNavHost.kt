@@ -45,6 +45,7 @@ import mx.petmate.app.ui.auth.WelcomeScreen
 import mx.petmate.app.ui.business.AffiliateScreen
 import mx.petmate.app.ui.business.BizProfileScreen
 import mx.petmate.app.ui.chat.ChatScreen
+import mx.petmate.app.ui.chat.unreadTotal
 import mx.petmate.app.ui.components.DemoStrip
 import mx.petmate.app.ui.components.OwnerTab
 import mx.petmate.app.ui.components.PetMateBottomBar
@@ -152,10 +153,11 @@ fun PetMateNavHost(
     val entry by navController.currentBackStackEntryAsState()
     reminders.value?.let { vm -> LaunchedEffect(entry?.destination?.route) { vm.reloadSaved() } }
 
+    androidx.compose.foundation.layout.Box(modifier.fillMaxSize()) {
     NavHost(
         navController = navController,
         startDestination = Route.Boot,
-        modifier = modifier.fillMaxSize()
+        modifier = Modifier.fillMaxSize()
     ) {
         // Mientras se revisa la sesion se ve la splash, sin el boton de empezar.
         composable<Route.Boot> { SplashScreen() }
@@ -167,6 +169,16 @@ fun PetMateNavHost(
             businessGraph(navController, ui.user, onSwitchToOwner = { viewModel.setBusinessMode(false) })
         }
     }
+    val dest = entry?.destination
+    val onTab = dest != null && listOf(Route.Map::class, Route.Pets::class, Route.Reminders::class, Route.Home::class,
+        Route.BizPanel::class, Route.BizScanner::class, Route.BizAttended::class, Route.BizProfileTab::class)
+        .any { dest.hasRoute(it) }
+    if (onTab && state is SessionState.SignedIn) ChatFab(
+        unread = unreadTotal(),
+        onClick = { navController.navigate(Route.Chats) { launchSingleTop = true } },
+        modifier = Modifier.align(androidx.compose.ui.Alignment.BottomEnd)
+    )
+    }
 
     // La sesion decide el grafo: al cambiar, se sustituye todo lo anterior.
     val graphKey = graphKeyOf(state)
@@ -176,6 +188,26 @@ fun PetMateNavHost(
         if (deepLink != null && state is SessionState.SignedIn && !state.businessMode) {
             navController.navigate(routeForLink(deepLink)) { launchSingleTop = true }
             onDeepLinkOpened()
+        }
+    }
+}
+
+/** Boton verde flotante de mensajes: siempre visible en las pestañas principales. */
+@Composable
+private fun ChatFab(unread: Int, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    androidx.compose.foundation.layout.Box(modifier.navigationBarsPadding().padding(end = 16.dp, bottom = 96.dp)) {
+        androidx.compose.material3.FloatingActionButton(
+            onClick = onClick,
+            containerColor = androidx.compose.ui.graphics.Color(0xFF22A06B),
+            contentColor = androidx.compose.ui.graphics.Color.White
+        ) {
+            androidx.compose.material3.Icon(
+                androidx.compose.ui.res.painterResource(R.drawable.ic_pm_chat),
+                contentDescription = "Mensajes"
+            )
+        }
+        if (unread > 0) androidx.compose.material3.Badge(Modifier.align(androidx.compose.ui.Alignment.TopEnd)) {
+            androidx.compose.material3.Text("$unread")
         }
     }
 }
@@ -341,6 +373,12 @@ private fun NavGraphBuilder.mainGraph(navController: NavHostController, ui: Sess
             onClose = { navController.popBackStack() }
         )
     }
+    composable<Route.Chats> {
+        mx.petmate.app.ui.chat.ChatListScreen(
+            onBackClick = { navController.popBackStack() },
+            onOpen = { id, pet -> navController.navigate(Route.Chat(id, pet)) }
+        )
+    }
     composable<Route.Legal> {
         LegalScreen(
             onBackClick = { navController.popBackStack() },
@@ -465,6 +503,7 @@ private fun NavGraphBuilder.petsGraph(navController: NavHostController, ui: Sess
         CarnetScreen(
             onAskAssistant = if (isGuest) null else ({ navController.navigate(Route.Assistant(petId)) }),
             syncStatus = { PetSyncStatus(it) },
+            onChatClick = if (isGuest) null else ({ navController.navigate(Route.Chats) }),
             uploadedPhoto = { if (isGuest) null else uploadedPetPhotoUrl(it) },
             viewModel = viewModel,
             isGuest = isGuest,

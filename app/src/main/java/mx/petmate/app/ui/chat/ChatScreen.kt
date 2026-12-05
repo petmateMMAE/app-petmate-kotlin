@@ -2,7 +2,10 @@ package mx.petmate.app.ui.chat
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -71,14 +74,22 @@ fun ChatScreen(
     BackHandler(onBack = onClose)
 
     Column(modifier = modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).imePadding()) {
-        PetMateBackBar(onBackClick = onClose)
-        Column(modifier = Modifier.padding(horizontal = 20.dp)) {
-            Text(petName ?: stringResource(R.string.chat_title), style = MaterialTheme.typography.headlineSmall)
-            if (petName != null) {
+        // Encabezado como la maqueta: atras, nombre de la mascota y subtitulo.
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier.fillMaxWidth().statusBarsPadding().padding(horizontal = 16.dp, vertical = 8.dp)
+        ) {
+            mx.petmate.app.ui.components.PetMateIconButton(R.drawable.ic_pm_back, stringResource(R.string.action_back), onClose)
+            Column(Modifier.padding(start = 12.dp)) {
+                Text(
+                    petName ?: stringResource(R.string.chat_title),
+                    style = MaterialTheme.typography.titleLarge,
+                    fontWeight = androidx.compose.ui.text.font.FontWeight.ExtraBold
+                )
                 Text(stringResource(R.string.chat_title), color = colors.ink2, style = MaterialTheme.typography.bodyMedium)
             }
-            ChatDisclaimer()
         }
+        Column(modifier = Modifier.padding(horizontal = 20.dp)) { ChatDisclaimer() }
         if (state.isLoading) CircularProgressIndicator(Modifier.padding(horizontal = 20.dp))
         // reverseLayout: el mas reciente queda abajo y la posicion se conserva al entrar mensajes.
         LazyColumn(
@@ -106,6 +117,21 @@ fun ChatScreen(
             if (state.isClosed) {
                 Text(stringResource(R.string.chat_closed), color = colors.ink2)
             } else {
+                // Respuestas rapidas de la maqueta.
+                androidx.compose.foundation.lazy.LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    items(listOf("Ya comió bien", "Sigue igual", "Se ve mejor", "Más tarde le aviso")) { q ->
+                        Text(
+                            q,
+                            color = MaterialTheme.colorScheme.primary,
+                            fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
+                            modifier = Modifier
+                                .clip(RoundedCornerShape(50))
+                                .border(1.dp, MaterialTheme.colorScheme.primary, RoundedCornerShape(50))
+                                .clickable(enabled = !state.isSending) { viewModel.onDraft(q); viewModel.send() }
+                                .padding(horizontal = 14.dp, vertical = 8.dp)
+                        )
+                    }
+                }
                 PhotoPicker(PhotoRepository.CHAT_MAX_BYTES, viewModel::sendPhoto, enabled = !state.isSending)
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     OutlinedTextField(

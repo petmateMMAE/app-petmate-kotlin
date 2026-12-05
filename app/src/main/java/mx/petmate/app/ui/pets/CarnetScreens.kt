@@ -100,6 +100,7 @@ fun CarnetScreen(
     modifier: Modifier = Modifier,
     syncStatus: @Composable (petId: String) -> Unit = {},
     onAskAssistant: (() -> Unit)? = null,
+    onChatClick: (() -> Unit)? = null,
     uploadedPhoto: @Composable (petId: String) -> String? = { null },
     photoSection: @Composable (petId: String) -> Unit = {}
 ) {
@@ -117,6 +118,7 @@ fun CarnetScreen(
         modifier = modifier,
         syncStatus = syncStatus,
         onAskAssistant = onAskAssistant,
+        onChatClick = onChatClick,
         uploadedPhoto = uploadedPhoto,
         photoSection = photoSection
     )
@@ -141,6 +143,7 @@ internal fun CarnetContent(
     modifier: Modifier = Modifier,
     syncStatus: @Composable (petId: String) -> Unit = {},
     onAskAssistant: (() -> Unit)? = null,
+    onChatClick: (() -> Unit)? = null,
     uploadedPhoto: @Composable (petId: String) -> String? = { null },
     photoSection: @Composable (petId: String) -> Unit = {}
 ) {
@@ -216,12 +219,35 @@ internal fun CarnetContent(
                 }
                 Column(modifier = Modifier.padding(horizontal = 18.dp)) {
                     // "Mostrar QR" montado sobre el borde del encabezado.
-                    PetMateButton(
-                        text = stringResource(R.string.carnet_show_qr),
-                        onClick = { onOpen(CarnetSection.Qr) },
-                        icon = R.drawable.ic_pm_qr,
-                        modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp).offset(y = (-26).dp)
-                    )
+                    Column(Modifier.offset(y = (-26).dp)) {
+                        PetMateButton(
+                            text = stringResource(R.string.carnet_show_qr),
+                            onClick = { onOpen(CarnetSection.Qr) },
+                            icon = R.drawable.ic_pm_qr,
+                            modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp)
+                        )
+                        if (onChatClick != null) Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            modifier = Modifier
+                                .padding(top = 14.dp)
+                                .fillMaxWidth()
+                                .clip(RoundedCornerShape(20.dp))
+                                .background(MaterialTheme.colorScheme.primary)
+                                .clickable(onClick = onChatClick)
+                                .padding(14.dp)
+                        ) {
+                            androidx.compose.material3.Icon(
+                                androidx.compose.ui.res.painterResource(R.drawable.ic_pm_chat), null,
+                                tint = MaterialTheme.colorScheme.onPrimary
+                            )
+                            Column(Modifier.weight(1f).padding(horizontal = 12.dp)) {
+                                Text("Ir al chat de seguimiento", color = MaterialTheme.colorScheme.onPrimary,
+                                    fontWeight = FontWeight.Bold)
+                                Text("Habla con tu veterinaria sobre ${pet.name}",
+                                    color = MaterialTheme.colorScheme.onPrimary, fontSize = 13.sp)
+                            }
+                        }
+                    }
                     val today = PetDates.today()
                     val c = state.carnet
                     val nextVaccine = c.vaccines.mapNotNull { v -> v.nextDoseOn?.let { v to it } }.filter {
